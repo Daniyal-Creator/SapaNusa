@@ -1,0 +1,97 @@
+// Persentase dihitung dengan bilangan bulat supaya tepat di ambang 80% tidak terganggu pembulatan desimal.
+const MIN_WORD_SIMILARITY_PERCENT = 80;
+const MIN_CORRECT_WORDS_PERCENT = 80;
+const PERCENT = 100;
+
+export type WordComparison = {
+  word: string;
+  isCorrect: boolean;
+};
+
+export type SpeechComparison = {
+  words: WordComparison[];
+  score: number;
+  passed: boolean;
+};
+
+// Huruf kecil, tanpa aksen dan tanda baca: "Gedé," dan "gede" dianggap sama.
+function normalizeWord(word: string): string {
+  return word
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, "");
+}
+
+function splitWords(text: string): string[] {
+  return text.split(/\s+/).filter((word) => normalizeWord(word) !== "");
+}
+
+export function toNormalizedWords(text: string): string[] {
+  return splitWords(text).map(normalizeWord);
+}
+
+function getEditDistance(first: string, second: string): number {
+  let previousRow = Array.from({ length: second.length + 1 }, (_, i) => i);
+
+  for (let firstIndex = 1; firstIndex <= first.length; firstIndex += 1) {
+    const row = [firstIndex];
+
+    for (let secondIndex = 1; secondIndex <= second.length; secondIndex += 1) {
+      const substitutionCost =
+        first[firstIndex - 1] === second[secondIndex - 1] ? 0 : 1;
+      row.push(
+        Math.min(
+          previousRow[secondIndex] + 1,
+          row[secondIndex - 1] + 1,
+          previousRow[secondIndex - 1] + substitutionCost,
+        ),
+      );
+    }
+    previousRow = row;
+  }
+  return previousRow[second.length];
+}
+
+function isSimilarWord(first: string, second: string): boolean {
+  const longestLength = Math.max(first.length, second.length);
+  const matchingLetters = longestLength - getEditDistance(first, second);
+
+  return (
+    matchingLetters * PERCENT >= MIN_WORD_SIMILARITY_PERCENT * longestLength
+  );
+}
+
+// Kata target dicocokkan berurutan: kata yang hilang tidak menggeser kata sesudahnya, kata tambahan diabaikan.
+export function compareTranscript(
+  target: string,
+  transcript: string,
+): SpeechComparison {
+  const heardWords = splitWords(transcript).map(normalizeWord);
+  let nextHeardIndex = 0;
+
+  const words = splitWords(target).map((word) => {
+    const normalizedWord = normalizeWord(word);
+    const matchIndex = heardWords.findIndex(
+      (heardWord, index) =>
+        index >= nextHeardIndex && isSimilarWord(normalizedWord, heardWord),
+    );
+
+    if (matchIndex === -1) return { word, isCorrect: false };
+    nextHeardIndex = matchIndex + 1;
+    return { word, isCorrect: true };
+  });
+
+  const correctCount = words.filter(({ isCorrect }) => isCorrect).length;
+
+  return {
+    words,
+    score:
+      words.length === 0
+        ? 0
+        : Math.round((correctCount * PERCENT) / words.length),
+    passed:
+      words.length > 0 &&
+      correctCount * PERCENT >= MIN_CORRECT_WORDS_PERCENT * words.length,
+  };
+}

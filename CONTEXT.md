@@ -1,0 +1,132 @@
+# SapaNusa
+
+Website belajar bahasa daerah Indonesia: materi bertingkat, latihan bicara dengan AI, dan dua game multipemain. Semua aktivitas menghasilkan XP yang menentukan Level per bahasa.
+
+## Bahasa
+
+**Bahasa Target**:
+Bahasa daerah yang sedang dipelajari pengguna. Satu pengguna bisa punya lebih dari satu.
+_Avoid_: bahasa pilihan, bahasa belajar
+
+**Bahasa Dikuasai**:
+Bahasa daerah yang sudah dikuasai pengguna, beserta tingkat kelancarannya.
+_Avoid_: bahasa ibu (tidak selalu bahasa ibu)
+
+**Mode Lengkap**:
+Bahasa yang punya Unit, Soal Ucapan, Latihan AI, dan Ruang Peran. Di MVP: Jawa dan Sunda.
+_Avoid_: full
+
+**Mode Kosakata**:
+Bahasa yang hanya tersedia di Adu Kosakata, tanpa materi dan audio.
+_Avoid_: vocab only, bahasa tambahan
+
+**Tingkat Tutur**:
+Ragam bahasa menurut kesopanan lawan bicara, misalnya ngoko dan krama (Jawa), loma dan lemes (Sunda).
+_Avoid_: undak-usuk, level bahasa
+
+## Materi
+
+**Unit**:
+Kelompok materi bertema dalam satu bahasa, berisi beberapa Pelajaran dan diakhiri Tes Unit.
+
+**Pelajaran**:
+Rangkaian 8 sampai 10 Soal dalam satu Unit, yang memberi XP saat selesai.
+_Avoid_: lesson, materi (untuk satu pelajaran)
+
+**Soal**:
+Satu pertanyaan dalam Pelajaran: pilihan ganda, susun kata, isi kalimat, atau Soal Ucapan.
+
+**Soal Ucapan**:
+Soal yang dijawab dengan membaca kalimat target, lalu dinilai dari transkrip.
+_Avoid_: soal suara, soal pelafalan
+
+**Kesempatan**:
+Jumlah percobaan yang tersisa pada satu Soal Ucapan.
+_Avoid_: nyawa, hati
+
+**Tes Unit**:
+Pelajaran terakhir sebuah Unit berisi soal campuran yang membuka Unit berikutnya.
+
+## Kemajuan
+
+**XP**:
+Poin yang didapat dari aktivitas belajar dan bermain, dicatat per Bahasa Target.
+_Avoid_: poin, skor
+
+**Level**:
+Tingkat kemampuan pengguna dalam satu Bahasa Target, dihitung dari XP bahasa itu.
+_Avoid_: rank, tingkat
+
+**Peringkat Duel**:
+Tingkat pemain di Adu Kosakata untuk bahasa Mode Kosakata, naik dari menang dan kalah, terpisah dari Level.
+_Avoid_: level duel
+
+**Hari Beruntun**:
+Jumlah hari berturut-turut pengguna menyelesaikan aktivitas belajar.
+_Avoid_: streak
+
+## Game
+
+**Room**:
+Ruang tunggu untuk satu pertandingan atau sesi, dimasuki lewat Kode Room.
+_Avoid_: lobby, kamar
+
+**Kode Room**:
+Kode unik 6 karakter yang mengajak pemain lain masuk ke Room.
+
+**Adu Kosakata**:
+Game duel 1 lawan 1 berbasis teks: yang menjawab benar paling dulu menyerang lawan.
+_Avoid_: duel kosakata, cepat-tepat
+
+**Nyawa**:
+Daya tahan pemain dalam Adu Kosakata, mulai 100 dan berkurang saat terkena Serangan.
+_Avoid_: HP, hati, kesempatan
+
+**Serangan**:
+Pengurangan Nyawa lawan oleh pemain yang paling dulu menjawab benar dalam satu Ronde.
+
+**Ronde**:
+Satu soal dalam Adu Kosakata, dengan batas waktu dan paling banyak satu pemenang.
+
+**Bot Latihan**:
+Lawan otomatis di Adu Kosakata untuk pemain yang bermain sendiri.
+
+**Ruang Peran**:
+Game roleplay suara antara dua pemain, dibatasi pada situasi dari satu Kartu Roleplay.
+_Avoid_: roleplay, panggilan
+
+**Kartu Roleplay**:
+Situasi percakapan berisi peran A dan B, tiga Tujuan, frasa kunci, dan contoh kalimat.
+_Avoid_: kartu situasi, kartu misi
+
+**Tujuan**:
+Sasaran percakapan pada Kartu Roleplay yang tercentang saat frasa kuncinya terucap.
+_Avoid_: misi, goal
+
+**Peringatan**:
+Petunjuk dari sistem saat pemain diam, keluar topik, atau memakai kata kasar dalam Ruang Peran.
+
+**Catatan Koreksi**:
+Satu kesalahan yang ditemukan dari ucapan pemain selama sesi, disimpan tanpa ditampilkan.
+_Avoid_: koreksi (untuk satu item)
+
+**Laporan Koreksi**:
+Ringkasan pribadi semua Catatan Koreksi milik seorang pemain, tampil setelah sesi Ruang Peran selesai.
+_Avoid_: rapor, hasil sesi
+
+**Penilaian Sesama**:
+Bintang dan tag yang diberikan pemain kepada lawannya setelah sesi Ruang Peran.
+_Avoid_: rating, ulasan
+
+**Mode Latihan Solo**:
+Ruang Peran tanpa pemain lain, dengan Nusa memerankan lawan bicara.
+
+## Latihan AI
+
+**Latihan Bicara dengan AI**:
+Percakapan suara dengan Nusa yang membalas dan mengoreksi, dalam salah satu dari tiga mode: Teman Ngobrol, Guru Koreksi, atau Latihan Kartu.
+_Avoid_: chatbot, AI chat
+
+**Nusa**:
+Maskot SapaNusa sekaligus persona tutor AI. Memakai baju adat sesuai Bahasa Target.
+_Avoid_: AI, bot (untuk tutor)

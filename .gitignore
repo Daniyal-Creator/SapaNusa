@@ -1,0 +1,44 @@
+# Dokumen internal (hanya lokal)
+/docs/
+/.scratch/
+
+# File yang berkaitan dengan AI (hanya lokal)
+/.claude/
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+.mcp.json
+.cursor/
+.cursorrules
+.windsurf/
+.windsurfrules
+.github/copilot-instructions.md
+.antislop-pixel/
+
+# Dependensi dan hasil build
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Hasil tes Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Environment (kunci API tidak boleh masuk repo, .env.example tetap ikut)
+.env
+.env.*
+!.env.example
+
+# Log dan file sistem
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Vercel
+.vercel/

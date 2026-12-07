@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+/* Breakpoint memakai bawaan Tailwind karena sudah sesuai spec: md 768, lg 1024, xl 1280. */
+@theme {
+  --color-page: #fef7e7;
+  --color-surface: #feedcf;
+  --color-surface-strong: #f6dbb1;
+  --color-highlight: #f8cf89;
+  --color-border-deco: #edaf53;
+  --color-gold: #fdb12c;
+  --color-gold-light: #fcd27a;
+  --color-map-mid: #cf842d;
+  --color-accent-brown: #a95f11;
+  --color-primary-active: #af5c00;
+  --color-muted: #874108;
+  --color-map-dark: #7a3702;
+  --color-primary: #6e3205;
+  --color-ribbon: #552400;
+  --color-heading: #4b2002;
+  --color-success: #5e6b3a;
+  --color-success-tint: #e6ebd7;
+  --color-danger: #b02c25;
+  --color-danger-tint: #f9e1da;
+  --color-danger-dark: #6e1a15;
+  --color-card: #fffdf7;
+  --color-card-shadow: #e2b477;
+  --color-disabled: #c9a27a;
+
+  --shadow-button: 0 4px 0 var(--color-heading);
+  --shadow-button-hover: 0 4px 0 var(--color-map-mid);
+  --shadow-card: 0 4px 0 var(--color-card-shadow);
+  --shadow-popup: 0 12px 30px -10px rgb(75 32 2 / 0.4);
+
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --container-content: 75rem;
+  --container-lesson: 45rem;
+
+  --animate-sheet-up: sheet-up 0.3s var(--ease-standard);
+  --animate-node-pulse: node-pulse 1.6s ease-in-out infinite;
+  --animate-attack: attack 0.45s cubic-bezier(0.5, 0, 0.8, 0.6) both;
+  --animate-hit: hit 0.5s 0.3s ease-in-out both;
+  --animate-damage: damage 0.9s 0.3s ease-out both;
+  --animate-ring: ring 1.2s ease-out infinite;
+  --animate-bar: bar 0.7s ease-in-out infinite;
+  --animate-unroll: unroll 0.9s 0.15s var(--ease-standard) both;
+  --animate-rise: rise 0.45s 0.5s var(--ease-standard) both;
+
+  /* Gulungan laporan terbuka dari atas ke bawah. */
+  @keyframes unroll {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes node-pulse {
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 4px var(--color-gold),
+        0 0 0 8px rgb(253 177 44 / 0.25),
+        var(--shadow-button);
+    }
+    50% {
+      box-shadow:
+        0 0 0 4px var(--color-gold),
+        0 0 0 16px rgb(253 177 44 / 0),
+        var(--shadow-button);
+    }
+  }
+  /* Jarak terbang bintang diatur lewat --attack-x dan --attack-y pada elemennya. */
+  @keyframes attack {
+    from {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.6) rotate(0);
+    }
+    15%,
+    80% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--attack-x, 0), var(--attack-y, 0)) scale(1.4)
+        rotate(540deg);
+    }
+  }
+
+  @keyframes hit {
+    20% {
+      transform: translateX(-10px) rotate(-3deg);
+    }
+    40% {
+      transform: translateX(10px) rotate(3deg);
+    }
+    60% {
+      transform: translateX(-6px);
+    }
+    80% {
+      transform: translateX(6px);
+    }
+  }
+
+  @keyframes ring {
+    from {
+      opacity: 0.7;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.9);
+    }
+  }
+
+  @keyframes bar {
+    0%,
+    100% {
+      transform: scaleY(0.25);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes damage {
+    from {
+      opacity: 0;
+      transform: translateY(0) scale(0.6);
+    }
+    20% {
+      opacity: 1;
+      transform: translateY(-10px) scale(1.2);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-40px) scale(1);
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-heading: var(--font-baloo), sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-page);
+    color: var(--color-heading);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 800;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  /* Dialog native tidak mengunci scroll halaman di belakangnya. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+}
+
+@utility card {
+  border: 1.5px solid var(--color-border-deco);
+  border-radius: var(--radius-3xl);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+@utility ornament-tumpal {
+  height: 8px;
+  background:
+    linear-gradient(135deg, var(--color-border-deco) 25%, transparent 25%) -8px
+      0 / 16px 16px,
+    linear-gradient(225deg, var(--color-border-deco) 25%, transparent 25%) -8px
+      0 / 16px 16px;
+}
+
+@utility ornament-kawung {
+  background-color: var(--color-surface);
+  background-image:
+    radial-gradient(
+      ellipse 9px 15px at 50% 0,
+      var(--color-border-deco) 60%,
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 9px 15px at 50% 100%,
+      var(--color-border-deco) 60%,
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 15px 9px at 0 50%,
+      var(--color-border-deco) 60%,
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 15px 9px at 100% 50%,
+      var(--color-border-deco) 60%,
+      transparent 62%
+    );
+  background-size: 40px 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

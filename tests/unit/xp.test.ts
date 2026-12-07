@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import {
+  getAiPracticeXp,
+  getDuelXpReward,
+  getLessonXp,
+  getLevelProgress,
+  getLevelUp,
+} from "@/lib/xp";
+
+describe("getLevelProgress", () => {
+  it.each([
+    [0, { level: 1, xpIntoLevel: 0, xpForNextLevel: 100 }],
+    [99, { level: 1, xpIntoLevel: 99, xpForNextLevel: 100 }],
+    [100, { level: 2, xpIntoLevel: 0, xpForNextLevel: 150 }],
+    [249, { level: 2, xpIntoLevel: 149, xpForNextLevel: 150 }],
+    [250, { level: 3, xpIntoLevel: 0, xpForNextLevel: 200 }],
+    [320, { level: 3, xpIntoLevel: 70, xpForNextLevel: 200 }],
+    [562, { level: 4, xpIntoLevel: 112, xpForNextLevel: 250 }],
+  ])("turns %i XP into the right level", (totalXp, progress) => {
+    expect(getLevelProgress(totalXp)).toEqual(progress);
+  });
+});
+
+describe("getDuelXpReward", () => {
+  it.each([
+    ["win", 15],
+    ["lose", 5],
+    ["draw", 5],
+  ] as const)("rewards a %s with %i XP", (outcome, xp) => {
+    expect(getDuelXpReward(outcome)).toBe(xp);
+  });
+});
+
+describe("getLessonXp", () => {
+  it("gives 20 XP for finishing a lesson", () => {
+    expect(getLessonXp(5, 6)).toEqual({
+      completion: 20,
+      perfectBonus: 0,
+      total: 20,
+    });
+  });
+
+  it("adds 10 XP when every question was right", () => {
+    expect(getLessonXp(6, 6)).toEqual({
+      completion: 20,
+      perfectBonus: 10,
+      total: 30,
+    });
+  });
+
+  it("still gives the completion XP when everything was wrong", () => {
+    expect(getLessonXp(0, 6).total).toBe(20);
+  });
+});
+
+describe("getLevelUp", () => {
+  it("returns the new level when the XP crosses the threshold", () => {
+    expect(getLevelUp(440, 10)).toBe(4);
+    expect(getLevelUp(440, 30)).toBe(4);
+  });
+
+  it("returns null while the XP stays below the threshold", () => {
+    expect(getLevelUp(440, 9)).toBeNull();
+    expect(getLevelUp(0, 20)).toBeNull();
+  });
+
+  it("returns the final level when one gain crosses several thresholds", () => {
+    expect(getLevelUp(90, 300)).toBe(3);
+  });
+});
+
+describe("getAiPracticeXp", () => {
+  it("gives 15 XP once the learner has said something", () => {
+    expect(getAiPracticeXp(0)).toBe(0);
+    expect(getAiPracticeXp(1)).toBe(15);
+    expect(getAiPracticeXp(8)).toBe(15);
+  });
+});

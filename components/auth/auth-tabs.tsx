@@ -1,0 +1,32 @@
+import Link from "next/link";
+import { UI_TEXT } from "@/lib/ui-text";
+import type { AuthMode } from "./auth-form";
+
+const text = UI_TEXT.auth;
+
+const TABS: { mode: AuthMode; href: string; label: string }[] = [
+  { mode: "sign-in", href: "/masuk", label: text.signInTab },
+  { mode: "sign-up", href: "/daftar", label: text.signUpTab },
+];
+
+// Tab berupa tautan agar Masuk dan Daftar punya alamat sendiri.
+export function AuthTabs({ mode }: { mode: AuthMode }) {
+  return (
+    <nav
+      aria-label={text.tabsLabel}
+      className="flex rounded-full bg-surface-strong p-1"
+    >
+      {TABS.map((tab) => (
+        <Link
+          key={tab.mode}
+          href={tab.href}
+          replace
+          aria-current={tab.mode === mode ? "page" : undefined}
+          className="flex min-h-11 flex-1 items-center justify-center rounded-full font-bold text-primary transition-colors aria-[current=page]:bg-primary aria-[current=page]:text-page"
+        >
+          {tab.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

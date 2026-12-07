@@ -1,0 +1,323 @@
+"use client";
+
+import { ChevronRight, Flame, MapPin, Plus, ScrollText } from "lucide-react";
+import Link from "next/link";
+import { useState, useTransition, type ReactNode } from "react";
+import { savePreferences, signOut } from "@/app/(app)/profil/actions";
+import { LanguageProgress } from "@/components/learn/language-progress";
+import { Nusa } from "@/components/nusa/nusa";
+import { buttonClassName } from "@/components/ui/button";
+import { Toast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/use-toast";
+import type { Learner } from "@/lib/db/learning";
+import type { PlayHistoryEntry } from "@/lib/db/profile";
+import type { SavedReportSummary } from "@/lib/db/roleplay-reports";
+import { ROOM_PATHS } from "@/lib/game/room";
+import {
+  LANGUAGE_CODES,
+  LANGUAGE_NAMES,
+  type LanguageCode,
+} from "@/lib/languages";
+import { LANGUAGE_PARAM } from "@/lib/target-language";
+import { UI_TEXT } from "@/lib/ui-text";
+import type { Preferences } from "@/lib/validators/preferences";
+
+const text = UI_TEXT.profile;
+type ToggleSetting = "isCameraOffAtStart" | "hasMascotEffects";
+const TOGGLE_SETTINGS: ToggleSetting[] = [
+  "isCameraOffAtStart",
+  "hasMascotEffects",
+];
+
+type ProfileViewProps = {
+  learner: Learner;
+  preferences: Preferences;
+  history: PlayHistoryEntry[];
+  savedReports: SavedReportSummary[];
+};
+
+export function ProfileView({
+  learner,
+  preferences: initialPreferences,
+  history,
+  savedReports,
+}: ProfileViewProps) {
+  const [preferences, setPreferences] = useState(initialPreferences);
+  const [, startTransition] = useTransition();
+  const { message, showToast } = useToast();
+  const learnedCodes = learner.targetLanguages.map(({ code }) => code);
+  const canAddLanguage = LANGUAGE_CODES.some(
+    (code) => !learnedCodes.includes(code),
+  );
+
+  // Perubahan tampil langsung; bila gagal disimpan, kembalikan ke nilai sebelumnya.
+  function update(patch: Partial<Preferences>) {
+    const previous = preferences;
+    setPreferences({ ...previous, ...patch });
+    startTransition(async () => {
+      const isSaved = await savePreferences(patch);
+      if (!isSaved) setPreferences(previous);
+      showToast(isSaved ? text.saved : text.saveFailed);
+    });
+  }
+
+  return (
+    <main className="flex flex-col gap-5 pb-6">
+      <header className="rounded-b-[2rem] border-b-[3px] border-border-deco bg-primary text-page lg:mx-8 lg:mt-6 lg:rounded-[2rem] lg:border-[3px]">
+        <div className="mx-auto flex max-w-content items-end gap-4 px-5 pt-4">
+          <Nusa
+            outfit={preferences.nusaOutfit}
+            mood="wave"
+            className="w-28 shrink-0 lg:w-36"
+          />
+          <div className="flex min-w-0 flex-col items-start gap-1.5 pb-5">
+            <h1 className="text-4xl leading-none text-page">
+              {learner.nickname}
+            </h1>
+            <p className="flex items-center gap-1 rounded-full border-[1.5px] border-gold/50 bg-page/15 px-2.5 py-1 text-xs font-bold">
+              <MapPin className="size-3.5 text-gold" />
+              {learner.province}
+            </p>
+            <p className="flex items-center gap-1 text-sm font-extrabold text-gold">
+              <Flame className="size-4 fill-gold" />
+              {UI_TEXT.streak(learner.streakDays)}
+            </p>
+            <p aria-live="polite" className="text-xs text-surface">
+              {text.wearing(text.outfits[preferences.nusaOutfit].name)}
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto grid w-full max-w-content gap-6 px-4 lg:grid-cols-2 lg:px-8">
+        <div className="flex flex-col gap-6">
+          <Section title={text.languagesHeading}>
+            <ul className="flex flex-col gap-2">
+              {learner.targetLanguages.map(({ code, xp }) => (
+                <li key={code}>
+                  <Link
+                    href={`/belajar?${LANGUAGE_PARAM}=${code}`}
+                    className="card flex items-center gap-3 p-3 transition-colors hover:bg-surface"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <LanguageProgress languageCode={code} xp={xp} />
+                    </div>
+                    <ChevronRight className="size-5 shrink-0 text-primary" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {canAddLanguage ? (
+              <Link
+                href="/onboarding"
+                className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-border-deco text-sm font-extrabold text-primary hover:bg-surface"
+              >
+                <Plus className="size-4" />
+                {text.addLanguage}
+              </Link>
+            ) : (
+              <p className="rounded-2xl bg-surface px-3 py-2.5 text-sm text-muted">
+                {text.allLanguagesAdded}
+              </p>
+            )}
+          </Section>
+
+          <Section title={text.wardrobeHeading} hint={text.wardrobeHint}>
+            <div className="grid grid-cols-2 gap-2.5">
+              {LANGUAGE_CODES.map((outfit) => (
+                <OutfitButton
+                  key={outfit}
+                  outfit={outfit}
+                  isWorn={preferences.nusaOutfit === outfit}
+                  onWear={() => update({ nusaOutfit: outfit })}
+                />
+              ))}
+            </div>
+          </Section>
+        </div>
+
+        <div className="flex flex-col gap-6">
+          <Section title={text.historyHeading}>
+            {history.length === 0 ? (
+              <EmptyState message={text.historyEmpty}>
+                <Link href="/main" className={buttonClassName("secondary")}>
+                  {text.historyAction}
+                </Link>
+              </EmptyState>
+            ) : (
+              <ul className="card divide-y-[1.5px] divide-surface-strong">
+                {history.map((entry) => (
+                  <li
+                    key={entry.id}
+                    className="flex items-center gap-3 px-3.5 py-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <b className="block text-sm">{entry.title}</b>
+                      <span className="text-xs text-muted">
+                        {entry.playedAt}
+                      </span>
+                    </div>
+                    <span className="text-xs font-extrabold">
+                      {entry.result}
+                    </span>
+                    <span className="text-xs font-extrabold text-primary-active">
+                      {UI_TEXT.xpReward(entry.xp)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Section>
+
+          <Section title={text.reportsHeading}>
+            {savedReports.length === 0 ? (
+              <EmptyState message={text.reportsEmpty} />
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {savedReports.map((report) => (
+                  <li key={report.roomCode}>
+                    <Link
+                      href={`${ROOM_PATHS.roleplay(report.roomCode)}/laporan`}
+                      className="card flex items-center gap-3 p-3 hover:bg-surface"
+                    >
+                      <ScrollText className="size-7 shrink-0 text-primary" />
+                      <div className="min-w-0 flex-1">
+                        <b className="block text-sm">{report.title}</b>
+                        <span className="text-xs text-muted">
+                          {text.reportMeta(
+                            LANGUAGE_NAMES[report.languageCode],
+                            report.correctionCount,
+                          )}
+                        </span>
+                      </div>
+                      <ChevronRight className="size-5 text-primary" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Section>
+
+          <Section title={text.settingsHeading}>
+            <div className="card divide-y-[1.5px] divide-surface-strong">
+              {TOGGLE_SETTINGS.map((setting) => (
+                <SettingSwitch
+                  key={setting}
+                  label={text.settings[setting].label}
+                  hint={text.settings[setting].hint}
+                  isOn={preferences[setting]}
+                  onToggle={() => update({ [setting]: !preferences[setting] })}
+                />
+              ))}
+              <Link
+                href="/onboarding"
+                className="flex min-h-12 items-center justify-between px-3.5 text-sm font-bold hover:bg-surface"
+              >
+                {text.editOnboarding}
+                <ChevronRight className="size-5 text-primary" />
+              </Link>
+              <form action={signOut}>
+                <button
+                  type="submit"
+                  className="flex min-h-12 w-full items-center px-3.5 text-sm font-bold text-danger hover:bg-danger-tint"
+                >
+                  {text.signOut}
+                </button>
+              </form>
+            </div>
+          </Section>
+        </div>
+      </div>
+      <Toast message={message} />
+    </main>
+  );
+}
+
+type SectionProps = {
+  title: string;
+  hint?: string;
+  children: ReactNode;
+};
+
+function Section({ title, hint, children }: SectionProps) {
+  return (
+    <section className="flex flex-col gap-2.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="text-xl">{title}</h2>
+        {hint && <span className="text-xs text-muted">{hint}</span>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function EmptyState({
+  message,
+  children,
+}: {
+  message: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-border-deco bg-surface px-4 py-5 text-center">
+      <p className="text-sm text-muted">{message}</p>
+      {children}
+    </div>
+  );
+}
+
+type OutfitButtonProps = {
+  outfit: LanguageCode;
+  isWorn: boolean;
+  onWear: () => void;
+};
+
+function OutfitButton({ outfit, isWorn, onWear }: OutfitButtonProps) {
+  const { name, detail } = text.outfits[outfit];
+
+  return (
+    <button
+      type="button"
+      aria-pressed={isWorn}
+      onClick={onWear}
+      className="flex flex-col items-center gap-0.5 rounded-2xl border-2 border-border-deco bg-card px-2 py-3 text-heading transition-colors hover:bg-surface aria-pressed:border-primary aria-pressed:bg-highlight"
+    >
+      <Nusa outfit={outfit} isInteractive={false} className="w-16" />
+      <b className="font-heading text-base">
+        <span className="sr-only">{text.wearOutfit} </span>
+        {name}
+      </b>
+      <span className="text-[0.65rem] font-semibold text-muted">{detail}</span>
+    </button>
+  );
+}
+
+type SettingSwitchProps = {
+  label: string;
+  hint: string;
+  isOn: boolean;
+  onToggle: () => void;
+};
+
+function SettingSwitch({ label, hint, isOn, onToggle }: SettingSwitchProps) {
+  return (
+    <div className="flex items-center gap-3 px-3.5 py-3">
+      <div className="min-w-0 flex-1">
+        <b className="block text-sm">{label}</b>
+        <span className="text-xs text-muted">{hint}</span>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={isOn}
+        aria-label={label}
+        onClick={onToggle}
+        className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${isOn ? "bg-success" : "bg-disabled"}`}
+      >
+        <span
+          className={`absolute top-1 left-1 size-6 rounded-full bg-card shadow transition-transform duration-200 ease-standard ${isOn ? "translate-x-6" : ""}`}
+        />
+      </button>
+    </div>
+  );
+}

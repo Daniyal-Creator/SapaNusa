@@ -1,0 +1,78 @@
+"use client";
+
+import { X } from "lucide-react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+import { IconButton } from "@/components/ui/button";
+import { UI_TEXT } from "@/lib/ui-text";
+
+type DialogVariant = "modal" | "sheet";
+
+const VARIANT_CLASSES: Record<DialogVariant, string> = {
+  modal: "m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl",
+  sheet:
+    "mx-auto mt-auto mb-0 w-full max-w-none rounded-t-3xl open:animate-sheet-up md:max-w-xl",
+};
+
+type DialogProps = {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  variant?: DialogVariant;
+  children: ReactNode;
+};
+
+export function Dialog({
+  open,
+  onClose,
+  title,
+  variant = "modal",
+  children,
+}: DialogProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+
+  // Next menyimpan halaman sebelumnya (tersembunyi) saat berpindah rute. Dialog yang masih terbuka di sana
+  // membuat halaman baru tidak bisa diklik, jadi dialog ditutup lewat cleanup efek.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || !open) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [open]);
+
+  // Klik pada backdrop sampai ke elemen dialog itu sendiri, bukan ke panel di dalamnya.
+  function closeOnBackdropClick(event: MouseEvent<HTMLDialogElement>) {
+    if (event.target === event.currentTarget) event.currentTarget.close();
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onClose={onClose}
+      onClick={closeOnBackdropClick}
+      className={`bg-card text-heading shadow-popup backdrop:bg-heading/50 ${VARIANT_CLASSES[variant]}`}
+    >
+      <div className="flex flex-col gap-4 p-6">
+        <div className="flex items-start justify-between gap-4">
+          <h2 id={titleId} className="text-2xl">
+            {title}
+          </h2>
+          <IconButton
+            label={UI_TEXT.close}
+            onClick={() => dialogRef.current?.close()}
+          >
+            <X />
+          </IconButton>
+        </div>
+        {children}
+      </div>
+    </dialog>
+  );
+}

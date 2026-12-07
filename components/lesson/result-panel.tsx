@@ -1,0 +1,93 @@
+import { Check, X } from "lucide-react";
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+
+export type ResultTone = "correct" | "wrong";
+
+const TONE_CLASSES: Record<
+  ResultTone,
+  { bar: string; badge: string; score: string }
+> = {
+  correct: {
+    bar: "border-success bg-success-tint",
+    badge: "bg-success",
+    score: "text-success",
+  },
+  wrong: {
+    bar: "border-danger bg-danger-tint",
+    badge: "bg-danger",
+    score: "text-danger",
+  },
+};
+
+type FooterBarProps = {
+  className: string;
+  children: ReactNode;
+};
+
+// Panel bawah selebar konten: di HP bertumpuk, di desktop pesan di kiri dan tombol di kanan.
+export function FooterBar({ className, children }: FooterBarProps) {
+  return (
+    <div className={`fixed inset-x-0 bottom-0 z-30 ${className}`}>
+      <div className="mx-auto flex w-full max-w-content flex-col gap-3 px-4 py-4 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:py-5">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+type ResultPanelProps = {
+  tone: ResultTone;
+  title: string;
+  description?: string;
+  score?: string;
+  actionLabel: string;
+  onAction: () => void;
+};
+
+export function ResultPanel({
+  tone,
+  title,
+  description,
+  score,
+  actionLabel,
+  onAction,
+}: ResultPanelProps) {
+  const toneClasses = TONE_CLASSES[tone];
+
+  return (
+    <FooterBar className={`border-t-[3px] ${toneClasses.bar}`}>
+      <div role="status" className="flex items-center gap-3">
+        <span
+          className={`grid size-10 shrink-0 place-items-center rounded-full text-page ${toneClasses.badge}`}
+        >
+          {tone === "correct" ? (
+            <Check className="size-6" />
+          ) : (
+            <X className="size-6" />
+          )}
+        </span>
+        <div className="flex-1">
+          <p className="font-heading text-2xl leading-tight font-extrabold">
+            {title}
+          </p>
+          {description && <p className="text-sm">{description}</p>}
+        </div>
+        {score && (
+          <p
+            className={`font-heading text-2xl font-extrabold ${toneClasses.score}`}
+          >
+            {score}
+          </p>
+        )}
+      </div>
+      <Button
+        autoFocus
+        className="w-full lg:w-auto lg:px-12"
+        onClick={onAction}
+      >
+        {actionLabel}
+      </Button>
+    </FooterBar>
+  );
+}

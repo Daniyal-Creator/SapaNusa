@@ -1,0 +1,166 @@
+import type { RoleplayCard } from "./roleplay-cards";
+
+// Contoh yang masuk akal untuk tahap fixture; kalimat final diperiksa penutur asli.
+export const ROLEPLAY_CARD_SEEDS: RoleplayCard[] = [
+  {
+    id: "jv-warung",
+    languageCode: "jv",
+    minLevel: 1,
+    title: "Jajan di warung",
+    situation: "Siang hari di warung makan dekat sekolah.",
+    roleA: "Pembeli",
+    roleB: "Penjual",
+    goals: [
+      {
+        description: "Menyapa penjual dengan sopan",
+        keyPhrase: "sugeng siang",
+      },
+      { description: "Memesan satu makanan", keyPhrase: "badhe tumbas" },
+      { description: "Menanyakan harga", keyPhrase: "pinten" },
+    ],
+    exampleLines: [
+      "Sugeng siang, Bu.",
+      "Kula badhe tumbas sekul pecel setunggal.",
+      "Sedaya pinten, Bu?",
+    ],
+  },
+  {
+    id: "jv-kenalan",
+    languageCode: "jv",
+    minLevel: 1,
+    title: "Kenalan murid anyar",
+    situation: "Hari pertama di kelas baru, kalian duduk sebangku.",
+    roleA: "Murid lama",
+    roleB: "Murid baru",
+    goals: [
+      { description: "Menanyakan nama", keyPhrase: "sinten asmanipun" },
+      { description: "Menyebut asal daerah", keyPhrase: "saking" },
+      { description: "Mengajak ke kantin", keyPhrase: "dhateng kantin" },
+    ],
+    exampleLines: [
+      "Sinten asmanipun?",
+      "Kula saking Surabaya.",
+      "Mangga dhateng kantin sesarengan.",
+    ],
+  },
+  {
+    id: "jv-arah",
+    languageCode: "jv",
+    minLevel: 2,
+    title: "Nyuwun pirsa dalan",
+    situation: "Kamu tersesat di Yogyakarta dan bertanya ke warga.",
+    roleA: "Pendatang",
+    roleB: "Warga",
+    goals: [
+      {
+        description: "Meminta maaf sebelum bertanya",
+        keyPhrase: "nyuwun sewu",
+      },
+      { description: "Menanyakan arah ke tujuan", keyPhrase: "dhateng pundi" },
+      { description: "Berterima kasih", keyPhrase: "matur nuwun" },
+    ],
+    exampleLines: [
+      "Nyuwun sewu, Pak.",
+      "Menawi dhateng Malioboro lewat pundi?",
+      "Matur nuwun sanget.",
+    ],
+  },
+  {
+    id: "jv-pasar",
+    languageCode: "jv",
+    minLevel: 5,
+    title: "Nawar ing pasar",
+    situation: "Pagi hari di pasar tradisional, kamu ingin membeli buah.",
+    roleA: "Pembeli",
+    roleB: "Pedagang",
+    goals: [
+      { description: "Menanyakan harga sekilo", keyPhrase: "sekilo pinten" },
+      { description: "Menawar dengan sopan", keyPhrase: "boten saged kirang" },
+      { description: "Menyepakati harga", keyPhrase: "nggih sampun" },
+    ],
+    exampleLines: [
+      "Jeruk menika sekilo pinten?",
+      "Boten saged kirang, Bu?",
+      "Nggih sampun, kula pendhet kalih kilo.",
+    ],
+  },
+  {
+    id: "su-warung",
+    languageCode: "su",
+    minLevel: 1,
+    title: "Jajan di warung",
+    situation: "Siang hari di warung makan dekat sekolah.",
+    roleA: "Pembeli",
+    roleB: "Penjual",
+    goals: [
+      {
+        description: "Menyapa penjual dengan sopan",
+        keyPhrase: "wilujeng siang",
+      },
+      { description: "Memesan satu makanan", keyPhrase: "bade meser" },
+      { description: "Menanyakan harga", keyPhrase: "sabaraha" },
+    ],
+    exampleLines: [
+      "Wilujeng siang, Bu.",
+      "Abdi bade meser sangu kuning hiji.",
+      "Sadayana sabaraha, Bu?",
+    ],
+  },
+  {
+    id: "su-kenalan",
+    languageCode: "su",
+    minLevel: 1,
+    title: "Wawanohan murid anyar",
+    situation: "Hari pertama di kelas baru, kalian duduk sebangku.",
+    roleA: "Murid lama",
+    roleB: "Murid baru",
+    goals: [
+      { description: "Menanyakan nama", keyPhrase: "saha wastana" },
+      { description: "Menyebut asal daerah", keyPhrase: "ti" },
+      { description: "Mengajak ke kantin", keyPhrase: "ka kantin" },
+    ],
+    exampleLines: [
+      "Saha wastana?",
+      "Abdi ti Bandung.",
+      "Hayu urang ka kantin babarengan.",
+    ],
+  },
+  {
+    id: "su-arah",
+    languageCode: "su",
+    minLevel: 2,
+    title: "Naros jalan",
+    situation: "Kamu tersesat di Bandung dan bertanya ke warga.",
+    roleA: "Pendatang",
+    roleB: "Warga",
+    goals: [
+      { description: "Meminta maaf sebelum bertanya", keyPhrase: "punten" },
+      { description: "Menanyakan arah ke tujuan", keyPhrase: "palih mana" },
+      { description: "Berterima kasih", keyPhrase: "hatur nuhun" },
+    ],
+    exampleLines: [
+      "Punten, Pak.",
+      "Ari ka Gedung Sate palih mana?",
+      "Hatur nuhun pisan.",
+    ],
+  },
+  {
+    id: "su-pasar",
+    languageCode: "su",
+    minLevel: 5,
+    title: "Nawar di pasar",
+    situation: "Pagi hari di pasar tradisional, kamu ingin membeli buah.",
+    roleA: "Pembeli",
+    roleB: "Padagang",
+    goals: [
+      { description: "Menanyakan harga sakilo", keyPhrase: "sakilo sabaraha" },
+      { description: "Menawar dengan sopan", keyPhrase: "teu tiasa kirang" },
+      { description: "Menyepakati harga", keyPhrase: "mangga atuh" },
+    ],
+    exampleLines: [
+      "Jeruk ieu sakilo sabaraha?",
+      "Teu tiasa kirang, Bu?",
+      "Mangga atuh, abdi nyandak dua kilo.",
+    ],
+  },
+];

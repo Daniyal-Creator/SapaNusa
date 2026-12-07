@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { onboardingSchema } from "@/lib/validators/onboarding";
+
+const VALID_INPUT = {
+  province: "Jawa Barat",
+  regency: "Kota Bandung",
+  spokenLanguages: [{ code: "su", fluency: "fluent" }],
+  targetLanguage: "jv",
+};
+
+describe("onboardingSchema", () => {
+  it("accepts a complete onboarding", () => {
+    expect(onboardingSchema.safeParse(VALID_INPUT).success).toBe(true);
+  });
+
+  it("allows learners who speak no regional language yet", () => {
+    expect(
+      onboardingSchema.safeParse({ ...VALID_INPUT, spokenLanguages: [] })
+        .success,
+    ).toBe(true);
+  });
+
+  it("rejects a province outside the list", () => {
+    expect(
+      onboardingSchema.safeParse({ ...VALID_INPUT, province: "Atlantis" })
+        .success,
+    ).toBe(false);
+  });
+
+  it("rejects the same spoken language twice", () => {
+    expect(
+      onboardingSchema.safeParse({
+        ...VALID_INPUT,
+        spokenLanguages: [
+          { code: "su", fluency: "fluent" },
+          { code: "su", fluency: "beginner" },
+        ],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("only offers full-mode languages as the target", () => {
+    expect(
+      onboardingSchema.safeParse({ ...VALID_INPUT, targetLanguage: "min" })
+        .success,
+    ).toBe(false);
+  });
+});
