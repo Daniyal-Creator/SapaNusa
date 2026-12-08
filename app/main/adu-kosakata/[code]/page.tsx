@@ -4,8 +4,7 @@ import { DuelRoom } from "@/components/room/duel-room";
 import { StatusMessage } from "@/components/shell/status-message";
 import { buttonClassName } from "@/components/ui/button";
 import { getLearner, getUnits } from "@/lib/db/learning";
-import { findJoinableRoom } from "@/lib/db/rooms";
-import { getVocabulary } from "@/lib/db/vocabulary";
+import { enterRoom } from "@/lib/db/rooms";
 import {
   countCompletedUnits,
   isGameUnlocked,
@@ -35,7 +34,7 @@ export default async function DuelRoomPage({
   params,
 }: PageProps<"/main/adu-kosakata/[code]">) {
   const { code } = await params;
-  const result = await findJoinableRoom(code);
+  const result = await enterRoom(code);
 
   if (!result.ok || result.room.game !== "duel") {
     return (
@@ -78,7 +77,6 @@ export default async function DuelRoomPage({
     <DuelRoom
       roomCode={room.code}
       languageCode={room.languageCode}
-      vocabulary={await getVocabulary(room.languageCode)}
       player={{
         id: learner.id,
         name: learner.nickname,

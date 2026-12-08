@@ -2,7 +2,8 @@
 
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { createRoleplayRoom } from "@/app/main/ruang-peran/actions";
 import {
   IndonesiaMap,
   type MapSelection,
@@ -11,13 +12,12 @@ import { buttonClassName } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Ribbon } from "@/components/ui/ribbon";
 import { useOpponentSearch } from "@/hooks/use-opponent-search";
-import type { RoleplayCard } from "@/lib/db/roleplay-cards";
 import { getLevelRange } from "@/lib/game/matchmaking";
+import { roleplayRoomPath } from "@/lib/game/room";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
 import { FULL_MODE_LANGUAGES } from "@/lib/map/regional-languages";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
-import { CardPicker } from "./card-picker";
 import { FoundPanel } from "./found-panel";
 import { SearchPanel } from "./search-panel";
 import { SetupPanel } from "./setup-panel";
@@ -29,7 +29,6 @@ export type MatchmakingLanguage = {
   level: number;
   // Jumlah Unit yang disyaratkan bila Ruang Peran masih terkunci, selain itu null.
   lockedRequirement: number | null;
-  cards: RoleplayCard[];
 };
 
 type MatchmakingScreenProps = {
@@ -47,13 +46,10 @@ export function MatchmakingScreen({
 }: MatchmakingScreenProps) {
   const [languageCode, setLanguageCode] = useState(initialCode);
   const [isCameraOn, setIsCameraOn] = useState(!isCameraOffAtStart);
-  const [isPickingCard, setIsPickingCard] = useState(false);
   const language =
     languages.find(({ code }) => code === languageCode) ?? languages[0];
-  const search = useOpponentSearch({
-    languageCode: language.code,
-    level: language.level,
-  });
+  const search = useOpponentSearch({ languageCode: language.code });
+  const [, startTransition] = useTransition();
   const languageName = LANGUAGE_NAMES[language.code];
   const range = getLevelRange(language.level, search.isExpanded);
   const isBusy = search.phase !== "idle";
@@ -112,6 +108,11 @@ export function MatchmakingScreen({
               isCameraOn={isCameraOn}
               onCameraChange={setIsCameraOn}
               onSearch={search.start}
+              onCreateRoom={() =>
+                startTransition(() =>
+                  createRoleplayRoom(language.code, isCameraOn),
+                )
+              }
             />
           )}
           {search.phase === "searching" && (
@@ -126,13 +127,13 @@ export function MatchmakingScreen({
               onCancel={search.cancel}
             />
           )}
-          {search.phase === "found" && search.opponent && (
+          {search.phase === "found" && search.match && (
             <FoundPanel
               languageCode={language.code}
               ownLevel={language.level}
               ownArea={ownArea}
-              opponent={search.opponent}
-              onPickCard={() => setIsPickingCard(true)}
+              opponent={search.match.opponent}
+              roomPath={roleplayRoomPath(search.match.roomCode, isCameraOn)}
               onSearchAgain={search.start}
             />
           )}
@@ -167,18 +168,6 @@ export function MatchmakingScreen({
         >
           {text.expand.solo}
         </Link>
-      </Dialog>
-
-      <Dialog
-        open={isPickingCard}
-        onClose={() => setIsPickingCard(false)}
-        title={text.cards.title}
-      >
-        <CardPicker
-          languageCode={language.code}
-          cards={language.cards}
-          isCameraOn={isCameraOn}
-        />
       </Dialog>
     </main>
   );

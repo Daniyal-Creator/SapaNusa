@@ -1,5 +1,8 @@
 import type { RandomSource } from "./random";
 
+// ID Bot Latihan di winner_id dan locked_ids; bukan akun, jadi tidak mendapat XP.
+export const BOT_PLAYER_ID = "bot";
+
 // Bot makin cepat dan teliti sampai Level ini, setelah itu tidak bertambah.
 const STRONGEST_BOT_LEVEL = 10;
 const SLOWEST_ANSWER_WINDOW_START_MS = 5_000;

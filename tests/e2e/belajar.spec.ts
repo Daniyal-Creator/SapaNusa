@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./accounts";
 import { LANGUAGE_NAMES } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
 import { LESSON_XP_REWARD } from "@/lib/xp";

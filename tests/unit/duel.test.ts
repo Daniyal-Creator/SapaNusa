@@ -205,3 +205,23 @@ describe("getRoundStatus", () => {
     expect(getRoundStatus(unanswered, ALICE)).toBe("no-winner");
   });
 });
+
+describe("reduceDuel start-round", () => {
+  const PLAYER_IDS = ["ayu", "bima"] as const;
+
+  it("catches up to a later round announced by the server", () => {
+    const state = reduceDuel(createDuel(PLAYER_IDS), {
+      type: "start-round",
+      roundNumber: 3,
+    });
+    expect(state.roundNumber).toBe(3);
+    expect(state.phase).toBe("answering");
+  });
+
+  it("ignores an announcement for the round already being played", () => {
+    const state = createDuel(PLAYER_IDS);
+    expect(reduceDuel(state, { type: "start-round", roundNumber: 1 })).toBe(
+      state,
+    );
+  });
+});

@@ -1,4 +1,4 @@
-import { getPromptWord, type DuelQuestion } from "@/lib/game/duel-questions";
+import type { RoundQuestion } from "@/hooks/use-duel-match";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
 import { AnswerOption, type OptionState } from "@/components/ui/answer-option";
@@ -6,7 +6,7 @@ import { AnswerOption, type OptionState } from "@/components/ui/answer-option";
 const text = UI_TEXT.duel;
 
 type QuestionPanelProps = {
-  question: DuelQuestion;
+  question: RoundQuestion;
   languageCode: LanguageCode;
   selectedOptionIndex: number | null;
   canAnswer: boolean;
@@ -16,7 +16,7 @@ type QuestionPanelProps = {
 
 function getOptionState(
   optionIndex: number,
-  question: DuelQuestion,
+  question: RoundQuestion,
   selectedOptionIndex: number | null,
   isRoundOver: boolean,
 ): OptionState {
@@ -54,7 +54,7 @@ export function QuestionPanel({
             lang={regionalLang}
             className="block text-4xl leading-tight lg:text-5xl"
           >
-            “{getPromptWord(question)}”?
+            “{question.prompt}”?
           </span>
         </h2>
       </div>

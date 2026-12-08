@@ -1,22 +1,13 @@
 import { useEffect, useState } from "react";
-import {
-  simulatedLobby,
-  type LobbyJoiner,
-  type LobbyMember,
-} from "@/lib/adapters/realtime";
+import { joinRoomChannel, type LobbyMember } from "@/lib/adapters/realtime";
 
 type UseLobbyOptions = {
   roomCode: string;
   self: Omit<LobbyMember, "isReady">;
-  joinLobby?: LobbyJoiner;
 };
 
-export function useLobby({
-  roomCode,
-  self,
-  joinLobby = simulatedLobby,
-}: UseLobbyOptions) {
-  const [channel] = useState(() => joinLobby(roomCode, self));
+export function useLobby({ roomCode, self }: UseLobbyOptions) {
+  const [channel] = useState(() => joinRoomChannel(roomCode, self));
   const [members, setMembers] = useState<LobbyMember[]>([]);
   const [isSelfReady, setIsSelfReady] = useState(false);
 
@@ -35,5 +26,6 @@ export function useLobby({
     isSelfReady,
     isEveryoneReady: isSelfReady && !!opponent?.isReady,
     toggleReady,
+    listenForEvents: channel.listenForEvents,
   };
 }

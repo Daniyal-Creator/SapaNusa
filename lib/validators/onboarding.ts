@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LANGUAGE_CODES, type LanguageCode } from "@/lib/languages";
+import { languageCodeSchema } from "@/lib/languages";
 
 export const INDONESIAN_PROVINCES = [
   "Aceh",
@@ -93,7 +93,7 @@ export const onboardingSchema = originSchema.extend({
         new Set(languages.map(({ code }) => code)).size === languages.length,
       { error: "Setiap bahasa hanya boleh dipilih sekali." },
     ),
-  targetLanguage: z.enum(LANGUAGE_CODES as [LanguageCode, ...LanguageCode[]], {
+  targetLanguage: z.enum(languageCodeSchema.options, {
     error: "Pilih bahasa yang ingin dipelajari.",
   }),
 });

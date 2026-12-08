@@ -1,17 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { getLearner, getUnits } from "@/lib/db/learning";
 import { createRoom, findJoinableRoom } from "@/lib/db/rooms";
 import { countCompletedUnits, isGameUnlocked } from "@/lib/game/game-gates";
 import { ROOM_PATHS } from "@/lib/game/room";
-import { LANGUAGE_CODES, type LanguageCode } from "@/lib/languages";
+import { languageCodeSchema, type LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
-
-const languageCodeSchema = z.enum(
-  LANGUAGE_CODES as [LanguageCode, ...LanguageCode[]],
-);
 
 export type JoinRoomState = { error: string | null; code: string };
 

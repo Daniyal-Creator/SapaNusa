@@ -1,14 +1,21 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./accounts";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
-import { REPORT_URL, startPairSession } from "./roleplay-helpers";
+import {
+  mockSoloNusa,
+  REPORT_URL,
+  SOLO_NUSA_REPLY,
+  SOLO_SENTENCE_WITH_MISTAKE,
+  startPairSession,
+} from "./roleplay-helpers";
 
 const text = UI_TEXT.roleplay;
 
 test("runs a pair session with goals, corrections, and a warning", async ({
   page,
+  learnerAccount,
 }) => {
-  await startPairSession(page);
+  await startPairSession(page, learnerAccount);
   await expect(page.getByRole("timer")).toHaveText("05:00");
   await expect(
     page.getByRole("button", { name: /laporkan|blokir/i }),
@@ -39,20 +46,20 @@ test("runs a pair session with goals, corrections, and a warning", async ({
 });
 
 test("plays the same card with Nusa in solo practice", async ({ page }) => {
+  await mockSoloNusa(page);
   await page.goto(`/main/ruang-peran/solo?${LANGUAGE_PARAM}=jv`);
   const input = page.getByLabel(UI_TEXT.tutor.inputLabel);
 
-  await input.fill("Nyuwun sewu, Pak. Aku arep takon.");
+  await input.fill(SOLO_SENTENCE_WITH_MISTAKE);
   await page.getByRole("button", { name: UI_TEXT.tutor.send }).click();
 
-  await expect(
-    page.getByText("Sekul goreng setunggal nggih. Ngunjukipun menapa?"),
-  ).toBeVisible();
+  await expect(page.getByText(SOLO_NUSA_REPLY)).toBeVisible();
   await expect(page.getByText(text.card.goalsProgress(1, 3))).toBeVisible();
   await expect(page.getByText(text.corrections(1))).toBeVisible();
 });
 
 test("ends the session without XP after three warnings", async ({ page }) => {
+  await mockSoloNusa(page);
   await page.goto(`/main/ruang-peran/solo?${LANGUAGE_PARAM}=jv`);
   const input = page.getByLabel(UI_TEXT.tutor.inputLabel);
   const send = page.getByRole("button", { name: UI_TEXT.tutor.send });

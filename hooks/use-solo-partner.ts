@@ -1,16 +1,16 @@
 import { useState } from "react";
 import type { Speaker } from "@/lib/adapters/call";
-import { createSimulatedTranscriber } from "@/lib/adapters/transcription";
+import { transcribeAudio } from "@/lib/adapters/transcription";
+import { fitTranscriptionHint } from "@/lib/speech/transcription-hint";
 import {
+  correctWithTutor,
   recentHistory,
-  simulatedCorrector,
-  simulatedReplier,
-  type Corrector,
-  type TutorReplier,
+  replyFromTutor,
   type TutorTurn,
 } from "@/lib/adapters/tutor";
 import type { RoleplayCard } from "@/lib/db/roleplay-cards";
 import type { LanguageCode } from "@/lib/languages";
+import type { Correction } from "@/lib/tutor/correction";
 import type { TranscriptLine } from "./use-roleplay-session";
 import { useRecorder } from "./use-recorder";
 
@@ -19,13 +19,10 @@ const SOLO_MODE = "card";
 type UseSoloPartnerOptions = {
   card: RoleplayCard;
   languageCode: LanguageCode;
-  level: number;
   lines: TranscriptLine[];
   isActive: boolean;
   onLine: (speaker: Speaker, text: string) => void;
-  onCorrections: (count: number) => void;
-  replier?: TutorReplier;
-  corrector?: Corrector;
+  onCorrection: (correction: Correction) => void;
 };
 
 function toTurns(lines: TranscriptLine[]): TutorTurn[] {
@@ -39,29 +36,21 @@ function toTurns(lines: TranscriptLine[]): TutorTurn[] {
 export function useSoloPartner({
   card,
   languageCode,
-  level,
   lines,
   isActive,
   onLine,
-  onCorrections,
-  replier = simulatedReplier,
-  corrector = simulatedCorrector,
+  onCorrection,
 }: UseSoloPartnerOptions) {
   const [isReplying, setIsReplying] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [hasReplyFailed, setHasReplyFailed] = useState(false);
   const [hasTranscriptionFailed, setHasTranscriptionFailed] = useState(false);
-  const [transcribe] = useState(createSimulatedTranscriber);
   const recorder = useRecorder(transcribeAndSend);
 
   async function countMistakes(sentence: string) {
     try {
-      const correction = await corrector({
-        sentence,
-        languageCode,
-        mode: SOLO_MODE,
-      });
-      onCorrections(correction.mistakes.length);
+      const correction = await correctWithTutor({ sentence, languageCode });
+      onCorrection(correction);
     } catch {
       // Koreksi yang gagal hanya tidak menambah lencana; percakapan tetap berjalan.
     }
@@ -71,10 +60,9 @@ export function useSoloPartner({
     setHasReplyFailed(false);
     let text = "";
     try {
-      for await (const chunk of replier({
+      for await (const chunk of replyFromTutor({
         mode: SOLO_MODE,
         languageCode,
-        level,
         topic: card.situation,
         history: recentHistory(history),
       })) {
@@ -102,7 +90,14 @@ export function useSoloPartner({
     setIsTranscribing(true);
     setHasTranscriptionFailed(false);
     try {
-      const text = await transcribe({ audio, languageCode });
+      const text = await transcribeAudio({
+        audio,
+        languageCode,
+        hint: fitTranscriptionHint([
+          ...card.goals.map(({ keyPhrase }) => keyPhrase),
+          ...card.exampleLines,
+        ]),
+      });
       setIsTranscribing(false);
       await send(text);
     } catch {

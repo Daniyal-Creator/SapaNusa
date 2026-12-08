@@ -45,12 +45,9 @@ type TutorScreenProps = {
 };
 
 export function TutorScreen({ languageCode, level }: TutorScreenProps) {
-  const session = useTutorSession({ languageCode, level });
+  const session = useTutorSession({ languageCode });
   const [isEnded, setIsEnded] = useState(false);
   const corrections = collectCorrections(session.messages);
-  const learnerTurnCount = session.messages.filter(
-    ({ role }) => role === "learner",
-  ).length;
   const context = text.context(
     LANGUAGE_NAMES[languageCode],
     level,
@@ -61,7 +58,8 @@ export function TutorScreen({ languageCode, level }: TutorScreenProps) {
     return (
       <SessionSummary
         languageCode={languageCode}
-        learnerTurnCount={learnerTurnCount}
+        mode={session.mode}
+        turns={session.turns}
         correctionCount={corrections.length}
       />
     );

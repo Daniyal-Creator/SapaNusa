@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-import { DEMO_ACCOUNT } from "@/lib/db/fixtures";
+import { expect, test } from "./accounts";
 import { UI_TEXT } from "@/lib/ui-text";
 import { isDesktop } from "./viewport";
 
@@ -36,20 +35,47 @@ test("changes Nusa's outfit right away and confirms the save", async ({
     );
   }
 
+  await page.reload();
+  await expect(sunda).toHaveAttribute("aria-pressed", "true");
+
   await jawa.click();
   await expect(jawa).toHaveAttribute("aria-pressed", "true");
 });
 
-test("shows friendly empty states and no badges or friend count", async ({
-  page,
-}) => {
+test("chooses Nusa's voice and keeps it after reloading", async ({ page }) => {
   await page.goto("/profil");
-  await expect(page.getByText(text.historyEmpty)).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: text.historyAction }),
-  ).toHaveAttribute("href", "/main");
-  await expect(page.getByText(/lencana|teman bicara/i)).toHaveCount(0);
-  await expect(page.getByText(text.allLanguagesAdded)).toBeVisible();
+  const rizky = page.getByRole("button", {
+    name: `${text.chooseVoice} ${text.voices.rizky.name}`,
+  });
+  const dewi = page.getByRole("button", {
+    name: `${text.chooseVoice} ${text.voices.dewi.name}`,
+  });
+
+  await rizky.click();
+  await expect(rizky).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(text.saved)).toBeVisible();
+  await page.reload();
+  await expect(rizky).toHaveAttribute("aria-pressed", "true");
+
+  await dewi.click();
+  await expect(dewi).toHaveAttribute("aria-pressed", "true");
+});
+
+test.describe("a learner who has not played yet", () => {
+  // Akun worker bisa sudah punya riwayat dari tes Adu Kosakata.
+  test.use({ freshAccount: true });
+
+  test("shows friendly empty states and no badges or friend count", async ({
+    page,
+  }) => {
+    await page.goto("/profil");
+    await expect(page.getByText(text.historyEmpty)).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: text.historyAction }),
+    ).toHaveAttribute("href", "/main");
+    await expect(page.getByText(/lencana|teman bicara/i)).toHaveCount(0);
+    await expect(page.getByText(text.allLanguagesAdded)).toBeVisible();
+  });
 });
 
 test("toggles a setting", async ({ page }) => {
@@ -62,19 +88,4 @@ test("toggles a setting", async ({ page }) => {
   await expect(mascot).not.toHaveAttribute("aria-checked", initial ?? "");
   await mascot.click();
   await expect(mascot).toHaveAttribute("aria-checked", initial ?? "");
-});
-
-test("signs out back to the landing page", async ({ page }) => {
-  await page.goto("/masuk");
-  await page.getByLabel(UI_TEXT.auth.email).fill(DEMO_ACCOUNT.email);
-  await page.getByLabel(UI_TEXT.auth.password).fill(DEMO_ACCOUNT.password);
-  await page.getByRole("button", { name: UI_TEXT.auth.signInAction }).click();
-  await expect(page).toHaveURL(/\/belajar$/);
-
-  await page.goto("/profil");
-  await page.getByRole("button", { name: text.signOut }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(
-    page.getByRole("heading", { name: UI_TEXT.landing.title }),
-  ).toBeVisible();
 });

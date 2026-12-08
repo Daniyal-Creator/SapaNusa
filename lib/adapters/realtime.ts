@@ -1,52 +1,80 @@
-import { hasSimulationFlag } from "./simulation-flags";
+import type { RealtimeChannel } from "@supabase/supabase-js";
+import { z } from "zod";
+import { roomTopic } from "@/lib/game/room";
+import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
-export type LobbyMember = {
-  id: string;
-  name: string;
-  level: number;
-  isReady: boolean;
-};
+const lobbyMemberSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  level: z.int(),
+  isReady: z.boolean(),
+});
+
+export type LobbyMember = z.infer<typeof lobbyMemberSchema>;
 
 type LobbyListener = (members: LobbyMember[]) => void;
+export type RoomEventListener = (name: string, payload: unknown) => void;
 
-// Antarmuka sama dengan versi akhir (Presence Supabase di channel room:<kode>), jadi lobby tidak berubah saat adaptor diganti.
-export type LobbyChannel = {
+export type RoomChannel = {
   /** Mengabarkan pemain lain di Room, tanpa diri sendiri. Mengembalikan fungsi berhenti berlangganan. */
   subscribe: (listener: LobbyListener) => () => void;
   setReady: (isReady: boolean) => void;
+  /** Event game dari server (round:start, match:end, dan seterusnya). Mengembalikan fungsi berhenti mendengar. */
+  listenForEvents: (listener: RoomEventListener) => () => void;
 };
 
-export type LobbyJoiner = (
+// Presence datang dari perangkat pemain lain, jadi bentuknya diperiksa sebelum dipakai.
+function readOtherMembers(
+  state: Record<string, unknown[]>,
+  selfId: string,
+): LobbyMember[] {
+  return Object.entries(state).flatMap(([key, presences]) => {
+    if (key === selfId) return [];
+    const member = lobbyMemberSchema.safeParse(presences[0]);
+    return member.success ? [member.data] : [];
+  });
+}
+
+// Satu channel private room:KODE per Room: Presence untuk lobby, broadcast untuk event game dari server.
+// Hanya anggota Room yang diizinkan policy database.
+export function joinRoomChannel(
   roomCode: string,
   self: Omit<LobbyMember, "isReady">,
-) => LobbyChannel;
+): RoomChannel {
+  let channel: RealtimeChannel | null = null;
+  let presence: LobbyMember = { ...self, isReady: false };
+  const eventListeners = new Set<RoomEventListener>();
 
-const FRIEND_JOIN_MS = 2_500;
-const FRIEND_READY_MS = 2_000;
-const LONELY_PARAM = "lobi";
-const LONELY_VALUE = "sepi";
-const SIMULATED_FRIEND_NAME = "Sekar";
-
-// shortcut: teman disimulasikan masuk lalu siap setelah jeda. Tambahkan ?lobi=sepi agar tidak ada yang masuk; hapus saat Supabase Realtime dipasang.
-export const simulatedLobby: LobbyJoiner = (roomCode, self) => ({
-  subscribe(listener) {
-    if (hasSimulationFlag(LONELY_PARAM, LONELY_VALUE)) return () => {};
-
-    const friend: LobbyMember = {
-      id: `guest-${roomCode}`,
-      name: SIMULATED_FRIEND_NAME,
-      level: self.level,
-      isReady: false,
-    };
-    const joinTimer = setTimeout(() => listener([friend]), FRIEND_JOIN_MS);
-    const readyTimer = setTimeout(
-      () => listener([{ ...friend, isReady: true }]),
-      FRIEND_JOIN_MS + FRIEND_READY_MS,
-    );
-    return () => {
-      clearTimeout(joinTimer);
-      clearTimeout(readyTimer);
-    };
-  },
-  setReady() {},
-});
+  return {
+    subscribe(listener) {
+      const supabase = getSupabaseBrowserClient();
+      const lobby = supabase.channel(roomTopic(roomCode), {
+        config: { private: true, presence: { key: self.id } },
+      });
+      channel = lobby;
+      lobby.on("presence", { event: "sync" }, () =>
+        listener(readOtherMembers(lobby.presenceState(), self.id)),
+      );
+      lobby.on("broadcast", { event: "*" }, ({ event, payload }) =>
+        eventListeners.forEach((onEvent) => onEvent(event, payload)),
+      );
+      void supabase.realtime.setAuth().then(() =>
+        lobby.subscribe((status) => {
+          if (status === "SUBSCRIBED") void lobby.track(presence);
+        }),
+      );
+      return () => {
+        channel = null;
+        void supabase.removeChannel(lobby);
+      };
+    },
+    setReady(isReady) {
+      presence = { ...presence, isReady };
+      void channel?.track(presence);
+    },
+    listenForEvents(listener) {
+      eventListeners.add(listener);
+      return () => eventListeners.delete(listener);
+    },
+  };
+}

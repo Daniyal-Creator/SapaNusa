@@ -1,30 +1,31 @@
-import type { LanguageCode } from "@/lib/languages";
-import { hasSimulationFlag } from "./simulation-flags";
+import type { SpeechRequest } from "@/lib/validators/speech";
+import { ApiRequestError } from "./api-client";
 
-export type SpeechRate = "normal" | "slow";
+export type { SpeechRate, SpeechRequest } from "@/lib/validators/speech";
 
-export type SpeechRequest = {
-  text: string;
-  languageCode: LanguageCode;
-  rate: SpeechRate;
-};
-
-// Antarmuka sama dengan versi akhir (Azure TTS lewat /api/tts), jadi tampilan tidak berubah saat adaptor diganti.
+// Teks diputar sebagai suara Nusa; selesai saat audio berhenti, gagal bila server atau pemutar bermasalah.
 export type SpeechSynthesizer = (request: SpeechRequest) => Promise<void>;
 
-const PLAYBACK_MS: Record<SpeechRate, number> = { normal: 900, slow: 1_500 };
-const FAILURE_PARAM = "suara";
-const FAILURE_VALUE = "gagal";
-
-function wait(durationMs: number) {
-  return new Promise<void>((resolve) => setTimeout(resolve, durationMs));
+function playUntilEnded(audio: HTMLAudioElement): Promise<void> {
+  return new Promise((resolve, reject) => {
+    audio.addEventListener("ended", () => resolve(), { once: true });
+    audio.addEventListener("error", () => reject(audio.error), { once: true });
+    audio.play().catch(reject);
+  });
 }
 
-// shortcut: belum ada bunyi, hanya menunggu selama pemutaran. Tambahkan ?suara=gagal di URL untuk mencoba jalur gagal, hapus saat Azure TTS dipasang.
-export const simulatedSpeech: SpeechSynthesizer = async ({ rate }) => {
-  await wait(PLAYBACK_MS[rate]);
+export const speakWithNusaVoice: SpeechSynthesizer = async (request) => {
+  const response = await fetch("/api/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
+  });
+  if (!response.ok) throw new ApiRequestError(String(response.status));
 
-  if (hasSimulationFlag(FAILURE_PARAM, FAILURE_VALUE)) {
-    throw new Error("Suara simulasi gagal diputar.");
+  const audioUrl = URL.createObjectURL(await response.blob());
+  try {
+    await playUntilEnded(new Audio(audioUrl));
+  } finally {
+    URL.revokeObjectURL(audioUrl);
   }
 };

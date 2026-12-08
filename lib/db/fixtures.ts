@@ -1,53 +1,8 @@
-import type { Room } from "@/lib/game/room";
-import type { Preferences } from "@/lib/validators/preferences";
-import type { PlayHistoryEntry } from "./profile";
 import type { LanguageCode } from "@/lib/languages";
-import type { Learner } from "./learning";
 import type { VocabularyEntry } from "./vocabulary";
 
 type LessonSeed = { title: string; description: string };
 type UnitSeed = { title: string; lessons: LessonSeed[] };
-
-// Akun demo untuk juri, dicantumkan di README.
-export const DEMO_ACCOUNT = {
-  email: "demo@sapanusa.id",
-  password: "sapanusa123",
-};
-
-// Room yang sudah kedaluwarsa, untuk mencoba pesan "kode kedaluwarsa" di Hub Main.
-export const EXPIRED_DEMO_ROOM: Room = {
-  code: "USANG7",
-  game: "duel",
-  languageCode: "su",
-  hostId: "demo-friend",
-  expiresAt: 0,
-};
-
-export const DEMO_PREFERENCES: Preferences = {
-  nusaOutfit: "jv",
-  isCameraOffAtStart: true,
-  hasMascotEffects: true,
-};
-
-// Sengaja kosong agar state kosong Riwayat main terlihat di demo.
-export const DEMO_PLAY_HISTORY: PlayHistoryEntry[] = [];
-
-export const DEMO_LEARNER: Learner = {
-  id: "demo-learner",
-  nickname: "Arya",
-  province: "Jawa Timur",
-  streakDays: 5,
-  targetLanguages: [
-    { code: "su", xp: 440 },
-    { code: "jv", xp: 562 },
-  ],
-};
-
-// Pengganti tabel lesson_progress: jumlah pelajaran selesai di tiap unit, berurutan.
-export const COMPLETED_LESSONS_PER_UNIT: Record<LanguageCode, number[]> = {
-  su: [5, 2, 0],
-  jv: [5, 5, 2],
-};
 
 const UNIT_TEST: LessonSeed = {
   title: "Tes unit",

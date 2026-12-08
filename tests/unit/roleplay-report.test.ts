@@ -22,31 +22,30 @@ function sentence(...types: MistakeType[]): Correction {
 
 describe("scoreReport", () => {
   it("gives full subscores to a session without mistakes", () => {
-    expect(scoreReport([sentence()], 85)).toEqual({
-      overall: 95,
-      pronunciation: 85,
+    expect(scoreReport([sentence()])).toEqual({
+      overall: 100,
       vocabulary: 100,
       politeness: 100,
     });
   });
 
   it("counts grammar under vocabulary and speech level separately", () => {
-    const scores = scoreReport(
-      [sentence("vocabulary", "politeness"), sentence("grammar")],
-      90,
-    );
+    const scores = scoreReport([
+      sentence("vocabulary", "politeness"),
+      sentence("grammar"),
+    ]);
     expect(scores.vocabulary).toBe(76);
     expect(scores.politeness).toBe(88);
-    expect(scores.overall).toBe(85);
+    expect(scores.overall).toBe(82);
   });
 
   it("never drops a subscore below 40", () => {
     const many = Array.from({ length: 10 }, () => "politeness" as const);
-    expect(scoreReport([sentence(...many)], 80).politeness).toBe(40);
+    expect(scoreReport([sentence(...many)]).politeness).toBe(40);
   });
 
   it("scores nothing when the player said nothing", () => {
-    expect(scoreReport([], 85).overall).toBe(0);
+    expect(scoreReport([]).overall).toBe(0);
   });
 });
 

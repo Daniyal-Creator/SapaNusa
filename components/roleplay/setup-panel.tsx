@@ -20,6 +20,7 @@ type SetupPanelProps = {
   isCameraOn: boolean;
   onCameraChange: (isOn: boolean) => void;
   onSearch: () => void;
+  onCreateRoom: () => void;
 };
 
 export function SetupPanel({
@@ -27,6 +28,7 @@ export function SetupPanel({
   isCameraOn,
   onCameraChange,
   onSearch,
+  onCreateRoom,
 }: SetupPanelProps) {
   const languageName = LANGUAGE_NAMES[language.code];
   const range = getLevelRange(language.level, false);
@@ -76,6 +78,9 @@ export function SetupPanel({
             />
           </label>
           <Button onClick={onSearch}>{text.search}</Button>
+          <Button variant="secondary" onClick={onCreateRoom}>
+            {text.createRoom}
+          </Button>
         </>
       )}
 

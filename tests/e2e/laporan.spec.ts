@@ -1,12 +1,16 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, openSecondPlayer, SECOND_PLAYER_NAME, test } from "./accounts";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 import { getRoleplayXp } from "@/lib/xp";
 import {
+  mockSoloNusa,
   REPORT_URL,
   searchUntilExpansionOffer,
+  SOLO_SENTENCE_WITH_MISTAKE,
   startPairSession,
 } from "./roleplay-helpers";
+import { mockOpponentSearch } from "./service-mocks";
 
 const report = UI_TEXT.report;
 const roleplay = UI_TEXT.roleplay;
@@ -35,7 +39,11 @@ async function say(page: Page, sentence: string) {
 
 test("goes from Main through solo practice to the correction report", async ({
   page,
+  browser,
+  baseURL,
 }) => {
+  await mockSoloNusa(page);
+  await mockOpponentSearch(page);
   await page.clock.install();
   await page.goto(`/main?${LANGUAGE_PARAM}=jv`);
   await page.getByRole("link", { name: UI_TEXT.play.roleplay.action }).click();
@@ -48,7 +56,7 @@ test("goes from Main through solo practice to the correction report", async ({
     page.getByRole("heading", { name: roleplay.soloTitle }),
   ).toBeVisible();
 
-  await say(page, "Nyuwun sewu, Pak. Aku arep takon.");
+  await say(page, SOLO_SENTENCE_WITH_MISTAKE);
   await say(page, "Matur nuwun sanget.");
   await endSession(page);
 
@@ -80,16 +88,25 @@ test("goes from Main through solo practice to the correction report", async ({
   await expect(
     page.getByRole("link", { name: report.viewInProfile }),
   ).toHaveAttribute("href", "/profil");
+
+  const stranger = await openSecondPlayer(browser, baseURL);
+  await stranger.goto(page.url());
+  await expect(
+    stranger.getByRole("heading", { name: report.notFoundTitle }),
+  ).toBeVisible();
 });
 
 test("lets the player rate a real partner without showing it to them", async ({
   page,
+  learnerAccount,
 }) => {
-  await startPairSession(page);
+  await startPairSession(page, learnerAccount);
   await page.clock.fastForward("00:02");
   await endSession(page);
 
-  await expect(page.getByText(report.rating.hidden("Raka"))).toBeVisible();
+  await expect(
+    page.getByText(report.rating.hidden(SECOND_PLAYER_NAME)),
+  ).toBeVisible();
   const submit = page.getByRole("button", { name: report.rating.submit });
   await expect(submit).toBeDisabled();
 
@@ -106,6 +123,7 @@ test("skips the opening animation when reduced motion is requested", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await mockSoloNusa(page);
   await page.goto(`/main/ruang-peran/solo?${LANGUAGE_PARAM}=jv`);
   await say(page, "Matur nuwun sanget.");
   await endSession(page);

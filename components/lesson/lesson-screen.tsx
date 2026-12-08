@@ -15,23 +15,25 @@ import {
   reduceLessonSession,
 } from "@/lib/lesson/lesson-session";
 import type { Question } from "@/lib/validators/question";
-import { getLessonXp, getLevelUp } from "@/lib/xp";
+import { LessonCompletion } from "./lesson-completion";
 import { LessonFooter } from "./lesson-footer";
 import { LessonHeader } from "./lesson-header";
-import { LessonResult } from "./lesson-result";
 import { QuestionHeading } from "./question-heading";
 import { QuestionView } from "./question-view";
 import { SpeakView } from "./speak-view";
 
 type LessonScreenProps = {
+  unitId: string;
+  lessonId: string;
   languageCode: LanguageCode;
   questions: Question[];
   currentXp: number;
   backHref: string;
 };
 
-// shortcut: skor dan XP dihitung di klien dan belum disimpan, server yang memutuskan setelah backend dipasang.
 export function LessonScreen({
+  unitId,
+  lessonId,
   languageCode,
   questions,
   currentXp,
@@ -45,15 +47,14 @@ export function LessonScreen({
   const [draft, setDraft] = useState<AnswerDraft>(EMPTY_DRAFT);
 
   if (session.phase === "finished") {
-    const correctCount = getCorrectCount(session);
-    const earnedXp = getLessonXp(correctCount, questions.length).total;
-
     return (
-      <LessonResult
-        correctCount={correctCount}
+      <LessonCompletion
+        unitId={unitId}
+        lessonId={lessonId}
+        correctCount={getCorrectCount(session)}
         questionCount={questions.length}
         languageCode={languageCode}
-        levelUp={getLevelUp(currentXp, earnedXp)}
+        currentXp={currentXp}
         backHref={backHref}
       />
     );

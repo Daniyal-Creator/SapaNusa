@@ -1,6 +1,8 @@
 import { expect, type Page } from "@playwright/test";
-import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
+import { ROOM_PATHS } from "@/lib/game/room";
+import { insertPairRoleplayRoom, type TestAccount } from "./accounts";
+import { mockTutor } from "./service-mocks";
 
 const matchmaking = UI_TEXT.matchmaking;
 
@@ -23,18 +25,35 @@ export async function searchUntilExpansionOffer(page: Page) {
   return offer;
 }
 
-export async function startPairSession(page: Page) {
+// Langsung ke sesi berpasangan; pemilihan kartu lewat Room dites sendiri di ruang-peran.spec.ts.
+export async function startPairSession(page: Page, learner: TestAccount) {
   await page.clock.install();
-  await page.goto(`/main/ruang-peran?${LANGUAGE_PARAM}=jv`);
-  await (
-    await searchUntilExpansionOffer(page)
-  )
-    .getByRole("button", { name: matchmaking.expand.agree })
-    .click();
-  await page.clock.fastForward("00:03");
-  await page.getByRole("button", { name: matchmaking.found.pickCard }).click();
-  const cards = page.getByRole("dialog", { name: matchmaking.cards.title });
-  await cards.getByRole("button", { name: matchmaking.cards.choose }).click();
-  await cards.getByRole("link", { name: matchmaking.cards.start }).click();
-  await expect(page).toHaveURL(/\/main\/ruang-peran\/[A-Z2-9]{6}$/);
+  await page.goto(
+    ROOM_PATHS.roleplay(await insertPairRoleplayRoom(learner, "jv")),
+  );
+}
+
+export const SOLO_SENTENCE_WITH_MISTAKE = "Nyuwun sewu, Pak. Aku arep takon.";
+export const SOLO_NUSA_REPLY =
+  "Sekul goreng setunggal nggih. Ngunjukipun menapa?";
+
+// Nusa di Mode Latihan Solo menjawab dari daftar tetap, dan satu kalimat pemain punya satu kesalahan tingkat tutur.
+export function mockSoloNusa(page: Page) {
+  return mockTutor(page, {
+    replies: [SOLO_NUSA_REPLY],
+    corrections: {
+      [SOLO_SENTENCE_WITH_MISTAKE]: {
+        learnerSentence: SOLO_SENTENCE_WITH_MISTAKE,
+        mistakes: [
+          {
+            word: "Aku",
+            correction: "Kula",
+            explanation: "Kata “saya” dalam krama.",
+            type: "politeness",
+          },
+        ],
+        correctedSentence: "Nyuwun sewu, Pak. Kula arep takon.",
+      },
+    },
+  });
 }

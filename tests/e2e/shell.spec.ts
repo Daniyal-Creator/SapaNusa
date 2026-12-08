@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./accounts";
 import { UI_TEXT } from "@/lib/ui-text";
 import { isDesktop } from "./viewport";
 

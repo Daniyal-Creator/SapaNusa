@@ -6,12 +6,11 @@ const PENALTY_PER_MISTAKE = 12;
 
 export type ReportScores = {
   overall: number;
-  pronunciation: number;
   vocabulary: number;
   politeness: number;
 };
 
-// Tata bahasa digabung ke Kosakata karena sub-skor yang ditampilkan hanya tiga (spec: Pelafalan, Kosakata, Tingkat Tutur).
+// Tata bahasa digabung ke Kosakata. Pelafalan tidak dinilai: transkrip Whisper tidak membawa skor pelafalan per kata.
 const SUBSCORE_BY_TYPE: Record<MistakeType, "vocabulary" | "politeness"> = {
   vocabulary: "vocabulary",
   grammar: "vocabulary",
@@ -33,12 +32,9 @@ function subscore(mistakeCount: number): number {
 }
 
 // Tanpa kalimat tidak ada yang bisa dinilai, jadi semua skor 0.
-export function scoreReport(
-  sentences: Correction[],
-  pronunciationScore: number,
-): ReportScores {
+export function scoreReport(sentences: Correction[]): ReportScores {
   if (sentences.length === 0) {
-    return { overall: 0, pronunciation: 0, vocabulary: 0, politeness: 0 };
+    return { overall: 0, vocabulary: 0, politeness: 0 };
   }
 
   const counts = { vocabulary: 0, politeness: 0 };
@@ -49,8 +45,7 @@ export function scoreReport(
   const vocabulary = subscore(counts.vocabulary);
   const politeness = subscore(counts.politeness);
   return {
-    overall: Math.round((pronunciationScore + vocabulary + politeness) / 3),
-    pronunciation: pronunciationScore,
+    overall: Math.round((vocabulary + politeness) / 2),
     vocabulary,
     politeness,
   };

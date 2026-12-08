@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Nusa } from "@/components/nusa/nusa";
 import { buttonClassName } from "@/components/ui/button";
-import { buildLessonId, buildUnitId } from "@/lib/db/learning";
+import { buildLessonId, buildUnitId } from "@/lib/content-ids";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
 

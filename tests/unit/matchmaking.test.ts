@@ -1,21 +1,32 @@
 import { describe, expect, it } from "vitest";
 import {
+  canBeMatched,
   EXPANSION_OFFER_MS,
+  getLevelGap,
   getLevelRange,
-  isLevelMatch,
   shouldOfferExpansion,
 } from "@/lib/game/matchmaking";
 
-describe("isLevelMatch", () => {
-  it("allows a gap of two levels at first", () => {
-    expect(isLevelMatch(4, 6, false)).toBe(true);
-    expect(isLevelMatch(4, 2, false)).toBe(true);
-    expect(isLevelMatch(4, 7, false)).toBe(false);
+describe("canBeMatched", () => {
+  const searching = (level: number, isExpanded = false) => ({
+    level,
+    maxLevelGap: getLevelGap(isExpanded),
   });
 
-  it("allows a gap of five levels once expanded", () => {
-    expect(isLevelMatch(4, 9, true)).toBe(true);
-    expect(isLevelMatch(4, 10, true)).toBe(false);
+  it("allows a gap of two levels at first", () => {
+    expect(canBeMatched(searching(4), searching(6))).toBe(true);
+    expect(canBeMatched(searching(4), searching(2))).toBe(true);
+    expect(canBeMatched(searching(4), searching(7))).toBe(false);
+  });
+
+  it("allows a gap of five levels once both agreed to expand", () => {
+    expect(canBeMatched(searching(4, true), searching(9, true))).toBe(true);
+    expect(canBeMatched(searching(4, true), searching(10, true))).toBe(false);
+  });
+
+  it("never stretches the gap for a player who did not agree", () => {
+    expect(canBeMatched(searching(4, true), searching(8))).toBe(false);
+    expect(canBeMatched(searching(8), searching(4, true))).toBe(false);
   });
 });
 

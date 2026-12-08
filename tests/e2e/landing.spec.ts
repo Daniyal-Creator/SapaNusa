@@ -26,3 +26,12 @@ test("draws the province map after loading", async ({ page }) => {
     page.getByRole("img", { name: UI_TEXT.map.label }),
   ).toBeVisible();
 });
+
+test("lets visitors hear only the greetings, not any text", async ({
+  request,
+}) => {
+  const response = await request.post("/api/tts", {
+    data: { text: "Teks bebas apa saja", languageCode: "su", rate: "normal" },
+  });
+  expect(response.status()).toBe(401);
+});

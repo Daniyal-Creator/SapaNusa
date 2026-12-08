@@ -3,13 +3,11 @@
 import { Bot } from "lucide-react";
 import { Nusa } from "@/components/nusa/nusa";
 import type { NusaMood } from "@/components/nusa/rigs";
+import { createDuelRoom } from "@/app/(app)/main/actions";
+import { FocusPlaceholder } from "@/components/shell/focus-placeholder";
 import { useDuelMatch } from "@/hooks/use-duel-match";
-import type { VocabularyEntry } from "@/lib/db/vocabulary";
-import {
-  getDuelOutcome,
-  getRoundStatus,
-  type RoundStatus,
-} from "@/lib/game/duel";
+import type { RoomEventListener } from "@/lib/adapters/realtime";
+import { getRoundStatus, type RoundStatus } from "@/lib/game/duel";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
 import { LeaveMatch } from "./leave-match";
@@ -49,47 +47,50 @@ function OpponentAvatar({ opponent }: { opponent: DuelPlayer }) {
 }
 
 type DuelMatchProps = {
+  roomCode: string;
   languageCode: LanguageCode;
-  vocabulary: VocabularyEntry[];
   player: DuelPlayer;
   opponent: DuelPlayer;
-  onPlayAgain: () => void;
+  listenForEvents: (listener: RoomEventListener) => () => void;
+  isOpponentConnected: boolean;
 };
 
 export function DuelMatch({
+  roomCode,
   languageCode,
-  vocabulary,
   player,
   opponent,
-  onPlayAgain,
+  listenForEvents,
+  isOpponentConnected,
 }: DuelMatchProps) {
   const {
     state,
-    questions,
     question,
+    matchEnd,
     selectedOptionIndex,
     attackerId,
     answerQuestion,
     expireRound,
   } = useDuelMatch({
-    vocabulary,
+    roomCode,
     playerId: player.id,
     opponentId: opponent.id,
-    opponentLevel: opponent.level,
+    listenForEvents,
+    isOpponentConnected,
   });
 
-  if (state.phase === "finished") {
+  const ownResult = matchEnd?.results[player.id];
+  if (ownResult) {
     return (
       <MatchResult
-        outcome={getDuelOutcome(state, player.id)}
+        outcome={ownResult.outcome}
         languageCode={languageCode}
-        missedWords={state.wrongRounds[player.id].map(
-          (roundNumber) => questions[roundNumber - 1].entry,
-        )}
-        onPlayAgain={onPlayAgain}
+        missedWords={ownResult.missedWords}
+        onPlayAgain={() => createDuelRoom(languageCode)}
       />
     );
   }
+  if (!question) return <FocusPlaceholder />;
 
   const status = getRoundStatus(state, player.id);
   const isAnswering = state.phase === "answering";

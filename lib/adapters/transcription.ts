@@ -1,59 +1,33 @@
+import { z } from "zod";
 import type { LanguageCode } from "@/lib/languages";
-import { compareTranscript } from "@/lib/speech/compare";
-import { hasSimulationFlag } from "./simulation-flags";
+import { requestApi } from "./api-client";
 
 export type TranscriptionRequest = {
   audio: Blob;
   languageCode: LanguageCode;
-  // Kalimat target bila ada. Deepgram memakainya sebagai kata kunci, simulasi memakainya untuk meniru hasil dengar.
-  expectedText?: string;
+  // Kalimat atau kosakata yang kemungkinan diucapkan, agar ejaan bahasa daerah dikenali.
+  hint?: string;
 };
 
-// Antarmuka sama dengan versi Deepgram (/api/transcribe): audio masuk, teks hasil dengar keluar.
+// Audio masuk, teks hasil dengar Whisper (Groq) keluar.
 export type Transcriber = (request: TranscriptionRequest) => Promise<string>;
 
-const TRANSCRIPTION_MS = 900;
-const FAILURE_FLAG = { name: "transkripsi", value: "gagal" };
-const ALWAYS_WRONG_FLAG = { name: "ucapan", value: "salah" };
+const transcriptSchema = z.object({ transcript: z.string() });
 
-// Dipakai saat bicara bebas tanpa kalimat target, sengaja memuat kata ngoko/loma agar koreksi terlihat.
-const SIMULATED_FREE_SPEECH: Record<LanguageCode, string> = {
-  jv: "Sampun, aku sampun mangan sega goreng.",
-  su: "Atos, aing atos dahar sangu goreng.",
+export const transcribeAudio: Transcriber = async ({
+  audio,
+  languageCode,
+  hint,
+}) => {
+  const form = new FormData();
+  form.append("audio", audio);
+  form.append("lang", languageCode);
+  if (hint) form.append("hint", hint);
+
+  const { transcript } = await requestApi(
+    "/api/transcribe",
+    { method: "POST", body: form },
+    transcriptSchema,
+  );
+  return transcript;
 };
-
-function wait(durationMs: number) {
-  return new Promise<void>((resolve) => setTimeout(resolve, durationMs));
-}
-
-// Menghilangkan kata dari belakang sampai ucapan pasti di bawah ambang lulus.
-function dropLastWordsUntilFailing(sentence: string) {
-  const words = sentence.split(" ");
-
-  for (let heardCount = words.length - 1; heardCount > 0; heardCount -= 1) {
-    const heard = words.slice(0, heardCount).join(" ");
-    if (!compareTranscript(sentence, heard).passed) return heard;
-  }
-  return "";
-}
-
-// shortcut: simulasi tidak mendengarkan audio. Percobaan pertama selalu kurang satu kata, berikutnya benar.
-// ?ucapan=salah membuat semua percobaan kurang, ?transkripsi=gagal membuat transkripsi gagal. Hapus saat Deepgram dipasang.
-export function createSimulatedTranscriber(): Transcriber {
-  let successfulCalls = 0;
-
-  return async ({ expectedText, languageCode }) => {
-    await wait(TRANSCRIPTION_MS);
-    if (hasSimulationFlag(FAILURE_FLAG.name, FAILURE_FLAG.value)) {
-      throw new Error("Transkripsi simulasi gagal.");
-    }
-    if (!expectedText) return SIMULATED_FREE_SPEECH[languageCode];
-
-    successfulCalls += 1;
-    const isImperfect =
-      successfulCalls === 1 ||
-      hasSimulationFlag(ALWAYS_WRONG_FLAG.name, ALWAYS_WRONG_FLAG.value);
-
-    return isImperfect ? dropLastWordsUntilFailing(expectedText) : expectedText;
-  };
-}

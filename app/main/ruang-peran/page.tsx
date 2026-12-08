@@ -5,7 +5,6 @@ import {
 } from "@/components/roleplay/matchmaking-screen";
 import { getLearner, getUnits } from "@/lib/db/learning";
 import { getPreferences } from "@/lib/db/profile";
-import { getRoleplayCards } from "@/lib/db/roleplay-cards";
 import {
   countCompletedUnits,
   isGameUnlocked,
@@ -38,7 +37,6 @@ export default async function MatchmakingPage({
         lockedRequirement: isGameUnlocked("roleplay", completedUnits)
           ? null
           : REQUIRED_COMPLETED_UNITS.roleplay,
-        cards: await getRoleplayCards(code, level),
       };
     }),
   );

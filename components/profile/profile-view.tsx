@@ -1,6 +1,13 @@
 "use client";
 
-import { ChevronRight, Flame, MapPin, Plus, ScrollText } from "lucide-react";
+import {
+  ChevronRight,
+  Flame,
+  MapPin,
+  Mic,
+  Plus,
+  ScrollText,
+} from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition, type ReactNode } from "react";
 import { savePreferences, signOut } from "@/app/(app)/profil/actions";
@@ -10,7 +17,7 @@ import { buttonClassName } from "@/components/ui/button";
 import { Toast } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import type { Learner } from "@/lib/db/learning";
-import type { PlayHistoryEntry } from "@/lib/db/profile";
+import type { PlayHistoryEntry } from "@/lib/play-history";
 import type { SavedReportSummary } from "@/lib/db/roleplay-reports";
 import { ROOM_PATHS } from "@/lib/game/room";
 import {
@@ -18,6 +25,7 @@ import {
   LANGUAGE_NAMES,
   type LanguageCode,
 } from "@/lib/languages";
+import { NUSA_VOICES, type NusaVoice } from "@/lib/nusa-voice";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 import type { Preferences } from "@/lib/validators/preferences";
@@ -130,6 +138,19 @@ export function ProfileView({
                   outfit={outfit}
                   isWorn={preferences.nusaOutfit === outfit}
                   onWear={() => update({ nusaOutfit: outfit })}
+                />
+              ))}
+            </div>
+          </Section>
+
+          <Section title={text.voiceHeading} hint={text.voiceHint}>
+            <div className="grid grid-cols-2 gap-2.5">
+              {NUSA_VOICES.map((voice) => (
+                <VoiceButton
+                  key={voice}
+                  voice={voice}
+                  isChosen={preferences.nusaVoice === voice}
+                  onChoose={() => update({ nusaVoice: voice })}
                 />
               ))}
             </div>
@@ -288,6 +309,36 @@ function OutfitButton({ outfit, isWorn, onWear }: OutfitButtonProps) {
         {name}
       </b>
       <span className="text-[0.65rem] font-semibold text-muted">{detail}</span>
+    </button>
+  );
+}
+
+type VoiceButtonProps = {
+  voice: NusaVoice;
+  isChosen: boolean;
+  onChoose: () => void;
+};
+
+function VoiceButton({ voice, isChosen, onChoose }: VoiceButtonProps) {
+  const { name, detail } = text.voices[voice];
+
+  return (
+    <button
+      type="button"
+      aria-pressed={isChosen}
+      onClick={onChoose}
+      className="flex min-h-12 items-center gap-2.5 rounded-2xl border-2 border-border-deco bg-card px-3 py-2.5 text-left text-heading transition-colors hover:bg-surface aria-pressed:border-primary aria-pressed:bg-highlight"
+    >
+      <Mic className="size-5 shrink-0 text-primary" />
+      <span className="flex flex-col">
+        <b className="font-heading text-base">
+          <span className="sr-only">{text.chooseVoice} </span>
+          {name}
+        </b>
+        <span className="text-[0.65rem] font-semibold text-muted">
+          {detail}
+        </span>
+      </span>
     </button>
   );
 }

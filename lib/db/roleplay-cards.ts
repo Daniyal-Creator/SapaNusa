@@ -21,7 +21,8 @@ export type RoleplayCard = {
 
 export const CARDS_PER_CHOICE = 3;
 
-// shortcut: membaca data contoh, ganti dengan query Drizzle ke roleplay_cards saat backend dipasang.
+// Kartu Roleplay tetap di kode (ADR 0001), dibaca lewat fungsi ini saja.
+
 export async function getRoleplayCards(
   languageCode: LanguageCode,
   level: number,
@@ -33,7 +34,6 @@ export async function getRoleplayCards(
     .slice(0, CARDS_PER_CHOICE);
 }
 
-// shortcut: membaca data contoh, ganti dengan query Drizzle ke roleplay_cards saat backend dipasang.
 export async function getRoleplayCard(
   cardId: string,
 ): Promise<RoleplayCard | undefined> {

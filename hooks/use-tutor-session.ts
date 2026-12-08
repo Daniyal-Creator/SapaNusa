@@ -1,13 +1,12 @@
 import { useRef, useState } from "react";
 import {
+  correctWithTutor,
   recentHistory,
-  simulatedCorrector,
-  simulatedReplier,
-  type Corrector,
-  type TutorReplier,
+  replyFromTutor,
   type TutorTurn,
 } from "@/lib/adapters/tutor";
-import { createSimulatedTranscriber } from "@/lib/adapters/transcription";
+import { transcribeAudio } from "@/lib/adapters/transcription";
+import { fitTranscriptionHint } from "@/lib/speech/transcription-hint";
 import type { LanguageCode } from "@/lib/languages";
 import type { Correction } from "@/lib/tutor/correction";
 import { OPENING_LINES, TUTOR_TOPICS, type TutorMode } from "@/lib/tutor/modes";
@@ -32,9 +31,6 @@ export type TutorStatus = "ready" | "listening" | "thinking" | "speaking";
 
 type UseTutorSessionOptions = {
   languageCode: LanguageCode;
-  level: number;
-  replier?: TutorReplier;
-  corrector?: Corrector;
 };
 
 function toTurns(messages: TutorMessage[]): TutorTurn[] {
@@ -43,12 +39,7 @@ function toTurns(messages: TutorMessage[]): TutorTurn[] {
     .map(({ role, text }) => ({ role, text }));
 }
 
-export function useTutorSession({
-  languageCode,
-  level,
-  replier = simulatedReplier,
-  corrector = simulatedCorrector,
-}: UseTutorSessionOptions) {
+export function useTutorSession({ languageCode }: UseTutorSessionOptions) {
   const [mode, setMode] = useState<TutorMode>("chat");
   const nextIdRef = useRef(1);
   const [messages, setMessages] = useState<TutorMessage[]>(() => [
@@ -65,7 +56,6 @@ export function useTutorSession({
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [hasTranscriptionFailed, setHasTranscriptionFailed] = useState(false);
   const [isVoiceOn, setIsVoiceOn] = useState(true);
-  const [transcribe] = useState(createSimulatedTranscriber);
   const playback = useSpeechPlayback();
   const recorder = useRecorder(transcribeAndSend);
 
@@ -93,7 +83,7 @@ export function useTutorSession({
 
   async function checkSentence(id: number, sentence: string) {
     try {
-      const correction = await corrector({ sentence, languageCode, mode });
+      const correction = await correctWithTutor({ sentence, languageCode });
       updateMessage(id, { correction: { status: "done", correction } });
     } catch {
       updateMessage(id, { correction: { status: "failed" } });
@@ -103,10 +93,9 @@ export function useTutorSession({
   async function streamReply(id: number, history: TutorTurn[]) {
     let reply = "";
     try {
-      for await (const chunk of replier({
+      for await (const chunk of replyFromTutor({
         mode,
         languageCode,
-        level,
         topic: TUTOR_TOPICS[mode],
         history: recentHistory(history),
       })) {
@@ -156,7 +145,15 @@ export function useTutorSession({
     setIsTranscribing(true);
     setHasTranscriptionFailed(false);
     try {
-      const text = await transcribe({ audio, languageCode });
+      // Pelajar biasanya menjawab balasan Nusa terakhir, jadi kata-katanya membantu Whisper mengeja.
+      const lastReply = messagesRef.current.findLast(
+        ({ role }) => role === "tutor",
+      );
+      const text = await transcribeAudio({
+        audio,
+        languageCode,
+        hint: fitTranscriptionHint(lastReply ? [lastReply.text] : []),
+      });
       setIsTranscribing(false);
       await send(text);
     } catch {
@@ -190,6 +187,7 @@ export function useTutorSession({
     mode,
     changeMode,
     messages,
+    turns: toTurns(messages),
     status,
     isBusy: isReplying || isTranscribing,
     send,

@@ -1,6 +1,6 @@
 import { LANGUAGE_CODES } from "@/lib/languages";
 import { questionSchema, type Question } from "@/lib/validators/question";
-import { buildLessonId, buildUnitId } from "./learning";
+import { buildLessonId, buildUnitId } from "@/lib/content-ids";
 import { LESSON_SEEDS } from "./lesson-seeds";
 import { buildUnitQuestions } from "./question-builder";
 
@@ -29,7 +29,7 @@ function buildQuestionIndex() {
 
 const QUESTIONS_BY_LESSON_ID = buildQuestionIndex();
 
-// shortcut: soal dibangun dari butir ajar contoh, ganti dengan query tabel questions saat backend dipasang.
+// Materi tetap di kode (ADR 0001); soal dirakit dari butir ajar setiap Pelajaran.
 export async function getLessonQuestions(
   lessonId: string,
 ): Promise<Question[] | undefined> {

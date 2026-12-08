@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RoleplayRoom } from "@/components/room/roleplay-room";
 import { PairSession } from "@/components/roleplay-session/pair-session";
 import { StatusMessage } from "@/components/shell/status-message";
 import { buttonClassName } from "@/components/ui/button";
-import { SIMULATED_OPPONENTS } from "@/lib/adapters/matchmaking";
+import { getPreferences } from "@/lib/db/profile";
 import { getRoleplayCard } from "@/lib/db/roleplay-cards";
-import { findJoinableRoom } from "@/lib/db/rooms";
+import { findRoomPartnerName } from "@/lib/db/roleplay-room";
+import { enterRoom } from "@/lib/db/rooms";
 import { CAMERA_ON_VALUE, CAMERA_PARAM } from "@/lib/game/room";
 import { getRoleplayAccess } from "@/lib/game/roleplay-access";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -14,18 +16,17 @@ export const metadata: Metadata = {
   title: UI_TEXT.roleplay.pageTitle,
 };
 
-export default async function RoleplaySessionPage({
+export default async function RoleplayRoomPage({
   params,
   searchParams,
 }: PageProps<"/main/ruang-peran/[code]">) {
   const { code } = await params;
-  const result = await findJoinableRoom(code);
+  const result = await enterRoom(code);
   const room =
     result.ok && result.room.game === "roleplay" ? result.room : null;
-  const card = room?.cardId ? await getRoleplayCard(room.cardId) : undefined;
   const access = room ? await getRoleplayAccess(room.languageCode) : null;
 
-  if (!room || !card || !access?.isUnlocked) {
+  if (!room || !access?.isUnlocked) {
     return (
       <StatusMessage
         mood="think"
@@ -41,15 +42,33 @@ export default async function RoleplaySessionPage({
     );
   }
 
+  const { learner } = access;
+  const card = room.cardId ? await getRoleplayCard(room.cardId) : undefined;
+  if (!card) {
+    return (
+      <RoleplayRoom
+        roomCode={room.code}
+        languageCode={room.languageCode}
+        player={{ id: learner.id, name: learner.nickname, level: access.level }}
+      />
+    );
+  }
+
+  const cameraParam = (await searchParams)[CAMERA_PARAM];
   return (
     <PairSession
       roomCode={room.code}
       card={card}
       languageCode={room.languageCode}
       level={access.level}
-      // shortcut: nama lawan dari simulasi pencarian; ambil dari room_players saat backend dipasang.
-      partnerName={SIMULATED_OPPONENTS[room.languageCode].name}
-      initialCameraOn={(await searchParams)[CAMERA_PARAM] === CAMERA_ON_VALUE}
+      partnerName={
+        (await findRoomPartnerName(room.code)) ?? UI_TEXT.report.unknownPartner
+      }
+      initialCameraOn={
+        cameraParam === undefined
+          ? !(await getPreferences(learner.id)).isCameraOffAtStart
+          : cameraParam === CAMERA_ON_VALUE
+      }
     />
   );
 }

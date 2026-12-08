@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  simulatedOpponentSearch,
-  type FoundOpponent,
+  leaveOpponentSearch,
+  searchOpponentOnServer,
+  type FoundMatch,
   type OpponentSearcher,
 } from "@/lib/adapters/matchmaking";
 import { getLevelGap, shouldOfferExpansion } from "@/lib/game/matchmaking";
@@ -13,30 +14,30 @@ type SearchPhase = "idle" | "searching" | "found";
 
 type UseOpponentSearchOptions = {
   languageCode: LanguageCode;
-  level: number;
   search?: OpponentSearcher;
 };
 
 export function useOpponentSearch({
   languageCode,
-  level,
-  search = simulatedOpponentSearch,
+  search = searchOpponentOnServer,
 }: UseOpponentSearchOptions) {
   const [phase, setPhase] = useState<SearchPhase>("idle");
   const [elapsedMs, setElapsedMs] = useState(0);
   const [isExpanded, setIsExpanded] = useState(false);
   const [hasAnsweredOffer, setHasAnsweredOffer] = useState(false);
-  const [opponent, setOpponent] = useState<FoundOpponent | null>(null);
+  const [match, setMatch] = useState<FoundMatch | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const tickRef = useRef<ReturnType<typeof setInterval>>(undefined);
 
-  function stopSearching() {
+  // Pencarian yang masih berjalan saat dibatalkan atau ditinggal dikeluarkan dari antrean server.
+  function stopSearching({ leaveQueue = false } = {}) {
+    if (leaveQueue && abortRef.current) leaveOpponentSearch();
     abortRef.current?.abort();
     abortRef.current = null;
     clearInterval(tickRef.current);
   }
 
-  useEffect(() => stopSearching, []);
+  useEffect(() => () => stopSearching({ leaveQueue: true }), []);
 
   async function runSearch(expanded: boolean) {
     abortRef.current?.abort();
@@ -44,11 +45,11 @@ export function useOpponentSearch({
     abortRef.current = controller;
     try {
       const found = await search(
-        { languageCode, level, maxLevelGap: getLevelGap(expanded) },
+        { languageCode, maxLevelGap: getLevelGap(expanded) },
         controller.signal,
       );
       stopSearching();
-      setOpponent(found);
+      setMatch(found);
       setPhase("found");
     } catch {
       // Pencarian yang dibatalkan atau diganti perluasan tidak perlu ditampilkan.
@@ -62,7 +63,7 @@ export function useOpponentSearch({
     setElapsedMs(0);
     setIsExpanded(false);
     setHasAnsweredOffer(false);
-    setOpponent(null);
+    setMatch(null);
     tickRef.current = setInterval(
       () => setElapsedMs(Date.now() - startedAt),
       TICK_MS,
@@ -77,7 +78,7 @@ export function useOpponentSearch({
   }
 
   function cancel() {
-    stopSearching();
+    stopSearching({ leaveQueue: true });
     setPhase("idle");
   }
 
@@ -85,7 +86,7 @@ export function useOpponentSearch({
     phase,
     elapsedMs,
     isExpanded,
-    opponent,
+    match,
     isOfferOpen:
       phase === "searching" &&
       shouldOfferExpansion({ elapsedMs, isExpanded, hasAnsweredOffer }),

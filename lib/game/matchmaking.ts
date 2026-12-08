@@ -6,7 +6,9 @@ const MIN_LEVEL = 1;
 
 export type LevelRange = { min: number; max: number };
 
-export function getLevelGap(isExpanded: boolean): number {
+export function getLevelGap(
+  isExpanded: boolean,
+): typeof BASE_LEVEL_GAP | typeof EXPANDED_LEVEL_GAP {
   return isExpanded ? EXPANDED_LEVEL_GAP : BASE_LEVEL_GAP;
 }
 
@@ -15,12 +17,14 @@ export function getLevelRange(level: number, isExpanded: boolean): LevelRange {
   return { min: Math.max(MIN_LEVEL, level - gap), max: level + gap };
 }
 
-export function isLevelMatch(
-  ownLevel: number,
-  otherLevel: number,
-  isExpanded: boolean,
-): boolean {
-  return Math.abs(ownLevel - otherLevel) <= getLevelGap(isExpanded);
+export type QueuedSearch = { level: number; maxLevelGap: number };
+
+// Selisih Level harus diterima kedua pemain: perluasan hanya berlaku bagi yang sudah menyetujuinya.
+export function canBeMatched(own: QueuedSearch, other: QueuedSearch): boolean {
+  return (
+    Math.abs(own.level - other.level) <=
+    Math.min(own.maxLevelGap, other.maxLevelGap)
+  );
 }
 
 type ExpansionOfferInput = {

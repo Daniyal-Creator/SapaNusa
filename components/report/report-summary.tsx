@@ -16,7 +16,6 @@ const SUBSCORES: {
   key: Exclude<keyof ReportScores, "overall">;
   fillClassName: string;
 }[] = [
-  { key: "pronunciation", fillClassName: "bg-gold" },
   { key: "vocabulary", fillClassName: "bg-map-mid" },
   { key: "politeness", fillClassName: "bg-accent-brown" },
 ];

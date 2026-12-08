@@ -22,11 +22,10 @@ export function SoloSession({ card, languageCode, level }: SoloSessionProps) {
   const partner = useSoloPartner({
     card,
     languageCode,
-    level,
     lines: session.lines,
     isActive: session.isActive,
     onLine: session.recordLine,
-    onCorrections: session.addCorrections,
+    onCorrection: session.recordCorrection,
   });
   const isRecording = partner.recorder.status === "recording";
 

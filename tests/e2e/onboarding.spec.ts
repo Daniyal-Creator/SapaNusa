@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { UI_TEXT } from "@/lib/ui-text";
+import { uniqueTestEmail } from "./accounts";
+import { mockSpeech } from "./service-mocks";
 
 const auth = UI_TEXT.auth;
 const onboarding = UI_TEXT.onboarding;
@@ -12,7 +14,7 @@ test("signs up, finishes onboarding, and reaches the first lesson", async ({
   await expect(page.getByText("Kata sandi minimal 8 karakter.")).toBeVisible();
 
   await page.getByLabel(auth.nickname).fill("Sekar");
-  await page.getByLabel(auth.email).fill("sekar@email.com");
+  await page.getByLabel(auth.email).fill(uniqueTestEmail());
   await page.getByLabel(auth.password).fill("rahasia123");
   await page.getByRole("button", { name: auth.signUpAction }).click();
 
@@ -36,6 +38,8 @@ test("signs up, finishes onboarding, and reaches the first lesson", async ({
   await page.getByRole("button", { name: onboarding.next }).click();
 
   await expect(page.getByText(onboarding.stepCounter(3, 3))).toBeVisible();
+  // Memilih bahasa langsung membacakan sapaannya.
+  await mockSpeech(page, "plays");
   await page.getByRole("button", { name: "Jawa", exact: true }).click();
   await expect(page.getByText("Sugeng rawuh!")).toBeVisible();
   await page
@@ -49,6 +53,8 @@ test("signs up, finishes onboarding, and reaches the first lesson", async ({
   await expect(page).toHaveURL(/\/belajar\/jv-unit-1\/jv-unit-1-lesson-1$/);
 
   await page.goto("/");
+  await expect(page).toHaveURL(/\/belajar$/);
+  await page.goto("/onboarding");
   await expect(page).toHaveURL(/\/belajar$/);
 });
 

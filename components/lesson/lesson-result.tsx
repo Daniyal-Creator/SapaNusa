@@ -7,7 +7,7 @@ import { buttonClassName } from "@/components/ui/button";
 import { Ribbon } from "@/components/ui/ribbon";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
-import { getLessonXp } from "@/lib/xp";
+import type { LessonReward } from "@/lib/xp";
 
 const text = UI_TEXT.lesson.result;
 
@@ -44,6 +44,7 @@ function LevelUpCard({ level, languageCode }: LevelUpCardProps) {
 }
 
 type LessonResultProps = {
+  reward: LessonReward;
   correctCount: number;
   questionCount: number;
   languageCode: LanguageCode;
@@ -52,6 +53,7 @@ type LessonResultProps = {
 };
 
 export function LessonResult({
+  reward: { isPassed, xp },
   correctCount,
   questionCount,
   languageCode,
@@ -59,7 +61,6 @@ export function LessonResult({
   backHref,
 }: LessonResultProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const xp = getLessonXp(correctCount, questionCount);
 
   // Layar berganti tanpa navigasi, jadi pindahkan fokus ke judul hasil.
   useEffect(() => {
@@ -70,7 +71,7 @@ export function LessonResult({
     <main className="mx-auto flex min-h-dvh w-full max-w-lesson flex-col items-center justify-center gap-4 px-4 py-10 text-center">
       <Nusa outfit={languageCode} mood="happy" className="w-32 lg:w-40" />
       <h1 ref={titleRef} tabIndex={-1} className="text-4xl outline-none">
-        {text.title}
+        {isPassed ? text.title : text.unitTestFailedTitle}
       </h1>
       <p className="text-lg font-bold text-muted">
         {text.score(correctCount, questionCount)}
@@ -81,13 +82,19 @@ export function LessonResult({
 
       <section className="card w-full p-4 text-left">
         <h2 className="text-xl">{text.xpHeading}</h2>
-        <dl className="mt-2 flex flex-col gap-1">
-          <XpRow label={text.completion} xp={xp.completion} />
-          {xp.perfectBonus > 0 && (
-            <XpRow label={text.perfectBonus} xp={xp.perfectBonus} />
-          )}
-          <XpRow label={text.total} xp={xp.total} isTotal />
-        </dl>
+        {xp.total > 0 ? (
+          <dl className="mt-2 flex flex-col gap-1">
+            <XpRow label={text.completion} xp={xp.completion} />
+            {xp.perfectBonus > 0 && (
+              <XpRow label={text.perfectBonus} xp={xp.perfectBonus} />
+            )}
+            <XpRow label={text.total} xp={xp.total} isTotal />
+          </dl>
+        ) : (
+          <p className="mt-2 text-muted">
+            {isPassed ? text.alreadyEarned : text.unitTestFailedBody}
+          </p>
+        )}
       </section>
 
       <Link href={backHref} className={buttonClassName("primary", "w-full")}>

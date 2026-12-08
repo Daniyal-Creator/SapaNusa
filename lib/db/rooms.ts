@@ -1,29 +1,19 @@
-import { io } from "next/cache";
+import { and, eq } from "drizzle-orm";
+import { requireCurrentUserId } from "@/lib/auth";
 import type { GameKind } from "@/lib/game/game-gates";
 import {
   checkRoomJoin,
   ROOM_LIFETIME_MS,
-  type RoleplayResult,
   type Room,
+  type RoomJoinResult,
 } from "@/lib/game/room";
 import { generateRoomCode } from "@/lib/game/room-code";
-import type { LanguageCode } from "@/lib/languages";
-import { EXPIRED_DEMO_ROOM } from "./fixtures";
+import { languageCodeSchema, type LanguageCode } from "@/lib/languages";
+import { db } from "./client";
+import { roomPlayers, rooms } from "./schema";
 
-type RoomStore = Map<string, Room>;
-
-const globalForRooms = globalThis as typeof globalThis & {
-  sapanusaRooms?: RoomStore;
-};
-
-// shortcut: Room disimpan di memori server dan hilang saat server dimulai ulang; ganti dengan tabel rooms lewat Drizzle.
-// Disimpan di globalThis agar tidak terhapus saat modul dimuat ulang di mode dev.
-function getStore(): RoomStore {
-  globalForRooms.sapanusaRooms ??= new Map([
-    [EXPIRED_DEMO_ROOM.code, EXPIRED_DEMO_ROOM],
-  ]);
-  return globalForRooms.sapanusaRooms;
-}
+export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type RoomRow = typeof rooms.$inferSelect;
 
 type NewRoom = {
   game: GameKind;
@@ -33,50 +23,130 @@ type NewRoom = {
   isBot?: boolean;
 };
 
-export async function createRoom(newRoom: NewRoom): Promise<Room> {
-  const store = getStore();
-  let code = generateRoomCode(Math.random);
-  while (store.has(code)) code = generateRoomCode(Math.random);
-
-  const room: Room = {
-    ...newRoom,
-    code,
-    expiresAt: Date.now() + ROOM_LIFETIME_MS,
+function toRoom(row: RoomRow, playerIds: string[]): Room {
+  return {
+    code: row.code,
+    game: row.game,
+    languageCode: languageCodeSchema.parse(row.languageCode),
+    hostId: row.hostId,
+    expiresAt: row.expiresAt.getTime(),
+    isFinished: row.status === "finished",
+    playerIds,
+    cardId: row.cardId ?? undefined,
+    isBot: row.isBot,
   };
-  store.set(code, room);
-  return room;
+}
+
+async function readRoom(
+  reader: Transaction | typeof db,
+  code: string,
+  { lockForUpdate = false } = {},
+): Promise<{ row: RoomRow; room: Room } | undefined> {
+  const query = reader.select().from(rooms).where(eq(rooms.code, code));
+  const [row] = lockForUpdate ? await query.for("update") : await query;
+  if (!row) return;
+
+  const players = await reader
+    .select({ userId: roomPlayers.userId })
+    .from(roomPlayers)
+    .where(eq(roomPlayers.roomId, row.id))
+    .orderBy(roomPlayers.joinedAt);
+  return {
+    row,
+    room: toRoom(
+      row,
+      players.map(({ userId }) => userId),
+    ),
+  };
+}
+
+// Kode baru diulang sampai unik; bentrok sangat jarang dengan 32^6 kemungkinan.
+// Dipakai di dalam transaksi pemanggil, misalnya Cari Lawan yang memasukkan kedua pemain sekaligus.
+export async function insertRoom(
+  transaction: Transaction,
+  { guestId, ...newRoom }: NewRoom & { guestId?: string },
+): Promise<Room> {
+  let row: RoomRow | undefined;
+  while (!row) {
+    [row] = await transaction
+      .insert(rooms)
+      .values({
+        ...newRoom,
+        code: generateRoomCode(Math.random),
+        expiresAt: new Date(Date.now() + ROOM_LIFETIME_MS),
+      })
+      .onConflictDoNothing({ target: rooms.code })
+      .returning();
+  }
+  const playerIds = guestId ? [newRoom.hostId, guestId] : [newRoom.hostId];
+  await transaction
+    .insert(roomPlayers)
+    .values(playerIds.map((userId) => ({ roomId: row.id, userId })));
+  return toRoom(row, playerIds);
+}
+
+export async function createRoom(newRoom: NewRoom): Promise<Room> {
+  return db.transaction((transaction) => insertRoom(transaction, newRoom));
 }
 
 export async function findRoom(code: string): Promise<Room | undefined> {
-  return getStore().get(code);
+  return (await readRoom(db, code))?.room;
 }
 
-export async function findJoinableRoom(input: string) {
-  // Waktu sekarang harus dibaca per permintaan, bukan saat prerender.
-  await io();
-  return checkRoomJoin(input, findRoom, Date.now());
+// Memeriksa kode dari form Masuk dengan Kode tanpa memasukkan pemain.
+export async function findJoinableRoom(input: string): Promise<RoomJoinResult> {
+  const userId = await requireCurrentUserId();
+  return checkRoomJoin(input, findRoom, Date.now(), userId);
 }
 
-// shortcut: hasil disimpan di Room dalam memori; ganti dengan roleplay_reports lewat Drizzle.
-export async function saveRoleplayResult(
-  code: string,
-  result: RoleplayResult,
-): Promise<void> {
-  const room = getStore().get(code);
-  if (room) room.result = result;
+// Memasukkan pengguna ke Room. Baris Room dikunci agar dua pemain yang masuk bersamaan tidak melebihi kapasitas.
+export async function enterRoom(input: string): Promise<RoomJoinResult> {
+  const userId = await requireCurrentUserId();
+  return db.transaction(async (transaction) => {
+    let roomRow: RoomRow | undefined;
+    const result = await checkRoomJoin(
+      input,
+      async (code) => {
+        const found = await readRoom(transaction, code, {
+          lockForUpdate: true,
+        });
+        roomRow = found?.row;
+        return found?.room;
+      },
+      Date.now(),
+      userId,
+    );
+    if (!result.ok || !roomRow || result.room.playerIds.includes(userId)) {
+      return result;
+    }
+
+    await transaction
+      .insert(roomPlayers)
+      .values({ roomId: roomRow.id, userId });
+    const room = {
+      ...result.room,
+      playerIds: [...result.room.playerIds, userId],
+    };
+    return { ok: true, room };
+  });
 }
 
-// shortcut: memperbarui hasil di memori; ganti dengan update roleplay_reports lewat Drizzle.
-export async function updateRoleplayResult(
-  code: string,
-  patch: Partial<RoleplayResult>,
-): Promise<boolean> {
-  const room = getStore().get(code);
-  if (!room?.result) return false;
-  room.result = { ...room.result, ...patch };
-  return true;
-}
+// Pembuat Room yang masih sendirian boleh mengubah Room Adu Kosakata-nya menjadi pertandingan melawan Bot Latihan.
+export async function switchRoomToPracticeBot(code: string): Promise<boolean> {
+  const userId = await requireCurrentUserId();
+  return db.transaction(async (transaction) => {
+    const found = await readRoom(transaction, code, { lockForUpdate: true });
+    const canSwitch =
+      found?.row.game === "duel" &&
+      found.row.status === "waiting" &&
+      found.row.hostId === userId &&
+      found.room.playerIds.length === 1;
+    if (!found || !canSwitch) return false;
 
-export async function listRooms(): Promise<Room[]> {
-  return Array.from(getStore().values());
+    await transaction
+      .update(rooms)
+      .set({ isBot: true })
+      .where(and(eq(rooms.id, found.row.id), eq(rooms.status, "waiting")));
+    return true;
+  });
 }

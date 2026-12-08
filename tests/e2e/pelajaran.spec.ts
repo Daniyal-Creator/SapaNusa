@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, markLessonsCompleted, test } from "./accounts";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 import {
@@ -6,12 +6,17 @@ import {
   loadQuestions,
   startCurrentLesson,
 } from "./lesson-helpers";
+import { mockSpeech } from "./service-mocks";
 
 const text = UI_TEXT.lesson;
 const SUNDA_LESSON_ID = "su-unit-2-lesson-3";
 const SUNDA_LESSON_URL = `/belajar/su-unit-2/${SUNDA_LESSON_ID}`;
 const JAWA_LESSON_ID = "jv-unit-3-lesson-3";
 const SUNDA_BACK_URL = `/belajar?${LANGUAGE_PARAM}=su`;
+const SUNDA_UNIT_TEST_ID = "su-unit-2-lesson-5";
+
+// Tes di berkas ini menyelesaikan Pelajaran, jadi masing-masing memakai akun sendiri.
+test.use({ freshAccount: true });
 
 test("completes a lesson from Belajar with a perfect score and a new level", async ({
   page,
@@ -36,6 +41,41 @@ test("completes a lesson from Belajar with a perfect score and a new level", asy
 
   await page.getByRole("link", { name: text.result.back }).click();
   await expect(page).toHaveURL(SUNDA_BACK_URL);
+  await expect(
+    page.getByText(UI_TEXT.streak(1)).filter({ visible: true }).first(),
+  ).toBeVisible();
+
+  await page.reload();
+  await startCurrentLesson(page, "su");
+  await expect(page).toHaveURL(/su-unit-2-lesson-4$/);
+});
+
+test("keeps the next unit locked after failing the unit test", async ({
+  page,
+  learnerAccount,
+}) => {
+  await markLessonsCompleted(learnerAccount, [
+    "su-unit-2-lesson-3",
+    "su-unit-2-lesson-4",
+  ]);
+  const questions = await loadQuestions(SUNDA_UNIT_TEST_ID);
+
+  await startCurrentLesson(page, "su");
+  await completeLesson(page, questions, {
+    wrongQuestionIndexes: questions.flatMap((question, index) =>
+      question.type === "speak" ? [] : [index],
+    ),
+  });
+
+  await expect(
+    page.getByRole("heading", { name: text.result.unitTestFailedTitle }),
+  ).toBeVisible();
+  await expect(page.getByText(text.result.unitTestFailedBody)).toBeVisible();
+
+  await page.goto("/belajar/su-unit-3/su-unit-3-lesson-1");
+  await expect(
+    page.getByRole("heading", { name: text.lockedTitle }),
+  ).toBeVisible();
 });
 
 test("shows the right answer after a mistake and gives no bonus", async ({
@@ -72,6 +112,7 @@ test("asks for confirmation before leaving the lesson", async ({ page }) => {
 });
 
 test("plays the word and explains when the sound fails", async ({ page }) => {
+  await mockSpeech(page, "plays");
   await page.goto(SUNDA_LESSON_URL);
   const listen = page.getByRole("button", { name: text.listen });
 
@@ -82,7 +123,7 @@ test("plays the word and explains when the sound fails", async ({ page }) => {
   await expect(listen).toBeVisible();
   await expect(page.getByText(text.listenFailed)).toHaveCount(0);
 
-  await page.goto(`${SUNDA_LESSON_URL}?suara=gagal`);
+  await mockSpeech(page, "fails");
   await page.getByRole("button", { name: text.listen }).click();
   await expect(page.getByText(text.listenFailed)).toBeVisible();
 });

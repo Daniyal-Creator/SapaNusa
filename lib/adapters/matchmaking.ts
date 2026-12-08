@@ -1,60 +1,61 @@
-import { BASE_LEVEL_GAP } from "@/lib/game/matchmaking";
-import type { RandomSource } from "@/lib/game/random";
-import type { LanguageCode } from "@/lib/languages";
+import { z } from "zod";
+import {
+  opponentSearchResultSchema,
+  type OpponentSearchRequest,
+} from "@/lib/validators/matchmaking";
+import { requestApi } from "./api-client";
 
-export type FoundOpponent = {
-  id: string;
-  name: string;
-  level: number;
-  area: string;
-};
+const SEARCH_PATH = "/api/matchmaking";
+// Server memasangkan pemain saat salah satunya mencari, jadi klien cukup bertanya ulang secara berkala.
+const SEARCH_INTERVAL_MS = 3_000;
 
-export type OpponentSearchRequest = {
-  languageCode: LanguageCode;
-  level: number;
-  maxLevelGap: number;
-};
+type SearchResult = z.infer<typeof opponentSearchResultSchema>;
+export type FoundMatch = Extract<SearchResult, { status: "matched" }>;
+export type FoundOpponent = FoundMatch["opponent"];
 
-// Antarmuka sama dengan versi akhir (antrean pencarian di server lewat Realtime); signal membatalkan pencarian.
+// Mencari sampai cocok; signal membatalkan pencarian.
 export type OpponentSearcher = (
   request: OpponentSearchRequest,
   signal: AbortSignal,
-) => Promise<FoundOpponent>;
+) => Promise<FoundMatch>;
 
-// Pencarian biasa sengaja lebih lama dari 30 detik agar tawaran perluasan selalu terlihat.
-const BASE_SEARCH_MS = 45_000;
-const EXPANDED_SEARCH_MS = 2_500;
-
-export const SIMULATED_OPPONENTS: Record<
-  LanguageCode,
-  Omit<FoundOpponent, "level">
-> = {
-  jv: { id: "sim-raka", name: "Raka", area: "Jawa Tengah" },
-  su: { id: "sim-nining", name: "Nining", area: "Jawa Barat" },
-};
-
-// shortcut: lawan disimulasikan muncul setelah jeda dengan Level satu di atas pemain; hapus saat antrean Realtime dipasang.
-export const simulatedOpponentSearch: OpponentSearcher = (
-  { languageCode, level, maxLevelGap },
-  signal,
-) =>
-  new Promise((resolve, reject) => {
-    const delayMs =
-      maxLevelGap > BASE_LEVEL_GAP ? EXPANDED_SEARCH_MS : BASE_SEARCH_MS;
-    const timeoutId = setTimeout(
-      () => resolve({ ...SIMULATED_OPPONENTS[languageCode], level: level + 1 }),
-      delayMs,
-    );
+function waitUnlessAborted(durationMs: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const timeoutId = setTimeout(resolve, durationMs);
     signal.addEventListener("abort", () => {
       clearTimeout(timeoutId);
       reject(signal.reason);
     });
   });
+}
 
-// shortcut: pilihan kartu lawan diacak di server; ganti dengan pilihan lawan sungguhan dari room_players.
-export function simulateOpponentCardChoice(
-  cardIds: string[],
-  random: RandomSource,
-): string {
-  return cardIds[Math.floor(random() * cardIds.length)];
+export const searchOpponentOnServer: OpponentSearcher = async (
+  request,
+  signal,
+) => {
+  for (;;) {
+    // Gangguan jaringan sesaat tidak menghentikan pencarian; pemain tetap bisa membatalkan kapan saja.
+    const result = await requestApi(
+      SEARCH_PATH,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+        signal,
+      },
+      opponentSearchResultSchema,
+    ).catch((error: unknown) => {
+      if (signal.aborted) throw error;
+      return null;
+    });
+    if (result?.status === "matched") return result;
+    await waitUnlessAborted(SEARCH_INTERVAL_MS, signal);
+  }
+};
+
+// keepalive agar antrean tetap dibersihkan walau pemain langsung menutup halaman.
+export function leaveOpponentSearch() {
+  void fetch(SEARCH_PATH, { method: "DELETE", keepalive: true }).catch(
+    () => undefined,
+  );
 }

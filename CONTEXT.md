@@ -45,7 +45,7 @@ Jumlah percobaan yang tersisa pada satu Soal Ucapan.
 _Avoid_: nyawa, hati
 
 **Tes Unit**:
-Pelajaran terakhir sebuah Unit berisi soal campuran yang membuka Unit berikutnya.
+Pelajaran terakhir sebuah Unit berisi soal campuran yang membuka Unit berikutnya. Hanya tercatat selesai bila skornya minimal 80%; Pelajaran lain selalu tercatat selesai.
 
 ## Kemajuan
 
@@ -62,7 +62,7 @@ Tingkat pemain di Adu Kosakata untuk bahasa Mode Kosakata, naik dari menang dan 
 _Avoid_: level duel
 
 **Hari Beruntun**:
-Jumlah hari berturut-turut pengguna menyelesaikan aktivitas belajar.
+Jumlah hari berturut-turut (menurut WIB) pengguna mendapat XP dari aktivitas apa pun, termasuk game.
 _Avoid_: streak
 
 ## Game

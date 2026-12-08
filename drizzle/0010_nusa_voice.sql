@@ -1,0 +1,1 @@
+ALTER TABLE "profiles" ADD COLUMN "nusa_voice" text DEFAULT 'dewi' NOT NULL;

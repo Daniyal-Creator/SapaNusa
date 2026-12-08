@@ -4,6 +4,7 @@ import { describeCorrectAnswer } from "@/lib/lesson/check-answer";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 import type { Question, TapQuestion } from "@/lib/validators/question";
+import { dropLastWordsUntilFailing, mockTranscription } from "./service-mocks";
 
 const text = UI_TEXT.lesson;
 
@@ -68,8 +69,12 @@ export async function recordOnce(page: Page) {
   await stopButton.click();
 }
 
-// Simulasi bawaan: percobaan pertama kurang satu kata, percobaan kedua benar.
-async function speakSentence(page: Page) {
+// Percobaan pertama terdengar kurang, percobaan kedua benar.
+async function speakSentence(page: Page, sentence: string) {
+  await mockTranscription(page, [
+    dropLastWordsUntilFailing(sentence),
+    sentence,
+  ]);
   await recordOnce(page);
   await expect(page.getByText(text.speaking.retry.title)).toBeVisible();
   await page.getByRole("button", { name: text.speaking.retry.action }).click();
@@ -103,7 +108,7 @@ export async function completeLesson(
     ).toBeVisible();
 
     if (question.type === "speak") {
-      await speakSentence(page);
+      await speakSentence(page, question.prompt);
       continue;
     }
 

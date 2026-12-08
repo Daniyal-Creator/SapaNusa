@@ -1,21 +1,20 @@
-import { SIMULATED_OPPONENTS } from "@/lib/adapters/matchmaking";
-import { correctWithSimulatedRules } from "@/lib/adapters/tutor";
-import type { PeerRating } from "@/lib/game/peer-rating";
-import type { RoleplayOutcome } from "@/lib/game/room";
+import { and, desc, eq } from "drizzle-orm";
+import { peerRatingSchema, type PeerRating } from "@/lib/game/peer-rating";
 import {
   countMistakes,
   scoreReport,
   type ReportScores,
 } from "@/lib/game/roleplay-report";
-import type { LanguageCode } from "@/lib/languages";
+import type { RoleplayOutcome } from "@/lib/game/room";
+import { languageCodeSchema, type LanguageCode } from "@/lib/languages";
 import type { Correction } from "@/lib/tutor/correction";
 import { UI_TEXT } from "@/lib/ui-text";
 import { getRoleplayXp } from "@/lib/xp";
+import { db } from "./client";
+import { awardXp } from "./progress";
 import { getRoleplayCard, type RoleplayCard } from "./roleplay-cards";
-import { findRoom, listRooms } from "./rooms";
-
-// shortcut: skor Pelafalan tetap karena simulasi tidak mendengar audio; ganti dengan keyakinan kata dari Deepgram.
-const SIMULATED_PRONUNCIATION_SCORE = 86;
+import { findPartnerName } from "./roleplay-room";
+import { roleplayReports, roomPlayers, rooms } from "./schema";
 
 export type RoleplayReport = {
   roomCode: string;
@@ -33,38 +32,94 @@ export type RoleplayReport = {
   isSavedToProfile: boolean;
 };
 
+export type FinishedRoleplay = {
+  outcome: RoleplayOutcome;
+  goalsCompleted: number;
+  sentences: Correction[];
+  warningCount: number;
+};
+
+// Laporan dan XP disimpan bersama. Laporan yang sudah ada tidak ditimpa, jadi XP sesi hanya diberikan sekali.
+export async function saveRoleplayReport(
+  roomCode: string,
+  userId: string,
+  finished: FinishedRoleplay,
+): Promise<void> {
+  await db.transaction(async (transaction) => {
+    const [room] = await transaction
+      .select({ id: rooms.id, languageCode: rooms.languageCode })
+      .from(rooms)
+      .where(eq(rooms.code, roomCode));
+    if (!room) return;
+
+    const inserted = await transaction
+      .insert(roleplayReports)
+      .values({ roomId: room.id, userId, ...finished })
+      .onConflictDoNothing()
+      .returning({ roomId: roleplayReports.roomId });
+    if (inserted.length === 0) return;
+
+    await transaction
+      .update(rooms)
+      .set({ status: "finished" })
+      .where(eq(rooms.id, room.id));
+    await awardXp(transaction, {
+      userId,
+      languageCode: room.languageCode,
+      source: "roleplay",
+      amount: getRoleplayXp(finished.outcome),
+      referenceId: roomCode,
+    });
+  });
+}
+
 // Laporan hanya dikembalikan untuk pemiliknya, sehingga koreksi tidak pernah terlihat oleh lawan.
 export async function getRoleplayReport(
   roomCode: string,
   learnerId: string,
 ): Promise<RoleplayReport | undefined> {
-  const room = await findRoom(roomCode);
-  if (room?.game !== "roleplay" || !room.result || !room.cardId) return;
-  if (room.hostId !== learnerId) return;
-  const card = await getRoleplayCard(room.cardId);
-  if (!card) return;
+  const [row] = await db
+    .select({ room: rooms, report: roleplayReports, player: roomPlayers })
+    .from(roleplayReports)
+    .innerJoin(rooms, eq(rooms.id, roleplayReports.roomId))
+    .leftJoin(
+      roomPlayers,
+      and(
+        eq(roomPlayers.roomId, rooms.id),
+        eq(roomPlayers.userId, roleplayReports.userId),
+      ),
+    )
+    .where(
+      and(eq(rooms.code, roomCode), eq(roleplayReports.userId, learnerId)),
+    );
+  const card = row?.room.cardId && (await getRoleplayCard(row.room.cardId));
+  if (!row || !card) return;
 
-  const { result } = room;
-  const sentences = result.ownLines.map((line) =>
-    correctWithSimulatedRules(line, room.languageCode),
-  );
+  const { room, report, player } = row;
+  const languageCode = languageCodeSchema.parse(room.languageCode);
+  const partnerName = room.isBot
+    ? UI_TEXT.nusaName
+    : ((await findPartnerName(room.id, learnerId)) ??
+      UI_TEXT.report.unknownPartner);
 
   return {
     roomCode: room.code,
     card,
-    languageCode: room.languageCode,
-    partnerName: room.isBot
-      ? UI_TEXT.nusaName
-      : SIMULATED_OPPONENTS[room.languageCode].name,
-    isSolo: room.isBot === true,
-    outcome: result.outcome,
-    goalsCompleted: result.goalsCompleted,
-    sentences,
-    scores: scoreReport(sentences, SIMULATED_PRONUNCIATION_SCORE),
-    correctionCount: countMistakes(sentences),
-    xp: getRoleplayXp(result.outcome),
-    peerRating: result.peerRating ?? null,
-    isSavedToProfile: result.isSavedToProfile === true,
+    languageCode,
+    partnerName,
+    isSolo: room.isBot,
+    outcome: report.outcome,
+    goalsCompleted: report.goalsCompleted,
+    sentences: report.sentences,
+    scores: scoreReport(report.sentences),
+    correctionCount: countMistakes(report.sentences),
+    xp: getRoleplayXp(report.outcome),
+    peerRating:
+      peerRatingSchema.safeParse({
+        stars: player?.peerRatingStars,
+        tags: player?.peerRatingTags,
+      }).data ?? null,
+    isSavedToProfile: report.isSavedToProfile,
   };
 }
 
@@ -78,22 +133,77 @@ export type SavedReportSummary = {
 export async function listSavedReports(
   learnerId: string,
 ): Promise<SavedReportSummary[]> {
-  const savedRooms = (await listRooms()).filter(
-    (room) => room.hostId === learnerId && room.result?.isSavedToProfile,
+  const rows = await db
+    .select({ room: rooms, sentences: roleplayReports.sentences })
+    .from(roleplayReports)
+    .innerJoin(rooms, eq(rooms.id, roleplayReports.roomId))
+    .where(
+      and(
+        eq(roleplayReports.userId, learnerId),
+        eq(roleplayReports.isSavedToProfile, true),
+      ),
+    )
+    .orderBy(desc(roleplayReports.createdAt));
+
+  const summaries = await Promise.all(
+    rows.map(async ({ room, sentences }) => {
+      const card = room.cardId ? await getRoleplayCard(room.cardId) : undefined;
+      return card
+        ? [
+            {
+              roomCode: room.code,
+              title: card.title,
+              languageCode: languageCodeSchema.parse(room.languageCode),
+              correctionCount: countMistakes(sentences),
+            },
+          ]
+        : [];
+    }),
   );
-  const reports = await Promise.all(
-    savedRooms.map((room) => getRoleplayReport(room.code, learnerId)),
-  );
-  return reports.flatMap((report) =>
-    report
-      ? [
-          {
-            roomCode: report.roomCode,
-            title: report.card.title,
-            languageCode: report.languageCode,
-            correctionCount: report.correctionCount,
-          },
-        ]
-      : [],
-  );
+  return summaries.flat();
+}
+
+async function findRoomId(roomCode: string) {
+  const [room] = await db
+    .select({ id: rooms.id })
+    .from(rooms)
+    .where(eq(rooms.code, roomCode));
+  return room?.id;
+}
+
+export async function markReportSavedToProfile(
+  roomCode: string,
+  learnerId: string,
+): Promise<boolean> {
+  const roomId = await findRoomId(roomCode);
+  if (!roomId) return false;
+  const updated = await db
+    .update(roleplayReports)
+    .set({ isSavedToProfile: true })
+    .where(
+      and(
+        eq(roleplayReports.roomId, roomId),
+        eq(roleplayReports.userId, learnerId),
+      ),
+    )
+    .returning({ roomId: roleplayReports.roomId });
+  return updated.length > 0;
+}
+
+// Penilaian Sesama disimpan di baris pemain yang menilai, tidak pernah dikirim ke yang dinilai.
+export async function savePeerRating(
+  roomCode: string,
+  learnerId: string,
+  { stars, tags }: PeerRating,
+): Promise<boolean> {
+  const roomId = await findRoomId(roomCode);
+  if (!roomId) return false;
+  const updated = await db
+    .update(roomPlayers)
+    .set({ peerRatingStars: stars, peerRatingTags: tags })
+    .where(
+      and(eq(roomPlayers.roomId, roomId), eq(roomPlayers.userId, learnerId)),
+    )
+    .returning({ roomId: roomPlayers.roomId });
+  return updated.length > 0;
 }

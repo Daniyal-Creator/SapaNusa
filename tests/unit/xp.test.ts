@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   getAiPracticeXp,
   getDuelXpReward,
+  getLessonReward,
   getLessonXp,
   getLevelProgress,
   getLevelUp,
@@ -75,4 +76,57 @@ describe("getAiPracticeXp", () => {
     expect(getAiPracticeXp(1)).toBe(15);
     expect(getAiPracticeXp(8)).toBe(15);
   });
+});
+
+describe("getLessonReward", () => {
+  const firstTry = { isUnitTest: false, wasCompleted: false };
+
+  it("passes an ordinary lesson whatever the score and pays 20 XP", () => {
+    expect(
+      getLessonReward({ ...firstTry, correctCount: 1, questionCount: 8 }),
+    ).toEqual({
+      isPassed: true,
+      xp: { completion: 20, perfectBonus: 0, total: 20 },
+    });
+  });
+
+  it("adds the perfect bonus on a perfect first completion", () => {
+    expect(
+      getLessonReward({ ...firstTry, correctCount: 8, questionCount: 8 }).xp
+        .total,
+    ).toBe(30);
+  });
+
+  it("pays nothing when the lesson was already completed", () => {
+    expect(
+      getLessonReward({
+        isUnitTest: false,
+        wasCompleted: true,
+        correctCount: 8,
+        questionCount: 8,
+      }),
+    ).toEqual({
+      isPassed: true,
+      xp: { completion: 0, perfectBonus: 0, total: 0 },
+    });
+  });
+
+  it.each([
+    [4, 5, true, 20],
+    [3, 5, false, 0],
+    [7, 9, false, 0],
+    [8, 10, true, 20],
+  ])(
+    "passes a unit test with %i of %i only from 80%%",
+    (correctCount, questionCount, isPassed, total) => {
+      const reward = getLessonReward({
+        isUnitTest: true,
+        wasCompleted: false,
+        correctCount,
+        questionCount,
+      });
+      expect(reward.isPassed).toBe(isPassed);
+      expect(reward.xp.total).toBe(total);
+    },
+  );
 });

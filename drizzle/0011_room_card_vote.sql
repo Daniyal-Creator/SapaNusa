@@ -1,0 +1,1 @@
+ALTER TABLE "room_players" ADD COLUMN "card_vote" text;

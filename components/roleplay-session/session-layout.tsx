@@ -76,8 +76,7 @@ export function SessionLayout({
       cardId: card.id,
       outcome: session.status === "forfeited" ? "forfeited" : "completed",
       goalsCompleted: session.goals.filter(Boolean).length,
-      ownLines: session.ownLines,
-      correctionCount: session.correctionCount,
+      sentences: session.ownSentences,
       warningCount: session.warningCount,
     });
     if (result.ok) router.replace(result.reportPath);

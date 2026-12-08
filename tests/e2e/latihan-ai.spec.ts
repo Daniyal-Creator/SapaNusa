@@ -1,12 +1,46 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./accounts";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 import { getAiPracticeXp } from "@/lib/xp";
+import { mockSpeech, mockTranscription, mockTutor } from "./service-mocks";
 import { isDesktop } from "./viewport";
 
 const text = UI_TEXT.tutor;
 const TUTOR_URL = `/latihan-ai?${LANGUAGE_PARAM}=jv`;
 const LEARNER_SENTENCE = "Sampun, aku sampun mangan sega goreng.";
+const NUSA_REPLY = "Wah, sekul goreng! Ngangge endhog boten?";
+const LEARNER_CORRECTION = {
+  learnerSentence: LEARNER_SENTENCE,
+  mistakes: [
+    {
+      word: "aku",
+      correction: "kula",
+      explanation: "Kata “saya” dalam krama.",
+      type: "politeness" as const,
+    },
+    {
+      word: "mangan",
+      correction: "nedha",
+      explanation: "“Makan” untuk diri sendiri dalam krama.",
+      type: "politeness" as const,
+    },
+    {
+      word: "sega",
+      correction: "sekul",
+      explanation: "“Nasi” dalam krama.",
+      type: "politeness" as const,
+    },
+  ],
+  correctedSentence: "Sampun, kula sampun nedha sekul goreng.",
+};
+
+test.beforeEach(async ({ page }) => {
+  await mockSpeech(page, "plays");
+  await mockTutor(page, {
+    replies: [NUSA_REPLY],
+    corrections: { [LEARNER_SENTENCE]: LEARNER_CORRECTION },
+  });
+});
 
 test("one typed turn shows a streamed reply and a correction card", async ({
   page,
@@ -23,9 +57,7 @@ test("one typed turn shows a streamed reply and a correction card", async ({
   await expect(
     chat.getByText("Sampun, kula sampun nedha sekul goreng."),
   ).toBeVisible();
-  await expect(
-    chat.getByText("Wah, sekul goreng! Ngangge endhog boten?"),
-  ).toBeVisible();
+  await expect(chat.getByText(NUSA_REPLY)).toBeVisible();
 
   if (isDesktop(page)) {
     await expect(
@@ -33,7 +65,8 @@ test("one typed turn shows a streamed reply and a correction card", async ({
     ).toBeVisible();
   }
 
-  await page.getByRole("button", { name: text.endSession }).click();
+  // Lewat keyboard: di 360 px lencana dev-tools Next bisa menutupi footer di mode dev.
+  await page.getByRole("button", { name: text.endSession }).press("Enter");
   await expect(
     page.getByRole("heading", { name: text.summary.title }),
   ).toBeVisible();
@@ -43,7 +76,8 @@ test("one typed turn shows a streamed reply and a correction card", async ({
 });
 
 test("keeps the conversation going when the reply fails", async ({ page }) => {
-  await page.goto(`${TUTOR_URL}&balasan=gagal`);
+  await mockTutor(page, { replies: [null] });
+  await page.goto(TUTOR_URL);
   await page.getByLabel(text.inputLabel).fill("Kula sampun nedha.");
   await page.getByRole("button", { name: text.send }).click();
 
@@ -52,7 +86,19 @@ test("keeps the conversation going when the reply fails", async ({ page }) => {
   await expect(page.getByLabel(text.inputLabel)).toBeEnabled();
 });
 
+test("keeps Nusa's reply as text when her voice fails", async ({ page }) => {
+  await mockSpeech(page, "fails");
+  await page.goto(TUTOR_URL);
+  await page.getByLabel(text.inputLabel).fill(LEARNER_SENTENCE);
+  await page.getByRole("button", { name: text.send }).click();
+
+  await expect(page.getByText(NUSA_REPLY)).toBeVisible();
+  await expect(page.getByText(text.voiceFailed)).toBeVisible();
+  await expect(page.getByLabel(text.inputLabel)).toBeEnabled();
+});
+
 test("speaks into the microphone and switches modes", async ({ page }) => {
+  await mockTranscription(page, [LEARNER_SENTENCE]);
   await page.goto(TUTOR_URL);
   const mic = page.getByRole("button", { name: text.micStart });
 

@@ -58,6 +58,37 @@ export function getLessonXp(
   };
 }
 
+const NO_LESSON_XP: LessonXp = { completion: 0, perfectBonus: 0, total: 0 };
+// Tes Unit membuka Unit berikutnya, jadi butuh skor minimal; ambangnya sama dengan Soal Ucapan.
+const MIN_UNIT_TEST_SCORE_PERCENT = 80;
+
+export type LessonReward = { isPassed: boolean; xp: LessonXp };
+
+type LessonAttempt = {
+  correctCount: number;
+  questionCount: number;
+  isUnitTest: boolean;
+  wasCompleted: boolean;
+};
+
+// XP Pelajaran hanya diberikan saat pertama kali tercatat selesai.
+export function getLessonReward({
+  correctCount,
+  questionCount,
+  isUnitTest,
+  wasCompleted,
+}: LessonAttempt): LessonReward {
+  const isPassed =
+    !isUnitTest ||
+    correctCount * 100 >= MIN_UNIT_TEST_SCORE_PERCENT * questionCount;
+  const earnsXp = isPassed && !wasCompleted;
+
+  return {
+    isPassed,
+    xp: earnsXp ? getLessonXp(correctCount, questionCount) : NO_LESSON_XP,
+  };
+}
+
 // Level baru bila XP tambahan melewati ambang, selain itu null.
 export function getLevelUp(currentXp: number, earnedXp: number): number | null {
   const levelBefore = getLevelProgress(currentXp).level;

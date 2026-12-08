@@ -1,50 +1,52 @@
 import { describe, expect, it } from "vitest";
-import {
-  applyCorrectionRules,
-  type CorrectionRule,
-} from "@/lib/tutor/correction";
+import { alignCorrections } from "@/lib/tutor/correction";
 
-const RULES: CorrectionRule[] = [
-  {
-    word: "mangan",
-    correction: "nedha",
-    explanation: "krama untuk diri sendiri",
-    type: "politeness",
-  },
-  {
-    word: "sega",
-    correction: "sekul",
-    explanation: "nasi dalam krama",
-    type: "politeness",
-  },
-];
+describe("alignCorrections", () => {
+  const MISTAKE = {
+    word: "aku",
+    correction: "kula",
+    explanation: "Kata “saya” dalam krama.",
+    type: "politeness" as const,
+  };
 
-describe("applyCorrectionRules", () => {
-  it("lists each mistake once and builds the corrected sentence", () => {
+  it("keeps the learner's own words and pairs corrections by position", () => {
     expect(
-      applyCorrectionRules("Sampun, kula sampun mangan sega goreng.", RULES),
-    ).toEqual({
-      learnerSentence: "Sampun, kula sampun mangan sega goreng.",
-      mistakes: RULES,
-      correctedSentence: "Sampun, kula sampun nedha sekul goreng.",
-    });
+      alignCorrections(
+        ["Aku arep takon.", "Matur nuwun."],
+        [
+          {
+            learnerSentence: "aku arep takon",
+            mistakes: [MISTAKE],
+            correctedSentence: "Kula badhe nyuwun pirsa.",
+          },
+          {
+            learnerSentence: "Matur nuwun",
+            mistakes: [],
+            correctedSentence: "Matur nuwun.",
+          },
+        ],
+      ),
+    ).toEqual([
+      {
+        learnerSentence: "Aku arep takon.",
+        mistakes: [MISTAKE],
+        correctedSentence: "Kula badhe nyuwun pirsa.",
+      },
+      {
+        learnerSentence: "Matur nuwun.",
+        mistakes: [],
+        correctedSentence: "Matur nuwun.",
+      },
+    ]);
   });
 
-  it("matches whole words regardless of case", () => {
-    const result = applyCorrectionRules("Mangan segane", RULES);
-    expect(result.mistakes).toEqual([RULES[0]]);
-    expect(result.correctedSentence).toBe("Nedha segane");
-  });
-
-  it("counts a repeated word as one mistake", () => {
-    expect(applyCorrectionRules("mangan mangan", RULES).mistakes).toHaveLength(
-      1,
-    );
-  });
-
-  it("returns no mistakes for a correct sentence", () => {
-    expect(applyCorrectionRules("Kula sampun nedha.", RULES).mistakes).toEqual(
-      [],
-    );
+  it("treats sentences the model skipped as correct", () => {
+    expect(alignCorrections(["Sugeng enjing."], [])).toEqual([
+      {
+        learnerSentence: "Sugeng enjing.",
+        mistakes: [],
+        correctedSentence: "Sugeng enjing.",
+      },
+    ]);
   });
 });

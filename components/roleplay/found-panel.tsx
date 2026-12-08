@@ -1,6 +1,7 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Nusa } from "@/components/nusa/nusa";
-import { Button } from "@/components/ui/button";
+import { buttonClassName } from "@/components/ui/button";
 import { Ribbon } from "@/components/ui/ribbon";
 import type { FoundOpponent } from "@/lib/adapters/matchmaking";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
@@ -13,7 +14,7 @@ type FoundPanelProps = {
   ownLevel: number;
   ownArea: string;
   opponent: FoundOpponent;
-  onPickCard: () => void;
+  roomPath: string;
   onSearchAgain: () => void;
 };
 
@@ -22,7 +23,7 @@ export function FoundPanel({
   ownLevel,
   ownArea,
   opponent,
-  onPickCard,
+  roomPath,
   onSearchAgain,
 }: FoundPanelProps) {
   return (
@@ -49,7 +50,9 @@ export function FoundPanel({
       <p className="rounded-2xl border-[1.5px] border-border-deco bg-surface px-3.5 py-3 text-sm leading-relaxed">
         {text.body(LANGUAGE_NAMES[languageCode])}
       </p>
-      <Button onClick={onPickCard}>{text.pickCard}</Button>
+      <Link href={roomPath} className={buttonClassName()}>
+        {text.enterRoom}
+      </Link>
       <button
         type="button"
         onClick={onSearchAgain}

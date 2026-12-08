@@ -1,10 +1,21 @@
-import { LANGUAGE_CODES, type LanguageCode } from "@/lib/languages";
-import { LESSON_XP_REWARD } from "@/lib/xp";
+import { and, asc, eq } from "drizzle-orm";
+import { redirect } from "next/navigation";
+import { cache } from "react";
+import { requireCurrentUserId } from "@/lib/auth";
 import {
-  COMPLETED_LESSONS_PER_UNIT,
-  DEMO_LEARNER,
-  UNIT_SEEDS,
-} from "./fixtures";
+  isLanguageCode,
+  LANGUAGE_CODES,
+  type LanguageCode,
+} from "@/lib/languages";
+import { buildLessonId, buildUnitId } from "@/lib/content-ids";
+import { countStreakDays } from "@/lib/streak";
+import { LESSON_XP_REWARD } from "@/lib/xp";
+import { db } from "./client";
+import { UNIT_SEEDS } from "./fixtures";
+import { getCompletedLessonIds } from "./progress";
+import { profiles, userLanguages, xpEvents } from "./schema";
+
+export const ONBOARDING_PATH = "/onboarding";
 
 export type Lesson = {
   id: string;
@@ -36,22 +47,81 @@ export type Learner = {
   targetLanguages: TargetLanguage[];
 };
 
-export function buildUnitId(languageCode: LanguageCode, order: number) {
-  return `${languageCode}-unit-${order}`;
+async function findProfile(userId: string) {
+  const [profile] = await db
+    .select()
+    .from(profiles)
+    .where(eq(profiles.id, userId));
+  return profile;
 }
 
-export function buildLessonId(unitId: string, order: number) {
-  return `${unitId}-lesson-${order}`;
+async function getTargetLanguages(userId: string): Promise<TargetLanguage[]> {
+  const rows = await db
+    .select({ code: userLanguages.languageCode, xp: userLanguages.xp })
+    .from(userLanguages)
+    .where(
+      and(eq(userLanguages.userId, userId), eq(userLanguages.role, "learning")),
+    )
+    .orderBy(asc(userLanguages.createdAt));
+  return rows.flatMap(({ code, xp }) =>
+    isLanguageCode(code) ? [{ code, xp }] : [],
+  );
 }
 
-// shortcut: membaca data contoh, ganti dengan query Drizzle saat backend dipasang.
-export async function getLearner(): Promise<Learner> {
-  return DEMO_LEARNER;
+async function getStreakDays(userId: string): Promise<number> {
+  const activity = await db
+    .select({ createdAt: xpEvents.createdAt })
+    .from(xpEvents)
+    .where(eq(xpEvents.userId, userId));
+  return countStreakDays(
+    activity.map(({ createdAt }) => createdAt),
+    new Date(),
+  );
 }
 
-// shortcut: membaca data contoh, ganti dengan query Drizzle saat backend dipasang.
+// XP satu Bahasa Target; 0 bila pengguna tidak mempelajari bahasa itu.
+export async function getTargetLanguageXp(
+  userId: string,
+  languageCode: string,
+  reader: Pick<typeof db, "select"> = db,
+): Promise<number> {
+  const [language] = await reader
+    .select({ xp: userLanguages.xp })
+    .from(userLanguages)
+    .where(
+      and(
+        eq(userLanguages.userId, userId),
+        eq(userLanguages.languageCode, languageCode),
+        eq(userLanguages.role, "learning"),
+      ),
+    );
+  return language?.xp ?? 0;
+}
+
+export async function isCurrentUserOnboarded(): Promise<boolean> {
+  const profile = await findProfile(await requireCurrentUserId());
+  return Boolean(profile?.onboardedAt);
+}
+
+// Pelajar yang sedang masuk. Yang belum menyelesaikan onboarding dikirim ke onboarding dulu.
+// cache() membuat layout dan halaman dalam satu permintaan berbagi satu query.
+export const getLearner = cache(async (): Promise<Learner> => {
+  const userId = await requireCurrentUserId();
+  const profile = await findProfile(userId);
+  if (!profile?.onboardedAt) redirect(ONBOARDING_PATH);
+
+  return {
+    id: userId,
+    nickname: profile.nickname,
+    province: profile.province ?? "",
+    streakDays: await getStreakDays(userId),
+    targetLanguages: await getTargetLanguages(userId),
+  };
+});
+
+// Materi dari kode (ADR 0001), ditandai selesai menurut progres pengguna yang sedang masuk.
 export async function getUnits(languageCode: LanguageCode): Promise<Unit[]> {
-  const completedPerUnit = COMPLETED_LESSONS_PER_UNIT[languageCode];
+  const completedLessonIds = await getCompletedLessonIds();
 
   return UNIT_SEEDS[languageCode].map((unitSeed, unitIndex) => {
     const unitId = buildUnitId(languageCode, unitIndex + 1);
@@ -61,19 +131,21 @@ export async function getUnits(languageCode: LanguageCode): Promise<Unit[]> {
       languageCode,
       order: unitIndex + 1,
       title: unitSeed.title,
-      lessons: unitSeed.lessons.map((lessonSeed, lessonIndex) => ({
-        id: buildLessonId(unitId, lessonIndex + 1),
-        order: lessonIndex + 1,
-        title: lessonSeed.title,
-        description: lessonSeed.description,
-        xpReward: LESSON_XP_REWARD,
-        isCompleted: lessonIndex < completedPerUnit[unitIndex],
-      })),
+      lessons: unitSeed.lessons.map((lessonSeed, lessonIndex) => {
+        const id = buildLessonId(unitId, lessonIndex + 1);
+        return {
+          id,
+          order: lessonIndex + 1,
+          title: lessonSeed.title,
+          description: lessonSeed.description,
+          xpReward: LESSON_XP_REWARD,
+          isCompleted: completedLessonIds.has(id),
+        };
+      }),
     };
   });
 }
 
-// shortcut: membaca data contoh, ganti dengan query Drizzle saat backend dipasang.
 export async function getUnit(unitId: string): Promise<Unit | undefined> {
   const unitsPerLanguage = await Promise.all(LANGUAGE_CODES.map(getUnits));
 

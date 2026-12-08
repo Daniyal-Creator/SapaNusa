@@ -85,6 +85,7 @@ export const UI_TEXT = {
       "not-found":
         "Room dengan kode ini tidak ditemukan. Minta kode baru ke temanmu.",
       expired: "Room ini sudah kedaluwarsa. Minta kode baru ke temanmu.",
+      full: "Room ini sudah berisi dua pemain. Buat Room baru, yuk.",
     },
   },
   tutor: {
@@ -128,6 +129,11 @@ export const UI_TEXT = {
     noCorrections: "Belum ada koreksi. Ayo mulai bicara!",
     endSession: "Akhiri sesi",
     summary: {
+      saving: "Menyimpan sesi…",
+      savingBody: "Sebentar, Nusa sedang mencatat XP-mu.",
+      saveFailedTitle: "Sesi belum tersimpan",
+      saveFailedBody: "Periksa koneksimu lalu coba simpan lagi.",
+      retry: "Coba simpan lagi",
       title: "Sesi selesai!",
       body: (turnCount: number, correctionCount: number) =>
         `Kamu mengirim ${turnCount} kalimat dan mendapat ${correctionCount} koreksi.`,
@@ -163,6 +169,7 @@ export const UI_TEXT = {
       camera: "Nyalakan kamera",
       cameraHint: "Mati secara bawaan, bisa dinyalakan kapan saja.",
       search: "Cari Lawan Bicara",
+      createRoom: "Buat Room untuk teman",
       orJoin: "Atau masuk dengan kode dari teman",
     },
     search: {
@@ -183,7 +190,7 @@ export const UI_TEXT = {
       playerMeta: (level: number, area: string) => `Lv ${level} · ${area}`,
       body: (languageName: string) =>
         `Kalian akan memilih Kartu Roleplay dalam Bahasa ${languageName}. Sesi berlangsung 5 menit dan tidak direkam.`,
-      pickCard: "Pilih Kartu",
+      enterRoom: "Masuk Room",
       searchAgain: "Cari lawan lain",
     },
     cards: {
@@ -286,10 +293,30 @@ export const UI_TEXT = {
       su: { name: "Sunda", detail: "Baju adat dan iket" },
     },
     wearOutfit: "Pakaikan baju adat",
+    voiceHeading: "Suara Nusa",
+    voiceHint: "Dipakai saat Nusa membacakan kalimat",
+    voices: {
+      dewi: { name: "Dewi", detail: "Suara perempuan" },
+      rizky: { name: "Rizky", detail: "Suara laki-laki" },
+    },
+    chooseVoice: "Pilih suara",
     historyHeading: "Riwayat main",
     historyEmpty:
       "Belum ada permainan. Coba Adu Kosakata atau Ruang Peran, nanti hasilnya muncul di sini.",
     historyAction: "Ke halaman Main",
+    historyGames: {
+      duel: "Adu Kosakata",
+      roleplay: "Ruang Peran",
+      "ai-practice": "Latihan AI",
+    },
+    historyTitle: (gameName: string, languageName: string) =>
+      `${gameName} · Bahasa ${languageName}`,
+    historyResults: {
+      duel_win: "Menang",
+      duel_lose: "Kalah",
+      roleplay: "Selesai",
+      ai_practice: "Selesai",
+    },
     reportsHeading: "Laporan koreksi tersimpan",
     reportsEmpty:
       "Belum ada laporan tersimpan. Setelah sesi Ruang Peran, ketuk “Simpan ke profil”.",
@@ -315,6 +342,7 @@ export const UI_TEXT = {
     pageTitle: "Laporan Koreksi",
     heading: "Hasil Ruang Peran",
     withPartner: (partnerName: string) => `bersama ${partnerName}`,
+    unknownPartner: "lawan bicara",
     back: "Kembali ke Main",
     ribbon: "Laporan Koreksi",
     language: (languageName: string) => `Bahasa ${languageName}`,
@@ -325,7 +353,6 @@ export const UI_TEXT = {
     forfeited: "Sesi berakhir karena 3 Peringatan, jadi tidak ada XP.",
     private: "Hanya kamu yang bisa melihat laporan ini.",
     subscores: {
-      pronunciation: "Pelafalan",
       vocabulary: "Kosakata",
       politeness: "Tingkat tutur",
     },
@@ -400,6 +427,8 @@ export const UI_TEXT = {
     waitingForOpponent: "Menunggu lawan siap…",
     orPracticeBot: "Tidak ada teman? Latihan dulu melawan bot.",
     playBot: "Lawan Bot Latihan",
+    orPracticeSolo: "Teman belum datang? Latihan dulu dengan Nusa.",
+    practiceSolo: "Mode Latihan Solo",
     lockedTitle: "Adu Kosakata belum terbuka",
     notFoundTitle: "Room tidak tersedia",
     backToPlay: "Kembali ke Main",
@@ -545,6 +574,15 @@ export const UI_TEXT = {
         `Kemampuan Bahasa ${languageName} kamu makin lancar.`,
       levelBadge: (level: number) => `Level ${level}`,
       back: "Lanjut belajar",
+      saving: "Menyimpan hasil pelajaran…",
+      savingBody: "Sebentar, Nusa sedang mencatat XP-mu.",
+      saveFailedTitle: "Hasil belum tersimpan",
+      saveFailedBody: "Periksa koneksimu lalu coba simpan lagi.",
+      retry: "Coba simpan lagi",
+      unitTestFailedTitle: "Belum lulus Tes Unit",
+      unitTestFailedBody:
+        "Butuh minimal 80% jawaban benar untuk membuka unit berikutnya. Coba lagi, ya!",
+      alreadyEarned: "XP pelajaran ini sudah kamu dapat sebelumnya.",
     },
   },
   map: {
@@ -654,6 +692,7 @@ export const UI_TEXT = {
     demoHint: "Untuk juri: akun demo ada di README.",
     wrongCredentials: "Email atau kata sandi salah. Coba periksa lagi.",
     emailTaken: "Email ini sudah terdaftar. Silakan masuk.",
+    serviceError: "Layanan akun sedang bermasalah. Coba lagi sebentar lagi.",
   },
   onboarding: {
     pageTitle: "Kenalan dulu",

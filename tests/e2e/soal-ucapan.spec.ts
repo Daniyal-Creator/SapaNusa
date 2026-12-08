@@ -1,20 +1,39 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./accounts";
 import { UI_TEXT } from "@/lib/ui-text";
 import { completeLesson, loadQuestions, recordOnce } from "./lesson-helpers";
+import {
+  dropLastWordsUntilFailing,
+  mockSpeech,
+  mockTranscription,
+  type TranscriptAnswer,
+} from "./service-mocks";
 
 const text = UI_TEXT.lesson;
 const speaking = text.speaking;
 const LESSON_ID = "su-unit-2-lesson-3";
 const LESSON_URL = `/belajar/su-unit-2/${LESSON_ID}`;
 
-// Membuka Pelajaran lalu menjawab soal-soal sebelum Soal Ucapan.
-async function openSpeakingQuestion(page: Page, query = "") {
+type HeardAs = "unclear" | "clear" | "failure";
+
+// Membuka Pelajaran, menjawab soal-soal sebelum Soal Ucapan, lalu mengatur apa yang "terdengar" di setiap percobaan.
+async function openSpeakingQuestion(page: Page, attempts: HeardAs[] = []) {
   const questions = await loadQuestions(LESSON_ID);
   const speakIndex = questions.findIndex(({ type }) => type === "speak");
-  const lastWord = questions[speakIndex].prompt.split(" ").at(-1) ?? "";
+  const sentence = questions[speakIndex].prompt;
+  const lastWord = sentence.split(" ").at(-1) ?? "";
+  const heardAs: Record<HeardAs, TranscriptAnswer> = {
+    unclear: dropLastWordsUntilFailing(sentence),
+    clear: sentence,
+    failure: null,
+  };
 
-  await page.goto(`${LESSON_URL}${query}`);
+  await page.goto(LESSON_URL);
   await completeLesson(page, questions, { stopBeforeIndex: speakIndex });
+  await mockTranscription(
+    page,
+    attempts.map((attempt) => heardAs[attempt]),
+  );
   await expect(
     page.getByRole("heading", { name: text.instruction.speak }),
   ).toBeVisible();
@@ -25,7 +44,7 @@ async function openSpeakingQuestion(page: Page, query = "") {
 test("shows the unclear word and the chances left, then passes on the next try", async ({
   page,
 }) => {
-  const { lastWord } = await openSpeakingQuestion(page);
+  const { lastWord } = await openSpeakingQuestion(page, ["unclear", "clear"]);
 
   await recordOnce(page);
   await expect(page.getByText(speaking.retry.title)).toBeVisible();
@@ -41,10 +60,9 @@ test("shows the unclear word and the chances left, then passes on the next try",
 });
 
 test("moves on without points when the last chance fails", async ({ page }) => {
-  const { questionCount, lastWord } = await openSpeakingQuestion(
-    page,
-    "?ucapan=salah",
-  );
+  const { questionCount, lastWord } = await openSpeakingQuestion(page, [
+    "unclear",
+  ]);
 
   for (const chancesLeft of [2, 1]) {
     await recordOnce(page);
@@ -84,13 +102,10 @@ test("explains a blocked microphone and lets the player skip", async ({
 });
 
 test("keeps every chance when the transcription fails", async ({ page }) => {
-  const { lastWord } = await openSpeakingQuestion(page, "?transkripsi=gagal");
+  const { lastWord } = await openSpeakingQuestion(page, ["failure", "unclear"]);
 
   await recordOnce(page);
   await expect(page.getByText(speaking.checkFailed)).toBeVisible();
-
-  // Simulasi membaca pengalih dari alamat saat dipanggil, jadi menghapusnya memulihkan transkripsi.
-  await page.evaluate(() => history.replaceState(null, "", location.pathname));
   await page.getByRole("button", { name: speaking.retryAction }).click();
   await expect(
     page.getByText(speaking.retry.description([lastWord], 2)),
@@ -99,6 +114,8 @@ test("keeps every chance when the transcription fails", async ({ page }) => {
 
 test("plays the sentence at normal and slow speed", async ({ page }) => {
   await openSpeakingQuestion(page);
+  // Dipasang setelah tiba di soal: mencegat permintaan membuat lencana dev Next melebar di 360 px.
+  await mockSpeech(page, "plays");
 
   await page.getByRole("button", { name: speaking.listenSlow }).click();
   await expect(

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, Check, Copy, Link2 } from "lucide-react";
+import { Check, Copy, Link2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Ribbon } from "@/components/ui/ribbon";
@@ -18,7 +18,8 @@ type RoomLobbyProps = {
   isSelfReady: boolean;
   opponent: LobbyMember | null;
   onToggleReady: () => void;
-  onPlayBot: () => void;
+  // Jalan keluar bila teman tidak datang: Bot Latihan atau Mode Latihan Solo.
+  alternative: ReactNode;
 };
 
 export function RoomLobby({
@@ -28,7 +29,7 @@ export function RoomLobby({
   isSelfReady,
   opponent,
   onToggleReady,
-  onPlayBot,
+  alternative,
 }: RoomLobbyProps) {
   const { message, showToast } = useToast();
 
@@ -101,11 +102,7 @@ export function RoomLobby({
       </section>
 
       <section className="flex flex-col items-center gap-2 text-center">
-        <p className="text-sm text-muted">{text.orPracticeBot}</p>
-        <Button variant="secondary" onClick={onPlayBot}>
-          <Bot className="size-5" />
-          {text.playBot}
-        </Button>
+        {alternative}
       </section>
       <Toast message={message} />
     </main>

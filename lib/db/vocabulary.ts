@@ -6,7 +6,7 @@ export type VocabularyEntry = {
   indonesianMeaning: string;
 };
 
-// shortcut: membaca data contoh, ganti dengan query Drizzle saat backend dipasang.
+// Kosakata tetap di kode (ADR 0001).
 export async function getVocabulary(
   languageCode: LanguageCode,
 ): Promise<VocabularyEntry[]> {

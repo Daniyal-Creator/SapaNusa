@@ -54,6 +54,8 @@ export default async function LessonPage({
 
   return (
     <LessonScreen
+      unitId={unit.id}
+      lessonId={lessonId}
       languageCode={unit.languageCode}
       questions={questions}
       currentXp={targetLanguage.xp}

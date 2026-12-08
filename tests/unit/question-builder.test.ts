@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildLessonId, buildUnitId } from "@/lib/db/learning";
+import { buildLessonId, buildUnitId } from "@/lib/content-ids";
 import { LESSON_SEEDS, type UnitContentSeed } from "@/lib/db/lesson-seeds";
 import { getLessonQuestions } from "@/lib/db/lessons";
 import { buildUnitQuestions } from "@/lib/db/question-builder";

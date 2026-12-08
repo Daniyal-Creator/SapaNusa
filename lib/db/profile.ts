@@ -1,47 +1,67 @@
-import { connection } from "next/server";
-import type { Preferences } from "@/lib/validators/preferences";
-import { DEMO_PLAY_HISTORY, DEMO_PREFERENCES } from "./fixtures";
+import { and, desc, eq, inArray } from "drizzle-orm";
+import {
+  isPlaySource,
+  PLAY_SOURCES,
+  toPlayHistoryEntry,
+  type PlayHistoryEntry,
+} from "@/lib/play-history";
+import {
+  preferencesSchema,
+  type Preferences,
+} from "@/lib/validators/preferences";
+import { db } from "./client";
+import { profiles, xpEvents } from "./schema";
 
-export type PlayHistoryEntry = {
-  id: string;
-  game: "duel" | "roleplay" | "ai-practice";
-  title: string;
-  playedAt: string;
-  result: string;
-  xp: number;
+const PLAY_HISTORY_LIMIT = 10;
+
+const preferenceColumns = {
+  nusaOutfit: profiles.nusaOutfit,
+  nusaVoice: profiles.nusaVoice,
+  isCameraOffAtStart: profiles.isCameraOffAtStart,
+  hasMascotEffects: profiles.hasMascotEffects,
 };
-
-type PreferenceStore = Map<string, Preferences>;
-
-const globalForPreferences = globalThis as typeof globalThis & {
-  sapanusaPreferences?: PreferenceStore;
-};
-
-// shortcut: preferensi disimpan di memori server dan hilang saat server dimulai ulang; ganti dengan kolom profiles lewat Drizzle.
-function getStore(): PreferenceStore {
-  globalForPreferences.sapanusaPreferences ??= new Map();
-  return globalForPreferences.sapanusaPreferences;
-}
 
 export async function getPreferences(learnerId: string): Promise<Preferences> {
-  // Preferensi bisa berubah kapan saja, jadi selalu dibaca per permintaan, bukan saat prerender.
-  await connection();
-  return getStore().get(learnerId) ?? DEMO_PREFERENCES;
+  const [row] = await db
+    .select(preferenceColumns)
+    .from(profiles)
+    .where(eq(profiles.id, learnerId));
+  return preferencesSchema.parse(row);
 }
 
 export async function updatePreferences(
   learnerId: string,
   patch: Partial<Preferences>,
 ): Promise<Preferences> {
-  const next = { ...(await getPreferences(learnerId)), ...patch };
-  getStore().set(learnerId, next);
-  return next;
+  const [row] = await db
+    .update(profiles)
+    .set(patch)
+    .where(eq(profiles.id, learnerId))
+    .returning(preferenceColumns);
+  return preferencesSchema.parse(row);
 }
 
-// shortcut: riwayat main dari data contoh yang sengaja kosong; ganti dengan query xp_events dan rooms saat backend dipasang.
 export async function getPlayHistory(
   learnerId: string,
 ): Promise<PlayHistoryEntry[]> {
-  void learnerId;
-  return DEMO_PLAY_HISTORY;
+  const events = await db
+    .select({
+      id: xpEvents.id,
+      source: xpEvents.source,
+      languageCode: xpEvents.languageCode,
+      amount: xpEvents.amount,
+      createdAt: xpEvents.createdAt,
+    })
+    .from(xpEvents)
+    .where(
+      and(
+        eq(xpEvents.userId, learnerId),
+        inArray(xpEvents.source, PLAY_SOURCES),
+      ),
+    )
+    .orderBy(desc(xpEvents.createdAt))
+    .limit(PLAY_HISTORY_LIMIT);
+  return events.flatMap(({ source, ...event }) =>
+    isPlaySource(source) ? [toPlayHistoryEntry({ ...event, source })] : [],
+  );
 }

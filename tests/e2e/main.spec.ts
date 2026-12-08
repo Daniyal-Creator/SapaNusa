@@ -1,4 +1,12 @@
-import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import {
+  createTestAccount,
+  expect,
+  insertExpiredRoom,
+  openSecondPlayer,
+  SECOND_PLAYER_NAME,
+  test,
+} from "./accounts";
 import { ROUND_COUNT } from "@/lib/game/duel";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -7,10 +15,7 @@ import { isDesktop } from "./viewport";
 const play = UI_TEXT.play;
 const room = UI_TEXT.room;
 const ROOM_URL_PATTERN = /\/main\/adu-kosakata\/([A-Z2-9]{6})$/;
-// Teman simulasi masuk setelah 2,5 detik lalu siap 2 detik kemudian.
-const FRIEND_READY_TIMEOUT_MS = 10_000;
-
-async function createRoom(page: import("@playwright/test").Page) {
+async function createRoom(page: Page) {
   await page.goto(`/main?${LANGUAGE_PARAM}=su`);
   await page.getByRole("button", { name: play.duel.action }).click();
   await expect(page).toHaveURL(ROOM_URL_PATTERN);
@@ -59,19 +64,39 @@ test("creates a room and starts a match against the practice bot", async ({
   ).toBeVisible();
 });
 
-test("starts the match once the friend in the lobby is ready", async ({
+test("starts the match once both players in the lobby are ready", async ({
   page,
+  browser,
+  baseURL,
 }) => {
-  await createRoom(page);
-  await page.getByRole("button", { name: room.markReady }).click();
-  await expect(page.getByText(room.waitingForOpponent)).toBeVisible();
+  const code = await createRoom(page);
+  const friend = await openSecondPlayer(browser, baseURL);
+  await friend.goto(`/main/adu-kosakata/${code}`);
 
-  await expect(
-    page.getByText(UI_TEXT.duel.roundCounter(1, ROUND_COUNT)),
-  ).toBeVisible({
-    timeout: FRIEND_READY_TIMEOUT_MS,
-  });
-  await expect(page.getByRole("region", { name: /Sekar/ })).toBeVisible();
+  await expect(page.getByText(SECOND_PLAYER_NAME)).toBeVisible();
+  await friend.getByRole("button", { name: room.markReady }).click();
+  await page.getByRole("button", { name: room.markReady }).click();
+
+  for (const player of [page, friend]) {
+    await expect(
+      player.getByText(UI_TEXT.duel.roundCounter(1, ROUND_COUNT)),
+    ).toBeVisible();
+  }
+});
+
+test("turns a third player away from a full room", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const code = await createRoom(page);
+  const friend = await openSecondPlayer(browser, baseURL);
+  await friend.goto(`/main/adu-kosakata/${code}`);
+  await expect(friend.getByText(code, { exact: true })).toBeVisible();
+
+  const stranger = await openSecondPlayer(browser, baseURL);
+  await stranger.goto(`/main/adu-kosakata/${code}`);
+  await expect(stranger.getByText(play.joinErrors.full)).toBeVisible();
 });
 
 test("joins a room by code and explains bad codes", async ({ page }) => {
@@ -84,7 +109,7 @@ test("joins a room by code and explains bad codes", async ({ page }) => {
   await joinButton.click();
   await expect(page.getByText(play.joinErrors.invalid)).toBeVisible();
 
-  await input.fill("USANG7");
+  await input.fill(await insertExpiredRoom(await createTestAccount()));
   await joinButton.click();
   await expect(page.getByText(play.joinErrors.expired)).toBeVisible();
 

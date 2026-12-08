@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  simulatedSpeech,
+  speakWithNusaVoice,
   type SpeechRate,
   type SpeechRequest,
   type SpeechSynthesizer,
@@ -11,7 +11,7 @@ export type PlaybackStatus = "idle" | "playing" | "failed";
 type PlaybackState = { status: PlaybackStatus; rate: SpeechRate | null };
 
 export function useSpeechPlayback(
-  synthesize: SpeechSynthesizer = simulatedSpeech,
+  synthesize: SpeechSynthesizer = speakWithNusaVoice,
 ) {
   const [state, setState] = useState<PlaybackState>({
     status: "idle",

@@ -1,7 +1,15 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import {
+  expect,
+  openSecondPlayer,
+  resetTargetLanguageXp,
+  SECOND_PLAYER_NAME,
+  test,
+} from "./accounts";
 import { VOCABULARY } from "@/lib/db/fixtures";
 import { ATTACK_DAMAGE, ROUND_COUNT } from "@/lib/game/duel";
 import { MAX_HEALTH } from "@/lib/game/health";
+import { DISCONNECT_FORFEIT_MS } from "@/hooks/use-duel-match";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 import { getDuelXpReward } from "@/lib/xp";
@@ -11,6 +19,12 @@ const text = UI_TEXT.duel;
 const LANGUAGE_CODE = "su";
 const PLAY_URL = `/main?${LANGUAGE_PARAM}=${LANGUAGE_CODE}`;
 const MATCH_TIMEOUT_MS = 90_000;
+// Tiap tes memakai akun sendiri dengan XP nol, agar Bot Latihan selalu Level 1 (menjawab setelah 5 detik) dan tes lain tidak terpengaruh.
+test.use({ freshAccount: true });
+test.beforeEach(({ learnerAccount }) =>
+  resetTargetLanguageXp(learnerAccount, LANGUAGE_CODE),
+);
+
 // Ronde di mana pemain terkunci baru selesai saat Bot Latihan menjawab atau waktu habis.
 const LOCKED_ROUND_TIMEOUT_MS = 15_000;
 
@@ -131,8 +145,92 @@ test("plays a full match against the practice bot", async ({ page }) => {
     page.getByRole("link", { name: text.backToArena }),
   ).toHaveAttribute("href", "/main");
 
+  // Main lagi membuat Room baru, sehingga lawannya bisa teman atau Bot Latihan lagi.
+  const finishedRoomUrl = page.url();
   await playAgain.click();
-  await expect(page.getByText(text.roundCounter(1, ROUND_COUNT))).toBeVisible();
+  await expect(page).not.toHaveURL(finishedRoomUrl);
+  await expect(
+    page.getByRole("button", { name: UI_TEXT.room.playBot }),
+  ).toBeVisible();
+});
+
+// Kedua pemain di Room yang sama dan sudah siap, sampai Ronde pertama tampil di kedua layar.
+async function startFriendMatch(page: Page, friend: Page) {
+  await page.goto(PLAY_URL);
+  await page.getByRole("button", { name: UI_TEXT.play.duel.action }).click();
+  await expect(page).toHaveURL(/\/main\/adu-kosakata\/[A-Z2-9]{6}$/);
+  await friend.goto(page.url());
+  await expect(page.getByText(SECOND_PLAYER_NAME)).toBeVisible();
+
+  for (const player of [friend, page]) {
+    await player.getByRole("button", { name: UI_TEXT.room.markReady }).click();
+  }
+  for (const player of [page, friend]) {
+    await expect(
+      player.getByText(text.roundCounter(1, ROUND_COUNT)),
+    ).toBeVisible();
+  }
+}
+
+test("plays a match between two devices decided by the server", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(MATCH_TIMEOUT_MS);
+  const friend = await openSecondPlayer(browser, baseURL);
+  await startFriendMatch(page, friend);
+  const friendHealthOnHost = page.getByRole("progressbar", {
+    name: text.healthLabel(SECOND_PLAYER_NAME),
+  });
+
+  await answerRound(friend, "wrong");
+  await expect(friend.getByRole("main").getByRole("status")).toHaveText(
+    text.roundStatus.locked,
+  );
+  await answerRound(page, "correct");
+  await expect(friendHealthOnHost).toHaveAttribute(
+    "aria-valuenow",
+    String(MAX_HEALTH - ATTACK_DAMAGE),
+  );
+  await expect(friend.getByRole("main").getByRole("status")).toHaveText(
+    text.roundStatus.lost("Arya", ATTACK_DAMAGE),
+  );
+
+  const finalTitle = page.getByRole("heading", {
+    level: 1,
+    name: text.result.title.win,
+  });
+  for (let round = 2; round <= ROUND_COUNT; round += 1) {
+    await expect(
+      page.getByText(text.roundCounter(round, ROUND_COUNT)),
+    ).toBeVisible();
+    await answerRound(page, "correct");
+    await expect(
+      page.getByText(text.roundCounter(round + 1, ROUND_COUNT)).or(finalTitle),
+    ).toBeVisible();
+    if (await finalTitle.isVisible()) break;
+  }
+
+  await expect(finalTitle).toBeVisible();
+  await expect(
+    friend.getByRole("heading", { level: 1, name: text.result.title.lose }),
+  ).toBeVisible();
+});
+
+test("gives the win to the player who stays when the other leaves", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(MATCH_TIMEOUT_MS);
+  const friend = await openSecondPlayer(browser, baseURL);
+  await startFriendMatch(page, friend);
+
+  await friend.context().close();
+  await expect(
+    page.getByRole("heading", { level: 1, name: text.result.title.win }),
+  ).toBeVisible({ timeout: DISCONNECT_FORFEIT_MS + LOCKED_ROUND_TIMEOUT_MS });
 });
 
 test("answers with the keyboard", async ({ page }) => {

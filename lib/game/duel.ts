@@ -29,7 +29,9 @@ export type DuelEvent =
       elapsedMs: number;
     }
   | { type: "timeout" }
-  | { type: "next-round" };
+  | { type: "next-round" }
+  // Server mengumumkan Ronde baru; Ronde yang tertinggal di perangkat ini dianggap selesai.
+  | { type: "start-round"; roundNumber: number };
 
 export function createDuel(playerIds: PlayerPair): DuelState {
   return {
@@ -109,6 +111,18 @@ function startNextRound(state: DuelState): DuelState {
   };
 }
 
+function catchUpToRound(state: DuelState, roundNumber: number): DuelState {
+  let current = state;
+  while (current.roundNumber < roundNumber && current.phase !== "finished") {
+    const roundOver =
+      current.phase === "answering"
+        ? { ...current, phase: "round-over" as const }
+        : current;
+    current = startNextRound(roundOver);
+  }
+  return current;
+}
+
 export function reduceDuel(state: DuelState, event: DuelEvent): DuelState {
   switch (event.type) {
     case "answer":
@@ -122,6 +136,8 @@ export function reduceDuel(state: DuelState, event: DuelEvent): DuelState {
         : state;
     case "next-round":
       return state.phase === "round-over" ? startNextRound(state) : state;
+    case "start-round":
+      return catchUpToRound(state, event.roundNumber);
   }
 }
 

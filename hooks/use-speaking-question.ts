@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createSimulatedTranscriber } from "@/lib/adapters/transcription";
+import { transcribeAudio } from "@/lib/adapters/transcription";
 import type { LanguageCode } from "@/lib/languages";
 import {
   judgeSpeakingAttempt,
@@ -7,6 +7,7 @@ import {
   type SpeakingVerdict,
 } from "@/lib/lesson/speaking-chances";
 import { compareTranscript, type SpeechComparison } from "@/lib/speech/compare";
+import { fitTranscriptionHint } from "@/lib/speech/transcription-hint";
 import { useRecorder, type RecorderProblem } from "./use-recorder";
 
 export type SpeakingPhase = "idle" | "recording" | "checking" | "judged";
@@ -23,12 +24,10 @@ type UseSpeakingQuestionOptions = {
   languageCode: LanguageCode;
 };
 
-// shortcut: memakai transkripsi simulasi, ganti dengan klien /api/transcribe saat backend dipasang.
 export function useSpeakingQuestion({
   target,
   languageCode,
 }: UseSpeakingQuestionOptions) {
-  const [transcribe] = useState(createSimulatedTranscriber);
   const [chancesLeft, setChancesLeft] = useState(SPEAKING_CHANCES);
   const [isChecking, setIsChecking] = useState(false);
   const [judgement, setJudgement] = useState<Judgement | null>(null);
@@ -40,10 +39,10 @@ export function useSpeakingQuestion({
     setIsChecking(true);
 
     try {
-      const transcript = await transcribe({
+      const transcript = await transcribeAudio({
         audio,
         languageCode,
-        expectedText: target,
+        hint: fitTranscriptionHint([target]),
       });
       const comparison = compareTranscript(target, transcript);
       const verdict = judgeSpeakingAttempt(chancesLeft, comparison.passed);
