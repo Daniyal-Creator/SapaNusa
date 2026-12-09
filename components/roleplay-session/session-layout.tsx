@@ -9,10 +9,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { finishRoleplaySession } from "@/app/main/ruang-peran/actions";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import type { useRoleplaySession } from "@/hooks/use-roleplay-session";
+import type {
+  SessionSummary,
+  useRoleplaySession,
+} from "@/hooks/use-roleplay-session";
 import type { RoleplayCard } from "@/lib/db/roleplay-cards";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -31,14 +33,17 @@ type FinishState = "idle" | "saving" | "failed";
 type SessionLayoutProps = {
   session: RoleplaySession;
   title: string;
-  roomCode: string | null;
   card: RoleplayCard;
   languageCode: LanguageCode;
   level: number;
   partnerName: string;
   transcriptIntro: string;
+  /** Pesan masalah sambungan atau mikrofon, ditampilkan di atas kontrol. */
+  notice?: string | null;
   tiles: ReactNode;
   controls: ReactNode;
+  /** Menyimpan hasil sesi; mengembalikan alamat Laporan Koreksi, atau null bila gagal. */
+  onFinish: (summary: SessionSummary) => Promise<string | null>;
 };
 
 function splitRemaining(remainingMs: number) {
@@ -52,14 +57,15 @@ function splitRemaining(remainingMs: number) {
 export function SessionLayout({
   session,
   title,
-  roomCode,
   card,
   languageCode,
   level,
   partnerName,
   transcriptIntro,
+  notice,
   tiles,
   controls,
+  onFinish,
 }: SessionLayoutProps) {
   const router = useRouter();
   const [isConfirmingEnd, setIsConfirmingEnd] = useState(false);
@@ -71,15 +77,8 @@ export function SessionLayout({
 
   async function finish() {
     setFinishState("saving");
-    const result = await finishRoleplaySession({
-      roomCode,
-      cardId: card.id,
-      outcome: session.status === "forfeited" ? "forfeited" : "completed",
-      goalsCompleted: session.goals.filter(Boolean).length,
-      sentences: session.ownSentences,
-      warningCount: session.warningCount,
-    });
-    if (result.ok) router.replace(result.reportPath);
+    const reportPath = await onFinish(session.summary);
+    if (reportPath) router.replace(reportPath);
     else setFinishState("failed");
   }
 
@@ -141,12 +140,19 @@ export function SessionLayout({
         </div>
       </div>
 
+      {notice && (
+        <p role="alert" className="mx-3 mb-2 text-sm font-bold text-danger">
+          {notice}
+        </p>
+      )}
+
       {session.activeWarning && (
         <div className="px-3 pb-2">
           <WarningToast
             kind={session.activeWarning}
             count={session.warningCount}
             example={card.exampleLines[Math.max(0, nextGoalIndex)]}
+            topicHint={session.topicHint}
             languageCode={languageCode}
             onDismiss={session.dismissWarning}
           />

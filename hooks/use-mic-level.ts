@@ -1,20 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { measureRms } from "@/lib/speech/mic-level";
 import { getRecorderProblem, type RecorderProblem } from "./use-recorder";
 
 type MicTestStatus = "idle" | "testing";
 
 // Suara bicara biasa jarang melewati RMS 0,25, jadi angka ini dipetakan ke meter penuh.
 const FULL_METER_RMS = 0.25;
-
-function measureRms(analyser: AnalyserNode, samples: Uint8Array<ArrayBuffer>) {
-  analyser.getByteTimeDomainData(samples);
-  let sumOfSquares = 0;
-  for (const sample of samples) {
-    const centered = (sample - 128) / 128;
-    sumOfSquares += centered * centered;
-  }
-  return Math.sqrt(sumOfSquares / samples.length);
-}
 
 export function useMicLevel() {
   const [status, setStatus] = useState<MicTestStatus>("idle");

@@ -23,6 +23,8 @@ function run(events: WarningEvent[]) {
 const speech = (at: number, text = "Punten", hasKeyPhrase = true) =>
   ({ type: "speech", at, text, hasKeyPhrase }) as const;
 const tick = (at: number) => ({ type: "tick", at }) as const;
+const topic = (at: number, isOnTopic: boolean) =>
+  ({ type: "topic", at, isOnTopic }) as const;
 
 describe("reduceWarnings", () => {
   it("warns once after 20 seconds of silence, then restarts the count", () => {
@@ -64,5 +66,20 @@ describe("reduceWarnings", () => {
     ]);
     expect(warnings).toHaveLength(3);
     expect(isSessionForfeited(state)).toBe(true);
+  });
+
+  it("warns when the AI finds the conversation off topic", () => {
+    const { warnings } = run([topic(5_000, false)]);
+    expect(warnings).toEqual(["off-topic"]);
+  });
+
+  it("holds the off-topic warning while the AI finds the talk on topic", () => {
+    const { warnings } = run([
+      speech(1_000, "Kados pundi kabaripun?", false),
+      topic(OFF_TOPIC_LIMIT_MS - 1_000, true),
+      speech(OFF_TOPIC_LIMIT_MS, "Sae, matur nuwun.", false),
+      tick(OFF_TOPIC_LIMIT_MS + 1_000),
+    ]);
+    expect(warnings).toEqual([]);
   });
 });

@@ -8,7 +8,7 @@ import { UI_TEXT } from "@/lib/ui-text";
 const text = UI_TEXT.tutor;
 const RING_DELAYS_SECONDS = [0, 0.35];
 
-const PROBLEM_MESSAGES: Record<RecorderProblem, string> = {
+export const RECORDER_PROBLEM_MESSAGES: Record<RecorderProblem, string> = {
   "permission-denied": UI_TEXT.lesson.speaking.permissionDenied,
   unavailable: UI_TEXT.lesson.speaking.unavailable,
 };
@@ -40,7 +40,7 @@ export function ChatComposer({
   }
 
   const problem = recorderProblem
-    ? PROBLEM_MESSAGES[recorderProblem]
+    ? RECORDER_PROBLEM_MESSAGES[recorderProblem]
     : hasTranscriptionFailed
       ? text.transcriptionFailed
       : null;

@@ -1,3 +1,4 @@
+import type { RoleplayCard } from "@/lib/db/roleplay-cards";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
 import type { TutorMode } from "@/lib/tutor/modes";
 
@@ -52,5 +53,17 @@ export function buildCorrectionInstructions(
     "Periksa satu kalimat pelajar. Untuk setiap kata yang salah, tuliskan kata itu, perbaikannya, dan penjelasan singkat dalam Bahasa Indonesia.",
     `Jenis kesalahan: vocabulary (kata keliru atau kata Bahasa Indonesia), grammar (susunan kalimat), politeness (tingkat tutur ${POLITENESS_NAMES[languageCode]} kurang sopan).`,
     "Bila kalimat sudah benar, kembalikan daftar kesalahan kosong dan kalimat yang sama.",
+  ].join("\n");
+}
+
+export function buildTopicCheckInstructions(
+  card: Pick<RoleplayCard, "languageCode" | "title" | "situation">,
+): string {
+  const language = LANGUAGE_NAMES[card.languageCode];
+  return [
+    `Kamu pengawas sesi roleplay Bahasa ${language} antara dua pelajar SapaNusa.`,
+    `Situasi kartu: ${card.title}. ${card.situation}`,
+    "Nilai apakah potongan percakapan berikut masih membahas situasi itu. Salam, basa-basi singkat, dan kalimat yang kurang tepat tetap dihitung sesuai topik.",
+    "Bila keluar topik, tulis hint satu kalimat pendek dalam Bahasa Indonesia untuk mengajak kembali ke situasi kartu. Bila sesuai topik, hint boleh kosong.",
   ].join("\n");
 }

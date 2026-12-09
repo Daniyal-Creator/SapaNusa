@@ -4,7 +4,7 @@ export const SILENCE_LIMIT_MS = 20_000;
 export const OFF_TOPIC_LIMIT_MS = 45_000;
 export const MAX_WARNINGS = 3;
 
-// shortcut: daftar pendek untuk tahap simulasi; pindahkan ke lib/game/blocked-words.ts dengan daftar lengkap yang diperiksa tim.
+// shortcut: daftar pendek buatan tim; pindahkan ke lib/game/blocked-words.ts dengan daftar lengkap yang diperiksa tim.
 const BLOCKED_WORDS = new Set([
   "anjing",
   "asu",
@@ -26,7 +26,9 @@ export type WarningState = {
 
 export type WarningEvent =
   | { type: "tick"; at: number }
-  | { type: "speech"; at: number; text: string; hasKeyPhrase: boolean };
+  | { type: "speech"; at: number; text: string; hasKeyPhrase: boolean }
+  // Hasil pemeriksaan topik oleh AI; frasa kunci tetap menjadi patokan bila AI tidak menjawab.
+  | { type: "topic"; at: number; isOnTopic: boolean };
 
 export type WarningStep = { state: WarningState; warning: WarningKind | null };
 
@@ -62,6 +64,13 @@ export function reduceWarnings(
     return containsBlockedWord(event.text)
       ? warn(next, "profanity")
       : { state: next, warning: null };
+  }
+
+  if (event.type === "topic") {
+    const next = { ...state, lastKeyPhraseAt: event.at };
+    return event.isOnTopic
+      ? { state: next, warning: null }
+      : warn(next, "off-topic");
   }
 
   if (event.at - state.lastSpeechAt >= SILENCE_LIMIT_MS) {

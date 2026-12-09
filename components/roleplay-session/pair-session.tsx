@@ -2,8 +2,13 @@
 
 import { Mic, MicOff, Video, VideoOff } from "lucide-react";
 import { useState } from "react";
+import { RECORDER_PROBLEM_MESSAGES } from "@/components/tutor/chat-composer";
 import { usePairCall } from "@/hooks/use-pair-call";
+import { usePairTranscript } from "@/hooks/use-pair-transcript";
 import { useRoleplaySession } from "@/hooks/use-roleplay-session";
+import { useTopicCheck } from "@/hooks/use-topic-check";
+import type { LobbyMember } from "@/lib/adapters/realtime";
+import { finishPairSession } from "@/lib/adapters/roleplay-session";
 import type { RoleplayCard } from "@/lib/db/roleplay-cards";
 import type { LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -19,7 +24,7 @@ type PairSessionProps = {
   roomCode: string;
   card: RoleplayCard;
   languageCode: LanguageCode;
-  level: number;
+  self: Omit<LobbyMember, "isReady">;
   partnerName: string;
   initialCameraOn: boolean;
 };
@@ -28,51 +33,81 @@ export function PairSession({
   roomCode,
   card,
   languageCode,
-  level,
+  self,
   partnerName,
   initialCameraOn,
 }: PairSessionProps) {
-  const session = useRoleplaySession(card);
+  const [hasPartnerJoined, setHasPartnerJoined] = useState(false);
+  const session = useRoleplaySession(card, hasPartnerJoined);
   const [isMicOn, setIsMicOn] = useState(true);
   const [isCameraOn, setIsCameraOn] = useState(initialCameraOn);
-  const speaking = usePairCall({
-    card,
-    languageCode,
+  const call = usePairCall({
+    roomCode,
     isActive: session.isActive,
     isMicOn,
+    isCameraOn,
+  });
+  const transcript = usePairTranscript({
+    roomCode,
+    self,
+    isRecording: session.isActive && hasPartnerJoined,
+    isMicOn,
+    onPartnerJoined: () => setHasPartnerJoined(true),
     onLine: session.recordLine,
     onCorrections: session.addCorrections,
   });
+  useTopicCheck({
+    roomCode,
+    lines: session.lines,
+    isRunning: session.isActive && hasPartnerJoined,
+    onResult: session.reportTopic,
+  });
+  const notice = transcript.micProblem
+    ? RECORDER_PROBLEM_MESSAGES[transcript.micProblem]
+    : transcript.hasChunkFailed
+      ? text.chunkFailed
+      : call.status === "failed"
+        ? text.callFailed
+        : null;
 
   return (
     <SessionLayout
       session={session}
       title={UI_TEXT.play.roleplay.title}
-      roomCode={roomCode}
       card={card}
       languageCode={languageCode}
-      level={level}
+      level={self.level}
       partnerName={partnerName}
-      transcriptIntro={text.connected(partnerName)}
+      transcriptIntro={
+        hasPartnerJoined
+          ? text.connected(partnerName)
+          : text.waitingPartner(partnerName)
+      }
+      notice={notice}
+      onFinish={({ outcome, warningCount }) =>
+        finishPairSession(roomCode, { outcome, warningCount }).catch(() => null)
+      }
       tiles={
         <>
           <VideoTile
             name={partnerName}
             roleName={card.roleB}
             outfit={languageCode}
-            isSpeaking={speaking.partner}
-            isCameraOn={false}
-            isMicOn
-            mood={speaking.partner ? "talk" : "idle"}
+            isSpeaking={call.isPartnerSpeaking}
+            videoTrack={call.media.partner.videoTrack}
+            // Sebelum panggilan tersambung, keadaan mikrofon lawan belum diketahui.
+            isMicOn={call.status !== "connected" || call.media.partner.isMicOn}
+            mood={call.isPartnerSpeaking ? "talk" : "idle"}
           />
           <VideoTile
             name={text.you}
             roleName={card.roleA}
             outfit={languageCode === "jv" ? "su" : "jv"}
-            isSpeaking={speaking.self}
-            isCameraOn={isCameraOn}
+            isSpeaking={transcript.isSelfSpeaking}
+            videoTrack={call.media.self.videoTrack}
             isMicOn={isMicOn}
-            mood={speaking.self ? "talk" : "idle"}
+            mood={transcript.isSelfSpeaking ? "talk" : "idle"}
+            isMirrored
           />
         </>
       }

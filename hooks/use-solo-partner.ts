@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Speaker } from "@/lib/adapters/call";
 import { transcribeAudio } from "@/lib/adapters/transcription";
-import { fitTranscriptionHint } from "@/lib/speech/transcription-hint";
+import { cardTranscriptionHint } from "@/lib/speech/transcription-hint";
 import {
   correctWithTutor,
   recentHistory,
@@ -93,10 +93,7 @@ export function useSoloPartner({
       const text = await transcribeAudio({
         audio,
         languageCode,
-        hint: fitTranscriptionHint([
-          ...card.goals.map(({ keyPhrase }) => keyPhrase),
-          ...card.exampleLines,
-        ]),
+        hint: cardTranscriptionHint(card),
       });
       setIsTranscribing(false);
       await send(text);

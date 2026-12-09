@@ -60,7 +60,7 @@ export default async function RoleplayRoomPage({
       roomCode={room.code}
       card={card}
       languageCode={room.languageCode}
-      level={access.level}
+      self={{ id: learner.id, name: learner.nickname, level: access.level }}
       partnerName={
         (await findRoomPartnerName(room.code)) ?? UI_TEXT.report.unknownPartner
       }

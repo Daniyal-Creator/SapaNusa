@@ -1,5 +1,6 @@
 "use client";
 
+import { finishSoloSession } from "@/app/main/ruang-peran/actions";
 import { ChatComposer } from "@/components/tutor/chat-composer";
 import { useRoleplaySession } from "@/hooks/use-roleplay-session";
 import { useSoloPartner } from "@/hooks/use-solo-partner";
@@ -33,12 +34,15 @@ export function SoloSession({ card, languageCode, level }: SoloSessionProps) {
     <SessionLayout
       session={session}
       title={text.soloTitle}
-      roomCode={null}
       card={card}
       languageCode={languageCode}
       level={level}
       partnerName={UI_TEXT.nusaName}
       transcriptIntro={text.soloConnected}
+      onFinish={async (summary) => {
+        const result = await finishSoloSession({ cardId: card.id, ...summary });
+        return result.ok ? result.reportPath : null;
+      }}
       tiles={
         <>
           <VideoTile
@@ -46,7 +50,7 @@ export function SoloSession({ card, languageCode, level }: SoloSessionProps) {
             roleName={card.roleB}
             outfit={languageCode}
             isSpeaking={partner.isPartnerSpeaking}
-            isCameraOn={false}
+            videoTrack={null}
             isMicOn
             mood={partner.isPartnerSpeaking ? "talk" : "wave"}
           />
@@ -55,7 +59,7 @@ export function SoloSession({ card, languageCode, level }: SoloSessionProps) {
             roleName={card.roleA}
             outfit={languageCode === "jv" ? "su" : "jv"}
             isSpeaking={isRecording}
-            isCameraOn={false}
+            videoTrack={null}
             isMicOn
             mood={isRecording ? "talk" : "idle"}
           />

@@ -96,20 +96,39 @@ test("goes from Main through solo practice to the correction report", async ({
   ).toBeVisible();
 });
 
-test("lets the player rate a real partner without showing it to them", async ({
+test("gives each partner a private report and a hidden rating", async ({
   page,
+  browser,
+  baseURL,
   learnerAccount,
 }) => {
-  await startPairSession(page, learnerAccount);
-  await page.clock.fastForward("00:02");
+  let spokenLine = "";
+  const { partnerPage } = await startPairSession(
+    page,
+    browser,
+    baseURL,
+    learnerAccount,
+    {
+      learnerLines: ({ goals }) => {
+        spokenLine = goals[0].keyPhrase;
+        return [spokenLine];
+      },
+    },
+  );
+  await expect(
+    page
+      .getByRole("region", { name: roleplay.transcriptHeading })
+      .getByText(spokenLine),
+  ).toBeVisible();
   await endSession(page);
 
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(page.getByRole("article")).toContainText(spokenLine);
   await expect(
     page.getByText(report.rating.hidden(SECOND_PLAYER_NAME)),
   ).toBeVisible();
   const submit = page.getByRole("button", { name: report.rating.submit });
   await expect(submit).toBeDisabled();
-
   await page
     .getByRole("radio", { name: report.rating.star(4) })
     .check({ force: true });
@@ -117,6 +136,14 @@ test("lets the player rate a real partner without showing it to them", async ({
   await page.getByRole("button", { name: report.rating.tags.patient }).click();
   await submit.click();
   await expect(page.getByText(report.rating.thanks)).toBeVisible();
+
+  // Pasangan tidak membaca kalimat pemain lain maupun penilaian untuknya.
+  await endSession(partnerPage);
+  await expect(partnerPage.getByRole("article")).toHaveCount(0);
+  await expect(partnerPage.getByText(report.rating.thanks)).toHaveCount(0);
+  await expect(
+    partnerPage.getByRole("button", { name: report.rating.submit }),
+  ).toBeDisabled();
 });
 
 test("skips the opening animation when reduced motion is requested", async ({

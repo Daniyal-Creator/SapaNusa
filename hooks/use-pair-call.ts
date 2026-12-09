@@ -1,69 +1,70 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
-  simulatedCall,
+  joinLiveKitCall,
   type CallConnection,
   type CallJoiner,
+  type CallStatus,
+  type ParticipantMedia,
   type Speaker,
 } from "@/lib/adapters/call";
-import type { RoleplayCard } from "@/lib/db/roleplay-cards";
-import type { LanguageCode } from "@/lib/languages";
 
 type UsePairCallOptions = {
-  card: RoleplayCard;
-  languageCode: LanguageCode;
+  roomCode: string;
   isActive: boolean;
   isMicOn: boolean;
-  onLine: (speaker: Speaker, text: string) => void;
-  onCorrections: (count: number) => void;
+  isCameraOn: boolean;
   joinCall?: CallJoiner;
 };
 
-const NOBODY_SPEAKING: Record<Speaker, boolean> = {
-  self: false,
-  partner: false,
+const NO_MEDIA: ParticipantMedia = { isMicOn: false, videoTrack: null };
+const NO_MEDIA_YET: Record<Speaker, ParticipantMedia> = {
+  self: NO_MEDIA,
+  partner: NO_MEDIA,
 };
 
+// Suara dan kamera antarpemain. Panggilan ditutup begitu sesi berhenti, apa pun penyebabnya.
 export function usePairCall({
-  card,
-  languageCode,
+  roomCode,
   isActive,
   isMicOn,
-  onLine,
-  onCorrections,
-  joinCall = simulatedCall,
+  isCameraOn,
+  joinCall = joinLiveKitCall,
 }: UsePairCallOptions) {
-  const [speaking, setSpeaking] = useState(NOBODY_SPEAKING);
+  const [status, setStatus] = useState<CallStatus>("connecting");
+  const [isPartnerSpeaking, setIsPartnerSpeaking] = useState(false);
+  const [media, setMedia] = useState(NO_MEDIA_YET);
   const connectionRef = useRef<CallConnection | null>(null);
-  const handleLine = useEffectEvent(onLine);
-  const handleCorrections = useEffectEvent(onCorrections);
-  const readMicState = useEffectEvent(() => isMicOn);
+  const readDevices = useEffectEvent(() => ({ isMicOn, isCameraOn }));
 
-  // Panggilan ditutup begitu sesi berhenti, apa pun penyebabnya.
   useEffect(() => {
     if (!isActive) return;
-    const connection = joinCall({ card, languageCode }, (event) => {
-      if (event.type === "speaking") {
-        setSpeaking((current) => ({
-          ...current,
-          [event.speaker]: event.isSpeaking,
-        }));
-      } else if (event.type === "transcript") {
-        handleLine(event.speaker, event.text);
+    const connection = joinCall(roomCode, (event) => {
+      if (event.type === "status") setStatus(event.status);
+      else if (event.type === "partner-speaking") {
+        setIsPartnerSpeaking(event.isSpeaking);
       } else {
-        handleCorrections(event.addedCount);
+        setMedia((current) => ({ ...current, [event.speaker]: event.media }));
       }
     });
-    connection.setMicOn(readMicState());
+    const devices = readDevices();
+    connection.setMicOn(devices.isMicOn);
+    connection.setCameraOn(devices.isCameraOn);
     connectionRef.current = connection;
     return () => {
       connection.leave();
-      setSpeaking(NOBODY_SPEAKING);
+      connectionRef.current = null;
+      setIsPartnerSpeaking(false);
+      setMedia(NO_MEDIA_YET);
     };
-  }, [isActive, card, languageCode, joinCall]);
+  }, [isActive, roomCode, joinCall]);
 
   useEffect(() => {
     connectionRef.current?.setMicOn(isMicOn);
   }, [isMicOn]);
 
-  return speaking;
+  useEffect(() => {
+    connectionRef.current?.setCameraOn(isCameraOn);
+  }, [isCameraOn]);
+
+  return { status, isPartnerSpeaking, media };
 }

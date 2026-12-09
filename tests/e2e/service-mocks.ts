@@ -1,6 +1,12 @@
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { z } from "zod";
+import {
+  requirePairSessionRoom,
+  saveTranscriptChunk,
+} from "@/lib/db/roleplay-transcripts";
+import { TRANSCRIPT_CHUNK_EVENT } from "@/lib/game/roleplay-session-events";
+import { broadcastToRoom } from "@/lib/realtime/broadcast";
 import { compareTranscript } from "@/lib/speech/compare";
 import type { Correction } from "@/lib/tutor/correction";
 
@@ -98,5 +104,44 @@ export async function mockTutor(
       correctedSentence: sentence,
     };
     return route.fulfill({ json: { data: correction } });
+  });
+}
+
+// Tes tidak tersambung ke LiveKit: token ditolak, jadi sesi berjalan tanpa suara antarpemain dan transkrip tetap jalan.
+export async function mockCallToken(page: Page) {
+  await page.route("**/api/livekit/token", (route) =>
+    route.fulfill(SERVICE_FAILURE),
+  );
+}
+
+type SpokenChunks = {
+  roomCode: string;
+  speakerId: string;
+  lines: string[];
+  correctionCount?: number;
+};
+
+// Pengganti Groq untuk potongan ucapan: setiap potongan dari mikrofon palsu dijawab kalimat berikutnya,
+// lalu disimpan dan disiarkan seperti route aslinya agar pemain lain dan laporan ikut menerimanya.
+// Setelah kalimatnya habis, potongan dianggap hening.
+export async function mockSpokenChunks(
+  page: Page,
+  { roomCode, speakerId, lines, correctionCount = 0 }: SpokenChunks,
+) {
+  let nextLine = 0;
+  await page.route("**/api/roleplay/*/chunk", async (route) => {
+    const text = lines[nextLine];
+    nextLine += 1;
+    if (text === undefined) {
+      return route.fulfill({
+        json: { data: { chunk: null, correctionCount: 0 } },
+      });
+    }
+    const { roomId } = await requirePairSessionRoom(roomCode, speakerId);
+    const chunk = await saveTranscriptChunk(roomId, speakerId, text);
+    await broadcastToRoom(roomCode, [
+      { name: TRANSCRIPT_CHUNK_EVENT, payload: chunk },
+    ]);
+    return route.fulfill({ json: { data: { chunk, correctionCount } } });
   });
 }

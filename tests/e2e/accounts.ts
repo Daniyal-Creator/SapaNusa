@@ -9,7 +9,7 @@ import { createClient } from "@supabase/supabase-js";
 import { db } from "@/lib/db/client";
 import { seedDemoLearner } from "@/lib/db/demo-learner";
 import { and, eq } from "drizzle-orm";
-import { getRoleplayCards } from "@/lib/db/roleplay-cards";
+import { getRoleplayCards, type RoleplayCard } from "@/lib/db/roleplay-cards";
 import {
   lessonProgress,
   profiles,
@@ -169,18 +169,18 @@ async function createSecondPlayerAccount(): Promise<TestAccount> {
   return account;
 }
 
-// Room Ruang Peran yang kartunya sudah terpilih, dengan Sekar sebagai pasangan, agar tes sesi langsung mulai.
+// Room Ruang Peran yang kartunya sudah terpilih, agar tes sesi berpasangan langsung mulai.
 export async function insertPairRoleplayRoom(
-  learner: TestAccount,
+  players: [TestAccount, TestAccount],
   languageCode: LanguageCode,
-): Promise<string> {
-  const partner = await createSecondPlayerAccount();
+): Promise<{ code: string; card: RoleplayCard }> {
+  const [host] = players;
   const [xp] = await db
     .select({ xp: userLanguages.xp })
     .from(userLanguages)
     .where(
       and(
-        eq(userLanguages.userId, learner.id),
+        eq(userLanguages.userId, host.id),
         eq(userLanguages.languageCode, languageCode),
       ),
     );
@@ -195,7 +195,7 @@ export async function insertPairRoleplayRoom(
       code,
       game: "roleplay",
       languageCode,
-      hostId: learner.id,
+      hostId: host.id,
       status: "playing",
       cardId: card.id,
       expiresAt: new Date(Date.now() + ROOM_LIFETIME_MS),
@@ -203,10 +203,8 @@ export async function insertPairRoleplayRoom(
     .returning({ id: rooms.id });
   await db
     .insert(roomPlayers)
-    .values(
-      [learner, partner].map(({ id }) => ({ roomId: room.id, userId: id })),
-    );
-  return code;
+    .values(players.map(({ id }) => ({ roomId: room.id, userId: id })));
+  return { code, card };
 }
 
 // Pemain kedua di konteks browser terpisah, sudah masuk dengan akun demo baru bernama Sekar.

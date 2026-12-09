@@ -9,6 +9,9 @@ const BASE_URL = "http://localhost:3000";
 const BROWSER_ARGS = [
   "--use-fake-ui-for-media-stream",
   "--use-fake-device-for-media-stream",
+  // Nada 1,5 detik lalu hening 1,5 detik, berulang: setiap putaran menjadi satu potongan ucapan sesi berpasangan.
+  // Bip bawaan Chromium terlalu pendek dan dibuang sebagai derau.
+  "--use-file-for-fake-audio-capture=tests/e2e/fixtures/fake-speech.wav",
   // Suara Nusa diputar setelah balasan tiba, tidak selalu langsung dari klik pengguna.
   "--autoplay-policy=no-user-gesture-required",
 ];

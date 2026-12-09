@@ -1,4 +1,5 @@
-import { MicOff, User, VideoOff } from "lucide-react";
+import { MicOff, VideoOff } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Nusa } from "@/components/nusa/nusa";
 import type { NusaMood } from "@/components/nusa/rigs";
 import type { LanguageCode } from "@/lib/languages";
@@ -12,31 +13,45 @@ type VideoTileProps = {
   roleName: string;
   outfit: LanguageCode;
   isSpeaking: boolean;
-  isCameraOn: boolean;
+  videoTrack: MediaStreamTrack | null;
   isMicOn: boolean;
   mood: NusaMood;
+  isMirrored?: boolean;
 };
 
-// shortcut: kamera menyala hanya ditandai pratinjau; tampilkan trek video LiveKit saat panggilan sungguhan dipasang.
+// Tanpa video, Nusa berbaju adat mewakili pemain.
 export function VideoTile({
   name,
   roleName,
   outfit,
   isSpeaking,
-  isCameraOn,
+  videoTrack,
   isMicOn,
   mood,
+  isMirrored = false,
 }: VideoTileProps) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const isCameraOn = videoTrack !== null;
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.srcObject = videoTrack ? new MediaStream([videoTrack]) : null;
+  }, [videoTrack]);
+
   return (
     <figure
       aria-label={name}
       className={`relative flex h-44 items-end justify-center overflow-hidden rounded-3xl border-2 border-border-deco bg-primary lg:h-auto lg:min-h-64 lg:flex-1 ${isSpeaking ? "shadow-[0_0_0_3px_var(--color-gold)]" : ""}`}
     >
       {isCameraOn ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-linear-to-b from-heading to-muted text-surface">
-          <User className="size-14" />
-          <span className="text-xs font-bold">{text.cameraPreview}</span>
-        </div>
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          className={`absolute inset-0 size-full object-cover ${isMirrored ? "-scale-x-100" : ""}`}
+        />
       ) : (
         <Nusa outfit={outfit} mood={mood} className="-mb-3 w-24 lg:w-40" />
       )}

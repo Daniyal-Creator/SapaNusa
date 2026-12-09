@@ -10,6 +10,8 @@ type WarningToastProps = {
   kind: WarningKind;
   count: number;
   example: string;
+  /** Saran AI untuk kembali ke topik; menggantikan contoh kalimat pada Peringatan keluar topik. */
+  topicHint?: string;
   languageCode: LanguageCode;
   onDismiss: () => void;
 };
@@ -18,10 +20,13 @@ export function WarningToast({
   kind,
   count,
   example,
+  topicHint,
   languageCode,
   onDismiss,
 }: WarningToastProps) {
   const message = text[kind];
+  const body =
+    kind === "off-topic" && topicHint ? topicHint : message.body(example);
 
   return (
     <div
@@ -33,7 +38,7 @@ export function WarningToast({
         <b className="font-heading text-lg leading-tight text-gold">
           {message.title}
         </b>
-        <span className="text-sm leading-snug">{message.body(example)}</span>
+        <span className="text-sm leading-snug">{body}</span>
         <span className="text-xs font-bold text-highlight">
           {text.count(count, MAX_WARNINGS)} · {text.rule}
         </span>

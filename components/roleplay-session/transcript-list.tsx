@@ -3,6 +3,8 @@ import type { TranscriptLine } from "@/hooks/use-roleplay-session";
 import type { LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
 
+const TRANSCRIPT_HEADING_ID = "roleplay-transcript-heading";
+
 type TranscriptListProps = {
   lines: TranscriptLine[];
   partnerName: string;
@@ -23,8 +25,13 @@ export function TranscriptList({
   }, [lines]);
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-      <h2 className="sr-only">{UI_TEXT.roleplay.transcriptHeading}</h2>
+    <section
+      aria-labelledby={TRANSCRIPT_HEADING_ID}
+      className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto"
+    >
+      <h2 id={TRANSCRIPT_HEADING_ID} className="sr-only">
+        {UI_TEXT.roleplay.transcriptHeading}
+      </h2>
       <p className="self-center rounded-full bg-surface-strong px-3 py-1 text-center text-xs font-bold text-muted">
         {intro}
       </p>

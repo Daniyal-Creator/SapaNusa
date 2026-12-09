@@ -1,8 +1,13 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
+import type { RoleplayCard } from "@/lib/db/roleplay-cards";
 import { UI_TEXT } from "@/lib/ui-text";
 import { ROOM_PATHS } from "@/lib/game/room";
-import { insertPairRoleplayRoom, type TestAccount } from "./accounts";
-import { mockTutor } from "./service-mocks";
+import {
+  insertPairRoleplayRoom,
+  openSecondPlayer,
+  type TestAccount,
+} from "./accounts";
+import { mockCallToken, mockSpokenChunks, mockTutor } from "./service-mocks";
 
 const matchmaking = UI_TEXT.matchmaking;
 
@@ -25,12 +30,47 @@ export async function searchUntilExpansionOffer(page: Page) {
   return offer;
 }
 
-// Langsung ke sesi berpasangan; pemilihan kartu lewat Room dites sendiri di ruang-peran.spec.ts.
-export async function startPairSession(page: Page, learner: TestAccount) {
-  await page.clock.install();
-  await page.goto(
-    ROOM_PATHS.roleplay(await insertPairRoleplayRoom(learner, "jv")),
+type PairSessionOptions = {
+  learnerLines?: (card: RoleplayCard) => string[];
+  correctionCount?: number;
+};
+
+// Dua pemain langsung masuk sesi berpasangan; pemilihan kartu lewat Room dites sendiri di ruang-peran.spec.ts.
+// Mikrofon palsu pemain pertama "mengucapkan" learnerLines dari kartu Room berurutan; pasangannya diam.
+export async function startPairSession(
+  page: Page,
+  browser: Browser,
+  baseURL: string | undefined,
+  learner: TestAccount,
+  { learnerLines = () => [], correctionCount }: PairSessionOptions = {},
+) {
+  let partner: TestAccount | undefined;
+  const partnerPage = await openSecondPlayer(
+    browser,
+    baseURL,
+    async (account) => {
+      partner = account;
+    },
   );
+  if (!partner) throw new Error("Akun pasangan belum dibuat.");
+  const { code, card } = await insertPairRoleplayRoom([learner, partner], "jv");
+
+  await mockCallToken(page);
+  await mockCallToken(partnerPage);
+  await mockSpokenChunks(page, {
+    roomCode: code,
+    speakerId: learner.id,
+    lines: learnerLines(card),
+    correctionCount,
+  });
+  await mockSpokenChunks(partnerPage, {
+    roomCode: code,
+    speakerId: partner.id,
+    lines: [],
+  });
+  await page.goto(ROOM_PATHS.roleplay(code));
+  await partnerPage.goto(ROOM_PATHS.roleplay(code));
+  return { partnerPage, card };
 }
 
 export const SOLO_SENTENCE_WITH_MISTAKE = "Nyuwun sewu, Pak. Aku arep takon.";

@@ -43,3 +43,23 @@ export async function correctSentences(
   });
   return alignCorrections(sentences, output.sentences);
 }
+
+export type CheckedSentence = { text: string; correction: Correction | null };
+
+// Kalimat yang sudah dikoreksi selama sesi dipakai apa adanya; sisanya dikoreksi dalam satu panggilan AI.
+// Bila AI gagal, kalimat itu tetap masuk laporan tanpa catatan, agar pemain tetap mendapat laporan dan XP.
+export async function completeCorrections(
+  sentences: CheckedSentence[],
+  languageCode: LanguageCode,
+): Promise<Correction[]> {
+  const unchecked = sentences
+    .filter(({ correction }) => correction === null)
+    .map(({ text }) => text);
+  const checked = await correctSentences(unchecked, languageCode).catch(() =>
+    alignCorrections(unchecked, []),
+  );
+  let nextChecked = 0;
+  return sentences.map(
+    ({ correction }) => correction ?? checked[nextChecked++],
+  );
+}

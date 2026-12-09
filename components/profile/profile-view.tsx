@@ -19,7 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { Learner } from "@/lib/db/learning";
 import type { PlayHistoryEntry } from "@/lib/play-history";
 import type { SavedReportSummary } from "@/lib/db/roleplay-reports";
-import { ROOM_PATHS } from "@/lib/game/room";
+import { roleplayReportPath } from "@/lib/game/room";
 import {
   LANGUAGE_CODES,
   LANGUAGE_NAMES,
@@ -198,7 +198,7 @@ export function ProfileView({
                 {savedReports.map((report) => (
                   <li key={report.roomCode}>
                     <Link
-                      href={`${ROOM_PATHS.roleplay(report.roomCode)}/laporan`}
+                      href={roleplayReportPath(report.roomCode)}
                       className="card flex items-center gap-3 p-3 hover:bg-surface"
                     >
                       <ScrollText className="size-7 shrink-0 text-primary" />

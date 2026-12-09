@@ -19,18 +19,24 @@ Website belajar bahasa daerah Indonesia: materi bertingkat, latihan bicara denga
 
 ## Tech stack
 
-| Bagian                    | Yang dipakai                                                                                                                                     |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Framework                 | Next.js 16.5 (App Router, Server Actions, Cache Components), React 19.3, TypeScript                                                              |
-| Tampilan                  | Tailwind CSS 4, `lucide-react` untuk ikon, font Baloo 2 dan Plus Jakarta Sans                                                                    |
-| Validasi                  | Zod 4 untuk form, Server Action, dan keluaran AI                                                                                                 |
-| Pengujian                 | Vitest untuk aturan domain, Playwright untuk alur browser di 360 px dan 1280 px                                                                  |
-| Kualitas kode             | ESLint dan Prettier                                                                                                                              |
-| Backend yang direncanakan | Supabase (Auth, Database, Realtime), Drizzle ORM, Vercel AI SDK dengan DeepSeek lewat Netra, Groq (transkripsi Whisper), Deepgram (TTS), LiveKit |
+| Bagian        | Yang dipakai                                                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Framework     | Next.js 16.5 (App Router, Server Actions, Cache Components), React 19.3, TypeScript                                                              |
+| Tampilan      | Tailwind CSS 4, `lucide-react` untuk ikon, font Baloo 2 dan Plus Jakarta Sans                                                                    |
+| Validasi      | Zod 4 untuk form, Server Action, dan keluaran AI                                                                                                 |
+| Pengujian     | Vitest untuk aturan domain, Playwright untuk alur browser di 360 px dan 1280 px                                                                  |
+| Kualitas kode | ESLint dan Prettier                                                                                                                              |
+| Backend       | Supabase (Auth, Database, Realtime), Drizzle ORM, Vercel AI SDK dengan DeepSeek lewat Netra, Groq (transkripsi Whisper), Deepgram (TTS), LiveKit |
 
-### Status layanan luar
+### Layanan yang dipakai
 
-Akun, progres, XP, Room, Adu Kosakata, Cari Lawan, pemilihan Kartu Roleplay, dan Laporan Koreksi tersimpan di Supabase. Transkripsi memakai Whisper di Groq, dan suara Nusa memakai Deepgram Flux TTS, sedangkan balasan dan koreksi Nusa memakai DeepSeek lewat Netra. Yang masih disimulasikan hanya suara dan kamera antarpemain di sesi Ruang Peran berpasangan, sampai LiveKit dipasang.
+- **Supabase:** Auth, database PostgreSQL (dibaca dan ditulis lewat Drizzle hanya dari server; RLS aktif tanpa policy), dan Realtime untuk lobby, Adu Kosakata, pemilihan kartu, dan transkrip Ruang Peran.
+- **Groq:** Whisper `whisper-large-v3-turbo` untuk Soal Ucapan, Latihan AI, dan transkrip Ruang Peran.
+- **Deepgram:** Flux TTS untuk suara Nusa, dengan suara Dewi atau Rizky.
+- **Netra:** DeepSeek untuk balasan Nusa, Catatan Koreksi, dan pemeriksaan topik Ruang Peran.
+- **LiveKit Cloud:** suara dan kamera antarpemain di sesi Ruang Peran berpasangan.
+
+Materi, kosakata, dan Kartu Roleplay disimpan di kode (`lib/db/`), bukan di database.
 
 ## Menjalankan secara lokal
 
@@ -56,7 +62,15 @@ npm run demo:setup    # buat atau atur ulang akun demo juri
 
 ## Variabel lingkungan
 
-Salin `.env.example` menjadi `.env.local`, isi nilai Supabase, lalu jalankan `npm run db:migrate` untuk membuat tabel. Tes e2e memakai proyek Supabase yang sama dan menghapus akun tesnya (`@sapanusa.test`) setelah selesai. Kunci tanpa awalan `NEXT_PUBLIC_` hanya dibaca server.
+Salin `.env.example` menjadi `.env.local` lalu isi semua nilainya. Kunci tanpa awalan `NEXT_PUBLIC_` hanya dibaca server.
+
+**Migrasi database.** File SQL ada di `drizzle/`. Setelah mengubah `lib/db/schema.ts`, jalankan `npm run db:generate` untuk membuat migrasi baru, lalu `npm run db:migrate` untuk menerapkannya ke Supabase lewat `DATABASE_MIGRATION_URL`. Proyek Supabase baru cukup menjalankan `npm run db:migrate` sekali.
+
+**Tes e2e.** `npm run test:e2e` memakai proyek Supabase yang sama dan menghapus akun tesnya (`@sapanusa.test`) setelah selesai. Layanan berbayar tidak dipanggil:
+
+- Server tes dijalankan tanpa kunci Groq, Deepgram, dan Netra.
+- Route yang memakainya dicegat di browser (`tests/e2e/service-mocks.ts`), termasuk token LiveKit, sehingga sesi berpasangan dites tanpa panggilan suara.
+- Mikrofon palsu Chromium memutar `tests/e2e/fixtures/fake-speech.wav`.
 
 | Variabel                                                           | Untuk                       |
 | ------------------------------------------------------------------ | --------------------------- |
@@ -92,7 +106,7 @@ Pendaftaran akun baru juga bisa dicoba dan langsung masuk ke onboarding.
 - Keputusan produk, review di browser, dan pemeriksaan akhir dilakukan oleh tim.
 - Kalimat bahasa daerah di data contoh masih perlu diperiksa penutur asli sebelum versi final.
 
-Di dalam produk, AI (DeepSeek lewat Netra) membuat balasan dan koreksi Latihan Bicara dengan AI, Mode Latihan Solo, dan Laporan Koreksi.
+Di dalam produk, AI (DeepSeek lewat Netra) membuat balasan dan koreksi Latihan Bicara dengan AI, Mode Latihan Solo, Laporan Koreksi, dan pemeriksaan topik Ruang Peran.
 
 ## Sumber data
 

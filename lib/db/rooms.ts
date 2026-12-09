@@ -10,6 +10,7 @@ import {
 import { generateRoomCode } from "@/lib/game/room-code";
 import { languageCodeSchema, type LanguageCode } from "@/lib/languages";
 import { db } from "./client";
+import { deleteAbandonedTranscripts } from "./roleplay-transcripts";
 import { roomPlayers, rooms } from "./schema";
 
 export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -86,6 +87,7 @@ export async function insertRoom(
 }
 
 export async function createRoom(newRoom: NewRoom): Promise<Room> {
+  await deleteAbandonedTranscripts(Date.now());
   return db.transaction((transaction) => insertRoom(transaction, newRoom));
 }
 

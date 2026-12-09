@@ -1,86 +1,157 @@
-import type { RoleplayCard } from "@/lib/db/roleplay-cards";
-import type { LanguageCode } from "@/lib/languages";
+import {
+  ConnectionState,
+  Room,
+  RoomEvent,
+  Track,
+  type Participant,
+  type RemoteTrack,
+} from "livekit-client";
+import { z } from "zod";
+import { requestApi } from "./api-client";
 
 export type Speaker = "self" | "partner";
 
+export type ParticipantMedia = {
+  isMicOn: boolean;
+  videoTrack: MediaStreamTrack | null;
+};
+
+export type CallStatus = "connecting" | "connected" | "failed";
+
 export type CallEvent =
-  | { type: "speaking"; speaker: Speaker; isSpeaking: boolean }
-  | { type: "transcript"; speaker: Speaker; text: string }
-  // Hanya jumlah: rincian koreksi baru dibaca di Laporan Koreksi (tech-spec 6.4).
-  | { type: "corrections"; addedCount: number };
+  | { type: "status"; status: CallStatus }
+  | { type: "partner-speaking"; isSpeaking: boolean }
+  | { type: "media"; speaker: Speaker; media: ParticipantMedia };
 
 export type CallConnection = {
   setMicOn: (isOn: boolean) => void;
+  setCameraOn: (isOn: boolean) => void;
   leave: () => void;
 };
 
-// Antarmuka sama dengan versi akhir: LiveKit untuk suara, transkrip per potongan 15 detik lewat Realtime.
 export type CallJoiner = (
-  request: { card: RoleplayCard; languageCode: LanguageCode },
+  roomCode: string,
   onEvent: (event: CallEvent) => void,
 ) => CallConnection;
 
-const SPEAKING_MS = 1_500;
-const BETWEEN_TURNS_MS = 700;
-const MIC_OFF_POLL_MS = 500;
-// Jeda setelah giliran pertama sengaja melewati batas diam agar Peringatan "Giliranmu bicara" terlihat.
-const SILENT_PAUSE_MS = 22_000;
-const SILENT_PAUSE_AFTER_TURN = 1;
-const CORRECTIONS_PER_OWN_LINE = [2, 1, 0];
+const callTokenSchema = z.object({ token: z.string(), url: z.string() });
 
-const SIMULATED_PARTNER_LINES: Record<LanguageCode, string[]> = {
-  jv: ["Nggih, mangga. Wonten menapa?", "Saged, mangga kemawon.", "Sami-sami."],
-  su: ["Mangga, aya naon?", "Kénging, mangga.", "Sami-sami."],
-};
+// Event yang memengaruhi mikrofon atau kamera seorang peserta; tampilan dibaca ulang setelah salah satunya.
+const MEDIA_EVENTS = [
+  RoomEvent.TrackSubscribed,
+  RoomEvent.TrackUnsubscribed,
+  RoomEvent.TrackMuted,
+  RoomEvent.TrackUnmuted,
+  RoomEvent.LocalTrackPublished,
+  RoomEvent.LocalTrackUnpublished,
+  RoomEvent.ParticipantDisconnected,
+] as const;
 
-function wait(durationMs: number) {
-  return new Promise<void>((resolve) => setTimeout(resolve, durationMs));
+function readMedia(participant: Participant | undefined): ParticipantMedia {
+  const microphone = participant?.getTrackPublication(Track.Source.Microphone);
+  const camera = participant?.getTrackPublication(Track.Source.Camera);
+  const isCameraOn = Boolean(camera?.track && !camera.isMuted);
+  return {
+    isMicOn: Boolean(microphone && !microphone.isMuted),
+    videoTrack: isCameraOn ? (camera?.track?.mediaStreamTrack ?? null) : null,
+  };
 }
 
-// shortcut: percakapan berjalan dari contoh kalimat kartu dan balasan tetap; giliran pemain menunggu selama mikrofon mati. Hapus saat LiveKit dan transkrip Deepgram dipasang.
-export const simulatedCall: CallJoiner = ({ card, languageCode }, onEvent) => {
-  let isMicOn = true;
+function firstRemoteParticipant(room: Room) {
+  return room.remoteParticipants.values().next().value;
+}
+
+// Suara lawan diputar lewat elemen audio tersembunyi; video ditampilkan sendiri oleh tampilan dari MediaStreamTrack.
+function playRemoteAudio(track: RemoteTrack) {
+  if (track.kind !== Track.Kind.Audio) return;
+  const element = track.attach();
+  element.hidden = true;
+  document.body.append(element);
+}
+
+function stopRemoteAudio(track: RemoteTrack) {
+  track.detach().forEach((element) => element.remove());
+}
+
+// Panggilan suara Ruang Peran lewat LiveKit. Nama room LiveKit sama dengan Kode Room, kamera mati saat bergabung.
+export const joinLiveKitCall: CallJoiner = (roomCode, onEvent) => {
+  const room = new Room({ adaptiveStream: true, dynacast: true });
   let hasLeft = false;
-  // Event setelah keluar dibuang, misalnya saat React menutup lalu membuka ulang panggilan di mode dev.
+  // Pilihan pemain sebelum tersambung diterapkan begitu panggilan tersambung.
+  let wantsMic = true;
+  let wantsCamera = false;
+  const isConnected = () => room.state === ConnectionState.Connected;
   const emit = (event: CallEvent) => {
     if (!hasLeft) onEvent(event);
   };
+  const emitMedia = () => {
+    emit({
+      type: "media",
+      speaker: "self",
+      media: readMedia(room.localParticipant),
+    });
+    emit({
+      type: "media",
+      speaker: "partner",
+      media: readMedia(firstRemoteParticipant(room)),
+    });
+  };
 
-  async function speak(speaker: Speaker, text: string) {
-    emit({ type: "speaking", speaker, isSpeaking: true });
-    await wait(SPEAKING_MS);
-    if (hasLeft) return;
-    emit({ type: "speaking", speaker, isSpeaking: false });
-    emit({ type: "transcript", speaker, text });
-  }
+  room
+    .on(RoomEvent.TrackSubscribed, playRemoteAudio)
+    .on(RoomEvent.TrackUnsubscribed, stopRemoteAudio)
+    .on(RoomEvent.ActiveSpeakersChanged, (speakers) =>
+      emit({
+        type: "partner-speaking",
+        isSpeaking: speakers.some(({ isLocal }) => !isLocal),
+      }),
+    );
+  MEDIA_EVENTS.forEach((event) => room.on(event, emitMedia));
 
-  async function run() {
-    const partnerLines = SIMULATED_PARTNER_LINES[languageCode];
-    for (const [turn, ownLine] of card.exampleLines.entries()) {
-      while (!isMicOn && !hasLeft) await wait(MIC_OFF_POLL_MS);
-      if (hasLeft) return;
-      await speak("self", ownLine);
-      const addedCount = CORRECTIONS_PER_OWN_LINE[turn] ?? 0;
-      if (addedCount > 0) emit({ type: "corrections", addedCount });
-
-      await wait(BETWEEN_TURNS_MS);
-      if (hasLeft) return;
-      await speak("partner", partnerLines[turn % partnerLines.length]);
-      await wait(
-        turn === SILENT_PAUSE_AFTER_TURN - 1
-          ? SILENT_PAUSE_MS
-          : BETWEEN_TURNS_MS,
+  async function connect() {
+    emit({ type: "status", status: "connecting" });
+    try {
+      const { token, url } = await requestApi(
+        "/api/livekit/token",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ roomCode }),
+        },
+        callTokenSchema,
       );
+      if (hasLeft) return;
+      await room.connect(url, token);
+    } catch {
+      emit({ type: "status", status: "failed" });
+      return;
     }
+    emit({ type: "status", status: "connected" });
+    // Izin perangkat yang ditolak tidak memutus panggilan; pemain tetap bisa mendengar lawan.
+    await Promise.allSettled([
+      room.localParticipant.setMicrophoneEnabled(wantsMic),
+      room.localParticipant.setCameraEnabled(wantsCamera),
+    ]);
+    emitMedia();
   }
 
-  void run();
+  void connect();
   return {
     setMicOn: (isOn) => {
-      isMicOn = isOn;
+      wantsMic = isOn;
+      if (isConnected()) void room.localParticipant.setMicrophoneEnabled(isOn);
+    },
+    // Kamera yang ditolak izinnya cukup tetap mati; tampilan membaca ulang keadaan sebenarnya.
+    setCameraOn: (isOn) => {
+      wantsCamera = isOn;
+      if (!isConnected()) return;
+      void room.localParticipant
+        .setCameraEnabled(isOn)
+        .catch(() => emitMedia());
     },
     leave: () => {
       hasLeft = true;
+      void room.disconnect();
     },
   };
 };

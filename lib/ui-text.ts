@@ -221,7 +221,6 @@ export const UI_TEXT = {
     role: (roleName: string) => `Peran: ${roleName}`,
     speaking: (name: string) => `${name} sedang bicara`,
     cameraOff: "Kamera mati",
-    cameraPreview: "Pratinjau kamera",
     micOff: "Mikrofon mati",
     card: {
       label: "Kartu situasi",
@@ -237,6 +236,11 @@ export const UI_TEXT = {
     connected: (partnerName: string) =>
       `Terhubung dengan ${partnerName} · transkrip otomatis`,
     soloConnected: "Nusa memerankan lawan bicaramu",
+    waitingPartner: (partnerName: string) =>
+      `Menunggu ${partnerName} bergabung. Waktu mulai berjalan setelah kalian berdua tersambung.`,
+    callFailed:
+      "Suara antarpemain belum tersambung. Transkrip tetap berjalan, jadi kalian masih bisa membaca ucapan satu sama lain.",
+    chunkFailed: "Ucapanmu barusan belum bisa ditranskrip. Coba ulangi.",
     allGoalsDone:
       "Semua tujuan tercapai! Akhiri sesi untuk membaca laporan koreksimu.",
     warnings: {

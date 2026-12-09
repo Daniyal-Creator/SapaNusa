@@ -210,6 +210,22 @@ export const roleplayReports = pgTable(
   (table) => [primaryKey({ columns: [table.roomId, table.userId] })],
 ).enableRLS();
 
+// Transkrip mentah sesi berpasangan, per potongan ucapan. Dihapus saat pemiliknya menyelesaikan sesi,
+// atau setelah 24 jam bila sesi ditinggalkan.
+export const roleplayTranscripts = pgTable("roleplay_transcripts", {
+  id: uuid().primaryKey().defaultRandom(),
+  roomId: uuid()
+    .notNull()
+    .references(() => rooms.id, { onDelete: "cascade" }),
+  userId: uuid()
+    .notNull()
+    .references(() => profiles.id, { onDelete: "cascade" }),
+  text: text().notNull(),
+  // Kosong bila AI gagal saat potongan dikirim; dikoreksi ulang saat sesi selesai.
+  correction: jsonb().$type<Correction>(),
+  createdAt: createdAt(),
+}).enableRLS();
+
 export const tutorMode = pgEnum("tutor_mode", TUTOR_MODES);
 
 // Riwayat Latihan Bicara dengan AI, disimpan saat pelajar mengakhiri sesi.

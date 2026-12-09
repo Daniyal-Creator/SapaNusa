@@ -69,3 +69,7 @@ export function roleplayRoomPath(code: string, isCameraOn: boolean): string {
   const path = ROOM_PATHS.roleplay(code);
   return isCameraOn ? `${path}?${CAMERA_PARAM}=${CAMERA_ON_VALUE}` : path;
 }
+
+export function roleplayReportPath(code: string): string {
+  return `${ROOM_PATHS.roleplay(code)}/laporan`;
+}
