@@ -47,7 +47,7 @@ export type Learner = {
   targetLanguages: TargetLanguage[];
 };
 
-async function findProfile(userId: string) {
+export async function findProfile(userId: string) {
   const [profile] = await db
     .select()
     .from(profiles)
