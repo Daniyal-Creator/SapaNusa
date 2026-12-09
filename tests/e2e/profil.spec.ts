@@ -8,6 +8,9 @@ test("changes Nusa's outfit right away and confirms the save", async ({
   page,
 }) => {
   await page.goto("/profil");
+  await page.getByRole("tab", { name: text.tabs.nusa }).click();
+  await expect(page).toHaveURL(/\/profil\?tab=nusa$/);
+
   const sunda = page.getByRole("button", {
     name: `${text.wearOutfit} ${text.outfits.su.name}`,
   });
@@ -44,6 +47,7 @@ test("changes Nusa's outfit right away and confirms the save", async ({
 
 test("chooses Nusa's voice and keeps it after reloading", async ({ page }) => {
   await page.goto("/profil");
+  await page.getByRole("tab", { name: text.tabs.nusa }).click();
   const rizky = page.getByRole("button", {
     name: `${text.chooseVoice} ${text.voices.rizky.name}`,
   });
@@ -80,6 +84,9 @@ test.describe("a learner who has not played yet", () => {
 
 test("toggles a setting", async ({ page }) => {
   await page.goto("/profil");
+  await page.getByRole("tab", { name: text.tabs.pengaturan }).click();
+  await expect(page).toHaveURL(/\/profil\?tab=pengaturan$/);
+
   const mascot = page.getByRole("switch", {
     name: text.settings.hasMascotEffects.label,
   });

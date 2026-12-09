@@ -8,7 +8,9 @@ export type LessonSession = {
 };
 
 export type LessonEvent =
-  { type: "check"; isCorrect: boolean } | { type: "continue" };
+  | { type: "check"; isCorrect: boolean }
+  | { type: "continue" }
+  | { type: "reset" };
 
 export function createLessonSession(questionCount: number): LessonSession {
   return { questionCount, questionIndex: 0, phase: "answering", results: [] };
@@ -36,6 +38,8 @@ export function reduceLessonSession(
             phase: "answering",
             questionIndex: session.questionIndex + 1,
           };
+    case "reset":
+      return createLessonSession(session.questionCount);
   }
 }
 

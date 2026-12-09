@@ -285,6 +285,12 @@ export const UI_TEXT = {
     notFoundTitle: "Sesi tidak tersedia",
   },
   profile: {
+    tabsLabel: "Bagian profil",
+    tabs: {
+      ringkasan: "Ringkasan",
+      nusa: "Nusa",
+      pengaturan: "Pengaturan",
+    },
     wearing: (outfitName: string) => `Nusa memakai baju adat ${outfitName}`,
     languagesHeading: "Bahasa yang dipelajari",
     addLanguage: "Tambah bahasa dari peta",

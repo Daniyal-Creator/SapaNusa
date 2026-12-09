@@ -3,19 +3,24 @@ import { ProfileView } from "@/components/profile/profile-view";
 import { getLearner } from "@/lib/db/learning";
 import { getPlayHistory, getPreferences } from "@/lib/db/profile";
 import { listSavedReports } from "@/lib/db/roleplay-reports";
+import { parseProfileTab, PROFILE_TAB_PARAM } from "@/lib/profile-tabs";
 import { UI_TEXT } from "@/lib/ui-text";
 
 export const metadata: Metadata = {
   title: UI_TEXT.nav.profile,
 };
 
-export default async function ProfilePage() {
+export default async function ProfilePage({
+  searchParams,
+}: PageProps<"/profil">) {
   const learner = await getLearner();
-  const [preferences, history, savedReports] = await Promise.all([
+  const [preferences, history, savedReports, params] = await Promise.all([
     getPreferences(learner.id),
     getPlayHistory(learner.id),
     listSavedReports(learner.id),
+    searchParams,
   ]);
+  const initialTab = parseProfileTab(params[PROFILE_TAB_PARAM]);
 
   return (
     <ProfileView
@@ -23,6 +28,7 @@ export default async function ProfilePage() {
       preferences={preferences}
       history={history}
       savedReports={savedReports}
+      initialTab={initialTab}
     />
   );
 }

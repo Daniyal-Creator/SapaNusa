@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireCurrentUserId } from "@/lib/auth";
 import { getUnit } from "@/lib/db/learning";
@@ -43,6 +44,9 @@ export async function submitLessonAttempt(
       correctCount,
       questionCount: questions.length,
     });
+    if (reward.isPassed) {
+      revalidatePath("/belajar");
+    }
     return { ok: true, reward };
   } catch {
     return { ok: false };
