@@ -1,0 +1,3 @@
+# Semua file teks memakai akhir baris LF di setiap sistem operasi, agar Prettier
+# tidak gagal di Windows dan merge tidak memunculkan konflik akhir baris.
+* text=auto eol=lf

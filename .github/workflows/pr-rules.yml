@@ -1,0 +1,48 @@
+# Judul dan isi pull request menjadi commit permanen di main lewat squash merge,
+# jadi formatnya diperiksa di sini, bukan diandalkan pada ingatan.
+name: Aturan PR
+
+on:
+  pull_request:
+    # edited ikut agar memperbaiki judul atau isi langsung memicu pemeriksaan ulang.
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-rules-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-rules:
+    name: Judul dan isi PR
+    runs-on: ubuntu-latest
+    # Teks PR dilewatkan lewat env, bukan ditulis langsung di skrip,
+    # agar judul berisi karakter shell tidak bisa dieksekusi.
+    env:
+      PR_TITLE: ${{ github.event.pull_request.title }}
+      PR_BODY: ${{ github.event.pull_request.body }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      TITLE_PATTERN: "^(feat|fix|refactor|test|docs|chore|perf|style|ci|build|revert): [a-z0-9].+"
+      AUTOMATED_SIGNATURE_PATTERN: "(co-authored-by:.*(claude|anthropic|copilot|cursor|openai|chatgpt|gemini|codex))|generated with"
+    steps:
+      - name: Judul mengikuti format jenis dan deskripsi
+        run: |
+          if ! printf '%s' "$PR_TITLE" | grep -Eq "$TITLE_PATTERN"; then
+            echo "::error::Judul PR harus berformat 'jenis: deskripsi', misalnya 'feat: soal ucapan dengan koreksi transkrip'. Lihat CONTRIBUTING.md bagian 3."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Tanpa tanda tangan otomatis di commit dan isi PR
+        run: |
+          commit_messages=$(git log --format=%B "$BASE_SHA..$HEAD_SHA")
+          if printf '%s\n%s' "$commit_messages" "$PR_BODY" | grep -Eiq "$AUTOMATED_SIGNATURE_PATTERN"; then
+            echo "::error::Commit atau isi PR memuat baris tanda tangan otomatis (Co-Authored-By alat atau 'Generated with'). Hapus barisnya; lihat CONTRIBUTING.md bagian 3."
+            exit 1
+          fi
