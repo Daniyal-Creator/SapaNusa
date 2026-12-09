@@ -51,6 +51,9 @@ test("keeps the session in each browser and signs out only this one", async ({
   await expect(phone).toHaveURL(/\/belajar$/);
 
   await phone.goto("/profil");
+  await phone
+    .getByRole("tab", { name: UI_TEXT.profile.tabs.pengaturan })
+    .click();
   await phone.getByRole("button", { name: UI_TEXT.profile.signOut }).click();
   await expect(phone).toHaveURL(/\/$/);
   await expect(

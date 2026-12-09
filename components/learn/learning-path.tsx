@@ -2,34 +2,68 @@
 
 import { Check, Lock, Play } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState, type Ref } from "react";
 import { Nusa } from "@/components/nusa/nusa";
+import type { NusaMood } from "@/components/nusa/rigs";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Ribbon } from "@/components/ui/ribbon";
+import { useLearningPathMotion } from "@/hooks/use-learning-path-motion";
 import type { LanguageCode } from "@/lib/languages";
 import type { LessonStatus, PathLesson, PathUnit } from "@/lib/learning-path";
 import { UI_TEXT } from "@/lib/ui-text";
+import {
+  buildNodePoints,
+  buildSegmentPath,
+  FIRST_NODE_Y,
+  getLandmarkOffsetX,
+  getNodeXOffset,
+  getSegmentStatus,
+  getUnitGatePosition,
+  LANDMARK_OFFSET_Y,
+  NUSA_FOOT_OFFSET_Y,
+  PEDESTAL_HEIGHT,
+  type Point,
+  type SegmentStatus,
+  SPACE_BELOW_LAST_NODE,
+  STOP_CONNECTOR_CURVE_OFFSET_Y,
+  STOP_CONNECTOR_START_OFFSET_Y,
+  STOP_PAD_OFFSET_Y,
+  STOP_PAD_RADIUS_X,
+  STOP_PAD_RADIUS_Y,
+  TRAIL_WIDTH,
+} from "./path-geometry";
+import { StepLandmark } from "./step-landmarks";
+import { UnitGate } from "./unit-gate";
 
 const text = UI_TEXT.learn;
 
-// Tata letak jalur dari mockup: node berkelok kiri-kanan di bidang selebar 320 px.
-const PATH_WIDTH = 320;
-const NODE_SIZE = 68;
-const NODE_GAP = 115;
-const FIRST_NODE_Y = 40;
-const SPACE_BELOW_LAST_NODE = 70;
-const NODE_X_OFFSETS = [0, 67, -75, 67, -35];
-// Nusa (tinggi ±130 px) dipasang di celah antara label pelajaran sebelumnya dan titik berikutnya di sisi yang sama.
-const NUSA_TOP_OFFSET = 56;
-
-const NODE_STATUS_CLASSES: Record<LessonStatus, string> = {
-  completed: "border-border-deco bg-gold text-heading shadow-button-hover",
-  current: "border-page bg-primary text-page animate-node-pulse",
-  locked: "border-card-shadow bg-surface-strong text-muted shadow-card",
+const PEDESTAL_STATUS_CLASSES: Record<LessonStatus, string> = {
+  completed:
+    "border-gold-light bg-gold text-heading shadow-[0_7px_0_var(--color-map-mid),0_12px_18px_-4px_rgb(122_55_2/0.24)] hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_3px_0_var(--color-map-mid)]",
+  current:
+    "border-gold bg-primary text-page shadow-[0_8px_0_var(--color-heading)] motion-safe:animate-pedestal-pulse hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_3px_0_var(--color-heading)]",
+  locked:
+    "border-card-shadow bg-surface-strong text-muted shadow-[0_6px_0_var(--color-card-shadow)] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_3px_0_var(--color-card-shadow)]",
 };
 
-type Point = { x: number; y: number };
+const INNER_RIM_CLASSES: Record<LessonStatus, string> = {
+  completed: "border-page/45",
+  current: "border-gold/55",
+  locked: "border-card-shadow/55",
+};
+
+const LABEL_STATUS_CLASSES: Record<LessonStatus, string> = {
+  completed: "border-border-deco/60 bg-page/92 text-heading",
+  current: "border-primary/40 bg-highlight/95 text-heading shadow-xs",
+  locked: "border-border-deco/35 bg-page/80 text-muted",
+};
+
+const STOP_PAD_CLASSES: Record<LessonStatus, string> = {
+  completed: "fill-surface/90 stroke-border-deco/45",
+  current: "fill-highlight/55 stroke-gold/65",
+  locked: "fill-surface/55 stroke-border-deco/25",
+};
 
 type LearningPathProps = {
   unit: PathUnit;
@@ -38,15 +72,36 @@ type LearningPathProps = {
 
 export function LearningPath({ unit, languageCode }: LearningPathProps) {
   const [selectedLesson, setSelectedLesson] = useState<PathLesson | null>(null);
-  const points = unit.lessons.map((_, index) => getNodePoint(index));
-  const pathHeight =
-    FIRST_NODE_Y + (points.length - 1) * NODE_GAP + SPACE_BELOW_LAST_NODE;
-  const currentIndex = unit.lessons.findIndex(
-    (lesson) => lesson.status === "current",
+  const gateRef = useRef<HTMLDivElement>(null);
+  const pedestalRefs = useRef<Array<HTMLLIElement | null>>([]);
+
+  const points = buildNodePoints(unit.lessons);
+  const lastPoint = points[points.length - 1];
+  const pathHeight = (lastPoint?.y ?? FIRST_NODE_Y) + SPACE_BELOW_LAST_NODE;
+  const unitTestIndex = unit.lessons.findIndex((lesson) => lesson.isUnitTest);
+  const hasUnitGate = unitTestIndex > 0;
+  const gatePosition = hasUnitGate
+    ? getUnitGatePosition(points, unit.lessons, unitTestIndex)
+    : null;
+
+  const motion = useLearningPathMotion(
+    unit,
+    unitTestIndex,
+    gateRef,
+    pedestalRefs,
   );
-  const nusaPoint =
-    points[currentIndex === -1 ? points.length - 1 : currentIndex];
-  const closeDetails = () => setSelectedLesson(null);
+  const nusaPoint = points[motion.activeNusaIndex];
+  const nusaOffset = getNodeXOffset(motion.activeNusaIndex, unit.lessons);
+
+  function handleSelectLesson(lesson: PathLesson, index: number) {
+    setSelectedLesson(lesson);
+    motion.moveNusaToStep(lesson, index);
+  }
+
+  function handleStartLesson() {
+    setSelectedLesson(null);
+    motion.recordBeforeStart();
+  }
 
   return (
     <section
@@ -56,80 +111,97 @@ export function LearningPath({ unit, languageCode }: LearningPathProps) {
       <h2 id="learning-path-heading">
         <Ribbon>{text.unitLabel(unit.order, unit.title)}</Ribbon>
       </h2>
-      <p className="text-sm text-muted">
+      <p className="rounded-full bg-page/85 px-3 py-0.5 text-sm font-semibold text-muted backdrop-blur-[2px]">
         {text.unitProgress(unit.completedCount, unit.lessons.length)}
       </p>
 
       <div
-        className="relative"
-        style={{ width: PATH_WIDTH, height: pathHeight }}
+        className="relative w-[328px] sm:w-[440px]"
+        style={{ height: pathHeight }}
       >
-        <svg
-          aria-hidden="true"
-          viewBox={`0 0 ${PATH_WIDTH} ${pathHeight}`}
-          className="absolute inset-0 size-full"
-        >
-          <path
-            d={buildTrail(points)}
-            fill="none"
-            strokeWidth="6"
-            strokeDasharray="2 14"
-            strokeLinecap="round"
-            className="stroke-border-deco"
-          />
-        </svg>
+        <TrailSvg points={points} lessons={unit.lessons} height={pathHeight} />
+
+        {unit.lessons.map((lesson, index) => {
+          if (lesson.isUnitTest) return null;
+          return (
+            <div
+              key={`landmark-${lesson.id}`}
+              className="absolute z-10 w-20 -translate-x-1/2 sm:w-24"
+              style={{
+                left: `calc(50% + ${getLandmarkOffsetX(index, unit.lessons)}px)`,
+                top: points[index].y - LANDMARK_OFFSET_Y,
+              }}
+            >
+              <StepLandmark
+                languageCode={languageCode}
+                stepIndex={index}
+                status={lesson.status}
+              />
+            </div>
+          );
+        })}
+
+        {gatePosition && (
+          <div
+            ref={gateRef}
+            className="pointer-events-none absolute z-15 w-30 -translate-x-1/2 sm:w-34"
+            style={{
+              left: `calc(50% + ${gatePosition.offsetX}px)`,
+              top: gatePosition.top,
+            }}
+          >
+            <UnitGate
+              languageCode={languageCode}
+              status={unit.lessons[unitTestIndex].status}
+              phase={motion.gatePhase}
+            />
+          </div>
+        )}
 
         <ol>
           {unit.lessons.map((lesson, index) => (
-            <li
+            <PedestalNode
               key={lesson.id}
-              className="absolute flex w-36 -translate-x-1/2 flex-col items-center gap-1.5"
-              style={{
-                left: points[index].x,
-                top: points[index].y - NODE_SIZE / 2,
+              nodeRef={(node) => {
+                pedestalRefs.current[index] = node;
               }}
-            >
-              <button
-                type="button"
-                aria-label={`${lesson.title}, ${text.lessonStatus[lesson.status]}`}
-                onClick={() => setSelectedLesson(lesson)}
-                className={`flex size-17 cursor-pointer items-center justify-center rounded-full border-3 transition duration-150 ease-standard hover:-translate-y-0.5 active:translate-y-0.5 ${NODE_STATUS_CLASSES[lesson.status]}`}
-              >
-                <NodeIcon status={lesson.status} />
-              </button>
-              <span
-                aria-hidden="true"
-                className="rounded-md bg-page px-1 text-center text-xs font-bold text-muted"
-              >
-                {lesson.title}
-              </span>
-            </li>
+              lesson={lesson}
+              offsetX={getNodeXOffset(index, unit.lessons)}
+              centerY={points[index].y}
+              isNusaHere={index === motion.activeNusaIndex}
+              onSelect={() => handleSelectLesson(lesson, index)}
+            />
           ))}
         </ol>
 
-        <div
-          className={`absolute ${nusaPoint.x <= PATH_WIDTH / 2 ? "right-0" : "left-0"}`}
-          style={{ top: nusaPoint.y - NUSA_TOP_OFFSET }}
-        >
-          <Nusa
-            outfit={languageCode}
-            mood={getNusaMood(selectedLesson)}
-            className="w-24"
+        {nusaPoint && (
+          <NusaOverlay
+            languageCode={languageCode}
+            mood={getNusaMood(
+              selectedLesson,
+              motion.isUnitCompleted,
+              motion.isCelebratingProgress,
+            )}
+            offsetX={nusaOffset}
+            centerY={nusaPoint.y}
+            hopCount={motion.hopCount}
+            isTransitionEnabled={motion.isTransitionEnabled}
           />
-        </div>
+        )}
       </div>
 
       <Dialog
         variant="sheet"
         open={selectedLesson !== null}
-        onClose={closeDetails}
+        onClose={() => setSelectedLesson(null)}
         title={selectedLesson?.title ?? ""}
       >
         {selectedLesson && (
           <LessonDetails
             lesson={selectedLesson}
             href={`/belajar/${unit.id}/${selectedLesson.id}`}
-            onLater={closeDetails}
+            onStart={handleStartLesson}
+            onLater={() => setSelectedLesson(null)}
           />
         )}
       </Dialog>
@@ -137,13 +209,231 @@ export function LearningPath({ unit, languageCode }: LearningPathProps) {
   );
 }
 
+type PedestalNodeProps = {
+  nodeRef?: Ref<HTMLLIElement>;
+  lesson: PathLesson;
+  offsetX: number;
+  centerY: number;
+  isNusaHere: boolean;
+  onSelect: () => void;
+};
+
+function PedestalNode({
+  nodeRef,
+  lesson,
+  offsetX,
+  centerY,
+  isNusaHere,
+  onSelect,
+}: PedestalNodeProps) {
+  return (
+    <li
+      ref={nodeRef}
+      className={`absolute flex w-36 -translate-x-1/2 flex-col items-center ${isNusaHere ? "z-20" : "z-15"}`}
+      style={{
+        left: `calc(50% + ${offsetX}px)`,
+        top: centerY - PEDESTAL_HEIGHT / 2,
+      }}
+    >
+      <button
+        type="button"
+        aria-label={`${lesson.title}, ${text.lessonStatus[lesson.status]}`}
+        onClick={onSelect}
+        className={`relative flex h-[54px] w-[88px] cursor-pointer items-center justify-center rounded-full border-2 transition duration-150 ease-standard ${PEDESTAL_STATUS_CLASSES[lesson.status]}`}
+      >
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-1.5 rounded-full border border-dashed ${INNER_RIM_CLASSES[lesson.status]}`}
+        />
+        {isNusaHere ? (
+          <StepActionBadge status={lesson.status} />
+        ) : (
+          <NodeIcon status={lesson.status} />
+        )}
+      </button>
+
+      <span
+        aria-hidden="true"
+        className={`mt-3 rounded-full border px-2.5 py-0.5 text-center text-xs font-extrabold backdrop-blur-[2px] ${LABEL_STATUS_CLASSES[lesson.status]}`}
+      >
+        {lesson.title}
+      </span>
+    </li>
+  );
+}
+
+type NusaOverlayProps = {
+  languageCode: LanguageCode;
+  mood: NusaMood;
+  offsetX: number;
+  centerY: number;
+  hopCount: number;
+  isTransitionEnabled: boolean;
+};
+
+function NusaOverlay({
+  languageCode,
+  mood,
+  offsetX,
+  centerY,
+  hopCount,
+  isTransitionEnabled,
+}: NusaOverlayProps) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute top-0 left-1/2 z-30 ${
+        isTransitionEnabled
+          ? "transition-transform duration-[550ms] ease-standard"
+          : ""
+      }`}
+      style={{
+        transform: `translate3d(${offsetX}px, ${centerY + NUSA_FOOT_OFFSET_Y}px, 0)`,
+      }}
+    >
+      <div className="w-[78px] -translate-x-1/2 -translate-y-full sm:w-[86px]">
+        <div
+          key={hopCount}
+          className={hopCount > 0 ? "motion-safe:animate-nusa-hop" : ""}
+        >
+          <Nusa
+            outfit={languageCode}
+            mood={mood}
+            isInteractive={false}
+            className="w-full"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type TrailSvgProps = {
+  points: Point[];
+  lessons: PathLesson[];
+  height: number;
+};
+
+function TrailSvg({ points, lessons, height }: TrailSvgProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={TRAIL_WIDTH}
+      height={height}
+      viewBox={`0 0 ${TRAIL_WIDTH} ${height}`}
+      className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 overflow-visible"
+    >
+      {lessons.map((lesson, index) => {
+        if (lesson.isUnitTest) return null;
+        const point = points[index];
+        const landmarkX = TRAIL_WIDTH / 2 + getLandmarkOffsetX(index, lessons);
+        const midX = (point.x + landmarkX) / 2;
+
+        return (
+          <g key={`stop-${lesson.id}`}>
+            <ellipse
+              cx={midX}
+              cy={point.y + STOP_PAD_OFFSET_Y}
+              rx={STOP_PAD_RADIUS_X}
+              ry={STOP_PAD_RADIUS_Y}
+              strokeWidth="1.5"
+              strokeDasharray="4 5"
+              className={STOP_PAD_CLASSES[lesson.status]}
+            />
+            <path
+              d={`M ${point.x} ${point.y + STOP_CONNECTOR_START_OFFSET_Y} Q ${midX} ${point.y + STOP_CONNECTOR_CURVE_OFFSET_Y} ${landmarkX} ${point.y + STOP_PAD_OFFSET_Y}`}
+              fill="none"
+              strokeWidth="3"
+              strokeDasharray="3 6"
+              strokeLinecap="round"
+              className="stroke-border-deco/75"
+            />
+          </g>
+        );
+      })}
+
+      {points.slice(1).map((point, index) => (
+        <TrailSegment
+          key={lessons[index + 1].id}
+          pathData={buildSegmentPath(points[index], point)}
+          status={getSegmentStatus(lessons[index], lessons[index + 1])}
+        />
+      ))}
+    </svg>
+  );
+}
+
+function TrailSegment({
+  pathData,
+  status,
+}: {
+  pathData: string;
+  status: SegmentStatus;
+}) {
+  if (status === "locked") {
+    return (
+      <path
+        d={pathData}
+        fill="none"
+        strokeWidth="5"
+        strokeDasharray="2 12"
+        strokeLinecap="round"
+        className="stroke-border-deco/65"
+      />
+    );
+  }
+
+  return (
+    <g>
+      <path
+        d={pathData}
+        fill="none"
+        strokeWidth="12"
+        strokeLinecap="round"
+        className="stroke-surface-strong/90"
+      />
+      <path
+        d={pathData}
+        fill="none"
+        strokeWidth={status === "completed" ? "6" : "5.5"}
+        strokeDasharray={status === "active" ? "8 12" : undefined}
+        strokeLinecap="round"
+        className={
+          status === "completed"
+            ? "stroke-gold"
+            : "motion-safe:animate-trail-flow stroke-accent-brown"
+        }
+      />
+    </g>
+  );
+}
+
+function StepActionBadge({ status }: { status: LessonStatus }) {
+  const isCompleted = status === "completed";
+  return (
+    <span
+      aria-hidden="true"
+      className={`absolute -right-1 -bottom-1.5 flex size-7 items-center justify-center rounded-full border-2 border-page shadow-xs ${
+        isCompleted ? "bg-success text-page" : "bg-gold text-heading"
+      }`}
+    >
+      {isCompleted ? (
+        <Check className="size-4 stroke-3" />
+      ) : (
+        <Play className="size-3.5 translate-x-0.5 fill-current" />
+      )}
+    </span>
+  );
+}
+
 type LessonDetailsProps = {
   lesson: PathLesson;
   href: string;
+  onStart: () => void;
   onLater: () => void;
 };
 
-function LessonDetails({ lesson, href, onLater }: LessonDetailsProps) {
+function LessonDetails({ lesson, href, onStart, onLater }: LessonDetailsProps) {
   if (lesson.status === "locked") {
     return (
       <>
@@ -168,7 +458,11 @@ function LessonDetails({ lesson, href, onLater }: LessonDetailsProps) {
         <Button variant="secondary" className="flex-1 px-4" onClick={onLater}>
           {text.later}
         </Button>
-        <Link href={href} className={buttonClassName("primary", "flex-2 px-4")}>
+        <Link
+          href={href}
+          onClick={onStart}
+          className={buttonClassName("primary", "flex-2 px-4")}
+        >
           {lesson.status === "completed" ? text.repeatLesson : text.startLesson}
         </Link>
       </div>
@@ -177,31 +471,19 @@ function LessonDetails({ lesson, href, onLater }: LessonDetailsProps) {
 }
 
 function NodeIcon({ status }: { status: LessonStatus }) {
-  if (status === "completed") return <Check className="size-8 stroke-3" />;
-  if (status === "current") return <Play className="size-7 fill-current" />;
-  return <Lock className="size-6" />;
+  if (status === "completed") return <Check className="size-7 stroke-3" />;
+  if (status === "current") return <Play className="size-6 fill-current" />;
+  return <Lock className="size-5" />;
 }
 
-function getNusaMood(selectedLesson: PathLesson | null) {
-  if (!selectedLesson) return "idle";
-  return selectedLesson.status === "locked" ? "think" : "happy";
-}
-
-function getNodePoint(index: number): Point {
-  return {
-    x: PATH_WIDTH / 2 + NODE_X_OFFSETS[index % NODE_X_OFFSETS.length],
-    y: FIRST_NODE_Y + index * NODE_GAP,
-  };
-}
-
-// Kurva S antarnode: titik kendali sejajar vertikal di tengah jarak dua node.
-function buildTrail(points: Point[]) {
-  return points
-    .map((point, index) => {
-      if (index === 0) return `M ${point.x} ${point.y}`;
-      const previous = points[index - 1];
-      const middleY = (previous.y + point.y) / 2;
-      return `C ${previous.x} ${middleY} ${point.x} ${middleY} ${point.x} ${point.y}`;
-    })
-    .join(" ");
+function getNusaMood(
+  selectedLesson: PathLesson | null,
+  isUnitCompleted: boolean,
+  isCelebratingProgress: boolean,
+): NusaMood {
+  if (selectedLesson) {
+    return selectedLesson.status === "locked" ? "think" : "happy";
+  }
+  if (isCelebratingProgress || isUnitCompleted) return "happy";
+  return "wave";
 }

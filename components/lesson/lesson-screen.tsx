@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import type { LanguageCode } from "@/lib/languages";
 import {
   checkAnswer,
@@ -45,6 +45,14 @@ export function LessonScreen({
     createLessonSession,
   );
   const [draft, setDraft] = useState<AnswerDraft>(EMPTY_DRAFT);
+
+  // Next.js <Activity> menyimpan state halaman saat ditinggalkan; reset sesi agar pengulangan babak selalu mulai dari soal pertama.
+  useEffect(() => {
+    return () => {
+      dispatch({ type: "reset" });
+      setDraft(EMPTY_DRAFT);
+    };
+  }, []);
 
   if (session.phase === "finished") {
     return (

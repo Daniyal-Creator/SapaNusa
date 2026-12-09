@@ -69,4 +69,21 @@ describe("reduceLessonSession", () => {
 
     expect(run(finished, correct, proceed)).toBe(finished);
   });
+
+  it("resets back to the first question when replaying a lesson", () => {
+    const finished = run(
+      createLessonSession(2),
+      correct,
+      proceed,
+      wrong,
+      proceed,
+    );
+
+    expect(reduceLessonSession(finished, { type: "reset" })).toEqual({
+      questionCount: 2,
+      questionIndex: 0,
+      phase: "answering",
+      results: [],
+    });
+  });
 });

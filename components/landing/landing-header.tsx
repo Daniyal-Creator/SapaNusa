@@ -24,7 +24,7 @@ export function LandingHeader() {
             <a
               key={id}
               href={`#${id}`}
-              className="hidden text-muted hover:text-heading md:inline"
+              className="hidden text-muted transition-colors hover:text-heading md:inline"
             >
               {text.nav[key as keyof typeof SECTION_IDS]}
             </a>
