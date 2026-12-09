@@ -1,74 +1,90 @@
 "use client";
 
-import { Volume2, VolumeX } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   IndonesiaMap,
   type MapSelection,
 } from "@/components/map/indonesia-map";
-import { useSpeechPlayback } from "@/hooks/use-speech-playback";
-import type { SpeechRate } from "@/lib/adapters/speech";
-import { UI_TEXT } from "@/lib/ui-text";
+import {
+  findCitiesByProvince,
+  getDefaultCity,
+  type RegionalCity,
+} from "@/lib/map/regional-languages";
 import { GreetingPanel } from "./greeting-panel";
-
-const text = UI_TEXT.map;
 
 export function LanguageExplorer() {
   const [selection, setSelection] = useState<MapSelection | null>(null);
-  const [isSoundOn, setIsSoundOn] = useState(false);
-  const playback = useSpeechPlayback();
+  const [selectedProvinceId, setSelectedProvinceId] = useState<string | null>(
+    null,
+  );
+  const [selectedCityId, setSelectedCityId] = useState<string | null>(null);
+  const [isZoomed, setIsZoomed] = useState(false);
 
   const selectedLanguage =
     selection?.kind === "language" ? selection.language : null;
 
-  function speak(rate: SpeechRate, selected: MapSelection | null = selection) {
-    if (selected?.kind !== "language" || selected.language.mode !== "full") {
-      return;
-    }
-    const { greeting, code } = selected.language;
-    playback.play({ text: greeting, languageCode: code, rate });
-  }
+  const cities = useMemo(
+    () =>
+      selectedLanguage
+        ? findCitiesByProvince(selectedLanguage, selectedProvinceId)
+        : [],
+    [selectedLanguage, selectedProvinceId],
+  );
+
+  const selectedCity = useMemo(
+    () =>
+      cities.find((city) => city.id === selectedCityId) ?? cities[0] ?? null,
+    [cities, selectedCityId],
+  );
 
   function select(next: MapSelection) {
     setSelection(next);
-    if (isSoundOn) speak("normal", next);
+
+    const nextProvinceId =
+      next.provinceId ??
+      (next.kind === "language" ? next.language.provinceIds[0] : null);
+    setSelectedProvinceId(nextProvinceId);
+    setIsZoomed(Boolean(nextProvinceId));
+
+    const nextCity =
+      next.kind === "language"
+        ? getDefaultCity(next.language, nextProvinceId)
+        : null;
+    setSelectedCityId(nextCity?.id ?? null);
   }
 
-  function enableSoundAndPlay() {
-    setIsSoundOn(true);
-    speak("normal");
+  function selectCity(city: RegionalCity) {
+    setSelectedCityId(city.id);
+  }
+
+  function resetZoom() {
+    setIsZoomed(false);
+    setSelection(null);
+    setSelectedProvinceId(null);
+    setSelectedCityId(null);
   }
 
   return (
-    <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
-      <div className="min-w-0 lg:flex-[2]">
-        <IndonesiaMap
-          selectedCode={selectedLanguage?.code ?? null}
-          onSelect={select}
-          toolbar={
-            <button
-              type="button"
-              aria-pressed={isSoundOn}
-              onClick={() => setIsSoundOn(!isSoundOn)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-primary bg-page px-4 text-sm font-bold text-primary transition-colors hover:bg-highlight aria-pressed:bg-primary aria-pressed:text-page"
-            >
-              {isSoundOn ? (
-                <Volume2 className="size-5" />
-              ) : (
-                <VolumeX className="size-5" />
-              )}
-              {isSoundOn ? text.soundOn : text.soundOff}
-            </button>
-          }
-        />
-      </div>
-      <GreetingPanel
-        selection={selection}
-        isSoundOn={isSoundOn}
-        statusOf={playback.statusOf}
-        isPlaying={playback.status === "playing"}
-        onListen={speak}
-        onEnableSound={enableSoundAndPlay}
+    <div className="w-full">
+      <IndonesiaMap
+        selectedCode={selectedLanguage?.code ?? null}
+        selectedProvinceId={selectedProvinceId}
+        selectedCityId={selectedCity?.id ?? null}
+        isZoomed={isZoomed}
+        onSelect={select}
+        onSelectCity={selectCity}
+        onResetZoom={resetZoom}
+        overlayPanel={
+          selection ? (
+            <GreetingPanel
+              selection={selection}
+              cities={cities}
+              selectedCity={selectedCity}
+              onSelectCity={selectCity}
+              onClose={resetZoom}
+            />
+          ) : null
+        }
       />
     </div>
   );
