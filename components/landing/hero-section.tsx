@@ -10,7 +10,7 @@ const text = UI_TEXT.landing;
 
 export function HeroSection() {
   return (
-    <section className="relative mx-auto flex max-w-content flex-col items-center gap-8 px-5 pt-12 pb-10 md:flex-row">
+    <section className="relative mx-auto flex min-h-[calc(100svh-5.25rem)] max-w-content flex-col items-center justify-center gap-8 px-5 py-12 md:flex-row">
       <MegaMendung className="absolute top-4 -left-8 w-48 opacity-60" />
       <div className="relative flex flex-col items-start gap-5 md:flex-1">
         <Ribbon>{text.tagline}</Ribbon>

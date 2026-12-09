@@ -607,16 +607,24 @@ export const UI_TEXT = {
       soon: "Segera hadir",
     },
     chipsLabel: "Pilih tanpa peta:",
+    selectPlaceholder: "Pilih bahasa…",
     provinceTitle: (provinceName: string, languageName?: string) =>
       languageName
         ? `Bahasa ${languageName} · ${provinceName}`
         : `${provinceName} · segera hadir`,
     soundOn: "Suara peta menyala",
     soundOff: "Nyalakan suara peta",
+    backToIndonesia: "Kembali ke Peta Indonesia",
+    zoomHint: "Ketuk wilayah untuk zoom dan melihat kota di dalamnya.",
   },
   landing: {
     navLabel: "Navigasi beranda",
-    nav: { map: "Peta Bahasa", features: "Fitur", howItWorks: "Cara Kerja" },
+    nav: {
+      map: "Peta Bahasa",
+      about: "Tentang",
+      features: "Fitur",
+      howItWorks: "Cara Kerja",
+    },
     signIn: "Masuk",
     tagline: "Belajar bahasa daerah sambil bermain",
     title: "Sapa Nusantara, mulai dari satu kata.",
@@ -628,7 +636,7 @@ export const UI_TEXT = {
       "Halo, aku Nusa! Sentuh peta di bawah, nanti aku bacakan sapaannya.",
     mapHeading: "Peta Bahasa Nusantara",
     mapIntro:
-      "Pilih wilayah berwarna untuk mendengar sapaan dalam bahasa daerahnya. Wilayah krem masih segera hadir.",
+      "Pilih provinsi mana saja di seluruh Indonesia untuk zoom ke wilayahnya, melihat kota, dan mendengarkan contoh bahasa daerahnya.",
     panel: {
       emptyTitle: "Mau dengar bahasa apa?",
       emptyBody:
@@ -641,37 +649,80 @@ export const UI_TEXT = {
       soundMuted: "Suara peta mati. Nyalakan dan putar",
       noVoice:
         "Suara belum tersedia untuk bahasa ini. Sapaan ditampilkan sebagai teks.",
+      citiesLabel: "Pilih kota:",
       ctaFull: (name: string) => `Mulai belajar Bahasa ${name}`,
       ctaVocab: "Coba Adu Kosakata",
     },
+    about: {
+      heading: "Tentang SapaNusa",
+      title: "Menjaga bahasa daerah tetap hidup di percakapan sehari-hari.",
+      lead: "Indonesia menyimpan ratusan bahasa daerah, namun makin banyak generasi muda yang jarang memakainya. SapaNusa hadir agar belajar bahasa daerah terasa dekat, santun, dan menyenangkan seperti bermain.",
+      body: "Lewat Peta Bahasa Nusantara, materi bertingkat di Mode Lengkap (Jawa dan Sunda), Mode Kosakata untuk berbagai daerah lain, serta latihan bicara bersama Nusa, setiap orang bisa mulai menyapa dengan percaya diri.",
+      nusaCaptionTitle: "Kenalan dengan Nusa",
+      nusaCaptionBody:
+        "Maskot sekaligus teman berlatih di SapaNusa. Nusa berganti baju adat mengikuti Bahasa Target yang sedang kamu pelajari.",
+      highlights: [
+        { value: "34", label: "Provinsi di Peta" },
+        { value: "20", label: "Bahasa Daerah" },
+        { value: "2", label: "Mode Belajar" },
+      ],
+      pillars: [
+        {
+          title: "Menghargai Tingkat Tutur",
+          body: "Belajar menyesuaikan cara bicara dengan lawan bicara, mulai dari ngoko–krama hingga loma–lemes.",
+        },
+        {
+          title: "Latihan Bicara Terarah",
+          body: "Berlatih langsung bersama Nusa atau pelajar dengan Level setara di Ruang Peran yang tetap terjaga topiknya.",
+        },
+        {
+          title: "Terbuka untuk Semua Daerah",
+          body: "Eksplorasi sapaan dari Aceh sampai Papua sebelum memilih Bahasa Target pertamamu.",
+        },
+      ],
+    },
     featuresHeading: "Tiga cara belajar",
+    featuresSubheading: "Belajar dengan cara yang paling cocok untukmu",
+    featuresIntro:
+      "Pilih cara belajar yang sesuai dengan kebutuhan dan tingkat kemampuanmu.",
     features: [
       {
+        number: "01",
         title: "Belajar Bertingkat",
         body: "Unit pendek dengan pilihan ganda, susun kata, dan soal ucapan yang dikoreksi per kata. Setiap pelajaran memberi XP dan menaikkan level.",
+        cta: "Mulai Belajar",
       },
       {
-        title: "Adu Kosakata",
+        number: "02",
+        title: "Kuis Kosakata",
         body: "Duel 1 lawan 1. Siapa yang paling cepat menjawab benar menyerang nyawa lawan. Bisa juga melawan Bot Latihan.",
+        cta: "Mulai Duel",
       },
       {
+        number: "03",
         title: "Ruang Peran",
         body: "Pilih wilayah bahasa, temukan teman bicara, lalu mainkan kartu situasi selama 5 menit. Laporan koreksi pribadi muncul di akhir sesi.",
+        cta: "Mulai Sekarang",
       },
     ],
-    howItWorksHeading: "Cara kerjanya",
+    howItWorksHeading: "Cara Kerjanya",
+    howItWorksSubheading:
+      "Mulai perjalananmu dalam belajar bahasa dengan mudah!",
     steps: [
       {
-        title: "Pilih bahasa di peta",
-        body: "Dengar contohnya dulu, baru konfirmasi.",
+        title: "Pilih Bahasa",
+        body: "Dengarkan contoh suara dan jelajahi bahasa daerah yang tersedia di peta.",
+        imageAlt: "Nusa memegang peta dan kaca pembesar",
       },
       {
-        title: "Belajar dan kumpulkan XP",
-        body: "Level per bahasa naik dari setiap pelajaran dan game.",
+        title: "Kumpulkan XP",
+        body: "Selesaikan pelajaran bertingkat untuk mengumpulkan XP dan menaikkan Level.",
+        imageAlt: "Nusa membaca buku pelajaran",
       },
       {
-        title: "Main bersama pemain lain",
-        body: "Lawan diambil dari level yang seimbang.",
+        title: "Main Bersama",
+        body: "Tantang teman bicara dengan Level seimbang lewat Adu Kosakata dan Ruang Peran.",
+        imageAlt: "Nusa merayakan kemenangan sambil memegang piala",
       },
     ],
     signupTitle: "Siap menyapa Nusantara?",

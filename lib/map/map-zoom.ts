@@ -1,0 +1,114 @@
+export type ViewBoxRect = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+export type PathBounds = {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+  width: number;
+  height: number;
+  cx: number;
+  cy: number;
+  area: number;
+};
+
+export type ZoomTransform = {
+  tx: number;
+  ty: number;
+  scale: number;
+};
+
+const DEFAULT_VIEW_BOX: ViewBoxRect = { x: 0, y: 0, width: 1000, height: 368 };
+const MIN_DIMENSION = 4;
+const MIN_ZOOM_SCALE = 2.4;
+const MAX_ZOOM_SCALE = 36;
+const TARGET_FILL_RATIO = 0.68;
+const NUMBER_PATTERN = /-?\d+(?:\.\d+)?/g;
+
+export const IDENTITY_ZOOM: ZoomTransform = { tx: 0, ty: 0, scale: 1 };
+
+export function parseViewBox(viewBox: string): ViewBoxRect {
+  const parts = viewBox.trim().split(/\s+/).map(Number);
+  if (parts.length !== 4 || parts.some((value) => Number.isNaN(value))) {
+    return DEFAULT_VIEW_BOX;
+  }
+  return { x: parts[0], y: parts[1], width: parts[2], height: parts[3] };
+}
+
+/** Menghitung bounding box dan perkiraan luas dari koordinat absolut path SVG. */
+export function getPathBounds(pathData: string): PathBounds {
+  const matches = pathData.match(NUMBER_PATTERN);
+  if (!matches || matches.length < 2) {
+    return {
+      minX: 0,
+      minY: 0,
+      maxX: 0,
+      maxY: 0,
+      width: 0,
+      height: 0,
+      cx: 0,
+      cy: 0,
+      area: 0,
+    };
+  }
+
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+
+  for (let index = 0; index + 1 < matches.length; index += 2) {
+    const x = Number(matches[index]);
+    const y = Number(matches[index + 1]);
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+
+  const width = maxX - minX;
+  const height = maxY - minY;
+
+  return {
+    minX,
+    minY,
+    maxX,
+    maxY,
+    width,
+    height,
+    cx: (minX + maxX) / 2,
+    cy: (minY + maxY) / 2,
+    area: width * height,
+  };
+}
+
+export function computeZoomTransform(
+  bounds: PathBounds,
+  viewBox: ViewBoxRect,
+  centerXRatio = 0.5,
+): ZoomTransform {
+  if (bounds.width <= 0 && bounds.height <= 0) {
+    return IDENTITY_ZOOM;
+  }
+
+  const boundedWidth = Math.max(bounds.width, MIN_DIMENSION);
+  const boundedHeight = Math.max(bounds.height, MIN_DIMENSION);
+  const rawScale =
+    TARGET_FILL_RATIO /
+    Math.max(boundedWidth / viewBox.width, boundedHeight / viewBox.height);
+  const scale = Math.min(MAX_ZOOM_SCALE, Math.max(MIN_ZOOM_SCALE, rawScale));
+
+  const centerX = viewBox.x + viewBox.width * centerXRatio;
+  const centerY = viewBox.y + viewBox.height / 2;
+
+  return {
+    tx: centerX - scale * bounds.cx,
+    ty: centerY - scale * bounds.cy,
+    scale,
+  };
+}

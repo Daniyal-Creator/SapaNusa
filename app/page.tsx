@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AboutSection } from "@/components/landing/about-section";
 import {
   FeaturesSection,
   HowItWorksSection,
@@ -24,7 +25,7 @@ export default function LandingPage() {
 
         <section
           id={SECTION_IDS.map}
-          className="mx-auto flex max-w-content flex-col gap-5 px-5 pt-6 pb-14"
+          className="mx-auto flex min-h-svh max-w-[96rem] flex-col justify-center gap-5 px-4 py-10 sm:px-6"
         >
           <h2 className="text-center">
             <Ribbon size="large">{text.mapHeading}</Ribbon>
@@ -34,6 +35,8 @@ export default function LandingPage() {
           </p>
           <LanguageExplorer />
         </section>
+
+        <AboutSection />
 
         <FeaturesSection />
         <HowItWorksSection />

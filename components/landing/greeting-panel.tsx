@@ -1,13 +1,14 @@
+import { MapPin, X } from "lucide-react";
 import Link from "next/link";
-import { ListenButton } from "@/components/lesson/listen-button";
 import type { MapSelection } from "@/components/map/indonesia-map";
 import { Nusa } from "@/components/nusa/nusa";
-import type { NusaMood } from "@/components/nusa/rigs";
 import { buttonClassName } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 import { Ribbon } from "@/components/ui/ribbon";
-import type { PlaybackStatus } from "@/hooks/use-speech-playback";
-import type { SpeechRate } from "@/lib/adapters/speech";
-import type { RegionalLanguage } from "@/lib/map/regional-languages";
+import type {
+  RegionalCity,
+  RegionalLanguage,
+} from "@/lib/map/regional-languages";
 import { UI_TEXT } from "@/lib/ui-text";
 
 const text = UI_TEXT.landing.panel;
@@ -15,23 +16,32 @@ const SIGN_UP_PATH = "/daftar";
 
 type GreetingPanelProps = {
   selection: MapSelection | null;
-  isSoundOn: boolean;
-  isPlaying: boolean;
-  statusOf: (rate: SpeechRate) => PlaybackStatus;
-  onListen: (rate: SpeechRate) => void;
-  onEnableSound: () => void;
+  cities: RegionalCity[];
+  selectedCity: RegionalCity | null;
+  onSelectCity: (city: RegionalCity) => void;
+  onClose?: () => void;
 };
 
 export function GreetingPanel({
   selection,
-  isPlaying,
-  ...soundProps
+  onClose,
+  ...panelProps
 }: GreetingPanelProps) {
   const language = selection?.kind === "language" ? selection.language : null;
-  const mood: NusaMood = isPlaying ? "talk" : language ? "wave" : "idle";
+  const mood = language ? "wave" : "idle";
 
   return (
-    <aside className="card flex flex-col gap-4 bg-page p-5 lg:flex-1">
+    <aside className="card relative flex h-full w-full flex-col gap-4 overflow-y-auto bg-page/98 p-5 shadow-popup backdrop-blur-sm">
+      {onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={UI_TEXT.close}
+          className="absolute top-3.5 right-3.5 inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-border-deco bg-surface text-heading transition-colors hover:bg-highlight"
+        >
+          <X className="size-4" />
+        </button>
+      )}
       <Nusa
         outfit={language?.code === "su" ? "su" : "jv"}
         mood={mood}
@@ -52,7 +62,7 @@ export function GreetingPanel({
             <p className="text-muted">{text.soonBody}</p>
           </div>
         )}
-        {language && <SelectedLanguage language={language} {...soundProps} />}
+        {language && <SelectedLanguage language={language} {...panelProps} />}
       </div>
     </aside>
   );
@@ -60,19 +70,20 @@ export function GreetingPanel({
 
 type SelectedLanguageProps = Omit<
   GreetingPanelProps,
-  "selection" | "isPlaying"
+  "selection" | "onClose"
 > & {
   language: RegionalLanguage;
 };
 
 function SelectedLanguage({
   language,
-  isSoundOn,
-  statusOf,
-  onListen,
-  onEnableSound,
+  cities,
+  selectedCity,
+  onSelectCity,
 }: SelectedLanguageProps) {
   const hasVoice = language.mode === "full";
+  const greetingText = selectedCity?.greeting ?? language.greeting;
+  const meaningText = selectedCity?.meaning ?? language.meaning;
 
   return (
     <div className="flex flex-col gap-3">
@@ -80,43 +91,39 @@ function SelectedLanguage({
         <Ribbon size="large">{text.languageName(language.name)}</Ribbon>
       </h3>
       <p className="text-center text-sm font-semibold text-muted">
-        {language.area} · {UI_TEXT.map.modes[language.mode]}
+        {selectedCity
+          ? `${selectedCity.name} · ${selectedCity.dialectLabel}`
+          : language.area}{" "}
+        · {UI_TEXT.map.modes[language.mode]}
       </p>
-      <div className="rounded-2xl border-[1.5px] border-border-deco bg-surface px-4 py-3.5">
-        <p lang={language.code} className="text-xl leading-snug font-bold">
-          “{language.greeting}”
-        </p>
-        <p className="mt-1.5 text-sm text-muted">{language.meaning}</p>
-      </div>
 
-      {!hasVoice && (
-        <p className="rounded-lg bg-highlight px-3 py-2 text-sm font-semibold text-muted">
-          {text.noVoice}
-        </p>
-      )}
-      {hasVoice && isSoundOn && (
-        <div className="flex flex-wrap gap-2">
-          <ListenButton
-            label={text.replay}
-            status={statusOf("normal")}
-            onListen={() => onListen("normal")}
-          />
-          <ListenButton
-            label={text.slower}
-            status={statusOf("slow")}
-            onListen={() => onListen("slow")}
-          />
+      {cities.length > 0 && (
+        <div className="flex flex-wrap items-center justify-center gap-1.5">
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-muted">
+            <MapPin className="size-3.5" />
+            {text.citiesLabel}
+          </span>
+          {cities.map((city) => (
+            <Chip
+              key={city.id}
+              selected={city.id === selectedCity?.id}
+              onClick={() => onSelectCity(city)}
+            >
+              {city.name}
+            </Chip>
+          ))}
         </div>
       )}
-      {hasVoice && !isSoundOn && (
-        <button
-          type="button"
-          onClick={onEnableSound}
-          className="min-h-11 rounded-full border-2 border-dashed border-accent-brown px-4 text-sm font-bold text-primary hover:bg-highlight"
-        >
-          {text.soundMuted}
-        </button>
-      )}
+
+      <div className="rounded-2xl border-[1.5px] border-border-deco bg-surface px-4 py-3.5">
+        <p lang={language.code} className="text-xl leading-snug font-bold">
+          “{greetingText}”
+        </p>
+        <p className="mt-1.5 text-sm text-muted">{meaningText}</p>
+        {selectedCity && (
+          <p className="mt-1.5 text-xs text-muted">{selectedCity.note}</p>
+        )}
+      </div>
 
       <p className="text-sm leading-relaxed">{language.fact}</p>
       <Link href={SIGN_UP_PATH} className={buttonClassName()}>
