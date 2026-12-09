@@ -40,7 +40,7 @@ Materi, kosakata, dan Kartu Roleplay disimpan di kode (`lib/db/`), bukan di data
 
 ## Menjalankan secara lokal
 
-Butuh Node.js 20.9 atau lebih baru. Skrip pengolah peta di `scripts/` butuh Node.js 24.
+Butuh Node.js 24, versi yang sama dengan Vercel dan CI.
 
 ```bash
 npm install
@@ -52,6 +52,7 @@ Buka `http://localhost:3000`. Perintah lain:
 ```bash
 npm run lint          # ESLint
 npm run format:check  # Prettier
+npm run typecheck     # TypeScript
 npm test              # Vitest
 npm run test:e2e      # Playwright (menjalankan server dev sendiri bila belum ada)
 npm run build         # build produksi
@@ -59,6 +60,8 @@ npm run db:generate   # buat migrasi dari skema Drizzle
 npm run db:migrate    # jalankan migrasi ke Supabase
 npm run demo:setup    # buat atau atur ulang akun demo juri
 ```
+
+Aturan cabang, pull request, dan merge ada di [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Variabel lingkungan
 

@@ -1,0 +1,45 @@
+# Pemeriksaan wajib sebelum merge ke main, dan sekali lagi di main setelah merge.
+#
+# Satu job berurutan karena hanya ada satu package.json, dan satu nama job
+# memudahkan branch protection menjadikannya syarat merge.
+#
+# Playwright sengaja tidak ikut: butuh kunci layanan asli, dan kegagalan layanan
+# luar tidak boleh memblokir merge. Jalankan npm run test:e2e secara lokal.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Push baru ke cabang yang sama membatalkan run lama yang hasilnya tidak terpakai lagi.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, tipe, tes, dan build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Versi Node dibaca dari engines di package.json, sumber yang sama dengan Vercel,
+      # agar run hijau di sini berarti kode berjalan di runtime produksi.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+      # npm ci, bukan npm install: gagal bila package-lock.json dan package.json tidak cocok.
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      # Klien database dibuat saat modul dimuat, tetapi baru tersambung saat query pertama.
+      # Build hanya butuh alamatnya ada, jadi nilai palsu cukup dan tidak ada kunci asli di CI.
+      - run: npm run build
+        env:
+          DATABASE_URL: postgres://ci:ci@localhost:5432/ci
