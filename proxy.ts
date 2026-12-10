@@ -1,10 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { LEARN_PATH, SIGN_IN_PATH } from "@/lib/auth";
+import { GOOGLE_CALLBACK_PATH, LEARN_PATH, SIGN_IN_PATH } from "@/lib/auth";
 import { readEnv } from "@/lib/env";
 
 const HOME_PATH = "/";
-const PUBLIC_PATHS = new Set([HOME_PATH, SIGN_IN_PATH, "/daftar", "/katalog"]);
+const PUBLIC_PATHS = new Set([
+  HOME_PATH,
+  SIGN_IN_PATH,
+  GOOGLE_CALLBACK_PATH,
+  "/daftar",
+  "/katalog",
+]);
 
 function redirectTo(path: string, request: NextRequest, from: NextResponse) {
   const response = NextResponse.redirect(new URL(path, request.url));

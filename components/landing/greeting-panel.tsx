@@ -1,15 +1,22 @@
+"use client";
+
 import { MapPin, X } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import type { MapSelection } from "@/components/map/indonesia-map";
 import { Nusa } from "@/components/nusa/nusa";
 import { buttonClassName } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Ribbon } from "@/components/ui/ribbon";
+import { findRegionalAudioSamples } from "@/lib/map/regional-audio";
 import type {
   RegionalCity,
   RegionalLanguage,
 } from "@/lib/map/regional-languages";
+import { findRegionalScript } from "@/lib/map/regional-scripts";
 import { UI_TEXT } from "@/lib/ui-text";
+import { AudioRegisterPlayer } from "./audio-register-player";
+import { ScriptSnippet } from "./script-snippet";
 
 const text = UI_TEXT.landing.panel;
 const SIGN_UP_PATH = "/daftar";
@@ -27,8 +34,9 @@ export function GreetingPanel({
   onClose,
   ...panelProps
 }: GreetingPanelProps) {
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const language = selection?.kind === "language" ? selection.language : null;
-  const mood = language ? "wave" : "idle";
+  const mood = isAudioPlaying ? "talk" : language ? "wave" : "idle";
 
   return (
     <aside className="card relative flex h-full w-full flex-col gap-4 overflow-y-auto bg-page/98 p-5 shadow-popup backdrop-blur-sm">
@@ -62,7 +70,13 @@ export function GreetingPanel({
             <p className="text-muted">{text.soonBody}</p>
           </div>
         )}
-        {language && <SelectedLanguage language={language} {...panelProps} />}
+        {language && (
+          <SelectedLanguage
+            language={language}
+            onPlayingChange={setIsAudioPlaying}
+            {...panelProps}
+          />
+        )}
       </div>
     </aside>
   );
@@ -73,6 +87,7 @@ type SelectedLanguageProps = Omit<
   "selection" | "onClose"
 > & {
   language: RegionalLanguage;
+  onPlayingChange: (isPlaying: boolean) => void;
 };
 
 function SelectedLanguage({
@@ -80,10 +95,13 @@ function SelectedLanguage({
   cities,
   selectedCity,
   onSelectCity,
+  onPlayingChange,
 }: SelectedLanguageProps) {
   const hasVoice = language.mode === "full";
   const greetingText = selectedCity?.greeting ?? language.greeting;
   const meaningText = selectedCity?.meaning ?? language.meaning;
+  const script = findRegionalScript(language.code);
+  const audioSamples = findRegionalAudioSamples(language.code);
 
   return (
     <div className="flex flex-col gap-3">
@@ -124,6 +142,17 @@ function SelectedLanguage({
           <p className="mt-1.5 text-xs text-muted">{selectedCity.note}</p>
         )}
       </div>
+
+      {audioSamples.length > 0 && (
+        <AudioRegisterPlayer
+          key={language.code}
+          languageCode={language.code}
+          samples={audioSamples}
+          onPlayingChange={onPlayingChange}
+        />
+      )}
+
+      {script && <ScriptSnippet script={script} />}
 
       <p className="text-sm leading-relaxed">{language.fact}</p>
       <Link href={SIGN_UP_PATH} className={buttonClassName()}>

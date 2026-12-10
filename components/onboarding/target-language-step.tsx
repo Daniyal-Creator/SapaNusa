@@ -1,5 +1,7 @@
 "use client";
 
+import { ZoomIn } from "lucide-react";
+import { useState } from "react";
 import { ListenButton } from "@/components/lesson/listen-button";
 import {
   IndonesiaMap,
@@ -35,6 +37,7 @@ export function TargetLanguageStep({
   onConfirm,
 }: TargetLanguageStepProps) {
   const playback = useSpeechPlayback();
+  const [zoomedProvinceId, setZoomedProvinceId] = useState<string | null>(null);
   const selected = FULL_MODE_LANGUAGES.find(
     ({ code }) => code === selectedCode,
   );
@@ -52,20 +55,35 @@ export function TargetLanguageStep({
       return;
     }
     onSelect(selection.language.code);
+    setZoomedProvinceId(
+      selection.provinceId ?? selection.language.provinceIds[0] ?? null,
+    );
     listen(selection.language, "normal");
   }
 
   return (
     <div className="flex flex-col gap-5">
       <StepHeading title={text.title} intro={text.intro} />
-      <div className="grid gap-5 lg:grid-cols-[3fr_2fr] lg:items-start">
+      <p className="flex items-start gap-2 rounded-2xl bg-highlight px-4 py-3 text-sm font-semibold text-heading">
+        <ZoomIn aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        {text.zoomHint}
+      </p>
+      {/* Peta memakai lebar penuh agar wilayah kecil di Jawa mudah diketuk di ponsel. */}
+      <div className="flex flex-col gap-5">
         <IndonesiaMap
           view="java"
+          enableZoom
           languages={FULL_MODE_LANGUAGES}
           selectedCode={selectedCode}
+          selectedProvinceId={zoomedProvinceId}
+          isZoomed={zoomedProvinceId !== null}
           onSelect={selectFromMap}
+          onResetZoom={() => setZoomedProvinceId(null)}
         />
-        <div aria-live="polite" className="flex flex-col gap-3">
+        <div
+          aria-live="polite"
+          className="mx-auto flex w-full max-w-xl flex-col gap-3"
+        >
           {selected ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">

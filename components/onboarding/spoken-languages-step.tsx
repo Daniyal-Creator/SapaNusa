@@ -2,12 +2,14 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { UI_TEXT } from "@/lib/ui-text";
 import {
-  FLUENCY_LEVELS,
   SPOKEN_LANGUAGE_NAMES,
   type FluencyLevel,
+  type OtherLanguage,
   type SpokenLanguage,
   type SpokenLanguageCode,
 } from "@/lib/validators/onboarding";
+import { FluencyPicker } from "./fluency-picker";
+import { OtherLanguagesField } from "./other-languages-field";
 import { StepHeading } from "./step-heading";
 
 const text = UI_TEXT.onboarding.spoken;
@@ -18,17 +20,25 @@ const LANGUAGE_CODES = Object.keys(
 
 type SpokenLanguagesStepProps = {
   languages: SpokenLanguage[];
+  otherLanguages: OtherLanguage[];
+  homeLanguage: SpokenLanguageCode | null;
   onChange: (languages: SpokenLanguage[]) => void;
+  onOtherChange: (languages: OtherLanguage[]) => void;
   onNext: () => void;
 };
 
 export function SpokenLanguagesStep({
   languages,
+  otherLanguages,
+  homeLanguage,
   onChange,
+  onOtherChange,
   onNext,
 }: SpokenLanguagesStepProps) {
   const isSelected = (code: SpokenLanguageCode) =>
     languages.some((language) => language.code === code);
+  const isHomeLanguageSelected = homeLanguage && isSelected(homeLanguage);
+  const hasNoLanguage = languages.length === 0 && otherLanguages.length === 0;
 
   function toggle(code: SpokenLanguageCode) {
     onChange(
@@ -49,10 +59,15 @@ export function SpokenLanguagesStep({
   return (
     <div className="flex flex-col gap-5">
       <StepHeading title={text.title} intro={text.intro} />
-      <div
-        role="group"
-        aria-label={text.languagesLabel}
-        className="flex flex-wrap gap-2"
+      {isHomeLanguageSelected && (
+        <p className="rounded-2xl bg-success-tint px-4 py-3 text-sm font-semibold text-success">
+          {text.homeHint(SPOKEN_LANGUAGE_NAMES[homeLanguage])}
+        </p>
+      )}
+      <OtherLanguagesField
+        languages={otherLanguages}
+        defaultFluency={DEFAULT_FLUENCY}
+        onChange={onOtherChange}
       >
         {LANGUAGE_CODES.map((code) => (
           <Chip
@@ -63,9 +78,9 @@ export function SpokenLanguagesStep({
             {SPOKEN_LANGUAGE_NAMES[code]}
           </Chip>
         ))}
-      </div>
+      </OtherLanguagesField>
 
-      {languages.length === 0 ? (
+      {hasNoLanguage ? (
         <p className="text-sm font-semibold text-muted">{text.noneSelected}</p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -78,45 +93,32 @@ export function SpokenLanguagesStep({
               />
             </li>
           ))}
+          {otherLanguages.map(({ name, fluency }) => (
+            <li key={name}>
+              <FluencyPicker
+                languageName={name}
+                value={fluency}
+                onChange={(next) =>
+                  onOtherChange(
+                    otherLanguages.map((language) =>
+                      language.name === name
+                        ? { name, fluency: next }
+                        : language,
+                    ),
+                  )
+                }
+                onRemove={() =>
+                  onOtherChange(
+                    otherLanguages.filter((language) => language.name !== name),
+                  )
+                }
+              />
+            </li>
+          ))}
         </ul>
       )}
 
       <Button onClick={onNext}>{UI_TEXT.onboarding.next}</Button>
     </div>
-  );
-}
-
-type FluencyPickerProps = {
-  languageName: string;
-  value: FluencyLevel;
-  onChange: (fluency: FluencyLevel) => void;
-};
-
-function FluencyPicker({ languageName, value, onChange }: FluencyPickerProps) {
-  return (
-    <fieldset className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-[1.5px] border-border-deco bg-card px-4 py-3">
-      <legend className="sr-only">{text.fluencyLabel(languageName)}</legend>
-      <span aria-hidden="true" className="font-heading text-lg font-extrabold">
-        {languageName}
-      </span>
-      <div className="flex rounded-full bg-surface-strong p-1">
-        {FLUENCY_LEVELS.map((level) => (
-          <label
-            key={level}
-            className="flex min-h-11 cursor-pointer items-center rounded-full px-3.5 text-sm font-bold text-primary has-checked:bg-primary has-checked:text-page has-focus-visible:outline-3 has-focus-visible:outline-gold"
-          >
-            <input
-              type="radio"
-              name={`fluency-${languageName}`}
-              value={level}
-              checked={value === level}
-              onChange={() => onChange(level)}
-              className="sr-only"
-            />
-            {text.fluency[level]}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }

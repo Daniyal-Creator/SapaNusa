@@ -12,13 +12,13 @@ _Avoid_: bahasa pilihan, bahasa belajar
 Bahasa daerah yang sudah dikuasai pengguna, beserta tingkat kelancarannya.
 _Avoid_: bahasa ibu (tidak selalu bahasa ibu)
 
-**Mode Lengkap**:
+**Materi Lengkap**:
 Bahasa yang punya Unit, Soal Ucapan, Latihan AI, dan Ruang Peran. Di MVP: Jawa dan Sunda.
-_Avoid_: full
+_Avoid_: Mode Lengkap, full
 
-**Mode Kosakata**:
+**Kosakata Saja**:
 Bahasa yang hanya tersedia di Adu Kosakata, tanpa materi dan audio.
-_Avoid_: vocab only, bahasa tambahan
+_Avoid_: Mode Kosakata, vocab only, bahasa tambahan
 
 **Tingkat Tutur**:
 Ragam bahasa menurut kesopanan lawan bicara, misalnya ngoko dan krama (Jawa), loma dan lemes (Sunda).
@@ -58,7 +58,7 @@ Tingkat kemampuan pengguna dalam satu Bahasa Target, dihitung dari XP bahasa itu
 _Avoid_: rank, tingkat
 
 **Peringkat Duel**:
-Tingkat pemain di Adu Kosakata untuk bahasa Mode Kosakata, naik dari menang dan kalah, terpisah dari Level.
+Tingkat pemain di Adu Kosakata untuk bahasa Kosakata Saja, naik dari menang dan kalah, terpisah dari Level.
 _Avoid_: level duel
 
 **Hari Beruntun**:

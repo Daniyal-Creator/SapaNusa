@@ -8,6 +8,7 @@ import { MegaMendung } from "@/components/ui/ornaments";
 import { Ribbon } from "@/components/ui/ribbon";
 import { UI_TEXT } from "@/lib/ui-text";
 import { SECTION_IDS } from "./landing-header";
+import { SignUpBanner } from "./sign-up-banner";
 
 const text = UI_TEXT.landing;
 
@@ -135,7 +136,7 @@ export function FeaturesSection() {
                     <Nusa
                       outfit={visual.outfit}
                       mood={visual.mood}
-                      className="w-28 sm:w-32"
+                      className="w-36 sm:w-44 md:w-32 lg:w-40"
                     />
                   </div>
                 </div>
@@ -149,9 +150,10 @@ export function FeaturesSection() {
 }
 
 const STEP_IMAGES = [
-  { src: "/images/cara-kerja/step-1-map.png", width: 270, height: 254 },
-  { src: "/images/cara-kerja/step-2-book.png", width: 259, height: 251 },
-  { src: "/images/cara-kerja/step-3-trophy.png", width: 275, height: 253 },
+  { src: "/images/cara-kerja/step-1-signup.png", width: 262, height: 258 },
+  { src: "/images/cara-kerja/step-2-map.png", width: 270, height: 254 },
+  { src: "/images/cara-kerja/step-3-book.png", width: 259, height: 251 },
+  { src: "/images/cara-kerja/step-4-trophy.png", width: 275, height: 253 },
 ] as const;
 
 export function HowItWorksSection() {
@@ -179,7 +181,7 @@ export function HowItWorksSection() {
           </p>
         </div>
 
-        <ol className="flex flex-col items-center gap-8 md:flex-row md:items-stretch md:justify-center md:gap-4">
+        <ol className="grid justify-items-center gap-8 md:grid-cols-2 lg:flex lg:items-stretch lg:justify-center lg:gap-3">
           {text.steps.map((step, index) => {
             const img = STEP_IMAGES[index];
             return (
@@ -217,7 +219,7 @@ export function HowItWorksSection() {
                 {index < text.steps.length - 1 && (
                   <li
                     aria-hidden="true"
-                    className="hidden shrink-0 items-center self-center md:flex"
+                    className="hidden shrink-0 items-center self-center lg:flex"
                   >
                     <span className="grid size-10 place-items-center rounded-full border-2 border-border-deco bg-primary text-page shadow-sm">
                       <ArrowRight className="size-5" />
@@ -228,6 +230,8 @@ export function HowItWorksSection() {
             );
           })}
         </ol>
+
+        <SignUpBanner />
       </div>
     </section>
   );

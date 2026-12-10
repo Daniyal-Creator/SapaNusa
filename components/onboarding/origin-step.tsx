@@ -1,10 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { FormField, INPUT_CLASSES } from "@/components/ui/form-field";
 import { UI_TEXT } from "@/lib/ui-text";
-import {
-  INDONESIAN_PROVINCES,
-  type OriginInput,
-} from "@/lib/validators/onboarding";
+import { INDONESIAN_PROVINCES } from "@/lib/regions/provinces";
+import { listRegencies } from "@/lib/regions/regencies";
+import type { OriginInput } from "@/lib/validators/onboarding";
 import { StepHeading } from "./step-heading";
 
 const text = UI_TEXT.onboarding.origin;
@@ -25,6 +24,9 @@ export function OriginStep({
   onChange,
   onNext,
 }: OriginStepProps) {
+  const regencies = listRegencies(origin.province);
+  const hasProvince = regencies.length > 0;
+
   return (
     <form
       noValidate
@@ -41,7 +43,8 @@ export function OriginStep({
             {...controlProps}
             value={origin.province}
             onChange={(event) =>
-              onChange({ ...origin, province: event.target.value })
+              // Kota dari provinsi lama tidak berlaku lagi, jadi pilihannya dikosongkan.
+              onChange({ province: event.target.value, regency: "" })
             }
             className={INPUT_CLASSES}
           >
@@ -54,19 +57,25 @@ export function OriginStep({
           </select>
         )}
       </FormField>
-      {/* shortcut: kabupaten diketik bebas; ganti dengan pilihan dari tabel wilayah saat database tersedia. */}
       <FormField label={text.regency} errors={errors.regency}>
         {(controlProps) => (
-          <input
+          <select
             {...controlProps}
             value={origin.regency}
+            disabled={!hasProvince}
             autoComplete="address-level2"
-            placeholder={text.regencyPlaceholder}
             onChange={(event) =>
               onChange({ ...origin, regency: event.target.value })
             }
-            className={INPUT_CLASSES}
-          />
+            className={`${INPUT_CLASSES} disabled:cursor-not-allowed disabled:bg-surface disabled:text-disabled`}
+          >
+            <option value="" disabled>
+              {hasProvince ? text.regencyPlaceholder : text.regencyLocked}
+            </option>
+            {regencies.map((regency) => (
+              <option key={regency}>{regency}</option>
+            ))}
+          </select>
         )}
       </FormField>
       <Button type="submit">{UI_TEXT.onboarding.next}</Button>

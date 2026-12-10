@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { AboutSection } from "@/components/landing/about-section";
 import {
   FeaturesSection,
@@ -10,7 +9,6 @@ import {
   SECTION_IDS,
 } from "@/components/landing/landing-header";
 import { LanguageExplorer } from "@/components/landing/language-explorer";
-import { Nusa } from "@/components/nusa/nusa";
 import { Ribbon } from "@/components/ui/ribbon";
 import { UI_TEXT } from "@/lib/ui-text";
 
@@ -22,6 +20,8 @@ export default function LandingPage() {
       <LandingHeader />
       <main>
         <HeroSection />
+
+        <AboutSection />
 
         <section
           id={SECTION_IDS.map}
@@ -36,28 +36,8 @@ export default function LandingPage() {
           <LanguageExplorer />
         </section>
 
-        <AboutSection />
-
         <FeaturesSection />
         <HowItWorksSection />
-
-        <section className="mx-auto mb-14 max-w-content px-5">
-          <div className="flex flex-col items-center gap-6 rounded-[28px] border-[3px] border-border-deco bg-primary p-8 text-center text-page shadow-button md:flex-row md:text-left">
-            <Nusa outfit="su" mood="happy" className="w-28" />
-            <div className="flex flex-1 flex-col gap-2">
-              <h2 className="text-3xl text-page md:text-4xl">
-                {text.signupTitle}
-              </h2>
-              <p className="leading-relaxed text-surface">{text.signupBody}</p>
-            </div>
-            <Link
-              href="/daftar"
-              className="inline-flex min-h-13 items-center rounded-full bg-gold px-7 font-bold text-heading transition-colors hover:bg-gold-light"
-            >
-              {text.signupAction}
-            </Link>
-          </div>
-        </section>
       </main>
 
       <footer className="bg-ribbon text-surface">

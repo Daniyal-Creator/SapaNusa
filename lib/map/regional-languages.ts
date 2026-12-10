@@ -1,6 +1,6 @@
 import type { LanguageCode } from "@/lib/languages";
 
-// "full" = Mode Lengkap (pelajaran, suara, semua game); "vocab" = Mode Kosakata (Adu Kosakata + contoh sapaan).
+// "full" = Materi Lengkap (pelajaran, suara, semua game); "vocab" = Kosakata Saja (Adu Kosakata + contoh sapaan).
 export type LanguageMode = "full" | "vocab";
 
 export type RegionalCity = {

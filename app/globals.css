@@ -50,6 +50,9 @@
   --animate-trail-flow: trail-flow 2.4s linear infinite;
   --animate-pedestal-pulse: pedestal-pulse 2.2s ease-in-out infinite;
   --animate-nusa-hop: nusa-hop 0.55s cubic-bezier(0.32, 0.72, 0.24, 1) both;
+  --animate-nusa-float: nusa-float 4s ease-in-out infinite;
+  --animate-success-pop: success-pop 0.5s var(--ease-standard) both;
+  --animate-countdown: countdown 1s linear both;
   --animate-gate-lock-unlock: gate-lock-unlock 0.42s var(--ease-standard)
     forwards;
   --animate-gate-door-open: gate-door-open 0.72s 0.28s
@@ -211,6 +214,39 @@
     }
     100% {
       transform: translateY(0) scale(1, 1);
+    }
+  }
+
+  /* Nusa melayang pelan di landing page dan halaman akun supaya terasa hidup tanpa mengganggu. */
+  @keyframes nusa-float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-10px) rotate(-1.5deg);
+    }
+  }
+
+  /* Kartu sukses masuk/daftar muncul sedikit memantul agar terasa seperti perayaan kecil. */
+  @keyframes success-pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.85) translateY(16px);
+    }
+    70% {
+      opacity: 1;
+      transform: scale(1.03) translateY(-2px);
+    }
+  }
+
+  /* Bilah hitung mundur sebelum pindah halaman; durasinya diatur dari komponen. */
+  @keyframes countdown {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
     }
   }
 

@@ -22,7 +22,11 @@ export function OnboardingSuccess({
 
   return (
     <div className="flex flex-col items-center gap-3 text-center">
-      <Nusa outfit={languageCode} mood="happy" className="w-32" />
+      <Nusa
+        outfit={languageCode}
+        mood="happy"
+        className="w-48 motion-safe:animate-nusa-float"
+      />
       <h1 className="text-3xl">{text.title}</h1>
       <p className="max-w-sm text-muted">
         {text.body(LANGUAGE_NAMES[languageCode])}

@@ -69,6 +69,8 @@ Salin `.env.example` menjadi `.env.local` lalu isi semua nilainya. Kunci tanpa a
 
 **Migrasi database.** File SQL ada di `drizzle/`. Setelah mengubah `lib/db/schema.ts`, jalankan `npm run db:generate` untuk membuat migrasi baru, lalu `npm run db:migrate` untuk menerapkannya ke Supabase lewat `DATABASE_MIGRATION_URL`. Proyek Supabase baru cukup menjalankan `npm run db:migrate` sekali.
 
+**Masuk dengan Google.** Tidak butuh variabel baru di aplikasi. Aktifkan provider Google di Supabase (Authentication → Sign In / Providers → Google) dengan Client ID dan Client Secret dari Google Cloud Console, lalu tambahkan `http://localhost:3000/masuk/google` dan alamat produksi `/masuk/google` ke Authentication → URL Configuration → Redirect URLs.
+
 **Tes e2e.** `npm run test:e2e` memakai proyek Supabase yang sama dan menghapus akun tesnya (`@sapanusa.test`) setelah selesai. Layanan berbayar tidak dipanggil:
 
 - Server tes dijalankan tanpa kunci Groq, Deepgram, dan Netra.
@@ -114,4 +116,5 @@ Di dalam produk, AI (DeepSeek lewat Netra) membuat balasan dan koreksi Latihan B
 ## Sumber data
 
 - **Batas provinsi pada peta:** [geoBoundaries](https://www.geoboundaries.org/) gbOpen IDN ADM1 (2017), dari © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), lisensi [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Data disederhanakan dengan `node scripts/build-province-map.mts <geojson>` menjadi `public/maps/indonesia-provinces.json`. Atribusi juga tampil di bawah setiap peta.
+- **Daftar provinsi, kabupaten, dan kota:** kode wilayah Kemendagri dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah), lisensi MIT, disalin ke `lib/regions/regencies.ts` agar dropdown asal daerah tidak bergantung pada layanan luar.
 - **Materi, kosakata, dan Kartu Roleplay:** data contoh buatan tim di `lib/db/`.
