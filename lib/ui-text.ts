@@ -295,7 +295,7 @@ export const UI_TEXT = {
     languagesHeading: "Bahasa yang dipelajari",
     addLanguage: "Tambah bahasa dari peta",
     allLanguagesAdded:
-      "Kamu sudah mempelajari semua bahasa Mode Lengkap. Bahasa lain segera hadir!",
+      "Kamu sudah mempelajari semua bahasa Materi Lengkap. Bahasa lain segera hadir!",
     wardrobeHeading: "Lemari baju adat",
     wardrobeHint: "Ketuk untuk mengganti",
     outfits: {
@@ -599,15 +599,18 @@ export const UI_TEXT = {
     label:
       "Peta Indonesia. Wilayah berwarna bisa dipilih untuk mendengar contoh bahasa.",
     loading: "Memuat peta…",
-    failed: "Peta gagal dimuat. Pilih bahasa lewat tombol di bawah.",
+    failed: "Petanya gagal dimuat. Pilih bahasanya lewat menu di atas, ya.",
     legend: "Keterangan peta",
     modes: {
-      full: "Mode Lengkap",
-      vocab: "Mode Kosakata",
+      full: "Materi lengkap + suara",
+      vocab: "Kuis kosakata aja",
       soon: "Segera hadir",
     },
-    chipsLabel: "Pilih tanpa peta:",
+    chipsLabel: "Atau pilih dari sini:",
     selectPlaceholder: "Pilih bahasa…",
+    searchLabel: "Cari provinsi atau kota",
+    searchPlaceholder: "Cari provinsi atau kota…",
+    searchEmpty: "Provinsi atau kota tidak ditemukan.",
     provinceTitle: (provinceName: string, languageName?: string) =>
       languageName
         ? `Bahasa ${languageName} · ${provinceName}`
@@ -619,11 +622,13 @@ export const UI_TEXT = {
   },
   landing: {
     navLabel: "Navigasi beranda",
+    menuOpen: "Buka menu navigasi",
+    menuClose: "Tutup menu navigasi",
     nav: {
       map: "Peta Bahasa",
-      about: "Tentang",
-      features: "Fitur",
-      howItWorks: "Cara Kerja",
+      about: "Kenalan",
+      features: "Bisa Apa Aja",
+      howItWorks: "Cara Mulai",
     },
     signIn: "Masuk",
     tagline: "Belajar bahasa daerah sambil bermain",
@@ -636,98 +641,108 @@ export const UI_TEXT = {
       "Halo, aku Nusa! Sentuh peta di bawah, nanti aku bacakan sapaannya.",
     mapHeading: "Peta Bahasa Nusantara",
     mapIntro:
-      "Pilih provinsi mana saja di seluruh Indonesia untuk zoom ke wilayahnya, melihat kota, dan mendengarkan contoh bahasa daerahnya.",
+      "Bahasa wilayah mana yang ingin kamu pelajari? Ketuk provinsinya buat zoom, lihat kota-kotanya, terus dengerin contoh sapaannya.",
     panel: {
       emptyTitle: "Mau dengar bahasa apa?",
       emptyBody:
-        "Ketuk Jawa Tengah untuk Bahasa Jawa, atau Jawa Barat untuk Bahasa Sunda. Nusa akan membacakan sapaannya.",
+        "Ketuk Jawa Tengah buat Bahasa Jawa, atau Jawa Barat buat Bahasa Sunda. Nanti Nusa bacain sapaannya.",
       soonBody:
-        "Bahasa dari wilayah ini segera hadir. Untuk sekarang kamu bisa mulai dari Bahasa Jawa atau Sunda.",
+        "Bahasa dari wilayah ini lagi disiapin. Sementara itu, kamu bisa mulai dari Bahasa Jawa atau Sunda dulu.",
       languageName: (name: string) => `Bahasa ${name}`,
       replay: "Putar ulang",
       slower: "Lebih pelan",
       soundMuted: "Suara peta mati. Nyalakan dan putar",
       noVoice:
-        "Suara belum tersedia untuk bahasa ini. Sapaan ditampilkan sebagai teks.",
+        "Suaranya belum ada buat bahasa ini, jadi sapaannya ditampilin sebagai teks dulu.",
       citiesLabel: "Pilih kota:",
+      registerHeading: "Dengar Tingkat Tutur (.mp3)",
+      registerAudience: (audience: string) => `Untuk: ${audience}`,
+      playMp3: "Putar MP3",
+      stopMp3: "Hentikan",
+      missingMp3: (path: string) =>
+        `File audio belum diisi. Taruh rekaman di public${path}`,
+      scriptLabel: (scriptName: string) => `Tulisan aksara ${scriptName}`,
       ctaFull: (name: string) => `Mulai belajar Bahasa ${name}`,
       ctaVocab: "Coba Adu Kosakata",
     },
     about: {
       heading: "Tentang SapaNusa",
-      title: "Menjaga bahasa daerah tetap hidup di percakapan sehari-hari.",
-      lead: "Indonesia menyimpan ratusan bahasa daerah, namun makin banyak generasi muda yang jarang memakainya. SapaNusa hadir agar belajar bahasa daerah terasa dekat, santun, dan menyenangkan seperti bermain.",
-      body: "Lewat Peta Bahasa Nusantara, materi bertingkat di Mode Lengkap (Jawa dan Sunda), Mode Kosakata untuk berbagai daerah lain, serta latihan bicara bersama Nusa, setiap orang bisa mulai menyapa dengan percaya diri.",
+      title: "Biar bahasa daerah tetap kepake di obrolan sehari-hari.",
+      lead: "Indonesia punya ratusan bahasa daerah, tapi makin banyak anak muda yang jarang make. SapaNusa bikin belajar bahasa daerah kerasa dekat, sopan, dan seru kayak main game.",
+      body: "Lewat Peta Bahasa Nusantara, materi lengkap buat Jawa dan Sunda, kuis kosakata buat daerah lain, plus latihan ngobrol bareng Nusa, kamu bisa mulai nyapa dengan pede.",
       nusaCaptionTitle: "Kenalan dengan Nusa",
       nusaCaptionBody:
-        "Maskot sekaligus teman berlatih di SapaNusa. Nusa berganti baju adat mengikuti Bahasa Target yang sedang kamu pelajari.",
+        "Maskot sekaligus temen latihanmu. Baju adatnya ganti ngikutin bahasa yang lagi kamu pelajari.",
       highlights: [
         { value: "34", label: "Provinsi di Peta" },
         { value: "20", label: "Bahasa Daerah" },
-        { value: "2", label: "Mode Belajar" },
+        { value: "2", label: "Bahasa Lengkap" },
       ],
       pillars: [
         {
-          title: "Menghargai Tingkat Tutur",
-          body: "Belajar menyesuaikan cara bicara dengan lawan bicara, mulai dari ngoko–krama hingga loma–lemes.",
+          title: "Tahu Kapan Harus Sopan",
+          body: "Belajar ngatur cara ngomong sesuai lawan bicara, dari ngoko–krama sampai loma–lemes.",
         },
         {
-          title: "Latihan Bicara Terarah",
-          body: "Berlatih langsung bersama Nusa atau pelajar dengan Level setara di Ruang Peran yang tetap terjaga topiknya.",
+          title: "Ngobrol Beneran",
+          body: "Latihan langsung bareng Nusa atau temen se-Level di Ruang Peran, dan obrolannya tetap nyambung sama topik.",
         },
         {
-          title: "Terbuka untuk Semua Daerah",
-          body: "Eksplorasi sapaan dari Aceh sampai Papua sebelum memilih Bahasa Target pertamamu.",
+          title: "Semua Daerah Boleh Ikut",
+          body: "Kepoin sapaan dari Aceh sampai Papua sebelum milih bahasa pertamamu.",
         },
       ],
     },
     featuresHeading: "Tiga cara belajar",
-    featuresSubheading: "Belajar dengan cara yang paling cocok untukmu",
-    featuresIntro:
-      "Pilih cara belajar yang sesuai dengan kebutuhan dan tingkat kemampuanmu.",
+    featuresSubheading: "Pilih gaya belajar yang paling kamu banget",
+    featuresIntro: "Pilih yang paling pas sama kebutuhan dan kemampuanmu.",
     features: [
       {
         number: "01",
         title: "Belajar Bertingkat",
-        body: "Unit pendek dengan pilihan ganda, susun kata, dan soal ucapan yang dikoreksi per kata. Setiap pelajaran memberi XP dan menaikkan level.",
+        body: "Unit pendek isinya pilihan ganda, susun kata, sama soal ngomong yang dicek per kata. Tiap pelajaran nambah XP dan naikin level.",
         cta: "Mulai Belajar",
       },
       {
         number: "02",
         title: "Kuis Kosakata",
-        body: "Duel 1 lawan 1. Siapa yang paling cepat menjawab benar menyerang nyawa lawan. Bisa juga melawan Bot Latihan.",
+        body: "Duel 1 lawan 1. Yang paling cepet jawab bener, dia yang nyerang nyawa lawan. Bisa juga lawan Bot Latihan.",
         cta: "Mulai Duel",
       },
       {
         number: "03",
         title: "Ruang Peran",
-        body: "Pilih wilayah bahasa, temukan teman bicara, lalu mainkan kartu situasi selama 5 menit. Laporan koreksi pribadi muncul di akhir sesi.",
-        cta: "Mulai Sekarang",
+        body: "Pilih wilayah bahasa, cari temen ngobrol, terus mainin kartu situasi 5 menit. Di akhir kamu dapet laporan koreksi pribadi.",
+        cta: "Coba Ngobrol",
       },
     ],
-    howItWorksHeading: "Cara Kerjanya",
-    howItWorksSubheading:
-      "Mulai perjalananmu dalam belajar bahasa dengan mudah!",
+    howItWorksHeading: "Cara Mulainya",
+    howItWorksSubheading: "Cuma empat langkah, gampang kok!",
     steps: [
       {
+        title: "Daftar Akun",
+        body: "Bikin akun gratis pakai email biar XP dan progres belajarmu kesimpen.",
+        imageAlt: "Nusa melambai sambil memegang kartu pendaftaran",
+      },
+      {
         title: "Pilih Bahasa",
-        body: "Dengarkan contoh suara dan jelajahi bahasa daerah yang tersedia di peta.",
+        body: "Dengerin contoh suaranya dan jelajahi bahasa daerah di peta.",
         imageAlt: "Nusa memegang peta dan kaca pembesar",
       },
       {
         title: "Kumpulkan XP",
-        body: "Selesaikan pelajaran bertingkat untuk mengumpulkan XP dan menaikkan Level.",
+        body: "Beresin pelajaran buat ngumpulin XP dan naik Level.",
         imageAlt: "Nusa membaca buku pelajaran",
       },
       {
         title: "Main Bersama",
-        body: "Tantang teman bicara dengan Level seimbang lewat Adu Kosakata dan Ruang Peran.",
+        body: "Tantang temen se-Level lewat Adu Kosakata dan Ruang Peran.",
         imageAlt: "Nusa merayakan kemenangan sambil memegang piala",
       },
     ],
     signupTitle: "Siap menyapa Nusantara?",
     signupBody:
-      "Daftar dengan email, pilih bahasa, dan selesaikan pelajaran pertamamu dalam 5 menit.",
+      "Daftar pakai email, pilih bahasa, terus beresin pelajaran pertamamu dalam 5 menit.",
     signupAction: "Daftar gratis",
     footerCredit:
       "Karya untuk Web Design & Development, IDN International Festival 2026",
@@ -738,8 +753,8 @@ export const UI_TEXT = {
     signUpTab: "Daftar",
     signInTitle: "Sugeng rawuh lagi!",
     signUpTitle: "Buat akun baru",
-    signInIntro: "Lanjutkan belajar dari pelajaran terakhirmu.",
-    signUpIntro: "Satu menit lagi kamu sudah bisa menyapa dalam bahasa daerah.",
+    signInIntro: "Yuk, lanjut dari pelajaran terakhirmu.",
+    signUpIntro: "Semenit lagi kamu udah bisa nyapa pakai bahasa daerah.",
     nickname: "Nama panggilan",
     nicknamePlaceholder: "Contoh: Arya",
     email: "Email",
@@ -748,12 +763,36 @@ export const UI_TEXT = {
     passwordPlaceholder: "Minimal 8 karakter",
     signInAction: "Masuk",
     signUpAction: "Daftar dan pilih bahasa",
-    submitting: "Memproses…",
-    success: "Berhasil! Mengalihkan…",
+    submitting: "Bentar ya…",
+    success: "Berhasil! Lagi diarahin…",
     demoHint: "Untuk juri: akun demo ada di README.",
-    wrongCredentials: "Email atau kata sandi salah. Coba periksa lagi.",
-    emailTaken: "Email ini sudah terdaftar. Silakan masuk.",
-    serviceError: "Layanan akun sedang bermasalah. Coba lagi sebentar lagi.",
+    orDivider: "atau",
+    google: {
+      action: {
+        "sign-in": "Masuk dengan Google",
+        "sign-up": "Daftar dengan Google",
+      },
+      redirecting: "Membuka Google…",
+      failed: "Gagal masuk lewat Google. Coba lagi atau pakai email, ya.",
+    },
+    successScreen: {
+      "sign-in": {
+        badge: "Berhasil masuk",
+        title: (name?: string) => (name ? `Halo lagi, ${name}!` : "Halo lagi!"),
+        body: "Nusa sudah nungguin kamu. Yuk, lanjut belajar dari pelajaran terakhirmu.",
+        continue: "Lanjut belajar",
+      },
+      "sign-up": {
+        badge: "Akun berhasil dibuat",
+        title: (name?: string) =>
+          name ? `Selamat datang, ${name}!` : "Selamat datang!",
+        body: "Tinggal tiga langkah singkat: asal daerah, bahasa yang kamu kuasai, dan bahasa yang mau dipelajari.",
+        continue: "Mulai kenalan",
+      },
+    },
+    wrongCredentials: "Email atau kata sandinya salah. Coba cek lagi, ya.",
+    emailTaken: "Email ini udah terdaftar. Langsung masuk aja, ya.",
+    serviceError: "Layanan akun lagi gangguan. Coba lagi bentar, ya.",
   },
   onboarding: {
     pageTitle: "Kenalan dulu",
@@ -764,12 +803,12 @@ export const UI_TEXT = {
     next: "Lanjut",
     origin: {
       title: "Kamu berasal dari mana?",
-      intro:
-        "Asal daerah tampil di profilmu dan membantu mencari teman bicara.",
+      intro: "Asal daerah muncul di profilmu dan bantu nyariin temen ngobrol.",
       province: "Provinsi",
       provincePlaceholder: "Pilih provinsi",
       regency: "Kabupaten atau kota",
-      regencyPlaceholder: "Contoh: Kota Bandung",
+      regencyPlaceholder: "Pilih kabupaten atau kota",
+      regencyLocked: "Pilih provinsi dulu",
     },
     spoken: {
       title: "Bahasa daerah apa yang sudah kamu kuasai?",
@@ -783,12 +822,22 @@ export const UI_TEXT = {
         conversational: "Bisa",
         fluent: "Lancar",
       },
-      noneSelected: "Belum ada yang dipilih. Tidak apa-apa!",
+      noneSelected: "Belum ada yang dipilih. Nggak apa-apa!",
+      homeHint: (languageName: string) =>
+        `Bahasa ${languageName} udah Nusa centangin dari asal daerahmu. Ketuk lagi kalau ternyata belum bisa.`,
+      other: "Lainnya",
+      otherLabel: "Nama bahasa lainnya",
+      otherPlaceholder: "Contoh: Sasak",
+      otherAdd: "Tambah",
+      otherRemove: (languageName: string) => `Hapus Bahasa ${languageName}`,
+      otherLimit: (max: number) => `Maksimal ${max} bahasa lainnya.`,
     },
     target: {
-      title: "Bahasa apa yang ingin kamu pelajari?",
+      title: "Bahasa apa yang mau kamu pelajari?",
       intro:
         "Ketuk wilayah di peta atau pilih bahasanya untuk mendengar contoh dulu.",
+      zoomHint:
+        "Ketuk provinsi untuk memperbesar peta dan melihat kota-kotanya. Ketuk Kembali untuk melihat seluruh peta.",
       emptyHint: "Pilih Jawa atau Sunda untuk mendengar sapaannya.",
       listen: "Dengar",
       listenSlow: "Lebih pelan",
@@ -799,7 +848,7 @@ export const UI_TEXT = {
     success: {
       title: "Pilihan bagus!",
       body: (languageName: string) =>
-        `Kamu akan belajar Bahasa ${languageName}. Pelajaran pertama: Salam dan Perkenalan.`,
+        `Kamu bakal belajar Bahasa ${languageName}. Pelajaran pertamanya: Salam dan Perkenalan.`,
       start: "Mulai Pelajaran Pertama",
       change: "Ganti bahasa",
     },

@@ -5,6 +5,7 @@ const VALID_INPUT = {
   province: "Jawa Barat",
   regency: "Kota Bandung",
   spokenLanguages: [{ code: "su", fluency: "fluent" }],
+  otherLanguages: [],
   targetLanguage: "jv",
 };
 
@@ -24,6 +25,31 @@ describe("onboardingSchema", () => {
     expect(
       onboardingSchema.safeParse({ ...VALID_INPUT, province: "Atlantis" })
         .success,
+    ).toBe(false);
+  });
+
+  it("rejects a regency from another province", () => {
+    expect(
+      onboardingSchema.safeParse({ ...VALID_INPUT, regency: "Kota Malang" })
+        .success,
+    ).toBe(false);
+  });
+
+  it("accepts a language that is not listed yet", () => {
+    expect(
+      onboardingSchema.safeParse({
+        ...VALID_INPUT,
+        otherLanguages: [{ name: "Sasak", fluency: "beginner" }],
+      }).success,
+    ).toBe(true);
+  });
+
+  it("rejects an empty other language name", () => {
+    expect(
+      onboardingSchema.safeParse({
+        ...VALID_INPUT,
+        otherLanguages: [{ name: "  ", fluency: "beginner" }],
+      }).success,
     ).toBe(false);
   });
 

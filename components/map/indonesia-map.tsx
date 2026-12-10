@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowLeft, ChevronDown, ZoomOut } from "lucide-react";
-import { type ReactNode, useMemo } from "react";
+import { ArrowLeft, ChevronDown, Search, X, ZoomOut } from "lucide-react";
+import { type ReactNode, useMemo, useState } from "react";
 import { useProvinceMap } from "@/hooks/use-province-map";
 import {
   computeZoomTransform,
@@ -39,6 +39,7 @@ const DIMMED_OPACITY = 0.18;
 const ZOOM_TRANSITION = "transform 850ms cubic-bezier(0.16, 1, 0.3, 1)";
 const OVERLAY_ZOOM_CENTER_X_RATIO = 0.35;
 const DEFAULT_ZOOM_CENTER_X_RATIO = 0.5;
+const MAX_SEARCH_RESULTS = 6;
 const LABEL_MIN_WIDTH = 114;
 const LABEL_PADDING_X = 24;
 const CITY_CHAR_WIDTH = 7;
@@ -49,6 +50,12 @@ const LEGEND_SWATCHES: Record<ProvinceMode, string> = {
   full: "bg-map-dark",
   vocab: "bg-map-mid",
   soon: "border border-card-shadow bg-surface-strong",
+};
+
+// Peta digeser ke samping di layar sempit agar wilayahnya tetap cukup besar untuk diketuk.
+const SVG_SIZE_CLASSES: Record<MapView, string> = {
+  indonesia: "min-h-[360px] sm:min-h-[460px] lg:min-h-[580px]",
+  java: "min-h-[240px] sm:min-h-[300px] lg:min-h-[380px]",
 };
 
 const LANGUAGE_MODES: LanguageMode[] = ["full", "vocab"];
@@ -96,6 +103,8 @@ export function IndonesiaMap({
 }: IndonesiaMapProps) {
   const mapState = useProvinceMap();
   const zoomEnabled = enableZoom ?? view === "indonesia";
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   const { viewBoxRect, provincesWithBounds } = useMemo(() => {
     if (mapState.status !== "ready") {
@@ -214,6 +223,122 @@ export function IndonesiaMap({
     });
   }
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const provinceNameById = useMemo(
+    () =>
+      new Map(
+        provincesWithBounds.map((province) => [province.id, province.name]),
+      ),
+    [provincesWithBounds],
+  );
+
+  type SearchItem =
+    | {
+        kind: "province";
+        id: string;
+        label: string;
+        sublabel: string;
+        provinceId: string;
+        provinceName: string;
+        language?: RegionalLanguage;
+      }
+    | {
+        kind: "city";
+        id: string;
+        label: string;
+        sublabel: string;
+        provinceId: string;
+        provinceName: string;
+        language: RegionalLanguage;
+        city: RegionalCity;
+      };
+
+  const { matchingProvinceIds, searchResults } = useMemo(() => {
+    if (!normalizedQuery) {
+      return { matchingProvinceIds: null, searchResults: [] as SearchItem[] };
+    }
+
+    const matchedIds = new Set<string>();
+    const results: SearchItem[] = [];
+
+    for (const language of languages) {
+      for (const city of language.cities) {
+        const provName = provinceNameById.get(city.provinceId) ?? language.area;
+        const matchesCity =
+          city.name.toLowerCase().includes(normalizedQuery) ||
+          city.dialectLabel.toLowerCase().includes(normalizedQuery);
+        if (matchesCity) {
+          matchedIds.add(city.provinceId);
+          results.push({
+            kind: "city",
+            id: `city-${city.id}`,
+            label: city.name,
+            sublabel: provName,
+            provinceId: city.provinceId,
+            provinceName: provName,
+            language,
+            city,
+          });
+        }
+      }
+    }
+
+    for (const province of provincesWithBounds) {
+      const language = findLanguageByProvince(languages, province.id);
+      const matchesProvince = province.name
+        .toLowerCase()
+        .includes(normalizedQuery);
+      const matchesLanguage = language?.name
+        .toLowerCase()
+        .includes(normalizedQuery);
+      if (matchesProvince || matchesLanguage) {
+        matchedIds.add(province.id);
+        results.push({
+          kind: "province",
+          id: `prov-${province.id}`,
+          label: province.name,
+          sublabel: language ? `Provinsi · ${language.area}` : "Provinsi",
+          provinceId: province.id,
+          provinceName: province.name,
+          language,
+        });
+      }
+    }
+
+    return {
+      matchingProvinceIds: matchedIds,
+      searchResults: results.slice(0, MAX_SEARCH_RESULTS),
+    };
+  }, [languages, normalizedQuery, provinceNameById, provincesWithBounds]);
+
+  function handleSelectSearchItem(item: SearchItem) {
+    setSearchQuery("");
+    setIsSearchFocused(false);
+    if (item.kind === "city") {
+      onSelect({
+        kind: "language",
+        language: item.language,
+        provinceId: item.provinceId,
+      });
+      onSelectCity?.(item.city);
+      return;
+    }
+    onSelect(
+      item.language
+        ? {
+            kind: "language",
+            language: item.language,
+            provinceId: item.provinceId,
+          }
+        : {
+            kind: "soon",
+            provinceName: item.provinceName,
+            provinceId: item.provinceId,
+          },
+    );
+  }
+
   return (
     <figure className="card relative flex min-w-0 flex-col gap-3 bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -253,6 +378,82 @@ export function IndonesiaMap({
               className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-primary"
             />
           </div>
+
+          {zoomEnabled && (
+            <div className="relative">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-primary"
+              />
+              <input
+                type="search"
+                aria-label={text.searchLabel}
+                value={searchQuery}
+                onFocus={() => setIsSearchFocused(true)}
+                onBlur={() => setIsSearchFocused(false)}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && searchResults.length > 0) {
+                    event.preventDefault();
+                    handleSelectSearchItem(searchResults[0]);
+                  }
+                }}
+                placeholder={text.searchPlaceholder}
+                className="min-h-11 w-60 rounded-full border-2 border-primary bg-page pr-8 pl-9 text-sm font-semibold text-heading placeholder:font-medium placeholder:text-muted/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-heading sm:w-64"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  aria-label={UI_TEXT.close}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => setSearchQuery("")}
+                  className="absolute top-1/2 right-2.5 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-highlight hover:text-heading"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+
+              {isSearchFocused && normalizedQuery.length > 0 && (
+                <ul
+                  role="listbox"
+                  aria-label={text.searchLabel}
+                  className="absolute top-full left-0 z-30 mt-1.5 w-72 overflow-hidden rounded-2xl border-2 border-border-deco bg-page shadow-popup"
+                >
+                  {searchResults.length > 0 ? (
+                    searchResults.map((item) => (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => handleSelectSearchItem(item)}
+                          className="flex w-full cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5 text-left text-sm transition-colors hover:bg-highlight"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-bold text-heading">
+                              {item.label}
+                            </p>
+                            <p className="truncate text-xs text-muted">
+                              {item.sublabel}
+                            </p>
+                          </div>
+                          {item.language && (
+                            <span className="shrink-0 rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-primary">
+                              {item.language.name}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    ))
+                  ) : (
+                    <li className="px-3.5 py-2.5 text-xs font-medium text-muted">
+                      {text.searchEmpty}
+                    </li>
+                  )}
+                </ul>
+              )}
+            </div>
+          )}
+
           {zoomActive && onResetZoom && (
             <button
               type="button"
@@ -279,7 +480,7 @@ export function IndonesiaMap({
 
       <div
         className={`relative overflow-hidden ${
-          view === "indonesia" && !zoomActive ? "overflow-x-auto" : ""
+          !zoomActive ? "overflow-x-auto" : ""
         }`}
       >
         {mapState.status === "ready" ? (
@@ -288,12 +489,8 @@ export function IndonesiaMap({
             preserveAspectRatio="xMidYMid meet"
             role="img"
             aria-label={text.label}
-            className={`block w-full select-none ${
-              view === "indonesia"
-                ? `min-h-[360px] sm:min-h-[460px] lg:min-h-[580px] ${
-                    !zoomActive ? "min-w-160" : ""
-                  }`
-                : "h-auto"
+            className={`block w-full select-none ${SVG_SIZE_CLASSES[view]} ${
+              !zoomActive ? "min-w-160" : ""
             }`}
           >
             <g
@@ -314,7 +511,11 @@ export function IndonesiaMap({
                   ? isSelectedProvince
                     ? 1
                     : DIMMED_OPACITY
-                  : 1;
+                  : matchingProvinceIds
+                    ? matchingProvinceIds.has(province.id)
+                      ? 1
+                      : DIMMED_OPACITY
+                    : 1;
 
                 return (
                   <path

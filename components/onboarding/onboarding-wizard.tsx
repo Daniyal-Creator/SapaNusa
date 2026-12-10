@@ -7,8 +7,17 @@ import { completeOnboarding } from "@/app/onboarding/actions";
 import { IconButton } from "@/components/ui/button";
 import { LessonProgressBar } from "@/components/ui/progress-bar";
 import type { LanguageCode } from "@/lib/languages";
+import {
+  applyHomeLanguage,
+  findHomeLanguage,
+} from "@/lib/regions/home-language";
 import { UI_TEXT } from "@/lib/ui-text";
-import { originSchema, type SpokenLanguage } from "@/lib/validators/onboarding";
+import {
+  originSchema,
+  type OtherLanguage,
+  type SpokenLanguage,
+  type SpokenLanguageCode,
+} from "@/lib/validators/onboarding";
 import { OnboardingSuccess } from "./onboarding-success";
 import { OriginStep, type OriginDraft, type OriginErrors } from "./origin-step";
 import { SpokenLanguagesStep } from "./spoken-languages-step";
@@ -27,6 +36,10 @@ export function OnboardingWizard() {
   });
   const [originErrors, setOriginErrors] = useState<OriginErrors>({});
   const [spokenLanguages, setSpokenLanguages] = useState<SpokenLanguage[]>([]);
+  const [otherLanguages, setOtherLanguages] = useState<OtherLanguage[]>([]);
+  const [homeLanguage, setHomeLanguage] = useState<SpokenLanguageCode | null>(
+    null,
+  );
   const [targetLanguage, setTargetLanguage] = useState<LanguageCode | null>(
     null,
   );
@@ -37,7 +50,17 @@ export function OnboardingWizard() {
     setOriginErrors(
       parsed.success ? {} : z.flattenError(parsed.error).fieldErrors,
     );
-    if (parsed.success) setStep(1);
+    if (!parsed.success) return;
+
+    const nextHomeLanguage = findHomeLanguage(
+      parsed.data.province,
+      parsed.data.regency,
+    );
+    setSpokenLanguages(
+      applyHomeLanguage(spokenLanguages, homeLanguage, nextHomeLanguage),
+    );
+    setHomeLanguage(nextHomeLanguage);
+    setStep(1);
   }
 
   async function confirmTarget() {
@@ -45,6 +68,7 @@ export function OnboardingWizard() {
     const result = await completeOnboarding({
       ...origin,
       spokenLanguages,
+      otherLanguages,
       targetLanguage,
     });
     setSaveStatus(result.ok ? "idle" : "failed");
@@ -97,7 +121,10 @@ export function OnboardingWizard() {
         <FormStepWidth>
           <SpokenLanguagesStep
             languages={spokenLanguages}
+            otherLanguages={otherLanguages}
+            homeLanguage={homeLanguage}
             onChange={setSpokenLanguages}
+            onOtherChange={setOtherLanguages}
             onNext={() => setStep(TARGET_STEP)}
           />
         </FormStepWidth>

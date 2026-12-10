@@ -43,8 +43,12 @@ export function AboutSection() {
         {/* Kanan: Maskot Nusa langsung tanpa card */}
         <div className="flex flex-col items-center gap-3">
           <div className="flex items-end justify-center gap-6">
-            <Nusa outfit="jv" mood="wave" className="w-36 sm:w-44" />
-            <Nusa outfit="su" mood="happy" className="w-36 sm:w-44" />
+            <Nusa
+              outfit="jv"
+              mood="wave"
+              className="w-36 motion-safe:animate-nusa-float sm:w-56 lg:w-64"
+            />
+            <Nusa outfit="su" mood="happy" className="w-36 sm:w-56 lg:w-64" />
           </div>
           <p className="max-w-sm text-center text-sm leading-relaxed text-muted">
             {text.nusaCaptionBody}

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { languageCodeSchema } from "@/lib/languages";
 import { nusaVoiceSchema } from "@/lib/nusa-voice";
 
-// Baju adat Nusa mengikuti bahasa Mode Lengkap (Jawa dan Sunda).
+// Baju adat Nusa mengikuti bahasa Materi Lengkap (Jawa dan Sunda).
 export const preferencesSchema = z.object({
   nusaOutfit: languageCodeSchema,
   nusaVoice: nusaVoiceSchema,

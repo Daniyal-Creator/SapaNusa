@@ -37,7 +37,11 @@ export function HeroSection() {
           {text.nusaGreeting}
         </p>
         <div className="rounded-full border-2 border-dashed border-border-deco bg-surface p-6">
-          <Nusa outfit="jv" mood="wave" className="w-44 md:w-56" />
+          <Nusa
+            outfit="jv"
+            mood="wave"
+            className="w-64 motion-safe:animate-nusa-float md:w-80"
+          />
         </div>
       </div>
     </section>

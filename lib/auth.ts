@@ -2,10 +2,17 @@ import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { ApiError } from "@/lib/api-response";
+import { SIGN_IN_PATH } from "@/lib/auth-paths";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const SIGN_IN_PATH = "/masuk";
-export const LEARN_PATH = "/belajar";
+export {
+  GOOGLE_CALLBACK_PATH,
+  GOOGLE_ERROR_PARAM,
+  GOOGLE_ERROR_VALUE,
+  LEARN_PATH,
+  ONBOARDING_PATH,
+  SIGN_IN_PATH,
+} from "@/lib/auth-paths";
 
 // ID pengguna yang sedang masuk, dari klaim JWT yang sudah diverifikasi; null bila belum masuk.
 // cache() membuat satu render memverifikasi token sekali saja.

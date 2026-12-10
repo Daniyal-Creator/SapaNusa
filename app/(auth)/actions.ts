@@ -1,7 +1,14 @@
 "use server";
 
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createAccount, signInWithPassword } from "@/lib/db/accounts";
+import { GOOGLE_CALLBACK_PATH } from "@/lib/auth";
+import {
+  createAccount,
+  createGoogleSignInUrl,
+  signInWithPassword,
+} from "@/lib/db/accounts";
 import { UI_TEXT } from "@/lib/ui-text";
 import {
   signInSchema,
@@ -15,7 +22,11 @@ export type AccountFormState = {
   formError?: string;
   // Dikembalikan agar isian tidak hilang saat React mengosongkan form setelah aksi.
   values: { nickname: string; email: string };
+  // Nama untuk sapaan di layar sukses; bisa kosong bila akun belum punya nama panggilan.
+  greetingName?: string;
 };
+
+export type GoogleSignInState = { status: "idle" | "error" };
 
 type FormValues = AccountFormState["values"];
 
@@ -54,13 +65,18 @@ export async function signIn(
     };
   }
 
-  const isSignedIn = await callAuthService(() =>
+  const result = await callAuthService(() =>
     signInWithPassword(parsed.data.email, parsed.data.password),
   );
-  if (isSignedIn === null) return formError(UI_TEXT.auth.serviceError, values);
-  if (!isSignedIn) return formError(UI_TEXT.auth.wrongCredentials, values);
+  if (result === null) return formError(UI_TEXT.auth.serviceError, values);
+  if (!result.ok) return formError(UI_TEXT.auth.wrongCredentials, values);
 
-  return { status: "success", fieldErrors: {}, values };
+  return {
+    status: "success",
+    fieldErrors: {},
+    values,
+    greetingName: result.nickname,
+  };
 }
 
 export async function signUp(
@@ -87,5 +103,22 @@ export async function signUp(
     };
   }
 
-  return { status: "success", fieldErrors: {}, values };
+  return {
+    status: "success",
+    fieldErrors: {},
+    values,
+    greetingName: parsed.data.nickname,
+  };
+}
+
+// Alamat kembali dibangun dari origin permintaan agar sama di localhost dan Vercel.
+export async function startGoogleSignIn(): Promise<GoogleSignInState> {
+  const origin = (await headers()).get("origin");
+  if (!origin) return { status: "error" };
+
+  const url = await callAuthService(() =>
+    createGoogleSignInUrl(`${origin}${GOOGLE_CALLBACK_PATH}`),
+  );
+  if (url === null) return { status: "error" };
+  redirect(url);
 }

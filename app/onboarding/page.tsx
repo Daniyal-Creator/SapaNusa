@@ -15,7 +15,7 @@ export default async function OnboardingPage() {
   return (
     <div className="flex min-h-dvh flex-col">
       <main className="flex flex-1 items-start justify-center px-4 py-6 md:items-center md:py-10">
-        <div className="card w-full max-w-4xl bg-page p-5 md:p-8">
+        <div className="card w-full max-w-5xl bg-page p-5 md:p-8">
           <OnboardingWizard />
         </div>
       </main>

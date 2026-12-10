@@ -12,7 +12,9 @@ async function signIn(page: Page, { email, password }: TestAccount) {
   await page.goto("/masuk");
   await page.getByLabel(auth.email).fill(email);
   await page.getByLabel(auth.password).fill(password);
-  await page.getByRole("button", { name: auth.signInAction }).click();
+  await page
+    .getByRole("button", { name: auth.signInAction, exact: true })
+    .click();
   await expect(page).toHaveURL(/\/belajar$/);
 }
 
@@ -71,7 +73,9 @@ test("sends a new account to onboarding until it is finished", async ({
   await page.goto("/masuk");
   await page.getByLabel(auth.email).fill(account.email);
   await page.getByLabel(auth.password).fill(account.password);
-  await page.getByRole("button", { name: auth.signInAction }).click();
+  await page
+    .getByRole("button", { name: auth.signInAction, exact: true })
+    .click();
 
   await expect(page).toHaveURL(/\/onboarding$/);
   await page.goto("/profil");

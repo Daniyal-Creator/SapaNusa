@@ -71,7 +71,9 @@ async function signInOnPage(page: Page, account: TestAccount) {
   await page.goto("/masuk");
   await page.getByLabel(UI_TEXT.auth.email).fill(account.email);
   await page.getByLabel(UI_TEXT.auth.password).fill(account.password);
-  await page.getByRole("button", { name: UI_TEXT.auth.signInAction }).click();
+  await page
+    .getByRole("button", { name: UI_TEXT.auth.signInAction, exact: true })
+    .click();
   await expect(page).toHaveURL(/\/belajar$/);
 }
 
