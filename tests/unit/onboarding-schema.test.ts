@@ -21,6 +21,15 @@ describe("onboardingSchema", () => {
     ).toBe(true);
   });
 
+  it("accepts an optional nickname with the sign-up rules", () => {
+    expect(
+      onboardingSchema.safeParse({ ...VALID_INPUT, nickname: "  Dani " }),
+    ).toMatchObject({ success: true, data: { nickname: "Dani" } });
+    expect(
+      onboardingSchema.safeParse({ ...VALID_INPUT, nickname: "D" }).success,
+    ).toBe(false);
+  });
+
   it("rejects a province outside the list", () => {
     expect(
       onboardingSchema.safeParse({ ...VALID_INPUT, province: "Atlantis" })

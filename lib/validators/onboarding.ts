@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { languageCodeSchema } from "@/lib/languages";
+import { nicknameSchema } from "@/lib/validators/account";
 import { INDONESIAN_PROVINCES } from "@/lib/regions/provinces";
 import { listRegencies } from "@/lib/regions/regencies";
 
@@ -80,6 +81,8 @@ export const onboardingSchema = originSchema.safeExtend({
   targetLanguage: z.enum(languageCodeSchema.options, {
     error: "Pilih bahasa yang ingin dipelajari.",
   }),
+  // Hanya dikirim Akun dengan Cara Masuk Google, yang namanya diambil otomatis dari Google.
+  nickname: nicknameSchema.optional(),
 });
 
 export type OriginInput = z.infer<typeof originSchema>;

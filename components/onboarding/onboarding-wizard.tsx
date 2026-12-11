@@ -12,6 +12,7 @@ import {
   findHomeLanguage,
 } from "@/lib/regions/home-language";
 import { UI_TEXT } from "@/lib/ui-text";
+import { nicknameSchema } from "@/lib/validators/account";
 import {
   originSchema,
   type OtherLanguage,
@@ -27,12 +28,35 @@ const text = UI_TEXT.onboarding;
 const STEP_COUNT = text.stepNames.length;
 const TARGET_STEP = STEP_COUNT - 1;
 
-export function OnboardingWizard() {
+type OnboardingWizardProps = {
+  // Nama dari Google untuk dipastikan pengguna; null bila nama panggilan tidak ditanyakan.
+  googleNickname: string | null;
+};
+
+function validateOrigin(origin: OriginDraft) {
+  const parsedOrigin = originSchema.safeParse(origin);
+  const parsedNickname =
+    origin.nickname === undefined
+      ? null
+      : nicknameSchema.safeParse(origin.nickname);
+  const errors: OriginErrors = {
+    ...(parsedOrigin.success
+      ? {}
+      : z.flattenError(parsedOrigin.error).fieldErrors),
+    ...(parsedNickname && !parsedNickname.success
+      ? { nickname: z.flattenError(parsedNickname.error).formErrors }
+      : {}),
+  };
+  return { parsedOrigin, errors };
+}
+
+export function OnboardingWizard({ googleNickname }: OnboardingWizardProps) {
   const [step, setStep] = useState(0);
   const [isDone, setIsDone] = useState(false);
   const [origin, setOrigin] = useState<OriginDraft>({
     province: "",
     regency: "",
+    nickname: googleNickname ?? undefined,
   });
   const [originErrors, setOriginErrors] = useState<OriginErrors>({});
   const [spokenLanguages, setSpokenLanguages] = useState<SpokenLanguage[]>([]);
@@ -46,15 +70,13 @@ export function OnboardingWizard() {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
 
   function submitOrigin() {
-    const parsed = originSchema.safeParse(origin);
-    setOriginErrors(
-      parsed.success ? {} : z.flattenError(parsed.error).fieldErrors,
-    );
-    if (!parsed.success) return;
+    const { parsedOrigin, errors } = validateOrigin(origin);
+    setOriginErrors(errors);
+    if (!parsedOrigin.success || Object.keys(errors).length > 0) return;
 
     const nextHomeLanguage = findHomeLanguage(
-      parsed.data.province,
-      parsed.data.regency,
+      parsedOrigin.data.province,
+      parsedOrigin.data.regency,
     );
     setSpokenLanguages(
       applyHomeLanguage(spokenLanguages, homeLanguage, nextHomeLanguage),

@@ -2,6 +2,16 @@
 
 Website belajar bahasa daerah Indonesia: materi bertingkat, latihan bicara dengan AI, dan dua game multipemain. Semua aktivitas menghasilkan XP yang menentukan Level per bahasa.
 
+## Akun
+
+**Akun**:
+Satu orang di SapaNusa, dikenali dari emailnya. Pemilik semua progres: XP, Level, Hari Beruntun, dan riwayat game.
+_Avoid_: pengguna (untuk merujuk ke datanya), user
+
+**Cara Masuk**:
+Cara sebuah Akun membuktikan dirinya: kata sandi atau Google. Satu Akun bisa punya lebih dari satu Cara Masuk, dan Cara Masuk dengan email yang sama selalu menjadi milik Akun yang sama.
+_Avoid_: akun Google (seolah Akun terpisah), provider, login method
+
 ## Bahasa
 
 **Bahasa Target**:
