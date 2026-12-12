@@ -493,6 +493,20 @@ export const UI_TEXT = {
     lockedTitle: "Pelajaran belum terbuka",
     backToLearn: "Kembali ke Belajar",
     exit: "Keluar dari pelajaran",
+    explanation: {
+      label: "Penjelasan",
+      vocabulary: "Kosakata",
+      vocabularyIntro:
+        "Pada pelajaran ini kamu akan mempelajari kosakata berikut.",
+      meaning: "Arti",
+      sound: "Suara",
+      example: "Contoh kalimat",
+      note: "Catatan",
+      start: "Mulai latihan",
+      backToResult: "Kembali ke hasil",
+      open: "Lihat Penjelasan",
+      listenTo: (spokenText: string) => `Dengar ${spokenText}`,
+    },
     progress: "Progres pelajaran",
     questionNumber: (number: number, total: number) =>
       `Soal ${number} dari ${total}`,

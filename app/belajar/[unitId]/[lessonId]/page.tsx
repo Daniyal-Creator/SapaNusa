@@ -5,6 +5,7 @@ import { LessonScreen } from "@/components/lesson/lesson-screen";
 import { StatusMessage } from "@/components/shell/status-message";
 import { buttonClassName } from "@/components/ui/button";
 import { getLearner, getUnit, getUnits } from "@/lib/db/learning";
+import { getLessonExplanation } from "@/lib/db/lesson-explanations";
 import { getLessonQuestions } from "@/lib/db/lessons";
 import { buildLearningPath } from "@/lib/learning-path";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
@@ -30,6 +31,7 @@ export default async function LessonPage({
     .find(({ id }) => id === unit.id)
     ?.lessons.find(({ id }) => id === lessonId);
   const questions = await getLessonQuestions(lessonId);
+  const explanation = await getLessonExplanation(lessonId);
   if (!targetLanguage || !lesson || !questions) notFound();
 
   const backHref = `/belajar?${LANGUAGE_PARAM}=${unit.languageCode}`;
@@ -56,6 +58,12 @@ export default async function LessonPage({
     <LessonScreen
       unitId={unit.id}
       lessonId={lessonId}
+      lessonTitle={lesson.title}
+      explanation={explanation}
+      // Pelajaran yang diulang langsung ke Soal; Penjelasannya tetap bisa dibuka lewat tautan.
+      startsWithExplanation={
+        lesson.status === "current" && explanation !== undefined
+      }
       languageCode={unit.languageCode}
       questions={questions}
       currentXp={targetLanguage.xp}

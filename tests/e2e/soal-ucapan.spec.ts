@@ -1,7 +1,12 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./accounts";
 import { UI_TEXT } from "@/lib/ui-text";
-import { completeLesson, loadQuestions, recordOnce } from "./lesson-helpers";
+import {
+  completeLesson,
+  loadQuestions,
+  openLesson,
+  recordOnce,
+} from "./lesson-helpers";
 import {
   dropLastWordsUntilFailing,
   mockSpeech,
@@ -28,7 +33,7 @@ async function openSpeakingQuestion(page: Page, attempts: HeardAs[] = []) {
     failure: null,
   };
 
-  await page.goto(LESSON_URL);
+  await openLesson(page, LESSON_URL);
   await completeLesson(page, questions, { stopBeforeIndex: speakIndex });
   await mockTranscription(
     page,

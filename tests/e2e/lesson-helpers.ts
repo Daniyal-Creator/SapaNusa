@@ -14,6 +14,28 @@ export async function loadQuestions(lessonId: string) {
   return questions;
 }
 
+// Pelajaran yang sedang berjalan dibuka dengan Penjelasan; Pelajaran yang diulang dan Tes Unit langsung ke Soal.
+export async function passExplanationIfShown(page: Page) {
+  const startPractice = page.getByRole("button", {
+    name: text.explanation.start,
+  });
+  const questionProgress = page.getByRole("progressbar", {
+    name: text.progress,
+  });
+
+  await expect(startPractice.or(questionProgress)).toBeVisible();
+  // Klik sebelum hidrasi selesai tidak berpengaruh, jadi ulangi sampai Soal tampil.
+  await expect(async () => {
+    if (await startPractice.isVisible()) await startPractice.click();
+    await expect(questionProgress).toBeVisible({ timeout: 1000 });
+  }).toPass();
+}
+
+export async function openLesson(page: Page, lessonUrl: string) {
+  await page.goto(lessonUrl);
+  await passExplanationIfShown(page);
+}
+
 export async function startCurrentLesson(
   page: Page,
   languageCode: "su" | "jv",
@@ -28,6 +50,7 @@ export async function startCurrentLesson(
     .getByRole("dialog")
     .getByRole("link", { name: UI_TEXT.learn.startLesson })
     .click();
+  await passExplanationIfShown(page);
 }
 
 // Soal susun kata dijawab lewat keyboard: fokus ke potongan lalu Enter.

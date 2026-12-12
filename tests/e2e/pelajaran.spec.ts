@@ -4,6 +4,7 @@ import { UI_TEXT } from "@/lib/ui-text";
 import {
   completeLesson,
   loadQuestions,
+  openLesson,
   startCurrentLesson,
 } from "./lesson-helpers";
 import { mockSpeech } from "./service-mocks";
@@ -61,6 +62,9 @@ test("keeps the next unit locked after failing the unit test", async ({
   const questions = await loadQuestions(SUNDA_UNIT_TEST_ID);
 
   await startCurrentLesson(page, "su");
+  await expect(
+    page.getByRole("button", { name: text.explanation.open }),
+  ).toHaveCount(0);
   await completeLesson(page, questions, {
     wrongQuestionIndexes: questions.flatMap((question, index) =>
       question.type === "speak" ? [] : [index],
@@ -95,7 +99,7 @@ test("shows the right answer after a mistake and gives no bonus", async ({
 });
 
 test("asks for confirmation before leaving the lesson", async ({ page }) => {
-  await page.goto(SUNDA_LESSON_URL);
+  await openLesson(page, SUNDA_LESSON_URL);
   const dialog = page.getByRole("dialog", { name: text.leave.title });
 
   await page.getByRole("button", { name: text.exit }).click();
@@ -113,7 +117,7 @@ test("asks for confirmation before leaving the lesson", async ({ page }) => {
 
 test("plays the word and explains when the sound fails", async ({ page }) => {
   await mockSpeech(page, "plays");
-  await page.goto(SUNDA_LESSON_URL);
+  await openLesson(page, SUNDA_LESSON_URL);
   const listen = page.getByRole("button", { name: text.listen });
 
   await listen.click();

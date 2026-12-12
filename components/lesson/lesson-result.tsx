@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Nusa } from "@/components/nusa/nusa";
-import { buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
 import { Ribbon } from "@/components/ui/ribbon";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -50,6 +50,7 @@ type LessonResultProps = {
   languageCode: LanguageCode;
   levelUp: number | null;
   backHref: string;
+  onOpenExplanation?: () => void;
 };
 
 export function LessonResult({
@@ -59,6 +60,7 @@ export function LessonResult({
   languageCode,
   levelUp,
   backHref,
+  onOpenExplanation,
 }: LessonResultProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -100,6 +102,15 @@ export function LessonResult({
       <Link href={backHref} className={buttonClassName("primary", "w-full")}>
         {text.back}
       </Link>
+      {onOpenExplanation && (
+        <Button
+          variant="secondary"
+          className="w-full"
+          onClick={onOpenExplanation}
+        >
+          {UI_TEXT.lesson.explanation.open}
+        </Button>
+      )}
     </main>
   );
 }

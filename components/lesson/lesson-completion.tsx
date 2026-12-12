@@ -21,6 +21,7 @@ type LessonCompletionProps = {
   languageCode: LanguageCode;
   currentXp: number;
   backHref: string;
+  onOpenExplanation?: () => void;
 };
 
 // XP dan kelulusan diputuskan server; layar hasil menunggu jawabannya.
@@ -32,6 +33,7 @@ export function LessonCompletion({
   languageCode,
   currentXp,
   backHref,
+  onOpenExplanation,
 }: LessonCompletionProps) {
   const { state, retry } = useSubmitOnce(() =>
     submitLessonAttempt({ unitId, lessonId, correctCount }),
@@ -77,6 +79,7 @@ export function LessonCompletion({
       languageCode={languageCode}
       levelUp={getLevelUp(currentXp, state.result.reward.xp.total)}
       backHref={backHref}
+      onOpenExplanation={onOpenExplanation}
     />
   );
 }

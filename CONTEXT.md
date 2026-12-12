@@ -30,8 +30,12 @@ _Avoid_: undak-usuk, level bahasa
 Kelompok materi bertema dalam satu bahasa, berisi beberapa Pelajaran dan diakhiri Tes Unit.
 
 **Pelajaran**:
-Rangkaian 8 sampai 10 Soal dalam satu Unit, yang memberi XP saat selesai.
+Rangkaian 8 sampai 10 Soal dalam satu Unit, dibuka dengan Penjelasan, yang memberi XP saat selesai.
 _Avoid_: lesson, materi (untuk satu pelajaran)
+
+**Penjelasan**:
+Bacaan singkat di awal Pelajaran (teks penjelasan, kosakata, contoh kalimat, dan catatan budaya atau Tingkat Tutur) yang tampil sebelum Soal selama Pelajaran itu belum selesai. Tidak memberi XP dan tidak ada pada Tes Unit.
+_Avoid_: materi, teori, bacaan
 
 **Soal**:
 Satu pertanyaan dalam Pelajaran: pilihan ganda, susun kata, isi kalimat, atau Soal Ucapan.
