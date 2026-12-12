@@ -15,8 +15,12 @@ import {
 import Link from "next/link";
 import { useState, useTransition, type ReactNode } from "react";
 import { savePreferences, signOut } from "@/app/(app)/profil/actions";
+import { ReplayGuideButton } from "@/components/guide/replay-guide-button";
 import { LanguageProgress } from "@/components/learn/language-progress";
 import { Nusa } from "@/components/nusa/nusa";
+import { LanguageAchievements } from "@/components/profile/language-achievements";
+import { NusaAvatar } from "@/components/profile/nusa-avatar";
+import { ProfileBannerOrnament } from "@/components/profile/profile-banner-ornament";
 import { buttonClassName } from "@/components/ui/button";
 import { Toast } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
@@ -92,37 +96,37 @@ export function ProfileView({
   }
 
   return (
-    <main className="flex flex-col gap-5 pb-6">
-      <header className="rounded-b-[2rem] border-b-[3px] border-border-deco bg-primary text-page lg:mx-8 lg:mt-6 lg:rounded-[2rem] lg:border-[3px]">
-        <div className="mx-auto flex max-w-content items-end gap-4 px-5 pt-4">
-          <Nusa
-            outfit={preferences.nusaOutfit}
-            mood="wave"
-            className="w-28 shrink-0 lg:w-36"
-          />
-          <div className="flex min-w-0 flex-col items-start gap-1.5 pb-5">
-            <h1 className="text-4xl leading-none text-page">
-              {learner.nickname}
-            </h1>
-            <p className="flex items-center gap-1 rounded-full border-[1.5px] border-gold/50 bg-page/15 px-2.5 py-1 text-xs font-bold">
-              <MapPin className="size-3.5 text-gold" />
-              {learner.province}
-            </p>
-            <p className="flex items-center gap-1 text-sm font-extrabold text-gold">
-              <Flame className="size-4 fill-gold" />
-              {UI_TEXT.streak(learner.streakDays)}
-            </p>
-            <p aria-live="polite" className="text-xs text-surface">
-              {text.wearing(text.outfits[preferences.nusaOutfit].name)}
-            </p>
+    <main className="flex w-full flex-col gap-5 pb-6 lg:pl-sidebar-offset">
+      <div className="lg:mx-auto lg:w-full lg:max-w-content lg:px-8">
+        <header className="relative overflow-hidden rounded-b-[2rem] border-b-[3px] border-border-deco bg-primary text-page lg:mt-6 lg:rounded-[2rem] lg:border-[3px]">
+          <ProfileBannerOrnament />
+          <div className="relative mx-auto flex max-w-content items-center gap-4 px-5 py-5">
+            <NusaAvatar outfit={preferences.nusaOutfit} />
+            <div className="flex min-w-0 flex-col items-start gap-1.5">
+              <h1 className="text-4xl leading-none text-page">
+                {learner.nickname}
+              </h1>
+              <p className="flex items-center gap-1 rounded-full border-[1.5px] border-gold/50 bg-page/15 px-2.5 py-1 text-xs font-bold">
+                <MapPin className="size-3.5 text-gold" />
+                {learner.province}
+              </p>
+              <p className="flex items-center gap-1 text-sm font-extrabold text-gold">
+                <Flame className="size-4 fill-gold" />
+                {UI_TEXT.streak(learner.streakDays)}
+              </p>
+              <p aria-live="polite" className="text-xs text-surface">
+                {text.wearing(text.outfits[preferences.nusaOutfit].name)}
+              </p>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
       <div className="mx-auto w-full max-w-content px-4 lg:px-8">
         <div
           role="tablist"
           aria-label={text.tabsLabel}
+          data-guide-target="profile-overview"
           className="flex w-full rounded-full border-[1.5px] border-border-deco/60 bg-surface-strong p-1 sm:inline-flex sm:w-auto"
         >
           {PROFILE_TABS.map((tab) => {
@@ -137,9 +141,12 @@ export function ProfileView({
                 aria-selected={isSelected}
                 aria-controls={`profile-panel-${tab}`}
                 onClick={() => selectTab(tab)}
-                className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-sm font-bold text-primary transition-colors hover:bg-surface/60 aria-selected:bg-primary aria-selected:text-page aria-selected:shadow-xs sm:flex-initial sm:px-6"
+                className="flex min-h-11 flex-auto cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 text-xs font-bold whitespace-nowrap text-primary transition-colors hover:bg-surface/60 aria-selected:bg-primary aria-selected:text-page aria-selected:shadow-xs sm:flex-initial sm:gap-2 sm:px-6 sm:text-sm"
               >
-                <Icon className="size-4 shrink-0" aria-hidden="true" />
+                <Icon
+                  className="size-3.5 shrink-0 sm:size-4"
+                  aria-hidden="true"
+                />
                 {text.tabs[tab]}
               </button>
             );
@@ -187,6 +194,23 @@ export function ProfileView({
             </Section>
 
             <div className="flex flex-col gap-6">
+              <Section
+                title={text.achievementsHeading}
+                hint={text.achievementsHint}
+              >
+                <ul className="flex flex-col gap-2">
+                  {learner.targetLanguages.map(({ code, xp }) => (
+                    <li key={code}>
+                      <LanguageAchievements
+                        languageCode={code}
+                        languageXp={xp}
+                        learnerName={learner.nickname}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+
               <Section title={text.historyHeading}>
                 {history.length === 0 ? (
                   <EmptyState message={text.historyEmpty}>
@@ -296,6 +320,7 @@ export function ProfileView({
                     }
                   />
                 ))}
+                <ReplayGuideButton variant="setting" />
                 <Link
                   href="/onboarding"
                   className="flex min-h-12 items-center justify-between px-3.5 text-sm font-bold transition-colors hover:bg-surface"

@@ -2,8 +2,7 @@
 
 import { Check, Lock, Play } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, type Ref } from "react";
-import { Nusa } from "@/components/nusa/nusa";
+import { useEffect, useRef, useState, type Ref } from "react";
 import type { NusaMood } from "@/components/nusa/rigs";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -18,10 +17,13 @@ import {
   FIRST_NODE_Y,
   getLandmarkOffsetX,
   getNodeXOffset,
+  getHopFacing,
   getSegmentStatus,
   getUnitGatePosition,
+  type HopFacing,
   LANDMARK_OFFSET_Y,
   NUSA_FOOT_OFFSET_Y,
+  PATH_JUMP_DURATION_MS,
   PEDESTAL_HEIGHT,
   type Point,
   type SegmentStatus,
@@ -33,10 +35,19 @@ import {
   STOP_PAD_RADIUS_Y,
   TRAIL_WIDTH,
 } from "./path-geometry";
+import { NusaPathJump } from "./nusa-path-jump";
 import { StepLandmark } from "./step-landmarks";
 import { UnitGate } from "./unit-gate";
 
 const text = UI_TEXT.learn;
+
+// Nusa baru meluncur setelah ancang-ancang dan sudah tiba saat pose turun selesai.
+const JUMP_TRAVEL_START_RATIO = 0.3;
+const JUMP_TRAVEL_END_RATIO = 0.72;
+const JUMP_TRAVEL_TIMING = {
+  transitionDelay: `${PATH_JUMP_DURATION_MS * JUMP_TRAVEL_START_RATIO}ms`,
+  transitionDuration: `${PATH_JUMP_DURATION_MS * (JUMP_TRAVEL_END_RATIO - JUMP_TRAVEL_START_RATIO)}ms`,
+};
 
 const PEDESTAL_STATUS_CLASSES: Record<LessonStatus, string> = {
   completed:
@@ -68,9 +79,15 @@ const STOP_PAD_CLASSES: Record<LessonStatus, string> = {
 type LearningPathProps = {
   unit: PathUnit;
   languageCode: LanguageCode;
+  /** Awal alamat halaman babak; mode aksara memakai rute babaknya sendiri. */
+  lessonBasePath?: string;
 };
 
-export function LearningPath({ unit, languageCode }: LearningPathProps) {
+export function LearningPath({
+  unit,
+  languageCode,
+  lessonBasePath = "/belajar",
+}: LearningPathProps) {
   const [selectedLesson, setSelectedLesson] = useState<PathLesson | null>(null);
   const gateRef = useRef<HTMLDivElement>(null);
   const pedestalRefs = useRef<Array<HTMLLIElement | null>>([]);
@@ -90,6 +107,17 @@ export function LearningPath({ unit, languageCode }: LearningPathProps) {
     gateRef,
     pedestalRefs,
   );
+  const { centerStep } = motion;
+  const selectedLessonIndex = selectedLesson
+    ? unit.lessons.findIndex((lesson) => lesson.id === selectedLesson.id)
+    : -1;
+
+  // Jalankan scroll setelah Dialog memanggil showModal() agar overflow lock tidak memutus animasi scroll.
+  useEffect(() => {
+    if (selectedLessonIndex < 0) return;
+    centerStep(selectedLessonIndex);
+  }, [selectedLessonIndex, centerStep]);
+
   const nusaPoint = points[motion.activeNusaIndex];
   const nusaOffset = getNodeXOffset(motion.activeNusaIndex, unit.lessons);
 
@@ -177,13 +205,13 @@ export function LearningPath({ unit, languageCode }: LearningPathProps) {
         {nusaPoint && (
           <NusaOverlay
             languageCode={languageCode}
-            mood={getNusaMood(
-              selectedLesson,
-              motion.isUnitCompleted,
-              motion.isCelebratingProgress,
-            )}
+            mood={getNusaMood(selectedLesson)}
             offsetX={nusaOffset}
             centerY={nusaPoint.y}
+            facing={getHopFacing(
+              getNodeXOffset(motion.hopFromIndex, unit.lessons),
+              nusaOffset,
+            )}
             hopCount={motion.hopCount}
             isTransitionEnabled={motion.isTransitionEnabled}
           />
@@ -199,7 +227,7 @@ export function LearningPath({ unit, languageCode }: LearningPathProps) {
         {selectedLesson && (
           <LessonDetails
             lesson={selectedLesson}
-            href={`/belajar/${unit.id}/${selectedLesson.id}`}
+            href={`${lessonBasePath}/${unit.id}/${selectedLesson.id}`}
             onStart={handleStartLesson}
             onLater={() => setSelectedLesson(null)}
           />
@@ -229,6 +257,7 @@ function PedestalNode({
   return (
     <li
       ref={nodeRef}
+      data-guide-target={isNusaHere ? "learning-path" : undefined}
       className={`absolute flex w-36 -translate-x-1/2 flex-col items-center ${isNusaHere ? "z-20" : "z-15"}`}
       style={{
         left: `calc(50% + ${offsetX}px)`,
@@ -267,6 +296,7 @@ type NusaOverlayProps = {
   mood: NusaMood;
   offsetX: number;
   centerY: number;
+  facing: HopFacing;
   hopCount: number;
   isTransitionEnabled: boolean;
 };
@@ -276,6 +306,7 @@ function NusaOverlay({
   mood,
   offsetX,
   centerY,
+  facing,
   hopCount,
   isTransitionEnabled,
 }: NusaOverlayProps) {
@@ -283,26 +314,21 @@ function NusaOverlay({
     <div
       aria-hidden="true"
       className={`pointer-events-none absolute top-0 left-1/2 z-30 ${
-        isTransitionEnabled
-          ? "transition-transform duration-[550ms] ease-standard"
-          : ""
+        isTransitionEnabled ? "transition-transform ease-standard" : ""
       }`}
       style={{
         transform: `translate3d(${offsetX}px, ${centerY + NUSA_FOOT_OFFSET_Y}px, 0)`,
+        ...(isTransitionEnabled && JUMP_TRAVEL_TIMING),
       }}
     >
       <div className="w-[78px] -translate-x-1/2 -translate-y-full sm:w-[86px]">
-        <div
+        <NusaPathJump
           key={hopCount}
-          className={hopCount > 0 ? "motion-safe:animate-nusa-hop" : ""}
-        >
-          <Nusa
-            outfit={languageCode}
-            mood={mood}
-            isInteractive={false}
-            className="w-full"
-          />
-        </div>
+          outfit={languageCode}
+          mood={mood}
+          facing={facing}
+          hopCount={hopCount}
+        />
       </div>
     </div>
   );
@@ -476,14 +502,8 @@ function NodeIcon({ status }: { status: LessonStatus }) {
   return <Lock className="size-5" />;
 }
 
-function getNusaMood(
-  selectedLesson: PathLesson | null,
-  isUnitCompleted: boolean,
-  isCelebratingProgress: boolean,
-): NusaMood {
-  if (selectedLesson) {
-    return selectedLesson.status === "locked" ? "think" : "happy";
-  }
-  if (isCelebratingProgress || isUnitCompleted) return "happy";
-  return "wave";
+// Melambai adalah tampilan diam Nusa; ia baru bersorak setelah sebuah babak dipilih.
+function getNusaMood(selectedLesson: PathLesson | null): NusaMood {
+  if (selectedLesson === null) return "wave";
+  return selectedLesson.status === "locked" ? "think" : "happy";
 }

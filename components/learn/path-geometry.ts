@@ -13,6 +13,8 @@ export const NODE_X_OFFSETS = [-16, 54, -54, 48, 0] as const;
 export const LANDMARK_OFFSET_X = 96;
 export const LANDMARK_OFFSET_Y = 46;
 export const NUSA_FOOT_OFFSET_Y = 10;
+// Lama satu lompatan bergambar antarpijakan, dari berdiri sampai kembali berdiri.
+export const PATH_JUMP_DURATION_MS = 1100;
 export const GATE_OFFSET_Y = 48;
 
 export const STOP_PAD_RADIUS_X = 88;
@@ -22,6 +24,7 @@ export const STOP_CONNECTOR_START_OFFSET_Y = 4;
 export const STOP_CONNECTOR_CURVE_OFFSET_Y = 12;
 
 export type Point = { x: number; y: number };
+export type HopFacing = "left" | "right";
 export type SegmentStatus = "completed" | "active" | "locked";
 export type GatePhase = "closed" | "opening" | "open";
 export type AdvanceStage = "holding" | "opening-gate" | "hopped" | "done";
@@ -36,6 +39,14 @@ export type SavedUnitProgress = z.infer<typeof savedUnitProgressSchema>;
 export function getNodeXOffset(index: number, lessons: PathLesson[]): number {
   if (lessons[index]?.isUnitTest) return 0;
   return NODE_X_OFFSETS[index % NODE_X_OFFSETS.length];
+}
+
+// Gambar lompatan menghadap kanan, jadi hanya lompatan ke kiri yang perlu dicerminkan.
+export function getHopFacing(
+  fromOffsetX: number,
+  toOffsetX: number,
+): HopFacing {
+  return toOffsetX < fromOffsetX ? "left" : "right";
 }
 
 export function getLandmarkOffsetX(
@@ -260,4 +271,22 @@ export function resolveAdvanceScrollTarget(
 ): AdvanceScrollTarget | null {
   if (!shouldPlayAdvance) return null;
   return isUnlockingUnitTest ? "gate" : "pedestal";
+}
+
+/** Hitung posisi scroll vertical agar pusat elemen berada tepat di tengah layar. */
+export function getCenteredScrollTop({
+  scrollY,
+  elementTop,
+  elementHeight,
+  viewportHeight,
+}: {
+  scrollY: number;
+  elementTop: number;
+  elementHeight: number;
+  viewportHeight: number;
+}): number {
+  return Math.max(
+    0,
+    scrollY + elementTop + elementHeight / 2 - viewportHeight / 2,
+  );
 }

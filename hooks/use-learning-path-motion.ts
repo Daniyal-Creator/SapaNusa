@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useState,
   useSyncExternalStore,
@@ -10,8 +11,10 @@ import {
   type AdvancePlan,
   type AdvanceStage,
   type GatePhase,
+  getCenteredScrollTop,
   getDefaultGatePhase,
   parsePendingLessonCompletion,
+  PATH_JUMP_DURATION_MS,
   parseSavedUnitProgress,
   resolveAdvancePlan,
   resolveGatePhase,
@@ -24,11 +27,12 @@ import {
   saveUnitProgress,
   subscribeLearningProgress,
 } from "@/lib/learning-progress-storage";
+import { prefersReducedMotion } from "@/lib/reduced-motion";
 
 const PROGRESS_HOLD_DELAY_MS = 450;
 const GATE_HOLD_DELAY_MS = 450;
 const GATE_OPEN_DURATION_MS = 1050;
-const HOP_SETTLE_MS = 650;
+const HOP_SETTLE_MS = PATH_JUMP_DURATION_MS;
 const UNIT_PROGRESS_STORAGE_PREFIX = "sapanusa:unit-progress:";
 
 type AdvanceState = {
@@ -41,14 +45,24 @@ type ManualStepState = {
   index: number;
 };
 
+type HopState = {
+  count: number;
+  /** Pijakan asal lompatan terakhir, untuk menentukan arah hadap Nusa. */
+  fromIndex: number;
+};
+
+function nextHop(fromIndex: number) {
+  return ({ count }: HopState): HopState => ({ count: count + 1, fromIndex });
+}
+
 type LearningPathMotionResult = {
   activeNusaIndex: number;
   hopCount: number;
+  hopFromIndex: number;
   isTransitionEnabled: boolean;
-  isCelebratingProgress: boolean;
-  isUnitCompleted: boolean;
   gatePhase: GatePhase;
   moveNusaToStep: (lesson: PathLesson, index: number) => void;
+  centerStep: (index: number) => void;
   recordBeforeStart: () => void;
 };
 
@@ -60,7 +74,7 @@ export function useLearningPathMotion(
 ): LearningPathMotionResult {
   const [advanceState, setAdvanceState] = useState<AdvanceState | null>(null);
   const [manualStep, setManualStep] = useState<ManualStepState | null>(null);
-  const [hopCount, setHopCount] = useState(0);
+  const [hop, setHop] = useState<HopState>({ count: 0, fromIndex: 0 });
 
   const storageKey = `${UNIT_PROGRESS_STORAGE_PREFIX}${unit.id}`;
   // Baca sessionStorage secara reaktif di klien agar state tetap sinkron saat Next <Activity> dihidupkan kembali.
@@ -86,7 +100,6 @@ export function useLearningPathMotion(
   );
   const defaultNusaIndex =
     currentIndex === -1 ? Math.max(0, unit.lessons.length - 1) : currentIndex;
-  const isUnitCompleted = currentIndex === -1;
   const hasUnitGate = unitTestIndex > 0;
   const defaultGatePhase = hasUnitGate
     ? getDefaultGatePhase(unit.lessons[unitTestIndex]?.status)
@@ -164,7 +177,7 @@ export function useLearningPathMotion(
       gateElement,
       targetElement,
       onAdvance: setAdvanceState,
-      onHop: () => setHopCount((count) => count + 1),
+      onHop: () => setHop(nextHop(fromIndex)),
       onFinish: finishProgress,
     });
 
@@ -207,7 +220,6 @@ export function useLearningPathMotion(
   // Nonaktifkan transisi transform hanya pada frame penempatan awal di pijakan asal.
   const isPlacingAtOrigin = hasAdvance && activeAdvance === null;
   const isTransitionEnabled = !isPlacingAtOrigin;
-  const isCelebratingProgress = hasAdvance;
   const gatePhase = resolveGatePhase({
     isUnlockingUnitTest,
     stage: activeAdvance?.stage ?? null,
@@ -223,8 +235,19 @@ export function useLearningPathMotion(
       completedCount: unit.completedCount,
     });
     setManualStep({ unitId: unit.id, index });
-    setHopCount((count) => count + 1);
+    setHop(nextHop(activeNusaIndex));
   }
+
+  const centerStep = useCallback(
+    (index: number) => {
+      const element = pedestalRefs.current[index] ?? null;
+      scrollElementToCenter(
+        element,
+        prefersReducedMotion() ? "instant" : "smooth",
+      );
+    },
+    [pedestalRefs],
+  );
 
   function recordBeforeStart() {
     setManualStep(null);
@@ -238,12 +261,12 @@ export function useLearningPathMotion(
 
   return {
     activeNusaIndex,
-    hopCount,
+    hopCount: hop.count,
+    hopFromIndex: hop.fromIndex,
     isTransitionEnabled,
-    isCelebratingProgress,
-    isUnitCompleted,
     gatePhase,
     moveNusaToStep,
+    centerStep,
     recordBeforeStart,
   };
 }
@@ -312,17 +335,14 @@ function scrollElementToCenter(
   if (!element || typeof window === "undefined") return;
   const rect = element.getBoundingClientRect();
   if (rect.width === 0 && rect.height === 0) return;
-  const targetTop =
-    window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2;
+  const targetTop = getCenteredScrollTop({
+    scrollY: window.scrollY,
+    elementTop: rect.top,
+    elementHeight: rect.height,
+    viewportHeight: window.innerHeight,
+  });
   window.scrollTo({
-    top: Math.max(0, targetTop),
+    top: targetTop,
     behavior,
   });
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
 }

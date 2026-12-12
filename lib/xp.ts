@@ -3,10 +3,10 @@ import type { RoleplayOutcome } from "@/lib/game/room";
 
 export const LESSON_XP_REWARD = 20;
 const PERFECT_LESSON_XP_BONUS = 10;
-const DUEL_WIN_XP_REWARD = 15;
+export const DUEL_WIN_XP_REWARD = 15;
 const DUEL_LOSS_XP_REWARD = 5;
 const AI_PRACTICE_XP_REWARD = 15;
-const ROLEPLAY_XP_REWARD = 25;
+export const ROLEPLAY_XP_REWARD = 25;
 
 const BASE_XP_PER_LEVEL = 100;
 const EXTRA_XP_PER_LEVEL = 50;

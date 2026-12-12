@@ -1,8 +1,30 @@
 export const NUSA_OUTFITS = ["jv", "su"] as const;
 export type NusaOutfit = (typeof NUSA_OUTFITS)[number];
 
-export const NUSA_MOODS = ["idle", "wave", "talk", "happy", "think"] as const;
+export const NUSA_MOODS = [
+  "idle",
+  "wave",
+  "talk",
+  "happy",
+  "think",
+  "sad",
+  "bored",
+] as const;
 export type NusaMood = (typeof NUSA_MOODS)[number];
+
+// Urutan pose saat Nusa melompat antarpijakan di jalur belajar.
+export const PATH_JUMP_POSES = [
+  "jump-stand",
+  "jump-windup",
+  "jump-leap",
+  "jump-apex",
+  "jump-fall",
+  "jump-land",
+] as const;
+export type PathJumpPose = (typeof PATH_JUMP_POSES)[number];
+
+// Lembar sprite Nusa yang bosan perlahan duduk: 4 pose ilustrator dengan gambar perantara di antaranya, dari berdiri ke duduk.
+export const BORED_SIT_FRAME_COUNT = 16;
 
 export type RigLayerName =
   | "tail"
@@ -12,15 +34,37 @@ export type RigLayerName =
   | "head"
   | "sclera"
   | "iris"
-  | "head-eyeless";
+  | "head-eyeless"
+  | "sad-body"
+  | "sad-tail"
+  | "cheer"
+  | PathJumpPose
+  | "bored-sit-sprite";
 
 type Offset = { x: number; y: number };
+
+export type TearSpot = { x: number; y: number; delaySeconds: number };
+
+/** Pose sedih utuh dari ilustrator, dipakai menggantikan rig saat jawaban salah. */
+type SadPose = {
+  tailPivot: string;
+  /** Ujung aliran air mata di pipi, dalam koordinat POSE_VIEWBOX. */
+  tearSpots: TearSpot[];
+};
+
+/** Pose duduk bosan dari ilustrator; not musik keluar dari mulutnya. */
+type BoredPose = {
+  /** Titik munculnya not, tepat di depan moncong agar tidak menutupi wajah; koordinat POSE_VIEWBOX. */
+  noteOrigin: Offset;
+};
 
 type Rig = {
   aspectRatio: string;
   faceViewBox: string;
   browOffset: Offset;
   sweatOffset: Offset;
+  sadPose: SadPose;
+  boredPose: BoredPose;
   pivots: { tail: string; shoulder: string; wrist: string; head: string };
 };
 
@@ -30,6 +74,16 @@ export const NUSA_RIGS: Record<NusaOutfit, Rig> = {
     faceViewBox: "0 0 690 935",
     browOffset: { x: 0, y: 0 },
     sweatOffset: { x: 0, y: 0 },
+    boredPose: { noteOrigin: { x: 841, y: 659 } },
+    sadPose: {
+      tailPivot: "70.3% 79.5%",
+      tearSpots: [
+        { x: 100, y: 722, delaySeconds: 0 },
+        { x: 472, y: 720, delaySeconds: 0.6 },
+        { x: 100, y: 722, delaySeconds: 0.9 },
+        { x: 472, y: 720, delaySeconds: 1.5 },
+      ],
+    },
     pivots: {
       tail: "74.35% 77.01%",
       shoulder: "31.22% 52.51%",
@@ -42,6 +96,16 @@ export const NUSA_RIGS: Record<NusaOutfit, Rig> = {
     faceViewBox: "0 0 690 945",
     browOffset: { x: -2, y: 24 },
     sweatOffset: { x: 6, y: 46 },
+    boredPose: { noteOrigin: { x: 829, y: 695 } },
+    sadPose: {
+      tailPivot: "71.4% 81.2%",
+      tearSpots: [
+        { x: 108, y: 720, delaySeconds: 0 },
+        { x: 472, y: 714, delaySeconds: 0.6 },
+        { x: 108, y: 720, delaySeconds: 0.9 },
+        { x: 472, y: 714, delaySeconds: 1.5 },
+      ],
+    },
     pivots: {
       tail: "73.19% 77.78%",
       shoulder: "36.33% 52.38%",
@@ -67,10 +131,22 @@ export const SWEAT_INNER_PATH =
 
 export const SWEAT_HIGHLIGHT = { cx: 580, cy: 289.1, rx: 4.4, ry: 6.8 };
 
-// Warna ilustrasi tetesan keringat; sengaja di luar tema karena bagian dari gambar Nusa.
-export const SWEAT_COLORS = {
+// Warna ilustrasi tetesan keringat dan air mata; sengaja di luar tema karena bagian dari gambar Nusa.
+export const WATER_DROP_COLORS = {
   outer: "#3e78b4",
   inner: "#aadaf6",
   highlight: "#ffffff",
   highlightOpacity: 0.9,
 };
+
+// Tetes air mata berpusat di titik asal agar mudah ditempatkan di ujung aliran air mata.
+export const TEAR_PATH =
+  "M0 -16 C6 -7 11 0 11 6 A11 11 0 1 1 -11 6 C-11 0 -6 -7 0 -16Z";
+export const TEAR_INNER_SCALE = 0.65;
+
+// Semua gambar pose utuh (sedih dan bersorak) dipotong ke ukuran yang sama dengan kaki di dasar gambar.
+export const POSE_VIEWBOX = "0 0 910 1232";
+// Pose duduk bosan melebar ke kanan karena ekornya; kanvasnya lebih lebar dari kotak Nusa dan dirata kiri.
+export const BORED_POSE_CANVAS_WIDTH = "122%";
+// Dua tetes air mata bergantian per sisi.
+export const SAD_POSE_TEAR_SCALE = 2;

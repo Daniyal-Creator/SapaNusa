@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useReducer, useState } from "react";
+import type { UnitTestSummary } from "@/lib/achievement/achievements";
 import type { LanguageCode } from "@/lib/languages";
 import {
   checkAnswer,
@@ -28,6 +29,8 @@ type LessonScreenProps = {
   languageCode: LanguageCode;
   questions: Question[];
   currentXp: number;
+  learnerName: string;
+  unitTest: UnitTestSummary | null;
   backHref: string;
 };
 
@@ -37,6 +40,8 @@ export function LessonScreen({
   languageCode,
   questions,
   currentXp,
+  learnerName,
+  unitTest,
   backHref,
 }: LessonScreenProps) {
   const [session, dispatch] = useReducer(
@@ -59,10 +64,12 @@ export function LessonScreen({
       <LessonCompletion
         unitId={unitId}
         lessonId={lessonId}
-        correctCount={getCorrectCount(session)}
-        questionCount={questions.length}
+        questions={questions}
+        results={session.results}
         languageCode={languageCode}
         currentXp={currentXp}
+        learnerName={learnerName}
+        unitTest={unitTest}
         backHref={backHref}
       />
     );
@@ -97,6 +104,7 @@ export function LessonScreen({
       <main className="mx-auto flex min-h-dvh w-full max-w-lesson flex-col gap-5 px-4 pt-4 pb-48">
         <LessonHeader
           answered={session.results.length}
+          correctCount={getCorrectCount(session)}
           total={questions.length}
           backHref={backHref}
         />

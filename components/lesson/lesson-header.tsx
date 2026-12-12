@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useState } from "react";
 import { IconButton } from "@/components/ui/button";
 import { LeaveDialog } from "@/components/ui/leave-dialog";
@@ -11,11 +11,17 @@ const text = UI_TEXT.lesson;
 
 type LessonHeaderProps = {
   answered: number;
+  correctCount: number;
   total: number;
   backHref: string;
 };
 
-export function LessonHeader({ answered, total, backHref }: LessonHeaderProps) {
+export function LessonHeader({
+  answered,
+  correctCount,
+  total,
+  backHref,
+}: LessonHeaderProps) {
   const [isLeaving, setIsLeaving] = useState(false);
 
   return (
@@ -30,6 +36,13 @@ export function LessonHeader({ answered, total, backHref }: LessonHeaderProps) {
           label={text.progress}
         />
       </div>
+      <span
+        aria-label={text.correctCounterLabel(correctCount, total)}
+        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-tint px-2.5 py-1 text-xs font-extrabold text-success sm:text-sm"
+      >
+        <Check className="size-3.5 shrink-0 stroke-3" aria-hidden="true" />
+        {text.correctCounter(correctCount)}
+      </span>
       <LeaveDialog
         open={isLeaving}
         onClose={() => setIsLeaving(false)}

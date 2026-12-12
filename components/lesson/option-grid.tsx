@@ -24,6 +24,7 @@ type OptionGridProps = {
   correctIndex: number;
   feedback: QuestionFeedback;
   onSelect: (optionIndex: number) => void;
+  optionClassName?: string;
 };
 
 export function OptionGrid({
@@ -33,6 +34,7 @@ export function OptionGrid({
   correctIndex,
   feedback,
   onSelect,
+  optionClassName,
 }: OptionGridProps) {
   return (
     <div
@@ -53,6 +55,7 @@ export function OptionGrid({
           )}
           isInteractive={feedback === null}
           onSelect={() => onSelect(optionIndex)}
+          className={optionClassName}
         />
       ))}
     </div>

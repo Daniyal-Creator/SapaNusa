@@ -102,7 +102,7 @@ test("turns a third player away from a full room", async ({
 test("joins a room by code and explains bad codes", async ({ page }) => {
   const code = await createRoom(page);
   await page.goto("/main");
-  const input = page.getByLabel(play.join.label);
+  const input = page.getByLabel(play.join.inputLabel);
   const joinButton = page.getByRole("button", { name: play.join.action });
 
   await input.fill("ab01");

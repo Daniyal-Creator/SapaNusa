@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
+import { preload } from "react-dom";
 import { Nusa } from "@/components/nusa/nusa";
-import type { NusaMood } from "@/components/nusa/rigs";
+import { getLayerSrc, type NusaMood } from "@/components/nusa/rigs";
+import { useInactivity } from "@/hooks/use-inactivity";
+import { BORED_AFTER_MS, getWaitingMood } from "@/lib/lesson/bored-mood";
 import type { LanguageCode } from "@/lib/languages";
 import type { QuestionFeedback } from "./question-view-props";
 
@@ -10,7 +13,7 @@ function getFeedbackMood(
 ): NusaMood {
   if (isTalking) return "talk";
   if (feedback === null) return "idle";
-  return feedback.isCorrect ? "happy" : "think";
+  return feedback.isCorrect ? "happy" : "sad";
 }
 
 type QuestionBubbleProps = {
@@ -29,12 +32,23 @@ export function QuestionBubble({
   mood,
   children,
 }: QuestionBubbleProps) {
+  // Lembar sprite bosan cukup besar; dimuat sejak soal tampil agar Nusa tidak kosong saat mulai duduk.
+  preload(getLayerSrc(languageCode, "bored-sit-sprite"), { as: "image" });
+  const reactionMood = mood ?? getFeedbackMood(feedback, isTalking);
+  const isPlayerInactive = useInactivity(
+    BORED_AFTER_MS,
+    reactionMood === "idle",
+  );
+  const waitingMood = getWaitingMood(reactionMood, isPlayerInactive);
+
   return (
     <div className="flex items-end gap-1.5">
       <Nusa
         outfit={languageCode}
-        mood={mood ?? getFeedbackMood(feedback, isTalking)}
-        className="w-26 shrink-0 lg:w-32"
+        mood={waitingMood}
+        className={`w-26 shrink-0 transition-transform duration-300 ease-standard lg:w-32 ${
+          waitingMood === "bored" ? "-translate-x-2.5 lg:-translate-x-3" : ""
+        }`}
       />
       <div className="relative mb-6 flex min-w-0 flex-1 flex-col items-start gap-2 rounded-2xl border-2 border-border-deco bg-card p-4 shadow-card">
         <span
