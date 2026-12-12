@@ -67,6 +67,12 @@ export default async function LessonPage({
       languageCode={unit.languageCode}
       questions={questions}
       currentXp={targetLanguage.xp}
+      learnerName={learner.nickname}
+      unitTest={
+        lesson.isUnitTest
+          ? { unitOrder: unit.order, unitTitle: unit.title }
+          : null
+      }
       backHref={backHref}
     />
   );

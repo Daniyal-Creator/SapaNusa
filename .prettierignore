@@ -3,3 +3,6 @@ public/maps/
 
 # Dibuat drizzle-kit
 drizzle/meta
+
+# Data rig Nusa hasil skrip aset; diformat ulang hanya membengkakkan ukurannya.
+public/nusa/

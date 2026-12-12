@@ -18,6 +18,7 @@ type AnswerOptionProps = {
   state: OptionState;
   isInteractive: boolean;
   onSelect: () => void;
+  className?: string;
 };
 
 // aria-disabled, bukan disabled: fokus keyboard tetap di tombol saat Ronde berganti.
@@ -27,6 +28,7 @@ export function AnswerOption({
   state,
   isInteractive,
   onSelect,
+  className = "",
 }: AnswerOptionProps) {
   return (
     <button
@@ -35,7 +37,7 @@ export function AnswerOption({
       aria-disabled={!isInteractive}
       aria-pressed={state === "selected" ? true : undefined}
       onClick={onSelect}
-      className={`min-h-16 rounded-2xl border-2 px-3 text-xl font-extrabold wrap-break-word transition duration-100 ease-out ${STATE_CLASSES[state]} ${isInteractive ? INTERACTIVE_CLASSES : "cursor-default"}`}
+      className={`min-h-16 rounded-2xl border-2 px-3 text-xl font-extrabold wrap-break-word transition duration-100 ease-out ${STATE_CLASSES[state]} ${isInteractive ? INTERACTIVE_CLASSES : "cursor-default"} ${className}`}
     >
       {text}
     </button>

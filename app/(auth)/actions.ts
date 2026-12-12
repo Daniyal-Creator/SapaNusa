@@ -9,6 +9,11 @@ import {
   createGoogleSignInUrl,
   signInWithPassword,
 } from "@/lib/db/accounts";
+import {
+  LANGUAGE_QUERY_PARAM,
+  withPreferredLanguage,
+} from "@/lib/language-query";
+import { findPreferredLanguage } from "@/lib/preferred-language";
 import { UI_TEXT } from "@/lib/ui-text";
 import {
   signInSchema,
@@ -112,12 +117,21 @@ export async function signUp(
 }
 
 // Alamat kembali dibangun dari origin permintaan agar sama di localhost dan Vercel.
-export async function startGoogleSignIn(): Promise<GoogleSignInState> {
+// Bahasa pilihan dari peta landing ikut di alamat kembali supaya sampai ke onboarding.
+export async function startGoogleSignIn(
+  _previous: GoogleSignInState,
+  formData: FormData,
+): Promise<GoogleSignInState> {
   const origin = (await headers()).get("origin");
   if (!origin) return { status: "error" };
 
+  const language = findPreferredLanguage(formData.get(LANGUAGE_QUERY_PARAM));
+  const callbackPath = withPreferredLanguage(
+    GOOGLE_CALLBACK_PATH,
+    language?.code,
+  );
   const url = await callAuthService(() =>
-    createGoogleSignInUrl(`${origin}${GOOGLE_CALLBACK_PATH}`),
+    createGoogleSignInUrl(`${origin}${callbackPath}`),
   );
   if (url === null) return { status: "error" };
   redirect(url);

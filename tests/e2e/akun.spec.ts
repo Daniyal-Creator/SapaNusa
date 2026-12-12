@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { UI_TEXT } from "@/lib/ui-text";
 import {
   createDemoTestAccount,
+  createGoogleTestAccount,
   createTestAccount,
   type TestAccount,
 } from "./accounts";
@@ -36,6 +37,24 @@ test("rejects signing up with an email that is already registered", async ({
   await page.getByRole("button", { name: auth.signUpAction }).click();
 
   await expect(page.getByText(auth.emailTaken)).toBeVisible();
+});
+
+test("points a Google account back to Google instead of creating a password", async ({
+  page,
+}) => {
+  const account = await createGoogleTestAccount();
+  await page.goto("/daftar");
+  await page.getByLabel(auth.nickname).fill("Sekar");
+  await page.getByLabel(auth.email).fill(account.email);
+  await page.getByLabel(auth.password).fill("rahasia123");
+  await page.getByRole("button", { name: auth.signUpAction }).click();
+
+  await expect(page.getByText(auth.emailTaken)).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: auth.successScreen["sign-up"].title("Sekar"),
+    }),
+  ).toHaveCount(0);
 });
 
 test("keeps the session in each browser and signs out only this one", async ({

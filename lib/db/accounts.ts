@@ -1,7 +1,9 @@
+import type { User } from "@supabase/supabase-js";
 import { and, eq } from "drizzle-orm";
-import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { SignUpInput } from "@/lib/validators/account";
+import { GOOGLE_SIGN_IN_METHOD } from "@/lib/sign-in-methods";
+import { readUserName } from "@/lib/user-name";
+import { nicknameSchema, type SignUpInput } from "@/lib/validators/account";
 import type { OnboardingInput } from "@/lib/validators/onboarding";
 import { db } from "./client";
 import { profiles, userLanguages } from "./schema";
@@ -11,23 +13,8 @@ export type SignInResult = { ok: true; nickname: string } | { ok: false };
 
 const EMAIL_TAKEN_CODE = "user_already_exists";
 const WRONG_CREDENTIALS_CODE = "invalid_credentials";
-const GOOGLE_PROVIDER = "google";
 // Bahasa yang belum ada di daftar disimpan dengan namanya, diberi awalan agar tidak bentrok dengan kode ISO.
 const OTHER_LANGUAGE_PREFIX = "lainnya:";
-
-// Metadata pengguna dari Supabase bertipe bebas, jadi nama panggilan dibaca lewat Zod.
-const userNameSchema = z.object({
-  nickname: z.string().min(1).optional(),
-  given_name: z.string().min(1).optional(),
-  full_name: z.string().min(1).optional(),
-});
-
-function readUserName(metadata: unknown): string {
-  const parsed = userNameSchema.safeParse(metadata);
-  if (!parsed.success) return "";
-  const { nickname, given_name, full_name } = parsed.data;
-  return nickname ?? given_name ?? full_name?.split(" ")[0] ?? "";
-}
 
 // Supabase Auth menyimpan sesi di cookie. ok false bila email atau kata sandi salah; kegagalan layanan dilempar.
 export async function signInWithPassword(
@@ -52,7 +39,7 @@ export async function createGoogleSignInUrl(
 ): Promise<string> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: GOOGLE_PROVIDER,
+    provider: GOOGLE_SIGN_IN_METHOD,
     options: { redirectTo: callbackUrl },
   });
   if (error) throw error;
@@ -60,17 +47,27 @@ export async function createGoogleSignInUrl(
 }
 
 // Menukar kode dari Google dengan sesi di cookie. Akun Google tidak punya nama panggilan,
-// jadi profil yang namanya masih kosong diisi dengan nama depan dari Google.
+// jadi profil yang namanya masih kosong diisi dengan nama depan dari Google bila memenuhi aturan nama panggilan.
+// Nama yang tidak memenuhi dibiarkan kosong; onboarding meminta pengguna mengisinya.
 export async function completeGoogleSignIn(code: string): Promise<void> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) throw error;
-  const nickname = readUserName(data.user.user_metadata);
-  if (!nickname) return;
+  const nickname = nicknameSchema.safeParse(
+    readUserName(data.user.user_metadata),
+  );
+  if (!nickname.success) return;
   await db
     .update(profiles)
-    .set({ nickname })
+    .set({ nickname: nickname.data })
     .where(and(eq(profiles.id, data.user.id), eq(profiles.nickname, "")));
+}
+
+// Selama autoconfirm menyala, email terdaftar ditolak dengan user_already_exists. Bila autoconfirm dimatikan,
+// Supabase menjawab dengan pengguna samaran tanpa identitas agar tidak membocorkan email terdaftar;
+// itu juga berarti email sudah dipakai, bukan Akun baru.
+function isDisguisedExistingUser(user: User | null): boolean {
+  return user?.identities?.length === 0;
 }
 
 // Nama panggilan dikirim sebagai metadata; trigger database membuat baris profiles darinya.
@@ -80,16 +77,16 @@ export async function createAccount({
   password,
 }: SignUpInput): Promise<SignUpResult> {
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: { data: { nickname } },
   });
-  if (!error) return { ok: true };
-  if (error.code === EMAIL_TAKEN_CODE) {
+  if (error?.code === EMAIL_TAKEN_CODE || isDisguisedExistingUser(data.user)) {
     return { ok: false, reason: "email-taken" };
   }
-  throw error;
+  if (error) throw error;
+  return { ok: true };
 }
 
 // Hanya sesi perangkat ini yang ditutup, sesuai tombol Keluar di Profil.
@@ -108,12 +105,13 @@ export async function saveOnboarding(
     spokenLanguages,
     otherLanguages,
     targetLanguage,
+    nickname,
   }: OnboardingInput,
 ): Promise<void> {
   await db.transaction(async (transaction) => {
     await transaction
       .update(profiles)
-      .set({ province, regency, onboardedAt: new Date() })
+      .set({ province, regency, nickname, onboardedAt: new Date() })
       .where(eq(profiles.id, userId));
     await transaction
       .insert(userLanguages)

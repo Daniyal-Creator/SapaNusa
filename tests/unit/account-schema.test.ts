@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { signInSchema, signUpSchema } from "@/lib/validators/account";
+import {
+  nicknameSchema,
+  signInSchema,
+  signUpSchema,
+} from "@/lib/validators/account";
 
 function fieldErrorsOf(result: ReturnType<typeof signUpSchema.safeParse>) {
   return result.success ? {} : z.flattenError(result.error).fieldErrors;
@@ -40,6 +44,26 @@ describe("signUpSchema", () => {
         password: "12345678",
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("nicknameSchema", () => {
+  it("trims the nickname", () => {
+    expect(nicknameSchema.parse("  Sekar  ")).toBe("Sekar");
+  });
+
+  it("accepts exactly 2 and 20 characters", () => {
+    expect(nicknameSchema.safeParse("Ab").success).toBe(true);
+    expect(nicknameSchema.safeParse("A".repeat(20)).success).toBe(true);
+  });
+
+  it("rejects 1 or 21 characters", () => {
+    expect(nicknameSchema.safeParse("A").success).toBe(false);
+    expect(nicknameSchema.safeParse("A".repeat(21)).success).toBe(false);
+  });
+
+  it("counts length after trimming", () => {
+    expect(nicknameSchema.safeParse("  A  ").success).toBe(false);
   });
 });
 

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Ribbon } from "@/components/ui/ribbon";
 import { Toast } from "@/components/ui/toast";
-import { useToast } from "@/hooks/use-toast";
+import { useClipboardCopy } from "@/hooks/use-clipboard-copy";
 import type { LobbyMember } from "@/lib/adapters/realtime";
 import { UI_TEXT } from "@/lib/ui-text";
 
@@ -31,16 +31,7 @@ export function RoomLobby({
   onToggleReady,
   alternative,
 }: RoomLobbyProps) {
-  const { message, showToast } = useToast();
-
-  async function copy(value: string, successMessage: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      showToast(successMessage);
-    } catch {
-      showToast(text.copyFailed);
-    }
-  }
+  const { message, copy } = useClipboardCopy(text.copyFailed);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-5 px-4 py-8">
@@ -73,6 +64,21 @@ export function RoomLobby({
             <Link2 className="size-4" />
             {text.copyLink}
           </Button>
+        </div>
+        <div className="mt-1 w-full rounded-2xl border border-border-deco/60 bg-surface px-3.5 py-3 text-left">
+          <p className="font-heading text-xs font-extrabold tracking-wide text-heading uppercase">
+            {text.stepsHeading}
+          </p>
+          <ol className="mt-2 flex flex-col gap-1.5 text-xs text-muted">
+            {text.steps.map((step, index) => (
+              <li key={step} className="flex items-start gap-2">
+                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-highlight font-heading text-[0.7rem] font-extrabold text-heading">
+                  {index + 1}
+                </span>
+                <span className="leading-relaxed">{step}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

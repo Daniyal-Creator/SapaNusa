@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withPreferredLanguage } from "@/lib/language-query";
 import { UI_TEXT } from "@/lib/ui-text";
 import type { AuthMode } from "./auth-form";
 
@@ -10,7 +11,12 @@ const TABS: { mode: AuthMode; href: string; label: string }[] = [
 ];
 
 // Tab berupa tautan agar Masuk dan Daftar punya alamat sendiri.
-export function AuthTabs({ mode }: { mode: AuthMode }) {
+type AuthTabsProps = {
+  mode: AuthMode;
+  preferredLanguageCode?: string;
+};
+
+export function AuthTabs({ mode, preferredLanguageCode }: AuthTabsProps) {
   return (
     <nav
       aria-label={text.tabsLabel}
@@ -19,7 +25,7 @@ export function AuthTabs({ mode }: { mode: AuthMode }) {
       {TABS.map((tab) => (
         <Link
           key={tab.mode}
-          href={tab.href}
+          href={withPreferredLanguage(tab.href, preferredLanguageCode)}
           replace
           aria-current={tab.mode === mode ? "page" : undefined}
           className="flex min-h-11 flex-1 items-center justify-center rounded-full font-bold text-primary transition-colors aria-[current=page]:bg-primary aria-[current=page]:text-page"

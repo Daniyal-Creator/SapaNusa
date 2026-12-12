@@ -1,15 +1,22 @@
-import { Button } from "@/components/ui/button";
 import { FormField, INPUT_CLASSES } from "@/components/ui/form-field";
 import { UI_TEXT } from "@/lib/ui-text";
 import { INDONESIAN_PROVINCES } from "@/lib/regions/provinces";
 import { listRegencies } from "@/lib/regions/regencies";
 import type { OriginInput } from "@/lib/validators/onboarding";
+import { NextStepButton } from "./next-step-button";
 import { StepHeading } from "./step-heading";
 
 const text = UI_TEXT.onboarding.origin;
 
-export type OriginDraft = { province: string; regency: string };
-export type OriginErrors = Partial<Record<keyof OriginInput, string[]>>;
+// nickname hanya ada untuk Akun dengan Cara Masuk Google; undefined berarti kolomnya tidak ditampilkan.
+export type OriginDraft = {
+  province: string;
+  regency: string;
+  nickname?: string;
+};
+export type OriginErrors = Partial<
+  Record<keyof OriginInput | "nickname", string[]>
+>;
 
 type OriginStepProps = {
   origin: OriginDraft;
@@ -26,6 +33,8 @@ export function OriginStep({
 }: OriginStepProps) {
   const regencies = listRegencies(origin.province);
   const hasProvince = regencies.length > 0;
+  const asksNickname = origin.nickname !== undefined;
+  const heading = asksNickname ? text.withNickname : text;
 
   return (
     <form
@@ -36,7 +45,22 @@ export function OriginStep({
       }}
       className="flex flex-col gap-5"
     >
-      <StepHeading title={text.title} intro={text.intro} />
+      <StepHeading title={heading.title} intro={heading.intro} />
+      {asksNickname && (
+        <FormField label={text.nickname} errors={errors.nickname}>
+          {(controlProps) => (
+            <input
+              {...controlProps}
+              value={origin.nickname}
+              autoComplete="nickname"
+              onChange={(event) =>
+                onChange({ ...origin, nickname: event.target.value })
+              }
+              className={INPUT_CLASSES}
+            />
+          )}
+        </FormField>
+      )}
       <FormField label={text.province} errors={errors.province}>
         {(controlProps) => (
           <select
@@ -44,7 +68,11 @@ export function OriginStep({
             value={origin.province}
             onChange={(event) =>
               // Kota dari provinsi lama tidak berlaku lagi, jadi pilihannya dikosongkan.
-              onChange({ province: event.target.value, regency: "" })
+              onChange({
+                ...origin,
+                province: event.target.value,
+                regency: "",
+              })
             }
             className={INPUT_CLASSES}
           >
@@ -78,7 +106,7 @@ export function OriginStep({
           </select>
         )}
       </FormField>
-      <Button type="submit">{UI_TEXT.onboarding.next}</Button>
+      <NextStepButton type="submit" />
     </form>
   );
 }
