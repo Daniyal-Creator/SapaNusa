@@ -7,6 +7,8 @@ export type LessonSession = {
   phase: LessonPhase;
   results: boolean[];
   showsExplanation: boolean;
+  // Diingat agar reset (mengulang atau kembali ke Pelajaran) membuka Penjelasan lagi bila Pelajaran belum selesai.
+  startsWithExplanation: boolean;
 };
 
 export type LessonEvent =
@@ -28,6 +30,7 @@ export function createLessonSession(
     phase: "answering",
     results: [],
     showsExplanation: startsWithExplanation,
+    startsWithExplanation,
   };
 }
 
@@ -69,7 +72,9 @@ export function reduceLessonSession(
             questionIndex: session.questionIndex + 1,
           };
     case "reset":
-      return createLessonSession(session.questionCount);
+      return createLessonSession(session.questionCount, {
+        startsWithExplanation: session.startsWithExplanation,
+      });
   }
 }
 

@@ -26,6 +26,7 @@ describe("reduceLessonSession", () => {
       phase: "answering",
       results: [],
       showsExplanation: false,
+      startsWithExplanation: false,
     });
   });
 
@@ -89,6 +90,7 @@ describe("reduceLessonSession", () => {
       phase: "answering",
       results: [],
       showsExplanation: false,
+      startsWithExplanation: false,
     });
   });
 });
@@ -113,6 +115,20 @@ describe("Penjelasan in a lesson session", () => {
 
     expect(session.showsExplanation).toBe(false);
     expect(run(session, correct).phase).toBe("feedback");
+  });
+
+  it("shows the Penjelasan again after a reset of an unfinished lesson", () => {
+    const answered = run(
+      createLessonSession(3, { startsWithExplanation: true }),
+      closeExplanation,
+      correct,
+    );
+
+    expect(reduceLessonSession(answered, { type: "reset" })).toMatchObject({
+      showsExplanation: true,
+      questionIndex: 0,
+      results: [],
+    });
   });
 
   it("opens the Penjelasan again before the first answer", () => {
