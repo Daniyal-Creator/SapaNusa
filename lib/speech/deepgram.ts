@@ -1,5 +1,6 @@
 import { readEnv } from "@/lib/env";
 import type { NusaVoice } from "@/lib/nusa-voice";
+import { endWithSentencePunctuation } from "./speech-text";
 
 // Deepgram hanya dipakai untuk suara Nusa. Flux TTS belum punya suara Jawa dan Sunda,
 // jadi suara Bahasa Indonesia yang membacakannya (ADR 0003).
@@ -26,7 +27,7 @@ export async function synthesizeWithDeepgram({
       Authorization: `Token ${readEnv("DEEPGRAM_API_KEY")}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ text }),
+    body: JSON.stringify({ text: endWithSentencePunctuation(text) }),
   });
   if (!response.ok) {
     throw new SpeechSynthesisError(`Deepgram menjawab ${response.status}.`);

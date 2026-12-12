@@ -29,6 +29,7 @@ type LessonCompletionProps = {
   learnerName: string;
   unitTest: UnitTestSummary | null;
   backHref: string;
+  onOpenExplanation?: () => void;
 };
 
 // XP dan kelulusan diputuskan server; layar hasil menunggu jawabannya.
@@ -42,6 +43,7 @@ export function LessonCompletion({
   learnerName,
   unitTest,
   backHref,
+  onOpenExplanation,
 }: LessonCompletionProps) {
   const { correctCount } = getRecapCounts(results);
   const { state, retry } = useSubmitOnce(() =>
@@ -94,6 +96,7 @@ export function LessonCompletion({
       })}
       learnerName={learnerName}
       backHref={backHref}
+      onOpenExplanation={onOpenExplanation}
     />
   );
 }

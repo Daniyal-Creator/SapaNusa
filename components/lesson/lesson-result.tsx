@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Nusa } from "@/components/nusa/nusa";
 import { AchievementHighlight } from "@/components/share/achievement-highlight";
-import { buttonClassName } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
 import {
   getAchievementKey,
   type Achievement,
@@ -30,6 +30,7 @@ type LessonResultProps = {
   achievements: Achievement[];
   learnerName: string;
   backHref: string;
+  onOpenExplanation?: () => void;
 };
 
 export function LessonResult({
@@ -41,6 +42,7 @@ export function LessonResult({
   achievements,
   learnerName,
   backHref,
+  onOpenExplanation,
 }: LessonResultProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const { correctCount, wrongCount } = getRecapCounts(results);
@@ -87,6 +89,15 @@ export function LessonResult({
       <Link href={backHref} className={buttonClassName("primary", "w-full")}>
         {text.back}
       </Link>
+      {onOpenExplanation && (
+        <Button
+          variant="secondary"
+          className="w-full"
+          onClick={onOpenExplanation}
+        >
+          {UI_TEXT.lesson.explanation.open}
+        </Button>
+      )}
     </main>
   );
 }

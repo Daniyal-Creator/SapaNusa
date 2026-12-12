@@ -11,21 +11,31 @@ import {
   type AnswerDraft,
 } from "@/lib/lesson/check-answer";
 import {
+  canOpenExplanation,
   createLessonSession,
   getCorrectCount,
   reduceLessonSession,
 } from "@/lib/lesson/lesson-session";
+import { UI_TEXT } from "@/lib/ui-text";
+import type { LessonExplanation as LessonExplanationContent } from "@/lib/validators/lesson-explanation";
 import type { Question } from "@/lib/validators/question";
 import { LessonCompletion } from "./lesson-completion";
+import { LessonExplanation } from "./lesson-explanation";
 import { LessonFooter } from "./lesson-footer";
 import { LessonHeader } from "./lesson-header";
 import { QuestionHeading } from "./question-heading";
 import { QuestionView } from "./question-view";
 import { SpeakView } from "./speak-view";
 
+const explanationText = UI_TEXT.lesson.explanation;
+
 type LessonScreenProps = {
   unitId: string;
   lessonId: string;
+  lessonTitle: string;
+  // Tes Unit tidak punya Penjelasan.
+  explanation?: LessonExplanationContent;
+  startsWithExplanation: boolean;
   languageCode: LanguageCode;
   questions: Question[];
   currentXp: number;
@@ -37,6 +47,9 @@ type LessonScreenProps = {
 export function LessonScreen({
   unitId,
   lessonId,
+  lessonTitle,
+  explanation,
+  startsWithExplanation,
   languageCode,
   questions,
   currentXp,
@@ -44,12 +57,11 @@ export function LessonScreen({
   unitTest,
   backHref,
 }: LessonScreenProps) {
-  const [session, dispatch] = useReducer(
-    reduceLessonSession,
-    questions.length,
-    createLessonSession,
+  const [session, dispatch] = useReducer(reduceLessonSession, undefined, () =>
+    createLessonSession(questions.length, { startsWithExplanation }),
   );
   const [draft, setDraft] = useState<AnswerDraft>(EMPTY_DRAFT);
+  const isFinished = session.phase === "finished";
 
   // Next.js <Activity> menyimpan state halaman saat ditinggalkan; reset sesi agar pengulangan babak selalu mulai dari soal pertama.
   useEffect(() => {
@@ -59,21 +71,46 @@ export function LessonScreen({
     };
   }, []);
 
-  if (session.phase === "finished") {
+  const openExplanation =
+    explanation && canOpenExplanation(session)
+      ? () => dispatch({ type: "openExplanation" })
+      : undefined;
+  const explanationScreen = explanation && session.showsExplanation && (
+    <LessonExplanation
+      title={lessonTitle}
+      content={explanation}
+      languageCode={languageCode}
+      actionLabel={
+        isFinished ? explanationText.backToResult : explanationText.start
+      }
+      onAction={() => dispatch({ type: "closeExplanation" })}
+      backHref={backHref}
+    />
+  );
+
+  // Layar hasil tetap terpasang di balik Penjelasan, karena memasangnya ulang akan mengirim hasil Pelajaran dua kali.
+  if (isFinished) {
     return (
-      <LessonCompletion
-        unitId={unitId}
-        lessonId={lessonId}
-        questions={questions}
-        results={session.results}
-        languageCode={languageCode}
-        currentXp={currentXp}
-        learnerName={learnerName}
-        unitTest={unitTest}
-        backHref={backHref}
-      />
+      <>
+        {explanationScreen}
+        <div hidden={Boolean(explanationScreen)}>
+          <LessonCompletion
+            unitId={unitId}
+            lessonId={lessonId}
+            questions={questions}
+            results={session.results}
+            languageCode={languageCode}
+            currentXp={currentXp}
+            learnerName={learnerName}
+            unitTest={unitTest}
+            backHref={backHref}
+            onOpenExplanation={openExplanation}
+          />
+        </div>
+      </>
     );
   }
+  if (explanationScreen) return explanationScreen;
 
   const question = questions[session.questionIndex];
   const answer =
@@ -108,6 +145,16 @@ export function LessonScreen({
           total={questions.length}
           backHref={backHref}
         />
+        {/* Pelajaran baru baru saja menampilkan Penjelasan, jadi tautan ini hanya untuk Pelajaran yang diulang. */}
+        {openExplanation && !startsWithExplanation && (
+          <button
+            type="button"
+            onClick={openExplanation}
+            className="inline-flex min-h-11 items-center self-start font-bold text-primary underline"
+          >
+            {explanationText.open}
+          </button>
+        )}
         <QuestionHeading
           question={question}
           languageCode={languageCode}

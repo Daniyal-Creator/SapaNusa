@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  canOpenExplanation,
   createLessonSession,
   getCorrectCount,
   reduceLessonSession,
@@ -10,6 +11,8 @@ import {
 const correct: LessonEvent = { type: "check", isCorrect: true };
 const wrong: LessonEvent = { type: "check", isCorrect: false };
 const proceed: LessonEvent = { type: "continue" };
+const openExplanation: LessonEvent = { type: "openExplanation" };
+const closeExplanation: LessonEvent = { type: "closeExplanation" };
 
 function run(session: LessonSession, ...events: LessonEvent[]) {
   return events.reduce(reduceLessonSession, session);
@@ -22,6 +25,8 @@ describe("reduceLessonSession", () => {
       questionIndex: 0,
       phase: "answering",
       results: [],
+      showsExplanation: false,
+      startsWithExplanation: false,
     });
   });
 
@@ -84,6 +89,68 @@ describe("reduceLessonSession", () => {
       questionIndex: 0,
       phase: "answering",
       results: [],
+      showsExplanation: false,
+      startsWithExplanation: false,
     });
+  });
+});
+
+describe("Penjelasan in a lesson session", () => {
+  it("starts on the Penjelasan when asked and ignores answers there", () => {
+    const session = createLessonSession(3, { startsWithExplanation: true });
+
+    expect(session).toMatchObject({
+      showsExplanation: true,
+      phase: "answering",
+      questionIndex: 0,
+    });
+    expect(run(session, correct)).toBe(session);
+  });
+
+  it("moves to the first question when the Penjelasan is closed", () => {
+    const session = run(
+      createLessonSession(3, { startsWithExplanation: true }),
+      closeExplanation,
+    );
+
+    expect(session.showsExplanation).toBe(false);
+    expect(run(session, correct).phase).toBe("feedback");
+  });
+
+  it("shows the Penjelasan again after a reset of an unfinished lesson", () => {
+    const answered = run(
+      createLessonSession(3, { startsWithExplanation: true }),
+      closeExplanation,
+      correct,
+    );
+
+    expect(reduceLessonSession(answered, { type: "reset" })).toMatchObject({
+      showsExplanation: true,
+      questionIndex: 0,
+      results: [],
+    });
+  });
+
+  it("opens the Penjelasan again before the first answer", () => {
+    const session = run(createLessonSession(3), openExplanation);
+
+    expect(session.showsExplanation).toBe(true);
+  });
+
+  it("keeps the Penjelasan closed in the middle of the questions", () => {
+    const checked = run(createLessonSession(3), correct);
+    const secondQuestion = run(checked, proceed);
+
+    expect(canOpenExplanation(checked)).toBe(false);
+    expect(run(checked, openExplanation)).toBe(checked);
+    expect(run(secondQuestion, openExplanation)).toBe(secondQuestion);
+  });
+
+  it("opens the Penjelasan from the result and returns to it unchanged", () => {
+    const finished = run(createLessonSession(1), wrong, proceed);
+    const reading = run(finished, openExplanation);
+
+    expect(reading.showsExplanation).toBe(true);
+    expect(run(reading, closeExplanation)).toEqual(finished);
   });
 });
