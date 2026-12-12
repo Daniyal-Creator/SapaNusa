@@ -22,6 +22,7 @@ import { generateRoomCode } from "@/lib/game/room-code";
 import type { LanguageCode } from "@/lib/languages";
 import { getLevelProgress } from "@/lib/xp";
 import { readEnv } from "@/lib/env";
+import { GOOGLE_SIGN_IN_METHOD } from "@/lib/sign-in-methods";
 import { UI_TEXT } from "@/lib/ui-text";
 
 // Domain khusus tes; global teardown menghapus semua akun dengan domain ini.
@@ -57,6 +58,35 @@ export async function createTestAccount(): Promise<TestAccount> {
     user_metadata: { nickname: TEST_NICKNAME },
   });
   if (error) throw error;
+  return { id: data.user.id, email, password: TEST_PASSWORD };
+}
+
+export const GOOGLE_GIVEN_NAME = "Muhammad";
+const GOOGLE_FULL_NAME = "Muhammad Daniyal";
+
+// Halaman Google tidak bisa dilewati tes, jadi Cara Masuk Google dicatat langsung lewat admin API.
+// Kata sandinya hanya agar tes bisa masuk; app_metadata tetap mencatat Google sebagai satu-satunya Cara Masuk,
+// dan nama panggilan diisi seperti hasil penukaran kode Google.
+export async function createGoogleTestAccount(): Promise<TestAccount> {
+  const email = uniqueTestEmail();
+  const { data, error } = await createAdminClient().auth.admin.createUser({
+    email,
+    password: TEST_PASSWORD,
+    email_confirm: true,
+    app_metadata: {
+      provider: GOOGLE_SIGN_IN_METHOD,
+      providers: [GOOGLE_SIGN_IN_METHOD],
+    },
+    user_metadata: {
+      given_name: GOOGLE_GIVEN_NAME,
+      full_name: GOOGLE_FULL_NAME,
+    },
+  });
+  if (error) throw error;
+  await db
+    .update(profiles)
+    .set({ nickname: GOOGLE_GIVEN_NAME })
+    .where(eq(profiles.id, data.user.id));
   return { id: data.user.id, email, password: TEST_PASSWORD };
 }
 

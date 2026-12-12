@@ -928,8 +928,10 @@ export const UI_TEXT = {
         continue: "Mulai kenalan",
       },
     },
-    wrongCredentials: "Email atau kata sandinya salah. Coba cek lagi, ya.",
-    emailTaken: "Email ini udah terdaftar. Langsung masuk aja, ya.",
+    wrongCredentials:
+      "Email atau kata sandinya salah. Coba cek lagi, atau pakai Masuk dengan Google kalau dulu daftar lewat Google.",
+    emailTaken:
+      "Email ini udah terdaftar. Langsung masuk aja, atau pakai Masuk dengan Google kalau dulu daftar lewat Google.",
     serviceError: "Layanan akun lagi gangguan. Coba lagi bentar, ya.",
   },
   onboarding: {
@@ -942,6 +944,12 @@ export const UI_TEXT = {
     origin: {
       title: "Kamu berasal dari mana?",
       intro: "Asal daerah muncul di profilmu dan bantu nyariin temen ngobrol.",
+      withNickname: {
+        title: "Kenalan dulu, yuk!",
+        intro:
+          "Nama panggilan diambil dari akun Googlemu, boleh diganti. Asal daerah muncul di profilmu dan bantu nyariin temen ngobrol.",
+      },
+      nickname: "Nama panggilan",
       province: "Provinsi",
       provincePlaceholder: "Pilih provinsi",
       regency: "Kabupaten atau kota",

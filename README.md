@@ -70,7 +70,24 @@ Salin `.env.example` menjadi `.env.local` lalu isi semua nilainya. Kunci tanpa a
 
 **Migrasi database.** File SQL ada di `drizzle/`. Setelah mengubah `lib/db/schema.ts`, jalankan `npm run db:generate` untuk membuat migrasi baru, lalu `npm run db:migrate` untuk menerapkannya ke Supabase lewat `DATABASE_MIGRATION_URL`. Proyek Supabase baru cukup menjalankan `npm run db:migrate` sekali.
 
-**Masuk dengan Google.** Tidak butuh variabel baru di aplikasi. Aktifkan provider Google di Supabase (Authentication → Sign In / Providers → Google) dengan Client ID dan Client Secret dari Google Cloud Console, lalu tambahkan `http://localhost:3000/masuk/google` dan alamat produksi `/masuk/google` ke Authentication → URL Configuration → Redirect URLs.
+**Masuk dengan Google.** Tidak butuh variabel baru di aplikasi; alamat kembali dibangun dari domain tempat aplikasi berjalan. Siapkan sekali:
+
+1. Google Cloud Console → Google Auth Platform:
+   - Branding: App name `SapaNusa` dan email support. Jangan unggah logo, karena itu memicu verifikasi Google.
+   - Audience: External, status Testing. Tambahkan Gmail setiap orang yang akan mencoba ke Test users (maksimal 100).
+   - Data Access: scope `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`.
+   - Clients → Web application. Authorized JavaScript origins `http://localhost:3000`, Authorized redirect URIs `https://<project>.supabase.co/auth/v1/callback`.
+2. Supabase → Authentication:
+   - Sign In / Providers → Google: aktifkan, isi Client ID dan Client Secret dari langkah 1.
+   - URL Configuration: Site URL `http://localhost:3000`, Redirect URLs `http://localhost:3000/**`.
+
+Pastikan provider aktif dengan membuka `https://<project>.supabase.co/auth/v1/settings` (header `apikey` berisi publishable key): `external.google` harus `true`. Tes e2e tombol Google bergantung pada ini.
+
+**Sebelum rilis produksi.** Tanpa langkah ini, Supabase diam-diam mengarahkan pengguna produksi ke localhost dan Google menolak semua email di luar Test users:
+
+- Buat halaman kebijakan privasi di situs.
+- Supabase → URL Configuration: ganti Site URL ke URL produksi, tambahkan `https://<URL-produksi>/masuk/google` dan `https://*-<tim>.vercel.app/**` (preview) ke Redirect URLs.
+- Google Auth Platform → Branding: isi Application home page, privacy policy link, dan Authorized domains dengan domain produksi. Lalu Audience → Publish app sampai statusnya In production.
 
 **Tes e2e.** `npm run test:e2e` memakai proyek Supabase yang sama dan menghapus akun tesnya (`@sapanusa.test`) setelah selesai. Layanan berbayar tidak dipanggil:
 

@@ -13,16 +13,19 @@ export const signInSchema = z.object({
   password: z.string().min(1, { error: "Kata sandi wajib diisi." }),
 });
 
+// Dipakai form Daftar dan onboarding Akun Google, agar aturan nama tidak pernah berbeda.
+export const nicknameSchema = z
+  .string()
+  .trim()
+  .min(MIN_NICKNAME_LENGTH, {
+    error: `Nama panggilan minimal ${MIN_NICKNAME_LENGTH} huruf.`,
+  })
+  .max(MAX_NICKNAME_LENGTH, {
+    error: `Nama panggilan maksimal ${MAX_NICKNAME_LENGTH} huruf.`,
+  });
+
 export const signUpSchema = z.object({
-  nickname: z
-    .string()
-    .trim()
-    .min(MIN_NICKNAME_LENGTH, {
-      error: `Nama panggilan minimal ${MIN_NICKNAME_LENGTH} huruf.`,
-    })
-    .max(MAX_NICKNAME_LENGTH, {
-      error: `Nama panggilan maksimal ${MAX_NICKNAME_LENGTH} huruf.`,
-    }),
+  nickname: nicknameSchema,
   email: emailSchema,
   password: z.string().min(MIN_PASSWORD_LENGTH, {
     error: `Kata sandi minimal ${MIN_PASSWORD_LENGTH} karakter.`,

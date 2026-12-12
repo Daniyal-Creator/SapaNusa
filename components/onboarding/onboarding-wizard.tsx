@@ -23,6 +23,7 @@ import {
   findHomeLanguage,
 } from "@/lib/regions/home-language";
 import { UI_TEXT } from "@/lib/ui-text";
+import { nicknameSchema } from "@/lib/validators/account";
 import {
   originSchema,
   type OtherLanguage,
@@ -60,10 +61,30 @@ type StepDirection = "forward" | "back";
 type OnboardingWizardProps = {
   /** Bahasa yang diklik di peta landing sebelum daftar; sudah dicek di server. */
   preferredLanguageCode?: string;
+  // Nama dari Google untuk dipastikan pengguna; null bila nama panggilan tidak ditanyakan.
+  googleNickname: string | null;
 };
+
+function validateOrigin(origin: OriginDraft) {
+  const parsedOrigin = originSchema.safeParse(origin);
+  const parsedNickname =
+    origin.nickname === undefined
+      ? null
+      : nicknameSchema.safeParse(origin.nickname);
+  const errors: OriginErrors = {
+    ...(parsedOrigin.success
+      ? {}
+      : z.flattenError(parsedOrigin.error).fieldErrors),
+    ...(parsedNickname && !parsedNickname.success
+      ? { nickname: z.flattenError(parsedNickname.error).formErrors }
+      : {}),
+  };
+  return { parsedOrigin, errors };
+}
 
 export function OnboardingWizard({
   preferredLanguageCode,
+  googleNickname,
 }: OnboardingWizardProps) {
   const router = useRouter();
   const [step, setStep] = useState(FIRST_STEP);
@@ -72,6 +93,7 @@ export function OnboardingWizard({
   const [origin, setOrigin] = useState<OriginDraft>({
     province: "",
     regency: "",
+    nickname: googleNickname ?? undefined,
   });
   const [originErrors, setOriginErrors] = useState<OriginErrors>({});
   const [spokenLanguages, setSpokenLanguages] = useState<SpokenLanguage[]>([]);
@@ -120,18 +142,16 @@ export function OnboardingWizard({
   }
 
   function submitOrigin() {
-    const parsed = originSchema.safeParse(origin);
-    setOriginErrors(
-      parsed.success ? {} : z.flattenError(parsed.error).fieldErrors,
-    );
-    if (!parsed.success) {
+    const { parsedOrigin, errors } = validateOrigin(origin);
+    setOriginErrors(errors);
+    if (!parsedOrigin.success || Object.keys(errors).length > 0) {
       mascot.react({ kind: "origin-missing" });
       return;
     }
 
     const nextHomeLanguage = findHomeLanguage(
-      parsed.data.province,
-      parsed.data.regency,
+      parsedOrigin.data.province,
+      parsedOrigin.data.regency,
     );
     setSpokenLanguages(
       applyHomeLanguage(spokenLanguages, homeLanguage, nextHomeLanguage),

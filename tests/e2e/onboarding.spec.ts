@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { UI_TEXT } from "@/lib/ui-text";
-import { uniqueTestEmail } from "./accounts";
+import {
+  createGoogleTestAccount,
+  GOOGLE_GIVEN_NAME,
+  uniqueTestEmail,
+} from "./accounts";
 import { mockSpeech } from "./service-mocks";
 
 const auth = UI_TEXT.auth;
@@ -26,6 +30,8 @@ test("signs up, finishes onboarding, and reaches the first lesson", async ({
   ).toBeVisible();
   await expect(page).toHaveURL(/\/onboarding$/);
   await expect(page.getByText(onboarding.stepCounter(1, 3))).toBeVisible();
+  // Nama panggilan sudah diisi saat daftar, jadi tidak ditanya lagi.
+  await expect(page.getByLabel(onboarding.origin.nickname)).toBeHidden();
   // Nusa memandu di samping form dan bereaksi pada setiap pilihan.
   const nusaSpeech = page.getByRole("complementary", { name: mascot.label });
   await expect(nusaSpeech).toContainText(mascot.stepIntros[0]);
@@ -93,6 +99,44 @@ test("signs up, finishes onboarding, and reaches the first lesson", async ({
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/onboarding");
   await expect(page).toHaveURL(/\/belajar$/);
+});
+
+test("lets a Google account confirm or change its nickname during onboarding", async ({
+  page,
+}) => {
+  const account = await createGoogleTestAccount();
+  await page.goto("/masuk");
+  await page.getByLabel(auth.email).fill(account.email);
+  await page.getByLabel(auth.password).fill(account.password);
+  await page
+    .getByRole("button", { name: auth.signInAction, exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/onboarding$/);
+
+  const nickname = page.getByLabel(onboarding.origin.nickname);
+  await expect(nickname).toHaveValue(GOOGLE_GIVEN_NAME);
+  await nickname.fill("D");
+  await page.getByLabel(onboarding.origin.province).selectOption("Jawa Barat");
+  await page.getByLabel(onboarding.origin.regency).selectOption("Kota Bogor");
+  await page.getByRole("button", { name: onboarding.next }).click();
+  await expect(page.getByText("Nama panggilan minimal 2 huruf.")).toBeVisible();
+  await expect(page.getByText(onboarding.stepCounter(1, 3))).toBeVisible();
+
+  await nickname.fill("Dani");
+  await page.getByRole("button", { name: onboarding.next }).click();
+  await expect(page.getByText(onboarding.stepCounter(2, 3))).toBeVisible();
+  await page.getByRole("button", { name: onboarding.next }).click();
+  await mockSpeech(page, "plays");
+  await page.getByLabel(UI_TEXT.map.chipsLabel).selectOption("su");
+  await page
+    .getByRole("button", { name: onboarding.target.choose("Sunda") })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: onboarding.success.title }),
+  ).toBeVisible();
+
+  await page.goto("/profil");
+  await expect(page.getByText("Dani", { exact: true })).toBeVisible();
 });
 
 test("shows a clear error for a wrong password", async ({ page }) => {
