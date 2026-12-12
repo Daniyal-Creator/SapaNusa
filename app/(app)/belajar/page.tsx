@@ -1,12 +1,29 @@
 import type { Metadata } from "next";
+import { AksaraBoardCard } from "@/components/aksara/aksara-board-card";
 import { CulturalBackdrop } from "@/components/learn/cultural-backdrop";
 import { LanguageProgress } from "@/components/learn/language-progress";
 import { LanguageSwitcher } from "@/components/learn/language-switcher";
+import { LearningModeTabs } from "@/components/learn/learning-mode-tabs";
 import { LearningPath } from "@/components/learn/learning-path";
 import { StreakBadge } from "@/components/learn/streak-badge";
 import { UnitList } from "@/components/learn/unit-list";
+import { AKSARA_SCRIPTS, getCollectedKeys } from "@/lib/aksara/curriculum";
+import {
+  getMockAksaraUnits,
+  getMockCompletedAksaraLessonIds,
+} from "@/lib/aksara/mock-progress";
+import {
+  AKSARA_BOARD_OPEN_VALUE,
+  AKSARA_BOARD_PARAM,
+  AKSARA_LESSON_BASE_PATH,
+} from "@/lib/aksara/routes";
 import { getLearner, getUnits } from "@/lib/db/learning";
 import { LANGUAGE_NAMES } from "@/lib/languages";
+import {
+  LEARNING_MODE_PARAM,
+  learningModeParams,
+  parseLearningMode,
+} from "@/lib/learning-mode";
 import { buildLearningPath, getCurrentUnit } from "@/lib/learning-path";
 import { getActiveTargetLanguage, LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -20,11 +37,19 @@ export default async function LearnPage({
 }: PageProps<"/belajar">) {
   const learner = await getLearner();
   const { targetLanguages } = learner;
+  const params = await searchParams;
   const activeLanguage = getActiveTargetLanguage(
     learner,
-    (await searchParams)[LANGUAGE_PARAM],
+    params[LANGUAGE_PARAM],
   );
-  const path = buildLearningPath(await getUnits(activeLanguage.code));
+  const mode = parseLearningMode(params[LEARNING_MODE_PARAM]);
+  const isAksaraMode = mode === "aksara";
+  const aksaraScript = AKSARA_SCRIPTS[activeLanguage.code];
+  const path = buildLearningPath(
+    isAksaraMode
+      ? getMockAksaraUnits(activeLanguage.code)
+      : await getUnits(activeLanguage.code),
+  );
   const currentUnit = getCurrentUnit(path);
 
   return (
@@ -38,6 +63,7 @@ export default async function LearnPage({
             <LanguageSwitcher
               languageCodes={targetLanguages.map((language) => language.code)}
               activeCode={activeLanguage.code}
+              extraParams={learningModeParams(mode)}
             />
             <div className="lg:hidden">
               <StreakBadge days={learner.streakDays} />
@@ -56,13 +82,42 @@ export default async function LearnPage({
       <div className="relative flex-1 overflow-hidden">
         <CulturalBackdrop />
         <div className="relative z-10 mx-auto grid w-full max-w-content gap-10 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:px-8 lg:py-8">
-          {currentUnit && (
-            <LearningPath
-              unit={currentUnit}
+          <div className="relative flex flex-col gap-4">
+            {/* Tab berada di antara judul unit dan Daftar Unit; di layar sempit ia turun ke atas jalur. */}
+            <LearningModeTabs
+              activeMode={mode}
               languageCode={activeLanguage.code}
+              className="self-center lg:self-end xl:absolute xl:top-0 xl:right-0 xl:z-20"
             />
-          )}
-          <UnitList units={path} />
+            {currentUnit && (
+              <LearningPath
+                key={mode}
+                unit={currentUnit}
+                languageCode={activeLanguage.code}
+                lessonBasePath={
+                  isAksaraMode ? AKSARA_LESSON_BASE_PATH : undefined
+                }
+              />
+            )}
+          </div>
+          <div className="flex flex-col gap-6">
+            {isAksaraMode && (
+              <AksaraBoardCard
+                languageCode={activeLanguage.code}
+                scriptName={aksaraScript.name}
+                keyboardGroups={aksaraScript.keyboardGroups}
+                collectedKeys={getCollectedKeys(
+                  aksaraScript,
+                  getMockCompletedAksaraLessonIds(activeLanguage.code),
+                )}
+                totalKeyCount={aksaraScript.keys.length}
+                isInitiallyExpanded={
+                  params[AKSARA_BOARD_PARAM] === AKSARA_BOARD_OPEN_VALUE
+                }
+              />
+            )}
+            <UnitList units={path} />
+          </div>
         </div>
       </div>
     </main>

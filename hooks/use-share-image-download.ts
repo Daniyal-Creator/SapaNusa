@@ -1,0 +1,48 @@
+import { toBlob } from "html-to-image";
+import { useState } from "react";
+import type { ShareCardSize } from "@/lib/achievement/share-card";
+import { inlineSvgPaint } from "@/lib/inline-svg-paint";
+
+type DownloadStatus = "idle" | "saving" | "failed";
+
+// Rasio piksel 1 agar ukuran file sama persis dengan ukuran kartu, bukan dikali kepadatan layar perangkat.
+const EXPORT_PIXEL_RATIO = 1;
+
+function saveBlobAsFile(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/** Mengubah elemen kartu bagikan menjadi PNG di browser lalu mengunduhnya. */
+export function useShareImageDownload() {
+  const [status, setStatus] = useState<DownloadStatus>("idle");
+
+  async function download(
+    cardElement: HTMLElement | null,
+    fileName: string,
+    size: ShareCardSize,
+  ) {
+    if (!cardElement) return;
+    setStatus("saving");
+    const restoreSvgPaint = inlineSvgPaint(cardElement);
+    try {
+      const blob = await toBlob(cardElement, {
+        ...size,
+        pixelRatio: EXPORT_PIXEL_RATIO,
+        cacheBust: true,
+      });
+      if (blob) saveBlobAsFile(blob, fileName);
+      setStatus(blob ? "idle" : "failed");
+    } catch {
+      setStatus("failed");
+    } finally {
+      restoreSvgPaint();
+    }
+  }
+
+  return { status, download };
+}

@@ -1,22 +1,25 @@
 import { Check, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { UI_TEXT } from "@/lib/ui-text";
 
 export type ResultTone = "correct" | "wrong";
 
 const TONE_CLASSES: Record<
   ResultTone,
-  { bar: string; badge: string; score: string }
+  { bar: string; badge: string; score: string; xp: string }
 > = {
   correct: {
     bar: "border-success bg-success-tint",
     badge: "bg-success",
     score: "text-success",
+    xp: "bg-page/75 text-success",
   },
   wrong: {
     bar: "border-danger bg-danger-tint",
     badge: "bg-danger",
     score: "text-danger",
+    xp: "bg-page/75 text-primary",
   },
 };
 
@@ -40,6 +43,7 @@ type ResultPanelProps = {
   tone: ResultTone;
   title: string;
   description?: string;
+  xpEarned?: number;
   score?: string;
   actionLabel: string;
   onAction: () => void;
@@ -49,6 +53,7 @@ export function ResultPanel({
   tone,
   title,
   description,
+  xpEarned,
   score,
   actionLabel,
   onAction,
@@ -68,9 +73,18 @@ export function ResultPanel({
           )}
         </span>
         <div className="flex-1">
-          <p className="font-heading text-2xl leading-tight font-extrabold">
-            {title}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-heading text-2xl leading-tight font-extrabold">
+              {title}
+            </p>
+            {xpEarned !== undefined && xpEarned > 0 && (
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${toneClasses.xp}`}
+              >
+                {UI_TEXT.xpReward(xpEarned)}
+              </span>
+            )}
+          </div>
           {description && <p className="text-sm">{description}</p>}
         </div>
         {score && (

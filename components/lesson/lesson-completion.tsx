@@ -5,10 +5,15 @@ import { StatusMessage } from "@/components/shell/status-message";
 import { Button } from "@/components/ui/button";
 import { submitLessonAttempt } from "@/app/belajar/[unitId]/[lessonId]/actions";
 import { useSubmitOnce } from "@/hooks/use-submit-once";
+import {
+  getLessonAchievements,
+  type UnitTestSummary,
+} from "@/lib/achievement/achievements";
 import type { LanguageCode } from "@/lib/languages";
+import { getRecapCounts } from "@/lib/lesson/lesson-recap";
 import { recordPendingLessonCompletion } from "@/lib/learning-progress-storage";
 import { UI_TEXT } from "@/lib/ui-text";
-import { getLevelUp } from "@/lib/xp";
+import type { Question } from "@/lib/validators/question";
 import { LessonResult } from "./lesson-result";
 
 const text = UI_TEXT.lesson.result;
@@ -16,10 +21,13 @@ const text = UI_TEXT.lesson.result;
 type LessonCompletionProps = {
   unitId: string;
   lessonId: string;
-  correctCount: number;
-  questionCount: number;
+  questions: Question[];
+  /** Benar atau salahnya tiap soal, berurutan sesuai `questions`. */
+  results: boolean[];
   languageCode: LanguageCode;
   currentXp: number;
+  learnerName: string;
+  unitTest: UnitTestSummary | null;
   backHref: string;
 };
 
@@ -27,12 +35,15 @@ type LessonCompletionProps = {
 export function LessonCompletion({
   unitId,
   lessonId,
-  correctCount,
-  questionCount,
+  questions,
+  results,
   languageCode,
   currentXp,
+  learnerName,
+  unitTest,
   backHref,
 }: LessonCompletionProps) {
+  const { correctCount } = getRecapCounts(results);
   const { state, retry } = useSubmitOnce(() =>
     submitLessonAttempt({ unitId, lessonId, correctCount }),
   );
@@ -72,10 +83,16 @@ export function LessonCompletion({
   return (
     <LessonResult
       reward={state.result.reward}
-      correctCount={correctCount}
-      questionCount={questionCount}
+      questions={questions}
+      results={results}
+      currentXp={currentXp}
       languageCode={languageCode}
-      levelUp={getLevelUp(currentXp, state.result.reward.xp.total)}
+      achievements={getLessonAchievements({
+        currentXp,
+        reward: state.result.reward,
+        unitTest,
+      })}
+      learnerName={learnerName}
       backHref={backHref}
     />
   );
