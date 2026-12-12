@@ -5,9 +5,10 @@ Website belajar bahasa daerah Indonesia: materi bertingkat, latihan bicara denga
 ## Fitur
 
 - **Beranda dengan Peta Bahasa Nusantara.** Pilih wilayah di peta Indonesia untuk mendengar sapaan dalam bahasa daerahnya. Ada pilihan tanpa peta untuk pengguna keyboard dan pembaca layar.
-- **Masuk, Daftar, dan onboarding 3 langkah:** asal daerah, Bahasa Dikuasai beserta tingkat kelancarannya, dan Bahasa Target lewat peta Pulau Jawa.
+- **Masuk, Daftar, dan onboarding 3 langkah:** asal daerah, Bahasa Dikuasai beserta tingkat kelancarannya, dan Bahasa Target lewat peta Pulau Jawa. Nusa memandu di samping form dengan 7 ekspresi yang bereaksi pada setiap pilihan, menyapa dalam bahasa yang dipilih di peta, dan melompat dengan konfeti saat selesai.
 - **Belajar bertingkat** untuk Bahasa Jawa dan Sunda. Pelajaran berisi soal pilihan ganda, susun kata, isi kalimat, dan Soal Ucapan dengan koreksi per kata. Ada XP, Level, dan Hari Beruntun.
 - **Adu Kosakata:** duel 1 lawan 1 lewat Kode Room. Jawaban benar pertama menyerang Nyawa lawan. Ada lobby dengan status siap, dan pilihan Bot Latihan.
+- **Coba Adu Kosakata tanpa akun** di `/coba-adu-kosakata`: pilih salah satu dari 20 bahasa daerah di peta, lalu lawan Nusa 3 soal. Skor demo tidak disimpan. Di beranda ada video cuplikan Adu Kosakata yang diputar otomatis tanpa suara, dengan tombol untuk menyalakan suara.
 - **Latihan Bicara dengan AI:** tiga mode (Teman Ngobrol, Guru Koreksi, Latihan Kartu). Pelajar bisa bicara atau mengetik. Balasan Nusa muncul bertahap, dan kartu Catatan Koreksi tampil di bawah kalimat pelajar.
 - **Ruang Peran:**
   - Cari lawan dengan Level setara, lalu memilih Kartu Roleplay.
@@ -108,6 +109,8 @@ Pendaftaran akun baru juga bisa dicoba dan langsung masuk ke onboarding.
 
 - Kode, tes, dan dokumen teknis proyek ini ditulis dengan bantuan **Claude Code** (Anthropic) sebagai asisten pemrograman. AI juga dipakai untuk mengolah data batas provinsi menjadi peta yang ringan.
 - Mockup antarmuka dirancang bersama **Claude**.
+- Video cuplikan Adu Kosakata dibuat dengan **[Remotion](https://www.remotion.dev/)** (kode animasi React di folder `video/`, ditulis dengan bantuan Claude Code). Remotion gratis untuk individu dan tim sampai 3 orang ([lisensi Remotion](https://www.remotion.dev/license)).
+- Nusa berbaju pangsi dan iket Sunda yang memandu onboarding (`public/nusa/sunda-rig/`) dirakit dari 19 potongan gambar (kepala, iket, mata, alis, empat bentuk mulut, lengan, kaki, ekor) yang dibuat dengan generator gambar AI memakai gambar Nusa milik tim sebagai referensi. Pembersihan potongan, konversi ke WebP, kerangka sendi, ekspresi, kedip, gerak mulut, dan renderer canvas dikerjakan dengan bantuan Claude Code.
 - Keputusan produk, review di browser, dan pemeriksaan akhir dilakukan oleh tim.
 - Kalimat bahasa daerah di data contoh masih perlu diperiksa penutur asli sebelum versi final.
 
@@ -118,3 +121,13 @@ Di dalam produk, AI (DeepSeek lewat Netra) membuat balasan dan koreksi Latihan B
 - **Batas provinsi pada peta:** [geoBoundaries](https://www.geoboundaries.org/) gbOpen IDN ADM1 (2017), dari © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), lisensi [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Data disederhanakan dengan `node scripts/build-province-map.mts <geojson>` menjadi `public/maps/indonesia-provinces.json`. Atribusi juga tampil di bawah setiap peta.
 - **Daftar provinsi, kabupaten, dan kota:** kode wilayah Kemendagri dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah), lisensi MIT, disalin ke `lib/regions/regencies.ts` agar dropdown asal daerah tidak bergantung pada layanan luar.
 - **Materi, kosakata, dan Kartu Roleplay:** data contoh buatan tim di `lib/db/`.
+- **Musik dan efek suara video Adu Kosakata:** dibuat sendiri dari rumus gelombang di `video/scripts/generate-sfx.ts` (tanpa sampel audio dari pihak lain), jadi bebas royalti. Gambar Nusa di video memakai aset maskot milik tim dari `public/nusa/`.
+
+### Membuat ulang video Adu Kosakata
+
+```bash
+cd video
+npm install
+npm run studio   # pratinjau dan edit animasi di browser
+npm run render   # buat efek suara, lalu render public/video/adu-kosakata.webm, .mp4, dan poster
+```

@@ -112,3 +112,41 @@ export function computeZoomTransform(
     scale,
   };
 }
+
+export type ElementSize = { width: number; height: number };
+
+/** Berapa piksel layar untuk satu satuan viewBox, dengan preserveAspectRatio "meet". */
+export function screenPxPerViewBoxUnit(
+  viewBox: ViewBoxRect,
+  elementSize: ElementSize,
+): number {
+  if (elementSize.width <= 0 || elementSize.height <= 0) return 0;
+  return Math.min(
+    elementSize.width / viewBox.width,
+    elementSize.height / viewBox.height,
+  );
+}
+
+/**
+ * Area peta (dalam koordinat peta sebelum zoom) yang terlihat di elemen SVG,
+ * termasuk sisa ruang di luar viewBox yang tetap tampil karena "meet".
+ */
+export function visibleMapRect(
+  viewBox: ViewBoxRect,
+  elementSize: ElementSize,
+  zoom: ZoomTransform,
+): ViewBoxRect {
+  const pxPerUnit = screenPxPerViewBoxUnit(viewBox, elementSize);
+  const viewWidth =
+    pxPerUnit > 0 ? elementSize.width / pxPerUnit : viewBox.width;
+  const viewHeight =
+    pxPerUnit > 0 ? elementSize.height / pxPerUnit : viewBox.height;
+  const viewX = viewBox.x - (viewWidth - viewBox.width) / 2;
+  const viewY = viewBox.y - (viewHeight - viewBox.height) / 2;
+  return {
+    x: (viewX - zoom.tx) / zoom.scale,
+    y: (viewY - zoom.ty) / zoom.scale,
+    width: viewWidth / zoom.scale,
+    height: viewHeight / zoom.scale,
+  };
+}

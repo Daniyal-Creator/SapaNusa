@@ -8,18 +8,19 @@ import { Nusa } from "@/components/nusa/nusa";
 import { buttonClassName } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Ribbon } from "@/components/ui/ribbon";
+import { DEMO_DUEL_PATH, SIGN_UP_PATH } from "@/lib/auth-paths";
 import { findRegionalAudioSamples } from "@/lib/map/regional-audio";
 import type {
   RegionalCity,
   RegionalLanguage,
 } from "@/lib/map/regional-languages";
 import { findRegionalScript } from "@/lib/map/regional-scripts";
+import { withPreferredLanguage } from "@/lib/language-query";
 import { UI_TEXT } from "@/lib/ui-text";
 import { AudioRegisterPlayer } from "./audio-register-player";
 import { ScriptSnippet } from "./script-snippet";
 
 const text = UI_TEXT.landing.panel;
-const SIGN_UP_PATH = "/daftar";
 
 type GreetingPanelProps = {
   selection: MapSelection | null;
@@ -155,7 +156,13 @@ function SelectedLanguage({
       {script && <ScriptSnippet script={script} />}
 
       <p className="text-sm leading-relaxed">{language.fact}</p>
-      <Link href={SIGN_UP_PATH} className={buttonClassName()}>
+      <Link
+        href={withPreferredLanguage(
+          hasVoice ? SIGN_UP_PATH : DEMO_DUEL_PATH,
+          language.code,
+        )}
+        className={buttonClassName()}
+      >
         {hasVoice ? text.ctaFull(language.name) : text.ctaVocab}
       </Link>
     </div>

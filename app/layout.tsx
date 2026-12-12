@@ -5,6 +5,7 @@ import {
   Noto_Sans_Sundanese,
   Plus_Jakarta_Sans,
 } from "next/font/google";
+import { ScrollNusa } from "@/components/shell/scroll-nusa";
 import { UI_TEXT } from "@/lib/ui-text";
 import "./globals.css";
 
@@ -43,7 +44,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${headingFont.variable} ${bodyFont.variable} ${sundaneseFont.variable} ${javaneseFont.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+        <ScrollNusa />
+      </body>
     </html>
   );
 }

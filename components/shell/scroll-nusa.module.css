@@ -1,0 +1,227 @@
+.scrollbar {
+  --mini-width: 40px;
+  --rig-width: 64px;
+  /* Mulai di bawah header supaya tidak menempel ke tombol menu dan tombol Masuk. */
+  --top-gap: 5.5rem;
+  --bottom-gap: 0.5rem;
+  pointer-events: none;
+}
+
+/* Halaman pendek yang tidak bisa di-scroll tidak butuh Nusa. */
+.scrollbar[data-scrollable="false"] {
+  display: none;
+}
+
+/* Jangan menutupi navigasi bawah dashboard atau tombol laporan di HP dan tablet. */
+.scrollbar[data-placement="above-bottom-bar"] {
+  --bottom-gap: 6rem;
+}
+
+@media (min-width: 64rem) {
+  .scrollbar[data-placement="above-bottom-bar"] {
+    --bottom-gap: 0.5rem;
+  }
+}
+
+.track {
+  --scroll-progress: 0;
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 20;
+  /* Di HP Nusa mini mengintip setengah badan dari tepi layar supaya tidak menutupi teks. */
+  translate: 40%
+    calc(
+      var(--top-gap) + var(--scroll-progress) *
+        (100svh - 100% - var(--top-gap) - var(--bottom-gap))
+    );
+  /* Saat scroll berhenti, Nusa mini memudar sesudah jeda singkat. */
+  opacity: 0;
+  transition: opacity 0.4s ease 0.6s;
+}
+
+.scrollbar[data-scrolling="true"] .track {
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+.scrollbar[data-hidden="true"] .track {
+  opacity: 0;
+}
+
+.rail {
+  display: none;
+}
+
+.frame {
+  position: relative;
+  width: calc(var(--mini-width) * var(--width-scale));
+  transform-origin: 50% 60%;
+  transition: opacity 0.15s ease;
+}
+
+.frame[data-active="false"] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  opacity: 0;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.rig {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  /* Di tablet dan desktop Nusa selalu terlihat dan menempel di tepi kanan seperti scrollbar. */
+  .scrollbar .track {
+    translate: 0
+      calc(
+        var(--top-gap) + var(--scroll-progress) *
+          (100svh - 100% - var(--top-gap) - var(--bottom-gap))
+      );
+    opacity: 1;
+    transition: opacity 0.4s ease;
+  }
+
+  .scrollbar[data-hidden="true"] .track {
+    opacity: 0;
+  }
+
+  .frame {
+    width: calc(var(--rig-width) * var(--width-scale));
+  }
+
+  .mini {
+    display: none;
+  }
+
+  .rig {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+}
+
+/* Dengan mouse, Nusa menggantikan scrollbar bawaan: badannya bisa diseret dan relnya (tak terlihat) bisa diklik. */
+@media (min-width: 48rem) and (pointer: fine) {
+  .rail {
+    display: block;
+    position: fixed;
+    top: var(--top-gap);
+    bottom: var(--bottom-gap);
+    right: 0;
+    z-index: 19;
+    width: 1rem;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .track {
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .track[data-dragging="true"] {
+    cursor: grabbing;
+  }
+
+  /* Di peta Nusa bersembunyi, tetapi muncul lagi saat kursor mendekati rel. */
+  .scrollbar[data-hidden="true"] .track {
+    pointer-events: none;
+  }
+
+  .scrollbar[data-hidden="true"]:has(.rail:hover) .track {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* Gerakan dipasang pada seluruh badan, bukan per potongan, supaya sambungan tubuh tidak terlihat bolong.
+   Hanya ekor yang diayun sendiri karena pangkalnya tertutup badan. */
+@keyframes idle-bob {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1 1;
+  }
+  50% {
+    translate: 0 -3%;
+    scale: 1.01 0.99;
+  }
+}
+
+@keyframes fall-wobble {
+  0%,
+  100% {
+    rotate: -6deg;
+  }
+  50% {
+    rotate: 6deg;
+  }
+}
+
+@keyframes climb-step {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -3deg;
+  }
+  50% {
+    translate: 0 -6%;
+    rotate: 3deg;
+  }
+}
+
+@keyframes swing {
+  0%,
+  100% {
+    rotate: var(--rest);
+  }
+  50% {
+    rotate: var(--peak);
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.track[data-pose="idle"] .frame {
+  animation: idle-bob 2.6s ease-in-out infinite;
+}
+
+.track[data-pose="falling"] .frame {
+  animation: fall-wobble 0.5s ease-in-out infinite;
+}
+
+.track[data-pose="climbing"] .frame {
+  animation: climb-step 0.6s ease-in-out infinite;
+}
+
+.track .layer[data-part="tail"] {
+  --rest: -5deg;
+  --peak: 5deg;
+  animation: swing 2.4s ease-in-out infinite;
+}
+
+.track[data-pose="falling"] .layer[data-part="tail"] {
+  animation-duration: 0.5s;
+}
+
+.track[data-pose="falling"] .layer[data-part="motion"] {
+  animation: flicker 0.4s ease-in-out infinite;
+}

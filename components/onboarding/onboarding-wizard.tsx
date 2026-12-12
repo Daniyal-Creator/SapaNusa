@@ -1,12 +1,23 @@
 "use client";
 
-import { ChevronLeft } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { z } from "zod";
 import { completeOnboarding } from "@/app/onboarding/actions";
-import { IconButton } from "@/components/ui/button";
-import { LessonProgressBar } from "@/components/ui/progress-bar";
-import type { LanguageCode } from "@/lib/languages";
+import { useMascotReaction } from "@/hooks/use-mascot-reaction";
+import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
+import {
+  describeLanguagesChange,
+  describeOriginChange,
+} from "@/lib/onboarding-mascot";
+import {
+  buildLanguageProfile,
+  listKnownLanguages,
+} from "@/lib/onboarding-profile";
+import {
+  findPreferredFullLanguage,
+  findPreferredLanguage,
+} from "@/lib/preferred-language";
 import {
   applyHomeLanguage,
   findHomeLanguage,
@@ -18,6 +29,10 @@ import {
   type SpokenLanguage,
   type SpokenLanguageCode,
 } from "@/lib/validators/onboarding";
+import { ConfettiBurst } from "./confetti-burst";
+import { LanguageProfileCard } from "./language-profile-card";
+import { OnboardingMascot } from "./onboarding-mascot";
+import { OnboardingStepHeader } from "./onboarding-step-header";
 import { OnboardingSuccess } from "./onboarding-success";
 import { OriginStep, type OriginDraft, type OriginErrors } from "./origin-step";
 import { SpokenLanguagesStep } from "./spoken-languages-step";
@@ -26,9 +41,33 @@ import { TargetLanguageStep, type SaveStatus } from "./target-language-step";
 const text = UI_TEXT.onboarding;
 const STEP_COUNT = text.stepNames.length;
 const TARGET_STEP = STEP_COUNT - 1;
+const FIRST_STEP = 0;
+const SPOKEN_STEP = 1;
+const CARD_CLASS = "card w-full bg-page p-5 md:p-8";
+// Di layar lebar form mengisi separuh kanan layar dari atas ke bawah, jadi kartunya dilepas.
+const FORM_PANEL_CLASS = `${CARD_CLASS} flex flex-col lg:min-h-dvh lg:rounded-none lg:border-0 lg:bg-card lg:px-12 lg:py-10 lg:shadow-none`;
+// Langkah berisi form sempit dan ditaruh di tengah panel; langkah peta lebih lebar dan mulai dari atas
+// supaya petanya tidak terpotong.
+const FORM_COLUMN_CLASS = "lg:my-auto lg:max-w-xl";
+const MAP_COLUMN_CLASS = "lg:max-w-4xl";
+const STEP_ENTER_CLASSES: Record<StepDirection, string> = {
+  forward: "motion-safe:animate-step-in-forward",
+  back: "motion-safe:animate-step-in-back",
+};
 
-export function OnboardingWizard() {
-  const [step, setStep] = useState(0);
+type StepDirection = "forward" | "back";
+
+type OnboardingWizardProps = {
+  /** Bahasa yang diklik di peta landing sebelum daftar; sudah dicek di server. */
+  preferredLanguageCode?: string;
+};
+
+export function OnboardingWizard({
+  preferredLanguageCode,
+}: OnboardingWizardProps) {
+  const router = useRouter();
+  const [step, setStep] = useState(FIRST_STEP);
+  const [stepDirection, setStepDirection] = useState<StepDirection>("forward");
   const [isDone, setIsDone] = useState(false);
   const [origin, setOrigin] = useState<OriginDraft>({
     province: "",
@@ -41,16 +80,54 @@ export function OnboardingWizard() {
     null,
   );
   const [targetLanguage, setTargetLanguage] = useState<LanguageCode | null>(
-    null,
+    () => findPreferredFullLanguage(preferredLanguageCode)?.code ?? null,
   );
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  const mascot = useMascotReaction({
+    kind: "step-entered",
+    stepIndex: FIRST_STEP,
+  });
+
+  function goToStep(nextStep: number) {
+    setStepDirection(nextStep > step ? "forward" : "back");
+    setStep(nextStep);
+    mascot.react({ kind: "step-entered", stepIndex: nextStep });
+  }
+
+  function changeOrigin(nextOrigin: OriginDraft) {
+    mascot.react(describeOriginChange(origin, nextOrigin));
+    setOrigin(nextOrigin);
+  }
+
+  function changeSpokenLanguages(nextLanguages: SpokenLanguage[]) {
+    mascot.react(
+      describeLanguagesChange(
+        listKnownLanguages(spokenLanguages, otherLanguages),
+        listKnownLanguages(nextLanguages, otherLanguages),
+      ),
+    );
+    setSpokenLanguages(nextLanguages);
+  }
+
+  function changeOtherLanguages(nextLanguages: OtherLanguage[]) {
+    mascot.react(
+      describeLanguagesChange(
+        listKnownLanguages(spokenLanguages, otherLanguages),
+        listKnownLanguages(spokenLanguages, nextLanguages),
+      ),
+    );
+    setOtherLanguages(nextLanguages);
+  }
 
   function submitOrigin() {
     const parsed = originSchema.safeParse(origin);
     setOriginErrors(
       parsed.success ? {} : z.flattenError(parsed.error).fieldErrors,
     );
-    if (!parsed.success) return;
+    if (!parsed.success) {
+      mascot.react({ kind: "origin-missing" });
+      return;
+    }
 
     const nextHomeLanguage = findHomeLanguage(
       parsed.data.province,
@@ -60,11 +137,12 @@ export function OnboardingWizard() {
       applyHomeLanguage(spokenLanguages, homeLanguage, nextHomeLanguage),
     );
     setHomeLanguage(nextHomeLanguage);
-    setStep(1);
+    goToStep(SPOKEN_STEP);
   }
 
   async function confirmTarget() {
     setSaveStatus("saving");
+    mascot.react({ kind: "save-started" });
     const result = await completeOnboarding({
       ...origin,
       spokenLanguages,
@@ -73,75 +151,78 @@ export function OnboardingWizard() {
     });
     setSaveStatus(result.ok ? "idle" : "failed");
     if (result.ok) setIsDone(true);
+    else mascot.react({ kind: "save-failed" });
   }
+
+  const profileRows = buildLanguageProfile({
+    ...origin,
+    knownLanguages: listKnownLanguages(spokenLanguages, otherLanguages),
+    targetLanguageName: targetLanguage ? LANGUAGE_NAMES[targetLanguage] : null,
+  });
 
   if (isDone && targetLanguage) {
     return (
-      <OnboardingSuccess
-        languageCode={targetLanguage}
-        onChangeLanguage={() => setIsDone(false)}
-      />
+      <div className={`${CARD_CLASS} mx-auto max-w-5xl lg:my-10`}>
+        <OnboardingSuccess
+          languageCode={targetLanguage}
+          profileRows={profileRows}
+          onChangeLanguage={() => setIsDone(false)}
+        />
+      </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-3">
-        <IconButton
-          label={text.back}
-          onClick={() => setStep(step - 1)}
-          disabled={step === 0}
+    <div className="relative flex flex-col gap-4 lg:grid lg:grid-cols-[9fr_11fr] lg:items-start lg:gap-0">
+      {mascot.reaction.celebrate && <ConfettiBurst key={mascot.reactionKey} />}
+      <OnboardingMascot
+        reaction={mascot.reaction}
+        reactionKey={mascot.reactionKey}
+      />
+      <div className={`${FORM_PANEL_CLASS} min-w-0`}>
+        <div
+          className={`mx-auto flex w-full flex-col gap-6 ${step === TARGET_STEP ? MAP_COLUMN_CLASS : FORM_COLUMN_CLASS}`}
         >
-          <ChevronLeft />
-        </IconButton>
-        <div className="flex flex-1 flex-col gap-1.5">
-          <div className="flex justify-between text-sm font-bold text-muted">
-            <span>{text.stepCounter(step + 1, STEP_COUNT)}</span>
-            <span>{text.stepNames[step]}</span>
-          </div>
-          <LessonProgressBar
-            answered={step + 1}
-            total={STEP_COUNT}
-            label={text.stepCounter(step + 1, STEP_COUNT)}
+          <OnboardingStepHeader
+            stepIndex={step}
+            stepCount={STEP_COUNT}
+            onBack={() =>
+              step === FIRST_STEP ? router.push("/") : goToStep(step - 1)
+            }
           />
+          <div key={step} className={STEP_ENTER_CLASSES[stepDirection]}>
+            {step === FIRST_STEP && (
+              <OriginStep
+                origin={origin}
+                errors={originErrors}
+                onChange={changeOrigin}
+                onNext={submitOrigin}
+              />
+            )}
+            {step === SPOKEN_STEP && (
+              <SpokenLanguagesStep
+                languages={spokenLanguages}
+                otherLanguages={otherLanguages}
+                homeLanguage={homeLanguage}
+                onChange={changeSpokenLanguages}
+                onOtherChange={changeOtherLanguages}
+                onNext={() => goToStep(TARGET_STEP)}
+              />
+            )}
+            {step === TARGET_STEP && (
+              <TargetLanguageStep
+                selectedCode={targetLanguage}
+                requestedLanguage={findPreferredLanguage(preferredLanguageCode)}
+                saveStatus={saveStatus}
+                onSelect={setTargetLanguage}
+                onConfirm={confirmTarget}
+                onMascotEvent={mascot.react}
+              />
+            )}
+          </div>
+          <LanguageProfileCard rows={profileRows} />
         </div>
       </div>
-
-      {step === 0 && (
-        <FormStepWidth>
-          <OriginStep
-            origin={origin}
-            errors={originErrors}
-            onChange={setOrigin}
-            onNext={submitOrigin}
-          />
-        </FormStepWidth>
-      )}
-      {step === 1 && (
-        <FormStepWidth>
-          <SpokenLanguagesStep
-            languages={spokenLanguages}
-            otherLanguages={otherLanguages}
-            homeLanguage={homeLanguage}
-            onChange={setSpokenLanguages}
-            onOtherChange={setOtherLanguages}
-            onNext={() => setStep(TARGET_STEP)}
-          />
-        </FormStepWidth>
-      )}
-      {step === TARGET_STEP && (
-        <TargetLanguageStep
-          selectedCode={targetLanguage}
-          saveStatus={saveStatus}
-          onSelect={setTargetLanguage}
-          onConfirm={confirmTarget}
-        />
-      )}
     </div>
   );
-}
-
-// Langkah berisi form tetap sempit agar mudah dibaca; langkah peta memakai lebar kartu penuh.
-function FormStepWidth({ children }: { children: ReactNode }) {
-  return <div className="mx-auto w-full max-w-xl">{children}</div>;
 }
