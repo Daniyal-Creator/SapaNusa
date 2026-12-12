@@ -6,6 +6,7 @@ import {
   type GoogleSignInState,
 } from "@/app/(auth)/actions";
 import { buttonClassName } from "@/components/ui/button";
+import { LANGUAGE_QUERY_PARAM } from "@/lib/language-query";
 import { UI_TEXT } from "@/lib/ui-text";
 import type { AuthMode } from "./auth-form";
 
@@ -36,7 +37,15 @@ function GoogleLogo() {
   );
 }
 
-export function GoogleSignInButton({ mode }: { mode: AuthMode }) {
+type GoogleSignInButtonProps = {
+  mode: AuthMode;
+  preferredLanguageCode?: string;
+};
+
+export function GoogleSignInButton({
+  mode,
+  preferredLanguageCode,
+}: GoogleSignInButtonProps) {
   const [state, formAction, isPending] = useActionState(
     startGoogleSignIn,
     INITIAL_STATE,
@@ -44,6 +53,13 @@ export function GoogleSignInButton({ mode }: { mode: AuthMode }) {
 
   return (
     <form action={formAction} className="flex flex-col gap-2">
+      {preferredLanguageCode && (
+        <input
+          type="hidden"
+          name={LANGUAGE_QUERY_PARAM}
+          value={preferredLanguageCode}
+        />
+      )}
       <button
         type="submit"
         disabled={isPending}

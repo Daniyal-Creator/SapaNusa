@@ -1,9 +1,9 @@
-import { Button } from "@/components/ui/button";
 import { FormField, INPUT_CLASSES } from "@/components/ui/form-field";
 import { UI_TEXT } from "@/lib/ui-text";
 import { INDONESIAN_PROVINCES } from "@/lib/regions/provinces";
 import { listRegencies } from "@/lib/regions/regencies";
 import type { OriginInput } from "@/lib/validators/onboarding";
+import { NextStepButton } from "./next-step-button";
 import { StepHeading } from "./step-heading";
 
 const text = UI_TEXT.onboarding.origin;
@@ -78,7 +78,7 @@ export function OriginStep({
           </select>
         )}
       </FormField>
-      <Button type="submit">{UI_TEXT.onboarding.next}</Button>
+      <NextStepButton type="submit" />
     </form>
   );
 }

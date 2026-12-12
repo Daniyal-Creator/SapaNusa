@@ -1,5 +1,3 @@
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
 import { UI_TEXT } from "@/lib/ui-text";
 import {
   SPOKEN_LANGUAGE_NAMES,
@@ -9,6 +7,8 @@ import {
   type SpokenLanguageCode,
 } from "@/lib/validators/onboarding";
 import { FluencyPicker } from "./fluency-picker";
+import { LanguageCard } from "./language-card";
+import { NextStepButton } from "./next-step-button";
 import { OtherLanguagesField } from "./other-languages-field";
 import { StepHeading } from "./step-heading";
 
@@ -38,7 +38,7 @@ export function SpokenLanguagesStep({
   const isSelected = (code: SpokenLanguageCode) =>
     languages.some((language) => language.code === code);
   const isHomeLanguageSelected = homeLanguage && isSelected(homeLanguage);
-  const hasNoLanguage = languages.length === 0 && otherLanguages.length === 0;
+  const knownCount = languages.length + otherLanguages.length;
 
   function toggle(code: SpokenLanguageCode) {
     onChange(
@@ -70,19 +70,27 @@ export function SpokenLanguagesStep({
         onChange={onOtherChange}
       >
         {LANGUAGE_CODES.map((code) => (
-          <Chip
+          <LanguageCard
             key={code}
+            name={SPOKEN_LANGUAGE_NAMES[code]}
+            greeting={text.greetings[code]}
             selected={isSelected(code)}
-            onClick={() => toggle(code)}
-          >
-            {SPOKEN_LANGUAGE_NAMES[code]}
-          </Chip>
+            onToggle={() => toggle(code)}
+          />
         ))}
       </OtherLanguagesField>
 
-      {hasNoLanguage ? (
-        <p className="text-sm font-semibold text-muted">{text.noneSelected}</p>
-      ) : (
+      <p
+        aria-live="polite"
+        className={
+          knownCount === 0
+            ? "text-sm font-semibold text-muted"
+            : "self-start rounded-full bg-success-tint px-3 py-1 text-sm font-bold text-success"
+        }
+      >
+        {knownCount === 0 ? text.noneSelected : text.knownCount(knownCount)}
+      </p>
+      {knownCount > 0 && (
         <ul className="flex flex-col gap-3">
           {languages.map(({ code, fluency }) => (
             <li key={code}>
@@ -118,7 +126,7 @@ export function SpokenLanguagesStep({
         </ul>
       )}
 
-      <Button onClick={onNext}>{UI_TEXT.onboarding.next}</Button>
+      <NextStepButton onClick={onNext} />
     </div>
   );
 }

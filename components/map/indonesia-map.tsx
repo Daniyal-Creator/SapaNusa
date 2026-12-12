@@ -3,11 +3,20 @@
 import { ArrowLeft, ChevronDown, Search, X, ZoomOut } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { useProvinceMap } from "@/hooks/use-province-map";
+import { useElementSize } from "@/hooks/use-element-size";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import {
+  cityLabelSizing,
+  type LabelPlacement,
+  layoutCityLabels,
+} from "@/lib/map/city-label-layout";
 import {
   computeZoomTransform,
   getPathBounds,
   IDENTITY_ZOOM,
   parseViewBox,
+  screenPxPerViewBoxUnit,
+  visibleMapRect,
 } from "@/lib/map/map-zoom";
 import type { MapView } from "@/lib/map/province-map";
 import {
@@ -39,8 +48,15 @@ const DIMMED_OPACITY = 0.18;
 const ZOOM_TRANSITION = "transform 850ms cubic-bezier(0.16, 1, 0.3, 1)";
 const OVERLAY_ZOOM_CENTER_X_RATIO = 0.35;
 const DEFAULT_ZOOM_CENTER_X_RATIO = 0.5;
+// Sama dengan breakpoint lg tempat panel mengambang di atas peta.
+const PANEL_OVERLAY_QUERY = "(min-width: 64rem)";
 const MAX_SEARCH_RESULTS = 6;
 const LABEL_MIN_WIDTH = 114;
+const COMPACT_LABEL_MIN_WIDTH = 52;
+const COMPACT_LABEL_PADDING_X = 18;
+const FULL_NAME_BASELINE = 11.5;
+const LANGUAGE_BASELINE = 22.5;
+const COMPACT_NAME_BASELINE = 12.5;
 const LABEL_PADDING_X = 24;
 const CITY_CHAR_WIDTH = 7;
 const LANGUAGE_CHAR_WIDTH = 6;
@@ -105,6 +121,9 @@ export function IndonesiaMap({
   const zoomEnabled = enableZoom ?? view === "indonesia";
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const { measureRef: svgMeasureRef, size: svgSize } =
+    useElementSize<SVGSVGElement>();
+  const isPanelOverlaid = useMediaQuery(PANEL_OVERLAY_QUERY);
 
   const { viewBoxRect, provincesWithBounds } = useMemo(() => {
     if (mapState.status !== "ready") {
@@ -139,15 +158,25 @@ export function IndonesiaMap({
     if (!zoomEnabled || !isZoomed || !activeProvince) {
       return IDENTITY_ZOOM;
     }
-    const centerXRatio = overlayPanel
-      ? OVERLAY_ZOOM_CENTER_X_RATIO
-      : DEFAULT_ZOOM_CENTER_X_RATIO;
+    const centerXRatio =
+      overlayPanel && isPanelOverlaid
+        ? OVERLAY_ZOOM_CENTER_X_RATIO
+        : DEFAULT_ZOOM_CENTER_X_RATIO;
+    // Bingkai zoom memakai seluruh area SVG yang terlihat, bukan hanya viewBox, agar provinsi lebih besar di HP.
     return computeZoomTransform(
       activeProvince.bounds,
-      viewBoxRect,
+      visibleMapRect(viewBoxRect, svgSize, IDENTITY_ZOOM),
       centerXRatio,
     );
-  }, [activeProvince, isZoomed, overlayPanel, viewBoxRect, zoomEnabled]);
+  }, [
+    activeProvince,
+    isPanelOverlaid,
+    isZoomed,
+    overlayPanel,
+    svgSize,
+    viewBoxRect,
+    zoomEnabled,
+  ]);
 
   const activeLanguage = useMemo(
     () => languages.find((language) => language.code === selectedCode) ?? null,
@@ -168,6 +197,59 @@ export function IndonesiaMap({
       ),
     [selectedCityId, visibleCities],
   );
+
+  const labelSizing = useMemo(
+    () =>
+      cityLabelSizing({
+        screenPxPerMapUnit: screenPxPerViewBoxUnit(viewBoxRect, svgSize),
+        zoomScale: zoomTransform.scale,
+        mapWidthPx: svgSize.width,
+      }),
+    [svgSize, viewBoxRect, zoomTransform.scale],
+  );
+
+  const overviewPinScale = useMemo(
+    () =>
+      cityLabelSizing({
+        screenPxPerMapUnit: screenPxPerViewBoxUnit(viewBoxRect, svgSize),
+        zoomScale: 1,
+        mapWidthPx: svgSize.width,
+      }).mapUnitsPerLabelUnit,
+    [svgSize, viewBoxRect],
+  );
+
+  // Label kota digambar dengan ukuran layar tetap, jadi posisinya diatur dalam satuan label agar tidak saling tumpuk.
+  const cityLabelPlacements = useMemo(() => {
+    const languageName = activeLanguage?.name ?? "";
+    const { mapUnitsPerLabelUnit, isCompact, labelHeight } = labelSizing;
+    const toLabelUnits = (mapUnits: number) => mapUnits / mapUnitsPerLabelUnit;
+    const visible = visibleMapRect(viewBoxRect, svgSize, zoomTransform);
+    const hasMeasuredSvg = svgSize.width > 0;
+    return layoutCityLabels(
+      [...sortedVisibleCities].reverse().map((city) => ({
+        id: city.id,
+        x: toLabelUnits(city.x),
+        y: toLabelUnits(city.y),
+        width: measureCityLabel(city.name, languageName, isCompact).width,
+      })),
+      labelHeight,
+      hasMeasuredSvg
+        ? {
+            left: toLabelUnits(visible.x),
+            top: toLabelUnits(visible.y),
+            right: toLabelUnits(visible.x + visible.width),
+            bottom: toLabelUnits(visible.y + visible.height),
+          }
+        : undefined,
+    );
+  }, [
+    activeLanguage,
+    labelSizing,
+    sortedVisibleCities,
+    svgSize,
+    viewBoxRect,
+    zoomTransform,
+  ]);
 
   const overviewPins = useMemo(() => {
     if (!zoomEnabled) return [];
@@ -485,6 +567,7 @@ export function IndonesiaMap({
       >
         {mapState.status === "ready" ? (
           <svg
+            ref={svgMeasureRef}
             viewBox={mapState.map.views[view]}
             preserveAspectRatio="xMidYMid meet"
             role="img"
@@ -578,7 +661,7 @@ export function IndonesiaMap({
                     return (
                       <g
                         key={`pin-${language.code}`}
-                        transform={`translate(${cx}, ${cy})`}
+                        transform={`translate(${cx}, ${cy}) scale(${overviewPinScale})`}
                         className="cursor-pointer"
                         onClick={() =>
                           onSelect({ kind: "language", language, provinceId })
@@ -610,23 +693,12 @@ export function IndonesiaMap({
                 <g key={`cities-${activeProvince.id}`}>
                   {sortedVisibleCities.map((city) => {
                     const isSelected = city.id === selectedCityId;
-                    const shortName = city.name
-                      .replace(PARENTHETICAL_PATTERN, "")
-                      .trim();
-                    const languageLabel = `Bahasa ${activeLanguage.name}`;
-                    const pillWidth = Math.max(
-                      LABEL_MIN_WIDTH,
-                      Math.max(
-                        shortName.length * CITY_CHAR_WIDTH,
-                        languageLabel.length * LANGUAGE_CHAR_WIDTH,
-                      ) + LABEL_PADDING_X,
-                    );
-                    const inverseScale = 1 / zoomTransform.scale;
+                    const labelPlacement = cityLabelPlacements.get(city.id);
 
                     return (
                       <g
                         key={city.id}
-                        transform={`translate(${city.x}, ${city.y}) scale(${inverseScale})`}
+                        transform={`translate(${city.x}, ${city.y}) scale(${labelSizing.mapUnitsPerLabelUnit})`}
                         className="cursor-pointer"
                         onClick={(event) => {
                           event.stopPropagation();
@@ -656,43 +728,16 @@ export function IndonesiaMap({
                           r="3.5"
                           className={isSelected ? "fill-page" : "fill-gold"}
                         />
-                        <g transform="translate(0, 17)">
-                          <rect
-                            x={-pillWidth / 2}
-                            y="-12"
-                            width={pillWidth}
-                            height="28"
-                            rx="8"
-                            strokeWidth="1.4"
-                            className={
-                              isSelected
-                                ? "fill-gold stroke-heading"
-                                : "fill-ribbon stroke-gold"
-                            }
+                        {labelPlacement && (
+                          <CityLabel
+                            cityName={city.name}
+                            languageName={activeLanguage.name}
+                            placement={labelPlacement}
+                            isCompact={labelSizing.isCompact}
+                            height={labelSizing.labelHeight}
+                            isSelected={isSelected}
                           />
-                          <text
-                            textAnchor="middle"
-                            y="-0.5"
-                            fontSize="10"
-                            fontWeight="800"
-                            className={
-                              isSelected ? "fill-heading" : "fill-page"
-                            }
-                          >
-                            {shortName}
-                          </text>
-                          <text
-                            textAnchor="middle"
-                            y="10.5"
-                            fontSize="8.2"
-                            fontWeight="600"
-                            className={
-                              isSelected ? "fill-primary" : "fill-gold-light"
-                            }
-                          >
-                            {languageLabel}
-                          </text>
-                        </g>
+                        )}
                       </g>
                     );
                   })}
@@ -724,6 +769,87 @@ export function IndonesiaMap({
       )}
     </figure>
   );
+}
+
+type CityLabelProps = {
+  cityName: string;
+  languageName: string;
+  placement: LabelPlacement;
+  isCompact: boolean;
+  height: number;
+  isSelected: boolean;
+};
+
+function CityLabel({
+  cityName,
+  languageName,
+  placement,
+  isCompact,
+  height,
+  isSelected,
+}: CityLabelProps) {
+  const { shortName, languageLabel, width } = measureCityLabel(
+    cityName,
+    languageName,
+    isCompact,
+  );
+  return (
+    <g transform={`translate(${placement.dx}, ${placement.dy})`}>
+      <rect
+        x={-width / 2}
+        y="0"
+        width={width}
+        height={height}
+        rx="8"
+        strokeWidth="1.4"
+        className={
+          isSelected ? "fill-gold stroke-heading" : "fill-ribbon stroke-gold"
+        }
+      />
+      <text
+        textAnchor="middle"
+        y={isCompact ? COMPACT_NAME_BASELINE : FULL_NAME_BASELINE}
+        fontSize="10"
+        fontWeight="800"
+        className={isSelected ? "fill-heading" : "fill-page"}
+      >
+        {shortName}
+      </text>
+      {!isCompact && (
+        <text
+          textAnchor="middle"
+          y={LANGUAGE_BASELINE}
+          fontSize="8.2"
+          fontWeight="600"
+          className={isSelected ? "fill-primary" : "fill-gold-light"}
+        >
+          {languageLabel}
+        </text>
+      )}
+    </g>
+  );
+}
+
+function measureCityLabel(
+  cityName: string,
+  languageName: string,
+  isCompact: boolean,
+) {
+  const shortName = cityName.replace(PARENTHETICAL_PATTERN, "").trim();
+  const languageLabel = `Bahasa ${languageName}`;
+  const width = isCompact
+    ? Math.max(
+        COMPACT_LABEL_MIN_WIDTH,
+        shortName.length * CITY_CHAR_WIDTH + COMPACT_LABEL_PADDING_X,
+      )
+    : Math.max(
+        LABEL_MIN_WIDTH,
+        Math.max(
+          shortName.length * CITY_CHAR_WIDTH,
+          languageLabel.length * LANGUAGE_CHAR_WIDTH,
+        ) + LABEL_PADDING_X,
+      );
+  return { shortName, languageLabel, width };
 }
 
 function MapLegend({ modes }: { modes: ProvinceMode[] }) {

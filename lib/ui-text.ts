@@ -688,6 +688,7 @@ export const UI_TEXT = {
     nav: {
       map: "Peta Bahasa",
       about: "Kenalan",
+      duel: "Adu Kosakata",
       features: "Bisa Apa Aja",
       howItWorks: "Cara Mulai",
     },
@@ -805,8 +806,84 @@ export const UI_TEXT = {
     signupBody:
       "Daftar pakai email, pilih bahasa, terus beresin pelajaran pertamamu dalam 5 menit.",
     signupAction: "Daftar gratis",
+    duelShowcase: {
+      heading: "Adu Kosakata",
+      title: "Duel kilat lawan Nusa, siapa paling cepet?",
+      body: "Pilih bahasa daerahnya, jawab arti kata atau kalimat sebelum waktu 10 detik habis, terus kumpulin poin lebih banyak dari lawan. Bisa lawan Nusa, Bot Latihan, atau temen se-Level.",
+      points: [
+        "20 bahasa daerah, dari Aceh sampai Papua",
+        "Jawab makin cepet, poin makin gede",
+        "Coba dulu tanpa daftar, cuma 3 soal",
+      ],
+      cta: "Coba Adu Kosakata",
+      videoLabel:
+        "Cuplikan Adu Kosakata: memilih bahasa, lalu Nusa menang duel melawan pemain misterius",
+      unmute: "Nyalakan suara video",
+      mute: "Matikan suara video",
+      decorativeWords: [
+        { word: "Sugeng rawuh", region: "Jawa" },
+        { word: "Wilujeng sumping", region: "Sunda" },
+        { word: "Horas!", region: "Batak" },
+        { word: "Baa kaba?", region: "Minang" },
+      ],
+    },
+    footer: {
+      exploreHeading: "Jelajahi",
+      startHeading: "Mulai Belajar",
+      signUp: "Daftar gratis",
+      signIn: "Masuk",
+      demoDuel: "Coba Adu Kosakata",
+      eventLabel: "IDN International Festival 2026",
+      copyright: "© 2026 SapaNusa. Hak cipta dilindungi.",
+    },
     footerCredit:
       "Karya untuk Web Design & Development, IDN International Festival 2026",
+  },
+  demoDuel: {
+    pageTitle: "Coba Adu Kosakata",
+    back: "Kembali ke beranda",
+    pickHeading: "Mau adu bahasa apa?",
+    pickIntro:
+      "Pilih satu bahasa daerah, terus lawan Nusa 3 soal. Gratis, nggak perlu daftar, dan skornya nggak disimpen.",
+    languagesLabel: "Pilih bahasa daerah",
+    fullBadge: "Materi lengkap",
+    start: (languageName: string) => `Lawan Nusa (Bahasa ${languageName})`,
+    pickFirst: "Pilih bahasanya dulu",
+    roundCounter: (round: number, total: number) =>
+      `Soal ${round} dari ${total}`,
+    playerName: "Kamu",
+    nusaName: "Nusa",
+    scoreLabel: (name: string, score: number) => `Skor ${name}: ${score}`,
+    promptLabel: {
+      word: "Apa arti kata ini?",
+      phrase: "Apa arti kalimat ini?",
+    },
+    options: "Pilihan jawaban",
+    nusaStatus: {
+      thinking: "Lagi mikir…",
+      answered: "Udah jawab!",
+    },
+    reveal: {
+      correct: "Bener! Mantap.",
+      wrong: "Belum tepat. Jawaban yang bener ditandai hijau.",
+      timeout: "Waktu habis! Jawaban yang bener ditandai hijau.",
+    },
+    nusaPicked: (isCorrect: boolean) =>
+      isCorrect ? "Jawabannya bener" : "Jawabannya salah",
+    result: {
+      title: { win: "Kamu menang!", lose: "Nusa menang!", draw: "Seri!" },
+      description: {
+        win: "Keren! Sekarang tantang temen beneran, yuk.",
+        lose: "Nggak apa-apa, Nusa emang jago. Coba sekali lagi?",
+        draw: "Sama kuat! Main lagi buat nentuin pemenangnya.",
+      },
+      finalScore: (player: number, nusa: number) =>
+        `Kamu ${player} : ${nusa} Nusa`,
+      signUp: "Daftar buat duel sama temen",
+      playAgain: "Main lagi",
+      changeLanguage: "Ganti bahasa",
+      notSaved: "Skor demo nggak disimpen. Daftar biar XP-mu kekumpul.",
+    },
   },
   auth: {
     tabsLabel: "Masuk atau daftar",
@@ -884,6 +961,20 @@ export const UI_TEXT = {
         fluent: "Lancar",
       },
       noneSelected: "Belum ada yang dipilih. Nggak apa-apa!",
+      knownCount: (count: number) => `Kamu menguasai ${count} bahasa`,
+      // Sapaan sehari-hari yang umum dipakai penuturnya, sebagai contoh di kartu bahasa.
+      greetings: {
+        jv: "Piye kabare?",
+        su: "Kumaha damang?",
+        mad: "Ponapa kabar?",
+        min: "Baa kaba?",
+        btk: "Horas!",
+        bug: "Aga kareba?",
+        ban: "Om Swastyastu",
+        bjn: "Apa habar?",
+        bew: "Ape kabar?",
+        ms: "Apa khabar?",
+      },
       homeHint: (languageName: string) =>
         `Bahasa ${languageName} udah Nusa centangin dari asal daerahmu. Ketuk lagi kalau ternyata belum bisa.`,
       other: "Lainnya",
@@ -900,11 +991,79 @@ export const UI_TEXT = {
       zoomHint:
         "Ketuk provinsi untuk memperbesar peta dan melihat kota-kotanya. Ketuk Kembali untuk melihat seluruh peta.",
       emptyHint: "Pilih Jawa atau Sunda untuk mendengar sapaannya.",
+      vocabOnly: (languageName: string) =>
+        `Materi lengkap Bahasa ${languageName} segera hadir. Untuk sekarang, pilih Jawa atau Sunda dulu ya.`,
+      soonProvince: (provinceName: string) =>
+        `Bahasa dari ${provinceName} segera hadir. Untuk sekarang, pilih Jawa atau Sunda dulu ya.`,
       listen: "Dengar",
       listenSlow: "Lebih pelan",
       choose: (languageName: string) => `Pilih Bahasa ${languageName}`,
       saving: "Menyimpan…",
       failed: "Pilihanmu belum tersimpan. Coba sekali lagi, ya.",
+    },
+    mascot: {
+      label: "Kata Nusa",
+      stepIntros: [
+        "Halo! Kamu dari mana nih?",
+        "Bahasa daerah apa aja yang udah kamu bisa?",
+        "Sekarang pilih bahasa yang mau kamu pelajari. Ketuk aja di peta!",
+      ],
+      originMissing: "Eh, provinsi sama kotanya belum dipilih tuh.",
+      provinceGreetings: {
+        jv: "Wah, wong Jawa! Kotanya mana?",
+        su: "Wih, urang Sunda! Kotanya mana?",
+        mad: "Wah, oreng Madura! Kotanya mana?",
+        min: "Wah, urang awak! Kotanya mana?",
+        btk: "Horas! Dari kota mana nih?",
+        bug: "Wah, dari tanah Bugis! Kotanya mana?",
+        ban: "Om Swastyastu! Dari kota mana nih?",
+        bjn: "Wah, urang Banjar! Kotanya mana?",
+        bew: "Wah, anak Betawi! Daerah mana nih?",
+        ms: "Wah, orang Melayu! Kotanya mana?",
+      },
+      provinceFallback: (province: string) =>
+        `Wah, dari ${province}! Kotanya mana?`,
+      regencyPicked: (city: string) =>
+        `Salam kenal, warga ${city}! Yuk, lanjut.`,
+      languageAdded: (languageName: string) =>
+        `Mantap, kamu bisa Bahasa ${languageName}!`,
+      languagesAppreciated: (count: number, languageName: string) =>
+        `Wih, udah ${count} bahasa daerah! Bahasa ${languageName} juga? Nusa kagum!`,
+      hardLanguagePraised: (hardLanguage: string, otherLanguages: string) =>
+        `Bahasa ${hardLanguage} itu terkenal susah, dan kamu bisa! Ditambah ${otherLanguages} juga. Hebat banget!`,
+      manyLanguagesPraised: (count: number, languages: string) =>
+        `${count} bahasa sekaligus: ${languages}. Kamu keren banget!`,
+      allLanguagesCelebrated: (count: number) =>
+        `SEMUA bahasa, ${count} sekaligus?! Kamu duta bahasa Nusantara! Nusa sampai loncat-loncat!`,
+      fluencyChanged: {
+        beginner: (languageName: string) =>
+          `Pemula juga keren. Bahasa ${languageName} bisa diasah pelan-pelan.`,
+        conversational: (languageName: string) =>
+          `Sip, Bahasa ${languageName} udah lumayan!`,
+        fluent: (languageName: string) =>
+          `Lancar Bahasa ${languageName}? Jempol buat kamu!`,
+      },
+      regionUnavailable:
+        "Ups, yang ini masih Nusa siapin. Coba Jawa atau Sunda dulu, ya!",
+      idle: "Bingung ya? Pilih aja dulu, nanti bisa diganti kok.",
+      saving: "Hmm, sebentar ya. Nusa catat dulu pilihanmu…",
+      saveFailed: "Yah, gagal nyimpen. Coba ketuk lagi, ya!",
+    },
+    profile: {
+      title: "Profil bahasamu",
+      origin: "Asal daerah",
+      known: "Bahasa dikuasai",
+      target: "Mau belajar",
+      empty: "Belum diisi",
+      place: (city: string, province: string) => `${city}, ${province}`,
+      languageWithFluency: (name: string, level: string) =>
+        `${name} (${level})`,
+      listen: "Dengarkan Nusa",
+      listening: "Nusa lagi bacain…",
+      listenFailed: "Suara Nusa lagi nggak bisa diputar. Coba lagi, ya.",
+      speechIntro: "Ini profil bahasamu.",
+      speechLine: (label: string, value: string) => `${label}: ${value}.`,
+      speechOutro: "Yuk, mulai belajar!",
     },
     success: {
       title: "Pilihan bagus!",

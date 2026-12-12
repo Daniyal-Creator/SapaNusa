@@ -5,16 +5,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { buttonClassName } from "@/components/ui/button";
 import { UI_TEXT } from "@/lib/ui-text";
+import type { NavItem } from "./nav-item";
 
 const text = UI_TEXT.landing;
 
-type NavItem = {
-  id: string;
-  label: string;
-};
-
 type MobileNavMenuProps = {
-  items: NavItem[];
+  items: readonly NavItem[];
 };
 
 export function MobileNavMenu({ items }: MobileNavMenuProps) {

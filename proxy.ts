@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { GOOGLE_CALLBACK_PATH, LEARN_PATH, SIGN_IN_PATH } from "@/lib/auth";
+import { GOOGLE_CALLBACK_PATH, SIGN_IN_PATH } from "@/lib/auth";
+import { DEMO_DUEL_PATH, SIGN_UP_PATH } from "@/lib/auth-paths";
 import { readEnv } from "@/lib/env";
 
 const HOME_PATH = "/";
@@ -8,7 +9,8 @@ const PUBLIC_PATHS = new Set([
   HOME_PATH,
   SIGN_IN_PATH,
   GOOGLE_CALLBACK_PATH,
-  "/daftar",
+  SIGN_UP_PATH,
+  DEMO_DUEL_PATH,
   "/katalog",
 ]);
 
@@ -49,9 +51,6 @@ export async function proxy(request: NextRequest) {
   const isSignedIn = Boolean(data?.claims.sub);
   const { pathname } = request.nextUrl;
 
-  if (isSignedIn && pathname === HOME_PATH) {
-    return redirectTo(LEARN_PATH, request, response);
-  }
   if (!isSignedIn && !PUBLIC_PATHS.has(pathname)) {
     return redirectTo(SIGN_IN_PATH, request, response);
   }
@@ -61,6 +60,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Route API menjawab 401 sendiri; aset statis tidak butuh sesi.
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\.(?:svg|png|jpg|jpeg|gif|webp|json|mp3)$).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|.*\.(?:svg|png|jpg|jpeg|gif|webp|json|mp3|mp4|webm)$).*)",
   ],
 };

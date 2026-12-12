@@ -42,6 +42,7 @@
   --shadow-button-hover: 0 4px 0 var(--color-map-mid);
   --shadow-card: 0 4px 0 var(--color-card-shadow);
   --shadow-popup: 0 12px 30px -10px rgb(75 32 2 / 0.4);
+  --shadow-header: 0 6px 18px -12px rgb(75 32 2 / 0.45);
 
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -59,6 +60,9 @@
   --animate-bar: bar 0.7s ease-in-out infinite;
   --animate-unroll: unroll 0.9s 0.15s var(--ease-standard) both;
   --animate-rise: rise 0.45s 0.5s var(--ease-standard) both;
+  --animate-speech-pop: rise 0.25s var(--ease-standard) both;
+  --animate-step-in-forward: step-in-forward 0.32s var(--ease-standard) both;
+  --animate-step-in-back: step-in-back 0.32s var(--ease-standard) both;
   --animate-cloud-drift: cloud-drift 28s ease-in-out infinite;
   --animate-cloud-drift-slow: cloud-drift 38s ease-in-out infinite reverse;
   --animate-trail-flow: trail-flow 2.4s linear infinite;
@@ -94,6 +98,20 @@
     from {
       opacity: 0;
       transform: translateY(14px);
+    }
+  }
+
+  @keyframes step-in-forward {
+    from {
+      opacity: 0;
+      transform: translateX(32px);
+    }
+  }
+
+  @keyframes step-in-back {
+    from {
+      opacity: 0;
+      transform: translateX(-32px);
     }
   }
 
@@ -441,8 +459,18 @@
 }
 
 @layer base {
+  :root {
+    /* Tinggi navbar landing saat ramping (60px) ditambah sedikit napas. */
+    --sticky-header-offset: 4.5rem;
+  }
+
   html {
     scroll-behavior: smooth;
+  }
+
+  /* Navbar landing menempel di atas, jadi lompatan ke #section diberi jarak agar judul dan peta tidak tertutup. */
+  html:has([data-sticky-header]) {
+    scroll-padding-top: var(--sticky-header-offset);
   }
 
   body {
@@ -568,5 +596,16 @@ html {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Di layar lebar dengan mouse, Nusa menjadi scrollbar halaman (lihat components/shell/scroll-nusa.tsx). */
+@media (min-width: 48rem) and (pointer: fine) {
+  html.hide-native-scrollbar {
+    scrollbar-width: none;
+  }
+
+  html.hide-native-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }

@@ -1,0 +1,59 @@
+.burst {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .burst {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 10;
+    pointer-events: none;
+  }
+}
+
+/* Tiap kepingan disebar merata ke samping dan diberi jeda berbeda supaya jatuhnya tidak serempak. */
+.piece {
+  --spread: calc(var(--piece-index) * 6% + 3%);
+  position: absolute;
+  top: -1rem;
+  left: var(--spread);
+  width: 0.5rem;
+  height: 0.875rem;
+  border-radius: 2px;
+  background-color: var(--color-gold);
+  opacity: 0;
+  animation: confetti-fall 1.8s calc(var(--piece-index) * 60ms) ease-in both;
+}
+
+.piece:nth-child(3n + 1) {
+  background-color: var(--color-map-mid);
+}
+
+.piece:nth-child(3n + 2) {
+  background-color: var(--color-success);
+}
+
+.piece:nth-child(even) {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  animation-duration: 2.2s;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 1.5rem 22rem;
+    rotate: 540deg;
+  }
+}

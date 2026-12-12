@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Nusa } from "@/components/nusa/nusa";
+import { SIGN_UP_PATH } from "@/lib/auth-paths";
 import { UI_TEXT } from "@/lib/ui-text";
 
 const text = UI_TEXT.landing;
-const SIGN_UP_PATH = "/daftar";
 
 export function SignUpBanner() {
   return (

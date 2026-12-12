@@ -15,7 +15,9 @@ import type { LanguageCode } from "@/lib/languages";
 import {
   FULL_MODE_LANGUAGES,
   type FullModeLanguage,
+  type RegionalLanguage,
 } from "@/lib/map/regional-languages";
+import type { MascotEvent } from "@/lib/onboarding-mascot";
 import { UI_TEXT } from "@/lib/ui-text";
 import { StepHeading } from "./step-heading";
 
@@ -25,21 +27,34 @@ export type SaveStatus = "idle" | "saving" | "failed";
 
 type TargetLanguageStepProps = {
   selectedCode: LanguageCode | null;
+  /** Bahasa dari peta landing; bisa saja belum punya Materi Lengkap. */
+  requestedLanguage: RegionalLanguage | null;
   saveStatus: SaveStatus;
   onSelect: (code: LanguageCode) => void;
   onConfirm: () => void;
+  onMascotEvent: (event: MascotEvent) => void;
 };
 
 export function TargetLanguageStep({
   selectedCode,
+  requestedLanguage,
   saveStatus,
   onSelect,
   onConfirm,
+  onMascotEvent,
 }: TargetLanguageStepProps) {
   const playback = useSpeechPlayback();
-  const [zoomedProvinceId, setZoomedProvinceId] = useState<string | null>(null);
   const selected = FULL_MODE_LANGUAGES.find(
     ({ code }) => code === selectedCode,
+  );
+  // Bahasa yang dibawa dari landing langsung diperbesar di peta.
+  const [zoomedProvinceId, setZoomedProvinceId] = useState<string | null>(
+    selected?.provinceIds[0] ?? null,
+  );
+  const [soonNotice, setSoonNotice] = useState<string | null>(
+    requestedLanguage?.mode === "vocab"
+      ? text.vocabOnly(requestedLanguage.name)
+      : null,
   );
 
   function listen(language: FullModeLanguage, rate: SpeechRate) {
@@ -51,14 +66,29 @@ export function TargetLanguageStep({
   }
 
   function selectFromMap(selection: MapSelection) {
-    if (selection.kind !== "language" || selection.language.mode !== "full") {
+    if (selection.kind === "soon") {
+      setSoonNotice(text.soonProvince(selection.provinceName));
+      onMascotEvent({ kind: "region-unavailable" });
       return;
     }
-    onSelect(selection.language.code);
+    const { language } = selection;
+    if (language.mode !== "full") {
+      setSoonNotice(text.vocabOnly(language.name));
+      onMascotEvent({ kind: "region-unavailable" });
+      return;
+    }
+    setSoonNotice(null);
+    onSelect(language.code);
+    onMascotEvent({
+      kind: "region-greeted",
+      greeting: language.greeting,
+      meaning: language.meaning,
+      languageCode: language.code,
+    });
     setZoomedProvinceId(
-      selection.provinceId ?? selection.language.provinceIds[0] ?? null,
+      selection.provinceId ?? language.provinceIds[0] ?? null,
     );
-    listen(selection.language, "normal");
+    listen(language, "normal");
   }
 
   return (
@@ -68,6 +98,14 @@ export function TargetLanguageStep({
         <ZoomIn aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         {text.zoomHint}
       </p>
+      {soonNotice && (
+        <p
+          role="status"
+          className="rounded-2xl border-[1.5px] border-border-deco bg-surface px-4 py-3 text-sm font-semibold text-heading"
+        >
+          {soonNotice}
+        </p>
+      )}
       {/* Peta memakai lebar penuh agar wilayah kecil di Jawa mudah diketuk di ponsel. */}
       <div className="flex flex-col gap-5">
         <IndonesiaMap

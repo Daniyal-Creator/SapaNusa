@@ -1,36 +1,79 @@
+"use client";
+
+import { Volume2 } from "lucide-react";
 import Link from "next/link";
-import { Nusa } from "@/components/nusa/nusa";
-import { buttonClassName } from "@/components/ui/button";
+import { ExpressiveNusa } from "@/components/nusa/expressive-nusa";
+import { Button, buttonClassName } from "@/components/ui/button";
+import { useSpeechPlayback } from "@/hooks/use-speech-playback";
 import { buildLessonId, buildUnitId } from "@/lib/content-ids";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
+import { buildProfileSpeech, type ProfileRow } from "@/lib/onboarding-profile";
 import { UI_TEXT } from "@/lib/ui-text";
+import { ConfettiBurst } from "./confetti-burst";
+import { LanguageProfileCard } from "./language-profile-card";
 
 const text = UI_TEXT.onboarding.success;
+const profileText = UI_TEXT.onboarding.profile;
+// Selama suara diputar mulut Nusa terus bergerak; berhenti saat suaranya selesai.
+const TALK_UNTIL_STOPPED_MS = Number.POSITIVE_INFINITY;
 const FIRST_ORDER = 1;
 
 type OnboardingSuccessProps = {
   languageCode: LanguageCode;
+  /** Ringkasan pilihan selama onboarding, ditampilkan sekali lagi sebelum mulai belajar. */
+  profileRows: ProfileRow[];
   onChangeLanguage: () => void;
 };
 
 export function OnboardingSuccess({
   languageCode,
+  profileRows,
   onChangeLanguage,
 }: OnboardingSuccessProps) {
   const unitId = buildUnitId(languageCode, FIRST_ORDER);
   const firstLessonHref = `/belajar/${unitId}/${buildLessonId(unitId, FIRST_ORDER)}`;
+  const playback = useSpeechPlayback();
+  const isReading = playback.status === "playing";
+
+  function readProfile() {
+    playback.play({
+      text: buildProfileSpeech(profileRows),
+      languageCode,
+      rate: "normal",
+    });
+  }
 
   return (
-    <div className="flex flex-col items-center gap-3 text-center">
-      <Nusa
-        outfit={languageCode}
-        mood="happy"
-        className="w-48 motion-safe:animate-nusa-float"
+    <div className="relative flex flex-col items-center gap-3 text-center">
+      <ConfettiBurst />
+      <ExpressiveNusa
+        pose="jumping"
+        reactionKey={playback.status}
+        talkDurationMs={isReading ? TALK_UNTIL_STOPPED_MS : 0}
+        className="w-36 md:w-44"
       />
       <h1 className="text-3xl">{text.title}</h1>
       <p className="max-w-sm text-muted">
         {text.body(LANGUAGE_NAMES[languageCode])}
       </p>
+      <LanguageProfileCard
+        rows={profileRows}
+        className="w-full max-w-sm text-left"
+      />
+      <Button
+        variant="secondary"
+        onClick={readProfile}
+        disabled={isReading}
+        className="w-full max-w-sm"
+      >
+        <Volume2 aria-hidden="true" className="size-5" />
+        {isReading ? profileText.listening : profileText.listen}
+      </Button>
+      {playback.status === "failed" && (
+        <p role="alert" className="text-sm font-semibold text-danger">
+          {profileText.listenFailed}
+        </p>
+      )}
       <Link
         href={firstLessonHref}
         className={buttonClassName("primary", "w-full max-w-sm")}

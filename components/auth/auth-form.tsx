@@ -7,6 +7,7 @@ import type { NusaMood } from "@/components/nusa/rigs";
 import { Button } from "@/components/ui/button";
 import { FormField, INPUT_CLASSES } from "@/components/ui/form-field";
 import { LEARN_PATH, ONBOARDING_PATH } from "@/lib/auth-paths";
+import { withPreferredLanguage } from "@/lib/language-query";
 import { UI_TEXT } from "@/lib/ui-text";
 import { AuthSuccess } from "./auth-success";
 import { AuthTabs } from "./auth-tabs";
@@ -17,10 +18,12 @@ const text = UI_TEXT.auth;
 
 export type AuthMode = "sign-in" | "sign-up";
 
-const AFTER_AUTH_PATH: Record<AuthMode, string> = {
-  "sign-in": LEARN_PATH,
-  "sign-up": ONBOARDING_PATH,
-};
+// Bahasa dari peta landing dibawa ke onboarding. Pengguna lama yang sudah onboarding
+// dialihkan halaman onboarding ke /belajar, jadi aman untuk Masuk juga.
+function findAfterAuthPath(mode: AuthMode, preferredLanguageCode?: string) {
+  if (mode === "sign-in" && !preferredLanguageCode) return LEARN_PATH;
+  return withPreferredLanguage(ONBOARDING_PATH, preferredLanguageCode);
+}
 
 const INITIAL_STATE: AccountFormState = {
   status: "idle",
@@ -28,7 +31,13 @@ const INITIAL_STATE: AccountFormState = {
   values: { nickname: "", email: "" },
 };
 
-export function AuthForm({ mode }: { mode: AuthMode }) {
+type AuthFormProps = {
+  mode: AuthMode;
+  /** Kode bahasa yang sudah dicek dari ?bahasa= di URL. */
+  preferredLanguageCode?: string;
+};
+
+export function AuthForm({ mode, preferredLanguageCode }: AuthFormProps) {
   const isSignUp = mode === "sign-up";
   const [state, formAction, isPending] = useActionState(
     isSignUp ? signUp : signIn,
@@ -51,7 +60,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         />
       </div>
       <div className="flex flex-col gap-4">
-        <AuthTabs mode={mode} />
+        <AuthTabs mode={mode} preferredLanguageCode={preferredLanguageCode} />
         <div className="card flex w-full flex-col gap-4 bg-surface px-5 pt-8 pb-5 lg:pt-6">
           <form action={formAction} noValidate className="flex flex-col gap-4">
             <h1 className="text-center text-3xl">
@@ -138,7 +147,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           <p className="flex items-center gap-3 text-sm font-bold text-muted before:h-px before:flex-1 before:bg-border-deco after:h-px after:flex-1 after:bg-border-deco">
             {text.orDivider}
           </p>
-          <GoogleSignInButton mode={mode} />
+          <GoogleSignInButton
+            mode={mode}
+            preferredLanguageCode={preferredLanguageCode}
+          />
           <p className="text-center text-sm text-muted">{text.demoHint}</p>
         </div>
       </div>
@@ -146,7 +158,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         <AuthSuccess
           mode={mode}
           greetingName={state.greetingName}
-          nextPath={AFTER_AUTH_PATH[mode]}
+          nextPath={findAfterAuthPath(mode, preferredLanguageCode)}
         />
       )}
     </div>

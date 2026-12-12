@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /** Mengikuti media query di klien; saat render server memakai `serverValue`. */
-export function useMediaQuery(query: string, serverValue: boolean) {
+export function useMediaQuery(query: string, serverValue = false) {
   return useSyncExternalStore(
     (onChange) => {
       const media = window.matchMedia(query);
