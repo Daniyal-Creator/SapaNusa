@@ -21,7 +21,7 @@ type OtherLanguagesFieldProps = {
   languages: OtherLanguage[];
   defaultFluency: FluencyLevel;
   onChange: (languages: OtherLanguage[]) => void;
-  /** Chip bahasa yang sudah ada di daftar; tombol Lainnya ditaruh di ujungnya. */
+  /** Kartu bahasa yang sudah ada di daftar; tombol Lainnya ditaruh di ujungnya. */
   children: ReactNode;
 };
 
@@ -46,7 +46,7 @@ export function OtherLanguagesField({
       <div
         role="group"
         aria-label={text.languagesLabel}
-        className="flex flex-wrap gap-2"
+        className="grid grid-cols-2 gap-2 sm:grid-cols-3"
       >
         {children}
         <Chip
@@ -54,6 +54,7 @@ export function OtherLanguagesField({
           aria-expanded={isOpen}
           aria-controls={inputId}
           onClick={() => setIsOpen(!isOpen)}
+          className="min-h-16 justify-center rounded-2xl"
         >
           {!isOpen && <Plus className="size-4" />}
           {text.other}

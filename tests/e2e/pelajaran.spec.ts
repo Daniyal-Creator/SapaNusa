@@ -36,7 +36,7 @@ test("completes a lesson from Belajar with a perfect score and a new level", asy
   await expect(page.getByText(text.result.perfectBonus)).toBeVisible();
   await expect(page.getByText(UI_TEXT.xpReward(30))).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: text.result.levelUp(4) }),
+    page.getByRole("heading", { name: UI_TEXT.achievement.level.title(4) }),
   ).toBeVisible();
 
   await page.getByRole("link", { name: text.result.back }).click();

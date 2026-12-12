@@ -9,8 +9,10 @@ import {
   type SpeakingPhase,
   type SpeakingProblem,
 } from "@/hooks/use-speaking-question";
+import { useDelayedValue } from "@/hooks/use-delayed-value";
 import { useSpeechPlayback } from "@/hooks/use-speech-playback";
 import type { LanguageCode } from "@/lib/languages";
+import { CORRECT_ANSWER_XP, WRONG_ANSWER_XP } from "@/lib/lesson/question-xp";
 import { UI_TEXT } from "@/lib/ui-text";
 import type { SpeakQuestion } from "@/lib/validators/question";
 import { ListenButton } from "./listen-button";
@@ -20,6 +22,8 @@ import { ResultPanel } from "./result-panel";
 import { SentenceWords } from "./sentence-words";
 
 const text = UI_TEXT.lesson.speaking;
+// Nusa sedih sebentar saat ucapan belum pas, lalu melambai untuk menyemangati.
+const SAD_MOOD_DURATION_MS = 1600;
 
 const PROBLEM_MESSAGES: Record<SpeakingProblem, string> = {
   "permission-denied": text.permissionDenied,
@@ -31,15 +35,24 @@ function stripPunctuation(word: string) {
   return word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
 }
 
-function getMood(
-  phase: SpeakingPhase,
-  judgement: Judgement | null,
-  isTalking: boolean,
-): NusaMood {
+type MoodInput = {
+  phase: SpeakingPhase;
+  judgement: Judgement | null;
+  isTalking: boolean;
+  isFreshJudgement: boolean;
+};
+
+function getMood({
+  phase,
+  judgement,
+  isTalking,
+  isFreshJudgement,
+}: MoodInput): NusaMood {
   if (isTalking) return "talk";
   if (phase === "recording") return "think";
   if (judgement === null) return "idle";
-  return judgement.verdict.outcome === "passed" ? "happy" : "wave";
+  if (judgement.verdict.outcome === "passed") return "happy";
+  return isFreshJudgement ? "sad" : "wave";
 }
 
 type JudgementPanelProps = {
@@ -62,6 +75,7 @@ function JudgementPanel({
           tone="correct"
           title={text.passed.title}
           description={text.passed.description}
+          xpEarned={CORRECT_ANSWER_XP}
           score={score}
           actionLabel={text.passed.action}
           onAction={() => onFinish(true)}
@@ -89,6 +103,7 @@ function JudgementPanel({
           tone="wrong"
           title={text.exhausted.title}
           description={text.exhausted.description}
+          xpEarned={WRONG_ANSWER_XP}
           score={score}
           actionLabel={text.exhausted.action}
           onAction={() => onFinish(false)}
@@ -142,6 +157,7 @@ export function SpeakView({
   const speech = useSpeechPlayback();
   const micRef = useRef<HTMLButtonElement>(null);
   const { phase, judgement, problem } = speaking;
+  const settledJudgement = useDelayedValue(judgement, SAD_MOOD_DURATION_MS);
 
   function listen(rate: "normal" | "slow") {
     speech.play({ text: question.prompt, languageCode, rate });
@@ -156,7 +172,12 @@ export function SpeakView({
     <>
       <QuestionBubble
         languageCode={languageCode}
-        mood={getMood(phase, judgement, speech.status === "playing")}
+        mood={getMood({
+          phase,
+          judgement,
+          isTalking: speech.status === "playing",
+          isFreshJudgement: judgement !== settledJudgement,
+        })}
       >
         <SentenceWords
           sentence={question.prompt}

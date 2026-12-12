@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { getQuestionXp } from "@/lib/lesson/question-xp";
 import { UI_TEXT } from "@/lib/ui-text";
 import { FooterBar, ResultPanel } from "./result-panel";
 
@@ -42,6 +43,7 @@ export function LessonFooter({
           ? undefined
           : text.feedback.correctAnswer(feedback.correctAnswer)
       }
+      xpEarned={getQuestionXp(feedback.isCorrect)}
       actionLabel={isLastQuestion ? text.seeResult : text.continue}
       onAction={onContinue}
     />

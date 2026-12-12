@@ -114,7 +114,7 @@ export default function CatalogPage() {
         {NUSA_OUTFITS.map((outfit) => (
           <div key={outfit} className="flex flex-col gap-3">
             <h3 className="text-xl">{text.outfits[outfit]}</h3>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
               {NUSA_MOODS.map((mood) => (
                 <CatalogTile key={mood} label={text.moods[mood]}>
                   <Nusa outfit={outfit} mood={mood} className="w-24 lg:w-28" />

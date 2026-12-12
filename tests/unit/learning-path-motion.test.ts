@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildNodePoints,
   FIRST_NODE_Y,
+  getCenteredScrollTop,
   getSegmentStatus,
   getUnitGatePosition,
   NODE_GAP,
@@ -378,5 +379,26 @@ describe("path-geometry", () => {
       toIndex: 2,
       isUnlockingUnitTest: false,
     });
+  });
+
+  it("computes scroll top that places the selected pedestal at the viewport center", () => {
+    expect(
+      getCenteredScrollTop({
+        scrollY: 200,
+        elementTop: 500,
+        elementHeight: 88,
+        viewportHeight: 800,
+      }),
+    ).toBe(344);
+
+    // Clamps to 0 when the pedestal is already near the top of the document.
+    expect(
+      getCenteredScrollTop({
+        scrollY: 0,
+        elementTop: 120,
+        elementHeight: 88,
+        viewportHeight: 800,
+      }),
+    ).toBe(0);
   });
 });

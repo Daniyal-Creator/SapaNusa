@@ -1,0 +1,68 @@
+/* Lengkung naik-turun lompatan; perpindahan mendatar diurus transisi posisi Nusa di jalur. */
+.arc {
+  animation: arc linear both;
+}
+
+/* Squash & stretch mengisi jeda antarpose agar badan tetap bergerak saat gambar berganti. */
+.body {
+  transform-origin: 50% 100%;
+  animation: body-squash ease-in-out both;
+}
+
+/* Pose berdiri terakhir memudar di atas Nusa melambai supaya pergantiannya tidak meloncat. */
+.handoff {
+  animation: handoff-fade-out ease-out both;
+}
+
+/* Persentase mengikuti jadwal pose di nusa-path-jump.tsx: lepas landas 30%, puncak 49%, menyentuh tanah 72%. */
+@keyframes arc {
+  0%,
+  30% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  49% {
+    translate: 0 -40px;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  72%,
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes body-squash {
+  0% {
+    transform: scale(1, 1);
+  }
+  12% {
+    transform: scale(1.03, 0.97);
+  }
+  27% {
+    transform: scale(1.06, 0.93);
+  }
+  34% {
+    transform: scale(0.95, 1.07) rotate(4deg);
+  }
+  49% {
+    transform: scale(1, 1) rotate(0deg);
+  }
+  66% {
+    transform: scale(0.97, 1.04) rotate(-2deg);
+  }
+  74% {
+    transform: scale(1.07, 0.92) rotate(0deg);
+  }
+  86% {
+    transform: scale(0.98, 1.03);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes handoff-fade-out {
+  to {
+    opacity: 0;
+  }
+}

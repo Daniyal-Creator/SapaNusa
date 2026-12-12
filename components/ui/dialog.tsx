@@ -11,12 +11,13 @@ import {
 import { IconButton } from "@/components/ui/button";
 import { UI_TEXT } from "@/lib/ui-text";
 
-type DialogVariant = "modal" | "sheet";
+type DialogVariant = "modal" | "wide" | "sheet";
 
 const VARIANT_CLASSES: Record<DialogVariant, string> = {
-  modal: "m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl",
+  modal: "dialog-modal m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl",
+  wide: "dialog-modal m-auto w-[calc(100%-2rem)] max-w-2xl rounded-3xl",
   sheet:
-    "mx-auto mt-auto mb-0 w-full max-w-none rounded-t-3xl open:animate-sheet-up md:max-w-xl",
+    "mx-auto mt-auto mb-0 w-full max-w-none rounded-t-3xl backdrop:bg-heading/50 open:animate-sheet-up md:max-w-xl",
 };
 
 type DialogProps = {
@@ -57,7 +58,7 @@ export function Dialog({
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={closeOnBackdropClick}
-      className={`bg-card text-heading shadow-popup backdrop:bg-heading/50 ${VARIANT_CLASSES[variant]}`}
+      className={`bg-card text-heading shadow-popup ${VARIANT_CLASSES[variant]}`}
     >
       <div className="flex flex-col gap-4 p-6">
         <div className="flex items-start justify-between gap-4">

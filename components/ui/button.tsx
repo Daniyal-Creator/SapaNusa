@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 
-type ButtonVariant = "primary" | "secondary";
+type ButtonVariant = "primary" | "secondary" | "gold" | "teal" | "plum";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
@@ -19,6 +19,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     "bg-primary text-page shadow-button hover:bg-gold hover:text-heading hover:shadow-button-hover active:bg-primary-active active:text-page disabled:bg-surface-strong disabled:text-disabled disabled:shadow-none",
   secondary:
     "border-2 border-accent-brown bg-surface text-primary hover:bg-highlight disabled:border-surface-strong disabled:bg-surface disabled:text-disabled",
+  gold: "bg-gold text-heading shadow-button hover:bg-gold-light focus-visible:outline-heading active:bg-border-deco",
+  teal: "bg-teal text-page shadow-[0_4px_0_var(--color-teal-dark)] hover:brightness-110 active:bg-teal-dark",
+  plum: "bg-plum text-page shadow-[0_4px_0_var(--color-plum-dark)] hover:brightness-110 active:bg-plum-dark",
 };
 
 export function buttonClassName(
