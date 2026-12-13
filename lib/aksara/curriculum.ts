@@ -6,6 +6,7 @@ import type {
   AksaraLessonSeed,
   AksaraScript,
   AksaraUnitSeed,
+  AksaraWord,
 } from "./types";
 
 export const AKSARA_SCRIPTS: Record<LanguageCode, AksaraScript> = {
@@ -31,7 +32,7 @@ export type LocatedAksaraLesson = {
   lessonOrder: number;
 };
 
-/** Semua babak sebuah aksara dalam urutan belajar, lengkap dengan id-nya. */
+/** Semua Pelajaran Aksara sebuah aksara dalam urutan belajar, lengkap dengan id-nya. */
 export function listAksaraLessons(script: AksaraScript) {
   return script.units.flatMap((unit, unitIndex) => {
     const unitOrder = unitIndex + 1;
@@ -78,7 +79,7 @@ export function getKeysByIds(script: AksaraScript, keyIds: string[]) {
   return script.keys.filter((key) => wanted.has(key.id));
 }
 
-/** Aksara yang sudah terkumpul dari babak-babak yang id-nya diberikan. */
+/** Aksara yang sudah terkumpul dari Pelajaran Aksara yang id-nya diberikan. */
 export function getCollectedKeys(
   script: AksaraScript,
   lessonIds: string[],
@@ -90,7 +91,7 @@ export function getCollectedKeys(
   return getKeysByIds(script, keyIds);
 }
 
-/** Id babak sampai dan termasuk `lessonId`, dalam urutan belajar. */
+/** Id Pelajaran Aksara sampai dan termasuk `lessonId`, dalam urutan belajar. */
 export function getLessonIdsThrough(script: AksaraScript, lessonId: string) {
   const lessonIds = listAksaraLessons(script).map((entry) => entry.lessonId);
   return lessonIds.slice(0, lessonIds.indexOf(lessonId) + 1);
@@ -99,4 +100,8 @@ export function getLessonIdsThrough(script: AksaraScript, lessonId: string) {
 export function spellSyllable(script: AksaraScript, keyIds: string[]) {
   const keysById = new Map(script.keys.map((key) => [key.id, key]));
   return keyIds.map((keyId) => keysById.get(keyId)?.insert ?? "").join("");
+}
+
+export function spellWord(script: AksaraScript, word: AksaraWord) {
+  return word.syllables.map((keyIds) => spellSyllable(script, keyIds)).join("");
 }

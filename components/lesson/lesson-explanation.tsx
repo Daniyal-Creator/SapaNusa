@@ -1,12 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
 import { useSpeechPlayback } from "@/hooks/use-speech-playback";
 import type { LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
 import type { LessonExplanation as LessonExplanationContent } from "@/lib/validators/lesson-explanation";
+import { ExplanationLayout } from "./explanation-layout";
 import { ListenButton } from "./listen-button";
 
 const text = UI_TEXT.lesson.explanation;
@@ -55,32 +53,15 @@ export function LessonExplanation({
   onAction,
   backHref,
 }: LessonExplanationProps) {
-  const titleRef = useRef<HTMLHeadingElement>(null);
-
-  // Layar berganti tanpa navigasi, jadi pindahkan fokus ke judul Penjelasan.
-  useEffect(() => {
-    titleRef.current?.focus();
-  }, []);
-
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-lesson flex-col gap-6 px-4 pt-4 pb-10">
-      <Link
-        href={backHref}
-        className="inline-flex min-h-11 items-center self-start font-bold text-primary underline"
-      >
-        {UI_TEXT.lesson.backToLearn}
-      </Link>
-
-      <header className="flex flex-col gap-2">
-        <p className="text-sm font-extrabold tracking-wide text-muted uppercase">
-          {text.label}
-        </p>
-        <h1 ref={titleRef} tabIndex={-1} className="text-3xl outline-none">
-          {title}
-        </h1>
-        <p className="text-lg">{explanation}</p>
-      </header>
-
+    <ExplanationLayout
+      title={title}
+      explanation={explanation}
+      note={note}
+      actionLabel={actionLabel}
+      onAction={onAction}
+      backHref={backHref}
+    >
       <section className="flex flex-col gap-3">
         <h2 id={VOCABULARY_HEADING_ID} className="text-xl">
           {text.vocabulary}
@@ -142,17 +123,6 @@ export function LessonExplanation({
           />
         </div>
       </section>
-
-      {note && (
-        <aside className="card flex flex-col gap-2 border-gold bg-highlight p-4">
-          <h2 className="text-xl">{text.note}</h2>
-          <p>{note}</p>
-        </aside>
-      )}
-
-      <Button onClick={onAction} className="w-full">
-        {actionLabel}
-      </Button>
-    </main>
+    </ExplanationLayout>
   );
 }

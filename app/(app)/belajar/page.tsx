@@ -9,14 +9,11 @@ import { StreakBadge } from "@/components/learn/streak-badge";
 import { UnitList } from "@/components/learn/unit-list";
 import { AKSARA_SCRIPTS, getCollectedKeys } from "@/lib/aksara/curriculum";
 import {
-  getMockAksaraUnits,
-  getMockCompletedAksaraLessonIds,
-} from "@/lib/aksara/mock-progress";
-import {
   AKSARA_BOARD_OPEN_VALUE,
   AKSARA_BOARD_PARAM,
   AKSARA_LESSON_BASE_PATH,
 } from "@/lib/aksara/routes";
+import { getAksaraUnits, getCompletedAksaraLessonIds } from "@/lib/db/aksara";
 import { getLearner, getUnits } from "@/lib/db/learning";
 import { LANGUAGE_NAMES } from "@/lib/languages";
 import {
@@ -47,7 +44,7 @@ export default async function LearnPage({
   const aksaraScript = AKSARA_SCRIPTS[activeLanguage.code];
   const path = buildLearningPath(
     isAksaraMode
-      ? getMockAksaraUnits(activeLanguage.code)
+      ? await getAksaraUnits(activeLanguage.code)
       : await getUnits(activeLanguage.code),
   );
   const currentUnit = getCurrentUnit(path);
@@ -108,7 +105,7 @@ export default async function LearnPage({
                 keyboardGroups={aksaraScript.keyboardGroups}
                 collectedKeys={getCollectedKeys(
                   aksaraScript,
-                  getMockCompletedAksaraLessonIds(activeLanguage.code),
+                  await getCompletedAksaraLessonIds(activeLanguage.code),
                 )}
                 totalKeyCount={aksaraScript.keys.length}
                 isInitiallyExpanded={

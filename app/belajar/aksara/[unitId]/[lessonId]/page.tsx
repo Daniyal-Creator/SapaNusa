@@ -4,10 +4,13 @@ import { notFound } from "next/navigation";
 import { AksaraLessonScreen } from "@/components/aksara/aksara-lesson-screen";
 import { StatusMessage } from "@/components/shell/status-message";
 import { buttonClassName } from "@/components/ui/button";
-import { buildAksaraLesson } from "@/lib/aksara/build-lesson";
-import { findAksaraLesson } from "@/lib/aksara/curriculum";
-import { getMockAksaraUnits } from "@/lib/aksara/mock-progress";
 import { buildAksaraBoardHref, buildAksaraPathHref } from "@/lib/aksara/routes";
+import {
+  getAksaraExplanation,
+  getAksaraLesson,
+  getAksaraUnits,
+} from "@/lib/db/aksara";
+import { getLearner } from "@/lib/db/learning";
 import { buildLearningPath } from "@/lib/learning-path";
 import { UI_TEXT } from "@/lib/ui-text";
 
@@ -19,18 +22,24 @@ export default async function AksaraLessonPage({
   params,
 }: PageProps<"/belajar/aksara/[unitId]/[lessonId]">) {
   const { unitId, lessonId } = await params;
-  const located = findAksaraLesson(unitId, lessonId);
-  const lesson = buildAksaraLesson(unitId, lessonId);
-  if (!located || !lesson) notFound();
+  const content = await getAksaraLesson(unitId, lessonId);
+  if (!content) notFound();
 
-  const { script } = located;
+  const { script, lesson } = content;
   const { languageCode } = script;
-  const pathLesson = buildLearningPath(getMockAksaraUnits(languageCode))
-    .find(({ id }) => id === unitId)
-    ?.lessons.find(({ id }) => id === lessonId);
+  const learner = await getLearner();
+  const targetLanguage = learner.targetLanguages.find(
+    ({ code }) => code === languageCode,
+  );
+  const pathUnit = buildLearningPath(await getAksaraUnits(languageCode)).find(
+    ({ id }) => id === unitId,
+  );
+  const pathLesson = pathUnit?.lessons.find(({ id }) => id === lessonId);
+  if (!targetLanguage || !pathUnit || !pathLesson) notFound();
+
   const backHref = buildAksaraPathHref(languageCode);
 
-  if (pathLesson?.status === "locked") {
+  if (pathLesson.status === "locked") {
     return (
       <StatusMessage
         mood="think"
@@ -50,11 +59,23 @@ export default async function AksaraLessonPage({
 
   return (
     <AksaraLessonScreen
+      unitId={unitId}
+      lessonId={lessonId}
+      lessonTitle={pathLesson.title}
+      explanation={await getAksaraExplanation(unitId, lessonId)}
+      startsWithIntroduction={!pathLesson.isCompleted}
       languageCode={languageCode}
       scriptName={script.name}
       keyboardGroups={script.keyboardGroups}
       totalKeyCount={script.keys.length}
       lesson={lesson}
+      currentXp={targetLanguage.xp}
+      learnerName={learner.nickname}
+      unitTest={
+        pathLesson.isUnitTest
+          ? { unitOrder: pathUnit.order, unitTitle: pathUnit.title }
+          : null
+      }
       backHref={backHref}
       boardHref={buildAksaraBoardHref(languageCode)}
     />

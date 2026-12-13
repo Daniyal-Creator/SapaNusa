@@ -5,7 +5,7 @@ const MAX_EXPLANATION_SENTENCES = 4;
 // Batas ini menjaga teks penjelasan muat satu layar 360 px bersama awal tabel kosakata.
 const MAX_EXPLANATION_WORDS = 60;
 
-const text = z.string().trim().min(1);
+export const requiredTextSchema = z.string().trim().min(1);
 
 // Tanda baca hanya mengakhiri kalimat bila diikuti huruf kapital atau akhir teks, jadi "damang? dipakai" tetap satu kalimat.
 function countSentences(paragraph: string) {
@@ -18,7 +18,7 @@ function countWords(paragraph: string) {
   return paragraph.split(/\s+/).filter(Boolean).length;
 }
 
-const explanationTextSchema = text
+export const explanationTextSchema = requiredTextSchema
   .refine(
     (paragraph) => {
       const sentenceCount = countSentences(paragraph);
@@ -37,9 +37,14 @@ const explanationTextSchema = text
 
 export const lessonExplanationSchema = z.object({
   explanation: explanationTextSchema,
-  words: z.array(z.object({ word: text, meaning: text })).min(1),
-  example: z.object({ sentence: text, translation: text }),
-  note: text.optional(),
+  words: z
+    .array(z.object({ word: requiredTextSchema, meaning: requiredTextSchema }))
+    .min(1),
+  example: z.object({
+    sentence: requiredTextSchema,
+    translation: requiredTextSchema,
+  }),
+  note: requiredTextSchema.optional(),
 });
 
 export type LessonExplanation = z.infer<typeof lessonExplanationSchema>;

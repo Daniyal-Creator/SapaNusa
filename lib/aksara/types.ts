@@ -24,11 +24,20 @@ export type AksaraWord = {
   syllables: string[][];
 };
 
+/** Bacaan sebelum Kartu Kenalan. Contohnya ditulis sebagai id tombol agar bentuk aksaranya selalu cocok dengan keyboard. */
+export type AksaraExplanationSeed = {
+  text: string;
+  examples: AksaraWord[];
+  note?: string;
+};
+
 export type AksaraLessonSeed = {
   title: string;
   description: string;
   newKeyIds: string[];
   words: AksaraWord[];
+  /** Tidak ada pada Tes Unit. */
+  explanation?: AksaraExplanationSeed;
 };
 
 export type AksaraUnitSeed = {
@@ -85,6 +94,6 @@ export type AksaraQuestionType = AksaraQuestion["type"];
 export type AksaraLesson = {
   introKeys: AksaraKey[];
   questions: AksaraQuestion[];
-  /** Tombol yang boleh muncul di keyboard selama babak ini. */
+  /** Tombol yang boleh muncul di keyboard selama Pelajaran Aksara ini. */
   keyboardKeys: AksaraKey[];
 };
