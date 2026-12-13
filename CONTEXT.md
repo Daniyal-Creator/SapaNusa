@@ -8,6 +8,10 @@ Website belajar bahasa daerah Indonesia: materi bertingkat, latihan bicara denga
 Satu orang di SapaNusa, dikenali dari emailnya. Pemilik semua progres: XP, Level, Hari Beruntun, dan riwayat game.
 _Avoid_: pengguna (untuk merujuk ke datanya), user
 
+**Foto Profil**:
+Gambar yang mewakili Akun: foto unggahan pemiliknya, atau avatar Nusa berbaju adat bila tidak ada unggahan. Tidak wajib diisi.
+_Avoid_: avatar (untuk foto unggahan), PP
+
 **Cara Masuk**:
 Cara sebuah Akun membuktikan dirinya: kata sandi atau Google. Satu Akun bisa punya lebih dari satu Cara Masuk, dan Cara Masuk dengan email yang sama selalu menjadi milik Akun yang sama.
 _Avoid_: akun Google (seolah Akun terpisah), provider, login method
@@ -99,6 +103,18 @@ _Avoid_: poin, skor
 **Level**:
 Tingkat kemampuan pengguna dalam satu Bahasa Target, dihitung dari XP bahasa itu.
 _Avoid_: rank, tingkat
+
+**Lencana**:
+Tingkat pencapaian dalam satu Bahasa Target (Tunas, Penjelajah, Pencerita, Duta, Pusaka) yang diraih saat XP bahasa itu melewati ambang tertentu. Tampil di Papan Peringkat sebagai tanda tingkat pemain. Pada saringan Semua, yang tampil adalah Lencana tertinggi dari semua Bahasa Target Akun.
+_Avoid_: rank, badge, gelar
+
+**Papan Peringkat**:
+Daftar 10 Akun dengan XP terbanyak sepanjang waktu, bisa dilihat semua Akun yang sudah masuk, dan bisa disaring: Semua (jumlah XP semua Bahasa Target) atau satu bahasa. Menampilkan nama panggilan, asal daerah, Lencana, dan XP. Tiga teratas tampil dengan Foto Profil.
+_Avoid_: leaderboard, klasemen
+
+**Peringkat**:
+Posisi urut sebuah Akun di Papan Peringkat. Bila XP sama, Akun yang lebih dulu mencapai XP itu berada di atas.
+_Avoid_: rank, ranking, Level
 
 **Peringkat Duel**:
 Tingkat pemain di Adu Kosakata untuk bahasa Kosakata Saja, naik dari menang dan kalah, terpisah dari Level.

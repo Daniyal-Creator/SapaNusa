@@ -19,7 +19,7 @@ import { ReplayGuideButton } from "@/components/guide/replay-guide-button";
 import { LanguageProgress } from "@/components/learn/language-progress";
 import { Nusa } from "@/components/nusa/nusa";
 import { LanguageAchievements } from "@/components/profile/language-achievements";
-import { NusaAvatar } from "@/components/profile/nusa-avatar";
+import { ProfilePhotoEditor } from "@/components/profile/profile-photo-editor";
 import { ProfileBannerOrnament } from "@/components/profile/profile-banner-ornament";
 import { buttonClassName } from "@/components/ui/button";
 import { Toast } from "@/components/ui/toast";
@@ -61,6 +61,7 @@ type ProfileViewProps = {
   history: PlayHistoryEntry[];
   savedReports: SavedReportSummary[];
   initialTab: ProfileTab;
+  photoUrl: string | null;
 };
 
 export function ProfileView({
@@ -69,6 +70,7 @@ export function ProfileView({
   history,
   savedReports,
   initialTab,
+  photoUrl,
 }: ProfileViewProps) {
   const [preferences, setPreferences] = useState(initialPreferences);
   const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab);
@@ -101,7 +103,11 @@ export function ProfileView({
         <header className="relative overflow-hidden rounded-b-[2rem] border-b-[3px] border-border-deco bg-primary text-page lg:mt-6 lg:rounded-[2rem] lg:border-[3px]">
           <ProfileBannerOrnament />
           <div className="relative mx-auto flex max-w-content items-center gap-4 px-5 py-5">
-            <NusaAvatar outfit={preferences.nusaOutfit} />
+            <ProfilePhotoEditor
+              outfit={preferences.nusaOutfit}
+              photoUrl={photoUrl}
+              name={learner.nickname}
+            />
             <div className="flex min-w-0 flex-col items-start gap-1.5">
               <h1 className="text-4xl leading-none text-page">
                 {learner.nickname}

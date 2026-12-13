@@ -19,7 +19,7 @@ export type LessonAttemptTarget = {
   questionCount: number;
 };
 
-// shortcut: skor dilaporkan klien dan hanya dibatasi jumlah soal; kecurangan hanya menambah XP sendiri. Periksa jawaban di server bila ada peringkat antarpemain.
+// shortcut: skor dilaporkan klien dan hanya dibatasi jumlah soal, jadi kecurangan bisa menaikkan posisi di Papan Peringkat (paling banyak 30 XP per Pelajaran, sekali). Diterima untuk lomba; periksa jawaban di server sebelum dibuka untuk publik.
 export async function saveLessonAttempt(
   input: unknown,
   findTarget: (
