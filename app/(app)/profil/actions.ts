@@ -1,10 +1,21 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { signOutCurrentUser } from "@/lib/db/accounts";
 import { getLearner } from "@/lib/db/learning";
 import { updatePreferences } from "@/lib/db/profile";
+import {
+  removeProfilePhoto,
+  replaceProfilePhoto,
+} from "@/lib/db/profile-photo";
+import { LEADERBOARD_PATH } from "@/lib/leaderboard";
+import { PROFILE_PATH } from "@/lib/profile-tabs";
 import { preferencesPatchSchema } from "@/lib/validators/preferences";
+import {
+  PHOTO_FIELD,
+  uploadedPhotoSchema,
+} from "@/lib/validators/profile-photo";
 
 export async function savePreferences(patch: unknown): Promise<boolean> {
   const parsed = preferencesPatchSchema.safeParse(patch);
@@ -12,6 +23,35 @@ export async function savePreferences(patch: unknown): Promise<boolean> {
   const learner = await getLearner();
   await updatePreferences(learner.id, parsed.data);
   return true;
+}
+
+type PhotoResult = { ok: boolean };
+
+async function runPhotoChange(
+  change: () => Promise<void>,
+): Promise<PhotoResult> {
+  try {
+    await change();
+  } catch {
+    return { ok: false };
+  }
+  revalidatePath(PROFILE_PATH);
+  revalidatePath(LEADERBOARD_PATH);
+  return { ok: true };
+}
+
+export async function uploadProfilePhoto(
+  formData: FormData,
+): Promise<PhotoResult> {
+  const parsed = uploadedPhotoSchema.safeParse(formData.get(PHOTO_FIELD));
+  if (!parsed.success) return { ok: false };
+  const learner = await getLearner();
+  return runPhotoChange(() => replaceProfilePhoto(learner.id, parsed.data));
+}
+
+export async function deleteProfilePhoto(): Promise<PhotoResult> {
+  const learner = await getLearner();
+  return runPhotoChange(() => removeProfilePhoto(learner.id));
 }
 
 export async function signOut() {

@@ -1,9 +1,10 @@
 "use client";
 
-import { Book, Gamepad2, UserRound } from "lucide-react";
+import { Book, Gamepad2, Trophy, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { GuideTargetId } from "@/lib/dashboard-guide";
+import { LEADERBOARD_PATH } from "@/lib/leaderboard";
 import { UI_TEXT } from "@/lib/ui-text";
 
 type NavItem = {
@@ -21,6 +22,7 @@ const NAV_ITEMS: readonly NavItem[] = [
     Icon: Gamepad2,
     guideTarget: "nav-play",
   },
+  { href: LEADERBOARD_PATH, label: UI_TEXT.nav.leaderboard, Icon: Trophy },
   {
     href: "/profil",
     label: UI_TEXT.nav.profile,
@@ -34,7 +36,7 @@ export function AppNav() {
 
   return (
     <nav aria-label={UI_TEXT.nav.label}>
-      <ul className="grid grid-cols-3 gap-1 px-1.5 pt-2 pb-3.5 lg:flex lg:flex-col lg:gap-2 lg:p-0">
+      <ul className="grid grid-cols-4 gap-1 px-1.5 pt-2 pb-3.5 lg:flex lg:flex-col lg:gap-2 lg:p-0">
         {NAV_ITEMS.map(({ href, label, Icon, guideTarget }) => (
           <li key={href}>
             <Link

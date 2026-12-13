@@ -1,3 +1,4 @@
+export const PROFILE_PATH = "/profil";
 export const PROFILE_TAB_PARAM = "tab";
 
 export const PROFILE_TABS = ["ringkasan", "nusa", "pengaturan"] as const;
@@ -17,6 +18,6 @@ export function parseProfileTab(
 
 export function getProfileTabHref(tab: ProfileTab): string {
   return tab === DEFAULT_PROFILE_TAB
-    ? "/profil"
-    : `/profil?${PROFILE_TAB_PARAM}=${tab}`;
+    ? PROFILE_PATH
+    : `${PROFILE_PATH}?${PROFILE_TAB_PARAM}=${tab}`;
 }

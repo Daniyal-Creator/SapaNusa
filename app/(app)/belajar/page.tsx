@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AksaraBoardCard } from "@/components/aksara/aksara-board-card";
+import { LeaderboardCard } from "@/components/leaderboard/leaderboard-card";
 import { CulturalBackdrop } from "@/components/learn/cultural-backdrop";
 import { LanguageProgress } from "@/components/learn/language-progress";
 import { LanguageSwitcher } from "@/components/learn/language-switcher";
@@ -14,7 +15,10 @@ import {
   AKSARA_LESSON_BASE_PATH,
 } from "@/lib/aksara/routes";
 import { getAksaraUnits, getCompletedAksaraLessonIds } from "@/lib/db/aksara";
+import { getViewerStanding } from "@/lib/db/leaderboard";
 import { getLearner, getUnits } from "@/lib/db/learning";
+import { getPreferences } from "@/lib/db/profile";
+import { getProfilePhotoUrl } from "@/lib/db/profile-photo";
 import { LANGUAGE_NAMES } from "@/lib/languages";
 import {
   LEARNING_MODE_PARAM,
@@ -48,6 +52,11 @@ export default async function LearnPage({
       : await getUnits(activeLanguage.code),
   );
   const currentUnit = getCurrentUnit(path);
+  const [standing, preferences, photoUrl] = await Promise.all([
+    getViewerStanding(learner.id),
+    getPreferences(learner.id),
+    getProfilePhotoUrl(learner.id),
+  ]);
 
   return (
     <main className="flex flex-1 flex-col">
@@ -98,6 +107,12 @@ export default async function LearnPage({
             )}
           </div>
           <div className="flex flex-col gap-6">
+            <LeaderboardCard
+              standing={standing}
+              outfit={preferences.nusaOutfit}
+              photoUrl={photoUrl}
+              name={learner.nickname}
+            />
             {isAksaraMode && (
               <AksaraBoardCard
                 languageCode={activeLanguage.code}

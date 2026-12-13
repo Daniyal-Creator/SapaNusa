@@ -138,7 +138,7 @@ export async function markLessonsCompleted(
     .onConflictDoNothing();
 }
 
-async function setTargetLanguageXp(
+export async function setTargetLanguageXp(
   account: TestAccount,
   languageCode: string,
   xp: number,

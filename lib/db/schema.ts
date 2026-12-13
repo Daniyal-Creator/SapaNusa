@@ -28,6 +28,8 @@ export const profiles = pgTable("profiles", {
   nickname: text().notNull(),
   province: text(),
   regency: text(),
+  // Path objek Foto Profil di bucket privat (ADR 0006); kosong berarti avatar Nusa.
+  photoPath: text(),
   onboardedAt: timestamp({ withTimezone: true }),
   nusaOutfit: text().notNull().default("jv"),
   nusaVoice: text().notNull().default(DEFAULT_NUSA_VOICE),
