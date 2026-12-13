@@ -79,7 +79,7 @@ const STOP_PAD_CLASSES: Record<LessonStatus, string> = {
 type LearningPathProps = {
   unit: PathUnit;
   languageCode: LanguageCode;
-  /** Awal alamat halaman babak; mode aksara memakai rute babaknya sendiri. */
+  /** Awal alamat halaman Pelajaran; Belajar Aksara memakai rute Pelajaran Aksara sendiri. */
   lessonBasePath?: string;
 };
 

@@ -5,6 +5,7 @@ import {
   getKeysByIds,
   getLessonIdsThrough,
   spellSyllable,
+  spellWord,
 } from "./curriculum";
 import { seededShuffle } from "./seeded-shuffle";
 import type {
@@ -20,7 +21,8 @@ import type {
   WriteQuestion,
 } from "./types";
 
-const MAX_GLYPH_QUESTIONS = 8;
+// 6 Soal kenali dan pilih menyisakan tempat untuk 2 Soal tulis dan 2 Soal susun dalam batas 10 Soal per Pelajaran.
+const MAX_GLYPH_QUESTIONS = 6;
 const MAX_WRITE_QUESTIONS = 2;
 const MAX_ARRANGE_QUESTIONS = 2;
 const MAX_REVIEW_FOCUS_KEYS = 4;
@@ -29,7 +31,7 @@ const MIN_ARRANGE_SYLLABLES = 2;
 // Tanda pelekat tidak ditulis sendirian, jadi soal menulis satu aksara hanya memakai aksara yang bisa berdiri sendiri.
 const STANDALONE_GROUPS: AksaraKeyGroup[] = ["vowel", "consonant", "number"];
 
-/** Menyusun kartu kenalan, soal, dan isi keyboard untuk satu babak aksara. */
+/** Menyusun kartu kenalan, soal, dan isi keyboard untuk satu Pelajaran Aksara. */
 export function buildAksaraLesson(
   unitId: string,
   lessonId: string,
@@ -69,6 +71,8 @@ export function buildAksaraLesson(
   };
 }
 
+// Separuh Soal kenali dari awal daftar dan separuh Soal pilih dari akhir daftar,
+// agar Pelajaran dengan banyak aksara baru tetap memakai kedua jenis Soal untuk aksara yang berbeda.
 function buildGlyphQuestions(
   script: AksaraScript,
   focusKeys: AksaraKey[],
@@ -77,13 +81,17 @@ function buildGlyphQuestions(
   const recognizeQuestions = focusKeys.map((key) =>
     buildRecognizeQuestion(script, key, lessonId),
   );
-  const pickQuestions = focusKeys.map((key) =>
-    buildPickQuestion(script, key, lessonId),
+  const pickQuestions = focusKeys
+    .toReversed()
+    .map((key) => buildPickQuestion(script, key, lessonId));
+  const recognizeCount = Math.max(
+    MAX_GLYPH_QUESTIONS / 2,
+    MAX_GLYPH_QUESTIONS - pickQuestions.length,
   );
-  return [...recognizeQuestions, ...pickQuestions].slice(
-    0,
-    MAX_GLYPH_QUESTIONS,
-  );
+  return [
+    ...recognizeQuestions.slice(0, recognizeCount),
+    ...pickQuestions,
+  ].slice(0, MAX_GLYPH_QUESTIONS);
 }
 
 function buildRecognizeQuestion(
@@ -185,10 +193,6 @@ function buildArrangeQuestions(
         answer: syllables.join(""),
       };
     });
-}
-
-function spellWord(script: AksaraScript, word: AksaraWord) {
-  return word.syllables.map((keyIds) => spellSyllable(script, keyIds)).join("");
 }
 
 // Potongan yang kebetulan teracak ke urutan benar digeser satu langkah agar soal tetap perlu disusun.

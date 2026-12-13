@@ -44,7 +44,7 @@ Rangkaian 8 sampai 10 Soal dalam satu Unit, dibuka dengan Penjelasan, yang membe
 _Avoid_: lesson, materi (untuk satu pelajaran)
 
 **Penjelasan**:
-Bacaan singkat di awal Pelajaran (teks penjelasan, kosakata, contoh kalimat, dan catatan budaya atau Tingkat Tutur) yang tampil sebelum Soal selama Pelajaran itu belum selesai. Tidak memberi XP dan tidak ada pada Tes Unit.
+Bacaan singkat di awal Pelajaran (teks penjelasan, kosakata, contoh kalimat, dan catatan budaya atau Tingkat Tutur) yang tampil sebelum Soal selama Pelajaran itu belum selesai. Pada Pelajaran Aksara isinya aturan penulisan dan contoh kata dalam aksara yang sudah terkumpul. Tidak memberi XP dan tidak ada pada Tes Unit.
 _Avoid_: materi, teori, bacaan
 
 **Soal**:
@@ -60,6 +60,35 @@ _Avoid_: nyawa, hati
 
 **Tes Unit**:
 Pelajaran terakhir sebuah Unit berisi soal campuran yang membuka Unit berikutnya. Hanya tercatat selesai bila skornya minimal 80%; Pelajaran lain selalu tercatat selesai.
+
+## Aksara
+
+**Belajar Aksara**:
+Jalur belajar membaca dan menulis aksara daerah (Aksara Sunda, Aksara Jawa) untuk satu Bahasa Target, terpisah dari jalur kosakata tetapi memberi XP ke bahasa yang sama.
+_Avoid_: latihan aksara, Mode Belajar Aksara
+
+**Unit Aksara**:
+Unit dalam Belajar Aksara, berisi Pelajaran Aksara dan diakhiri Tes Unit.
+
+**Pelajaran Aksara**:
+Pelajaran dalam Belajar Aksara yang memperkenalkan aksara baru atau mengulang aksara yang sudah terkumpul. Dibuka dengan Penjelasan lalu Kartu Kenalan.
+_Avoid_: babak
+
+**Kartu Kenalan**:
+Satu kartu per aksara baru (bentuk, cara baca, nama tradisional) yang tampil setelah Penjelasan dan sebelum Soal, selama Pelajaran Aksara itu belum selesai.
+_Avoid_: kartu intro
+
+**Aksara Terkumpul**:
+Aksara yang sudah diperkenalkan di Pelajaran Aksara yang selesai. Hanya Aksara Terkumpul yang muncul di Keyboard Aksara.
+_Avoid_: koleksi (sebagai data tersendiri)
+
+**Keyboard Aksara**:
+Papan tombol di layar untuk mengetik aksara. Di dalam Soal tidak menampilkan huruf Latin.
+_Avoid_: IME, papan ketik virtual
+
+**Papan Tulis Aksara**:
+Tempat coretan bebas untuk berlatih menulis tangan aksara, tanpa penilaian dan tanpa disimpan.
+_Avoid_: kanvas
 
 ## Kemajuan
 

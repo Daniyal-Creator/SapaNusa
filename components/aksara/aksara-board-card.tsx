@@ -25,7 +25,7 @@ type AksaraBoardCardProps = {
   languageCode: LanguageCode;
   scriptName: string;
   keyboardGroups: AksaraKeyGroup[];
-  /** Hanya aksara yang sudah terkumpul dari babak. */
+  /** Hanya aksara yang sudah terkumpul dari Pelajaran Aksara. */
   collectedKeys: AksaraKey[];
   totalKeyCount: number;
   isInitiallyExpanded: boolean;

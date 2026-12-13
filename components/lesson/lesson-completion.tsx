@@ -1,22 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
-import { StatusMessage } from "@/components/shell/status-message";
-import { Button } from "@/components/ui/button";
 import { submitLessonAttempt } from "@/app/belajar/[unitId]/[lessonId]/actions";
-import { useSubmitOnce } from "@/hooks/use-submit-once";
+import { useLessonAttempt } from "@/hooks/use-lesson-attempt";
 import {
   getLessonAchievements,
   type UnitTestSummary,
 } from "@/lib/achievement/achievements";
 import type { LanguageCode } from "@/lib/languages";
 import { getRecapCounts } from "@/lib/lesson/lesson-recap";
-import { recordPendingLessonCompletion } from "@/lib/learning-progress-storage";
-import { UI_TEXT } from "@/lib/ui-text";
 import type { Question } from "@/lib/validators/question";
 import { LessonResult } from "./lesson-result";
-
-const text = UI_TEXT.lesson.result;
+import { LessonSaveStatus } from "./lesson-save-status";
 
 type LessonCompletionProps = {
   unitId: string;
@@ -32,7 +26,6 @@ type LessonCompletionProps = {
   onOpenExplanation?: () => void;
 };
 
-// XP dan kelulusan diputuskan server; layar hasil menunggu jawabannya.
 export function LessonCompletion({
   unitId,
   lessonId,
@@ -46,52 +39,22 @@ export function LessonCompletion({
   onOpenExplanation,
 }: LessonCompletionProps) {
   const { correctCount } = getRecapCounts(results);
-  const { state, retry } = useSubmitOnce(() =>
-    submitLessonAttempt({ unitId, lessonId, correctCount }),
+  const { reward, isFailed, retry } = useLessonAttempt(
+    () => submitLessonAttempt({ unitId, lessonId, correctCount }),
+    { unitId, lessonId },
   );
-  const isPassed =
-    state.status === "done" && state.result.ok && state.result.reward.isPassed;
-  const isFirstCompletion =
-    state.status === "done" &&
-    state.result.ok &&
-    state.result.reward.isPassed &&
-    state.result.reward.xp.total > 0;
 
-  useEffect(() => {
-    if (!isPassed) return;
-    recordPendingLessonCompletion({ unitId, lessonId, isFirstCompletion });
-  }, [isPassed, isFirstCompletion, unitId, lessonId]);
-
-  if (state.status === "pending") {
-    return (
-      <StatusMessage
-        mood="think"
-        title={text.saving}
-        description={text.savingBody}
-      />
-    );
-  }
-  if (state.status === "failed" || !state.result.ok) {
-    return (
-      <StatusMessage
-        mood="think"
-        title={text.saveFailedTitle}
-        description={text.saveFailedBody}
-      >
-        <Button onClick={retry}>{text.retry}</Button>
-      </StatusMessage>
-    );
-  }
+  if (!reward) return <LessonSaveStatus isFailed={isFailed} onRetry={retry} />;
   return (
     <LessonResult
-      reward={state.result.reward}
+      reward={reward}
       questions={questions}
       results={results}
       currentXp={currentXp}
       languageCode={languageCode}
       achievements={getLessonAchievements({
         currentXp,
-        reward: state.result.reward,
+        reward,
         unitTest,
       })}
       learnerName={learnerName}

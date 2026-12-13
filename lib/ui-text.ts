@@ -1295,7 +1295,7 @@ export const UI_TEXT = {
     board: {
       cardTitle: "Papan Tulis Aksara",
       cardBody:
-        "Latihan nulis bebas pakai aksara yang udah kamu kumpulin dari babak.",
+        "Latihan nulis bebas pakai aksara yang udah kamu kumpulin dari pelajaran.",
       heading: (scriptName: string) => `Papan Tulis ${scriptName}`,
       hint: "Ketuk untuk mulai nulis…",
       writingArea: "Tulisanmu",
@@ -1305,8 +1305,13 @@ export const UI_TEXT = {
       copied: "Tulisan aksara tersalin!",
       copyFailed: "Gagal menyalin. Coba salin manual, ya.",
       emptyCollection:
-        "Belum ada aksara yang terkumpul. Beresin babak pertama dulu, yuk!",
+        "Belum ada aksara yang terkumpul. Beresin pelajaran pertama dulu, yuk!",
       expand: "Perbesar papan tulis",
+    },
+    explanation: {
+      examples: "Contoh",
+      examplesIntro: "Begini aturan tadi dipakai dalam tulisan aksara.",
+      continueToIntro: "Kenalan sama aksaranya",
     },
     intro: {
       eyebrow: "Kenalan aksara baru",
@@ -1318,7 +1323,7 @@ export const UI_TEXT = {
       startQuestions: "Mulai latihan",
     },
     lesson: {
-      pageTitle: "Babak Aksara",
+      pageTitle: "Pelajaran Aksara",
       typeLabel: {
         recognize: "Kenali aksara",
         pick: "Pilih aksara",
@@ -1334,7 +1339,7 @@ export const UI_TEXT = {
       meaning: (meaning: string) => `Artinya: ${meaning}`,
     },
     completion: {
-      title: "Babak aksara beres!",
+      title: "Pelajaran aksara beres!",
       score: (correct: number, total: number) =>
         `Benar ${correct} dari ${total} soal`,
       newCollection: "Aksara baru masuk koleksimu",

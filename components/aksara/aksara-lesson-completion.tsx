@@ -1,6 +1,19 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useRef } from "react";
+import { submitAksaraLessonAttempt } from "@/app/belajar/aksara/[unitId]/[lessonId]/actions";
+import { RecapXpCard } from "@/components/lesson/recap-xp-card";
+import { LessonSaveStatus } from "@/components/lesson/lesson-save-status";
 import { Nusa } from "@/components/nusa/nusa";
-import { buttonClassName } from "@/components/ui/button";
+import { AchievementHighlight } from "@/components/share/achievement-highlight";
+import { Button, buttonClassName } from "@/components/ui/button";
+import { useLessonAttempt } from "@/hooks/use-lesson-attempt";
+import {
+  getAchievementKey,
+  getLessonAchievements,
+  type UnitTestSummary,
+} from "@/lib/achievement/achievements";
 import type { AksaraKey } from "@/lib/aksara/types";
 import type { LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -9,30 +22,76 @@ import { AksaraText } from "./aksara-text";
 const text = UI_TEXT.aksara.completion;
 
 type AksaraLessonCompletionProps = {
+  unitId: string;
+  lessonId: string;
   languageCode: LanguageCode;
   correctCount: number;
   total: number;
   newKeys: AksaraKey[];
+  currentXp: number;
+  learnerName: string;
+  unitTest: UnitTestSummary | null;
   backHref: string;
   boardHref: string;
+  onOpenExplanation?: () => void;
 };
 
-// Tampilan saja: menyimpan progres dan XP babak aksara akan dipasang oleh bagian backend.
 export function AksaraLessonCompletion({
+  unitId,
+  lessonId,
   languageCode,
   correctCount,
   total,
   newKeys,
+  currentXp,
+  learnerName,
+  unitTest,
   backHref,
   boardHref,
+  onOpenExplanation,
 }: AksaraLessonCompletionProps) {
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const { reward, isFirstCompletion, isFailed, retry } = useLessonAttempt(
+    () => submitAksaraLessonAttempt({ unitId, lessonId, correctCount }),
+    { unitId, lessonId },
+  );
+
+  // Layar berganti tanpa navigasi, jadi pindahkan fokus ke judul hasil.
+  useEffect(() => {
+    titleRef.current?.focus();
+  }, [reward]);
+
+  if (!reward) return <LessonSaveStatus isFailed={isFailed} onRetry={retry} />;
+
+  const achievements = getLessonAchievements({ currentXp, reward, unitTest });
+
   return (
     <main className="mx-auto flex w-full max-w-md flex-col items-center gap-4 px-4 py-12 text-center">
       <Nusa outfit={languageCode} mood="happy" className="w-32" />
-      <h1 className="text-3xl">{text.title}</h1>
+      <h1 ref={titleRef} tabIndex={-1} className="text-3xl outline-none">
+        {reward.isPassed
+          ? text.title
+          : UI_TEXT.lesson.result.unitTestFailedTitle}
+      </h1>
       <p className="font-bold text-muted">{text.score(correctCount, total)}</p>
 
-      {newKeys.length > 0 && (
+      {achievements.map((achievement) => (
+        <AchievementHighlight
+          key={getAchievementKey(achievement)}
+          achievement={achievement}
+          learnerName={learnerName}
+          languageCode={languageCode}
+        />
+      ))}
+
+      <RecapXpCard
+        reward={reward}
+        currentXp={currentXp}
+        languageCode={languageCode}
+        wrongCount={total - correctCount}
+      />
+
+      {isFirstCompletion && newKeys.length > 0 && (
         <section className="card flex w-full flex-col gap-3 p-4">
           <h2 className="text-lg">{text.newCollection}</h2>
           <ul className="flex flex-wrap justify-center gap-2">
@@ -60,6 +119,11 @@ export function AksaraLessonCompletion({
         <Link href={boardHref} className={buttonClassName("secondary")}>
           {text.openBoard}
         </Link>
+        {onOpenExplanation && (
+          <Button variant="secondary" onClick={onOpenExplanation}>
+            {UI_TEXT.lesson.explanation.open}
+          </Button>
+        )}
       </div>
     </main>
   );
