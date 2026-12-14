@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  getHighestBadgeTier,
   BADGE_TIERS,
   getBadgeTier,
   getBadgeUpgrade,
@@ -45,5 +46,16 @@ describe("getBadgeUpgrade", () => {
     expect(getBadgeUpgrade(100, 20)).toBeNull();
     expect(getBadgeUpgrade(0, 50)).toBeNull();
     expect(getBadgeUpgrade(6000, 500)).toBeNull();
+  });
+});
+
+describe("getHighestBadgeTier", () => {
+  it("takes the badge of the Bahasa Target with the most XP", () => {
+    expect(getHighestBadgeTier([0, 3000, 250])?.id).toBe("duta");
+  });
+
+  it("returns null without any badge or any language", () => {
+    expect(getHighestBadgeTier([0])).toBeNull();
+    expect(getHighestBadgeTier([])).toBeNull();
   });
 });

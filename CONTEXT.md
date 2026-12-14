@@ -16,6 +16,20 @@ _Avoid_: avatar (untuk foto unggahan), PP
 Cara sebuah Akun membuktikan dirinya: kata sandi atau Google. Satu Akun bisa punya lebih dari satu Cara Masuk, dan Cara Masuk dengan email yang sama selalu menjadi milik Akun yang sama.
 _Avoid_: akun Google (seolah Akun terpisah), provider, login method
 
+## Undangan
+
+**Undangan**:
+Tautan pribadi milik satu Akun untuk mengajak orang yang belum punya Akun mendaftar ke SapaNusa. Satu Akun punya satu Undangan tetap yang boleh dibagikan berkali-kali. Tidak memberi XP.
+_Avoid_: link undangan (untuk Room), referral, kode referal
+
+**Pengundang**:
+Akun yang Undangan atau Tautan Room-nya dibuka oleh seseorang sebelum orang itu menyelesaikan onboarding. Bila beberapa tautan dibuka, Pengundang adalah pemilik tautan terakhir yang dibuka dalam 7 hari sebelum onboarding selesai.
+_Avoid_: referrer, pengajak
+
+**Teman Undangan**:
+Akun baru yang menyelesaikan onboarding setelah membuka Undangan atau Tautan Room, dengan Cara Masuk apa pun. Akun yang sudah selesai onboarding sebelumnya tidak pernah menjadi Teman Undangan. Hanya Pengundangnya yang bisa melihat daftar Teman Undangan.
+_Avoid_: referral, teman (tanpa keterangan)
+
 ## Bahasa
 
 **Bahasa Target**:
@@ -132,6 +146,10 @@ _Avoid_: lobby, kamar
 
 **Kode Room**:
 Kode unik 6 karakter yang mengajak pemain lain masuk ke Room.
+
+**Tautan Room**:
+Tautan yang membawa pemain langsung ke satu Room lewat Kode Room-nya. Bila dibuka orang yang belum masuk, tujuannya tetap diingat sampai ia masuk atau menyelesaikan onboarding, dan bila ia Akun baru, pembuat Room menjadi Pengundang.
+_Avoid_: link undangan, Undangan (untuk Room)
 
 **Adu Kosakata**:
 Game duel 1 lawan 1 berbasis teks: yang menjawab benar paling dulu menyerang lawan.

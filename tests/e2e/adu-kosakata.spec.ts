@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import {
+  clearLessonProgress,
   expect,
   openSecondPlayer,
   resetTargetLanguageXp,
@@ -133,8 +134,11 @@ test("plays a full match against the practice bot", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: text.result.title.win }),
   ).toBeVisible();
+  // Halaman Main sebelumnya bisa masih tersimpan tersembunyi dengan kartu XP yang sama.
   await expect(
-    page.getByText(UI_TEXT.xpReward(getDuelXpReward("win")), { exact: true }),
+    page
+      .getByRole("main")
+      .getByText(UI_TEXT.xpReward(getDuelXpReward("win")), { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("listitem").filter({
@@ -216,6 +220,24 @@ test("plays a match between two devices decided by the server", async ({
   await expect(
     friend.getByRole("heading", { level: 1, name: text.result.title.lose }),
   ).toBeVisible();
+});
+
+test("lets a friend without a completed Unit join through the Room link", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const friend = await openSecondPlayer(browser, baseURL, clearLessonProgress);
+  await page.goto(PLAY_URL);
+  await page.getByRole("button", { name: UI_TEXT.play.duel.action }).click();
+  await expect(page).toHaveURL(/\/main\/adu-kosakata\/[A-Z2-9]{6}$/);
+
+  await friend.goto(page.url());
+
+  await expect(
+    friend.getByRole("button", { name: UI_TEXT.room.markReady }),
+  ).toBeVisible();
+  await expect(page.getByText(SECOND_PLAYER_NAME)).toBeVisible();
 });
 
 test("gives the win to the player who stays when the other leaves", async ({

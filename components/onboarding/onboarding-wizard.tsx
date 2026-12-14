@@ -63,6 +63,8 @@ type OnboardingWizardProps = {
   preferredLanguageCode?: string;
   // Nama dari Google untuk dipastikan pengguna; null bila nama panggilan tidak ditanyakan.
   googleNickname: string | null;
+  /** Room dari Tautan Room yang dibuka sebelum mendaftar; null bila tidak ada. */
+  roomPath: string | null;
 };
 
 function validateOrigin(origin: OriginDraft) {
@@ -85,6 +87,7 @@ function validateOrigin(origin: OriginDraft) {
 export function OnboardingWizard({
   preferredLanguageCode,
   googleNickname,
+  roomPath,
 }: OnboardingWizardProps) {
   const router = useRouter();
   const [step, setStep] = useState(FIRST_STEP);
@@ -186,6 +189,7 @@ export function OnboardingWizard({
         <OnboardingSuccess
           languageCode={targetLanguage}
           profileRows={profileRows}
+          roomPath={roomPath}
           onChangeLanguage={() => setIsDone(false)}
         />
       </div>

@@ -1,4 +1,5 @@
 // Konstanta alamat tanpa impor server, agar aman dipakai Client Component.
+export const HOME_PATH = "/";
 export const SIGN_IN_PATH = "/masuk";
 export const LEARN_PATH = "/belajar";
 export const ONBOARDING_PATH = "/onboarding";

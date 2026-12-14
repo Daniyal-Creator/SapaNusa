@@ -10,6 +10,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { authUsers } from "drizzle-orm/supabase";
 import type { Correction } from "@/lib/tutor/correction";
 import { TUTOR_MODES } from "@/lib/tutor/modes";
@@ -30,6 +31,11 @@ export const profiles = pgTable("profiles", {
   regency: text(),
   // Path objek Foto Profil di bucket privat (ADR 0006); kosong berarti avatar Nusa.
   photoPath: text(),
+  // Diisi fungsi database saat profil dibuat (migrasi 0015), jadi tidak pernah ditulis dari kode.
+  inviteCode: text()
+    .notNull()
+    .unique()
+    .default(sql`public.generate_invite_code()`),
   onboardedAt: timestamp({ withTimezone: true }),
   nusaOutfit: text().notNull().default("jv"),
   nusaVoice: text().notNull().default(DEFAULT_NUSA_VOICE),
@@ -241,3 +247,21 @@ export const aiSessions = pgTable("ai_sessions", {
   turns: jsonb().$type<TutorTurn[]>().notNull(),
   createdAt: createdAt(),
 }).enableRLS();
+
+export const invitationSource = pgEnum("invitation_source", ["invite", "room"]);
+
+// Satu baris per Teman Undangan: id Akun barunya menjadi kunci, jadi tiap Akun paling banyak tercatat sekali.
+export const invitations = pgTable(
+  "invitations",
+  {
+    inviteeId: uuid()
+      .primaryKey()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    inviterId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    source: invitationSource().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [index().on(table.inviterId, table.createdAt)],
+).enableRLS();

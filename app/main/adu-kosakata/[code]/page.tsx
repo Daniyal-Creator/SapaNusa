@@ -3,16 +3,11 @@ import Link from "next/link";
 import { DuelRoom } from "@/components/room/duel-room";
 import { StatusMessage } from "@/components/shell/status-message";
 import { buttonClassName } from "@/components/ui/button";
-import { getLearner, getUnits } from "@/lib/db/learning";
+import { getLearner, requireOnboardedRoomPlayer } from "@/lib/db/learning";
 import { enterRoom } from "@/lib/db/rooms";
-import {
-  countCompletedUnits,
-  isGameUnlocked,
-  REQUIRED_COMPLETED_UNITS,
-} from "@/lib/game/game-gates";
-import { LANGUAGE_NAMES } from "@/lib/languages";
+import { ROOM_PATHS } from "@/lib/game/room";
 import { UI_TEXT } from "@/lib/ui-text";
-import { getLevelProgress } from "@/lib/xp";
+import { getLanguageLevel } from "@/lib/target-language";
 
 const text = UI_TEXT.room;
 
@@ -34,6 +29,7 @@ export default async function DuelRoomPage({
   params,
 }: PageProps<"/main/adu-kosakata/[code]">) {
   const { code } = await params;
+  await requireOnboardedRoomPlayer(ROOM_PATHS.duel(code));
   const result = await enterRoom(code);
 
   if (!result.ok || result.room.game !== "duel") {
@@ -52,26 +48,6 @@ export default async function DuelRoomPage({
 
   const { room } = result;
   const learner = await getLearner();
-  const completedUnits = countCompletedUnits(await getUnits(room.languageCode));
-  // Alamat arena bisa diketik langsung, jadi syarat Unit diperiksa lagi di sini.
-  if (!isGameUnlocked("duel", completedUnits)) {
-    return (
-      <StatusMessage
-        mood="think"
-        title={text.lockedTitle}
-        description={UI_TEXT.play.locked(
-          REQUIRED_COMPLETED_UNITS.duel,
-          LANGUAGE_NAMES[room.languageCode],
-        )}
-      >
-        <BackToPlay />
-      </StatusMessage>
-    );
-  }
-
-  const targetLanguage = learner.targetLanguages.find(
-    ({ code: languageCode }) => languageCode === room.languageCode,
-  );
 
   return (
     <DuelRoom
@@ -80,7 +56,7 @@ export default async function DuelRoomPage({
       player={{
         id: learner.id,
         name: learner.nickname,
-        level: getLevelProgress(targetLanguage?.xp ?? 0).level,
+        level: getLanguageLevel(learner, room.languageCode),
         isBot: false,
       }}
     />

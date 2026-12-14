@@ -138,6 +138,11 @@ export async function markLessonsCompleted(
     .onConflictDoNothing();
 }
 
+// Akun tanpa Unit selesai, untuk menguji pintu masuk yang tidak memeriksa syarat Unit.
+export async function clearLessonProgress(account: TestAccount): Promise<void> {
+  await db.delete(lessonProgress).where(eq(lessonProgress.userId, account.id));
+}
+
 export async function setTargetLanguageXp(
   account: TestAccount,
   languageCode: string,
