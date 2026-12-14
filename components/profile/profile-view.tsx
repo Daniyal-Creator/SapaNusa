@@ -18,12 +18,14 @@ import { savePreferences, signOut } from "@/app/(app)/profil/actions";
 import { ReplayGuideButton } from "@/components/guide/replay-guide-button";
 import { LanguageProgress } from "@/components/learn/language-progress";
 import { Nusa } from "@/components/nusa/nusa";
+import { InviteFriends } from "@/components/profile/invite-friends";
 import { LanguageAchievements } from "@/components/profile/language-achievements";
 import { ProfilePhotoEditor } from "@/components/profile/profile-photo-editor";
 import { ProfileBannerOrnament } from "@/components/profile/profile-banner-ornament";
 import { buttonClassName } from "@/components/ui/button";
 import { Toast } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
+import type { InvitedFriend } from "@/lib/db/invitations";
 import type { Learner } from "@/lib/db/learning";
 import type { PlayHistoryEntry } from "@/lib/play-history";
 import type { SavedReportSummary } from "@/lib/db/roleplay-reports";
@@ -62,6 +64,8 @@ type ProfileViewProps = {
   savedReports: SavedReportSummary[];
   initialTab: ProfileTab;
   photoUrl: string | null;
+  inviteCode: string;
+  invitedFriends: InvitedFriend[];
 };
 
 export function ProfileView({
@@ -71,6 +75,8 @@ export function ProfileView({
   savedReports,
   initialTab,
   photoUrl,
+  inviteCode,
+  invitedFriends,
 }: ProfileViewProps) {
   const [preferences, setPreferences] = useState(initialPreferences);
   const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab);
@@ -215,6 +221,17 @@ export function ProfileView({
                     </li>
                   ))}
                 </ul>
+              </Section>
+
+              <Section
+                title={UI_TEXT.invitation.sectionTitle}
+                hint={UI_TEXT.invitation.sectionHint}
+              >
+                <InviteFriends
+                  inviteCode={inviteCode}
+                  inviterName={learner.nickname}
+                  friends={invitedFriends}
+                />
               </Section>
 
               <Section title={text.historyHeading}>

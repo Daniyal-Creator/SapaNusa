@@ -4,12 +4,13 @@ import { RoleplayRoom } from "@/components/room/roleplay-room";
 import { PairSession } from "@/components/roleplay-session/pair-session";
 import { StatusMessage } from "@/components/shell/status-message";
 import { buttonClassName } from "@/components/ui/button";
+import { getLearner, requireOnboardedRoomPlayer } from "@/lib/db/learning";
 import { getPreferences } from "@/lib/db/profile";
 import { getRoleplayCard } from "@/lib/db/roleplay-cards";
 import { findRoomPartnerName } from "@/lib/db/roleplay-room";
 import { enterRoom } from "@/lib/db/rooms";
-import { CAMERA_ON_VALUE, CAMERA_PARAM } from "@/lib/game/room";
-import { getRoleplayAccess } from "@/lib/game/roleplay-access";
+import { CAMERA_ON_VALUE, CAMERA_PARAM, ROOM_PATHS } from "@/lib/game/room";
+import { getLanguageLevel } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 
 export const metadata: Metadata = {
@@ -21,12 +22,12 @@ export default async function RoleplayRoomPage({
   searchParams,
 }: PageProps<"/main/ruang-peran/[code]">) {
   const { code } = await params;
+  await requireOnboardedRoomPlayer(ROOM_PATHS.roleplay(code));
   const result = await enterRoom(code);
   const room =
     result.ok && result.room.game === "roleplay" ? result.room : null;
-  const access = room ? await getRoleplayAccess(room.languageCode) : null;
 
-  if (!room || !access?.isUnlocked) {
+  if (!room) {
     return (
       <StatusMessage
         mood="think"
@@ -42,14 +43,15 @@ export default async function RoleplayRoomPage({
     );
   }
 
-  const { learner } = access;
+  const learner = await getLearner();
+  const level = getLanguageLevel(learner, room.languageCode);
   const card = room.cardId ? await getRoleplayCard(room.cardId) : undefined;
   if (!card) {
     return (
       <RoleplayRoom
         roomCode={room.code}
         languageCode={room.languageCode}
-        player={{ id: learner.id, name: learner.nickname, level: access.level }}
+        player={{ id: learner.id, name: learner.nickname, level }}
       />
     );
   }
@@ -60,7 +62,7 @@ export default async function RoleplayRoomPage({
       roomCode={room.code}
       card={card}
       languageCode={room.languageCode}
-      self={{ id: learner.id, name: learner.nickname, level: access.level }}
+      self={{ id: learner.id, name: learner.nickname, level }}
       partnerName={
         (await findRoomPartnerName(room.code)) ?? UI_TEXT.report.unknownPartner
       }

@@ -94,11 +94,11 @@ export const UI_TEXT = {
         createHeading: "Cara bikin Kode Room",
         createSteps: [
           "Pilih Bahasa Target, terus klik “Buat Room” di Adu Kosakata atau “Buat Room buat teman” di Ruang Peran.",
-          "Di Ruang Tunggu, salin Kode Room atau link undangannya lalu kirim ke temanmu.",
+          "Di Ruang Tunggu, salin Kode Room atau link Room-nya lalu kirim ke temanmu.",
         ],
         joinHeading: "Cara gabung pakai Kode Room",
         joinSteps: [
-          "Ketik kode 6 huruf & angka di kolom halaman Main, atau langsung buka link undangan dari teman.",
+          "Ketik kode 6 huruf & angka di kolom halaman Main, atau langsung buka link Room dari teman.",
           "Kalau udah berdua di Ruang Tunggu, tinggal sama-sama klik “Aku siap!” buat mulai.",
         ],
         rules: (
@@ -334,6 +334,33 @@ export const UI_TEXT = {
     cardTitle: "Peringkatmu",
     cardSummary: (rank: number, xp: number) => `#${rank} · ${xp} XP`,
   },
+  invitation: {
+    pageTitle: "Undangan ke SapaNusa",
+    heading: (name: string) => `${name} ngajak kamu belajar bahasa daerah!`,
+    intro:
+      "SapaNusa tempat belajar bahasa daerah lewat pelajaran singkat, ngobrol sama Nusa, dan duel kosakata bareng teman.",
+    learningLabel: "Lagi belajar",
+    badgeLabel: "Lencana",
+    signUp: "Daftar sekarang",
+    hasAccount: "Udah punya akun?",
+    signIn: "Masuk",
+    tryDemo: "Coba duel kosakata dulu",
+    back: "Ke beranda",
+    notFoundTitle: "Undangan nggak ketemu",
+    notFoundDescription:
+      "Link undangannya mungkin salah ketik. Kamu tetap bisa kenalan sama SapaNusa dari beranda.",
+    sectionTitle: "Ajak Teman",
+    sectionHint: "Belajar bareng lebih seru",
+    copyLink: "Salin link",
+    share: "Bagikan",
+    linkCopied: "Link undangan kesalin!",
+    copyFailed: "Gagal nyalin otomatis. Coba bagikan lewat tombol lain, ya.",
+    shareText: (name: string) =>
+      `${name} ngajak kamu belajar bahasa daerah bareng di SapaNusa!`,
+    friendsEmpty:
+      "Belum ada teman yang gabung. Kirim link-mu ke grup kelas, yuk!",
+    friendCount: (count: number) => `${count} teman gabung lewat ajakanmu`,
+  },
   profile: {
     tabsLabel: "Bagian profil",
     tabs: {
@@ -505,9 +532,9 @@ export const UI_TEXT = {
       "Kalau udah berdua di sini, sama-sama klik “Aku siap!”.",
     ],
     copyCode: "Salin kode",
-    copyLink: "Salin link undangan",
+    copyLink: "Salin link Room",
     codeCopied: "Kode Room kesalin!",
-    linkCopied: "Link undangan kesalin!",
+    linkCopied: "Link Room kesalin!",
     copyFailed: "Gagal nyalin otomatis. Salin kodenya manual dulu, ya.",
     playersHeading: "Pemain",
     waitingForFriend: "Lagi nunggu teman masuk…",
@@ -521,7 +548,6 @@ export const UI_TEXT = {
     playBot: "Lawan Bot Latihan",
     orPracticeSolo: "Teman belum dateng? Latihan dulu bareng Nusa, yuk!",
     practiceSolo: "Mode Latihan Solo",
-    lockedTitle: "Adu Kosakata masih terkunci",
     notFoundTitle: "Room nggak ketemu",
     backToPlay: "Balik ke Main",
   },
@@ -1132,6 +1158,7 @@ export const UI_TEXT = {
       body: (languageName: string) =>
         `Kamu bakal belajar Bahasa ${languageName}. Pelajaran pertamanya: Salam dan Perkenalan.`,
       start: "Mulai Pelajaran Pertama",
+      joinRoom: "Masuk ke Room temanmu",
       change: "Ganti bahasa",
     },
   },

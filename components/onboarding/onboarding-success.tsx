@@ -22,12 +22,15 @@ type OnboardingSuccessProps = {
   languageCode: LanguageCode;
   /** Ringkasan pilihan selama onboarding, ditampilkan sekali lagi sebelum mulai belajar. */
   profileRows: ProfileRow[];
+  /** Teman yang datang lewat Tautan Room langsung diantar ke Room itu, bukan ke Pelajaran pertama. */
+  roomPath: string | null;
   onChangeLanguage: () => void;
 };
 
 export function OnboardingSuccess({
   languageCode,
   profileRows,
+  roomPath,
   onChangeLanguage,
 }: OnboardingSuccessProps) {
   const unitId = buildUnitId(languageCode, FIRST_ORDER);
@@ -75,10 +78,10 @@ export function OnboardingSuccess({
         </p>
       )}
       <Link
-        href={firstLessonHref}
+        href={roomPath ?? firstLessonHref}
         className={buttonClassName("primary", "w-full max-w-sm")}
       >
-        {text.start}
+        {roomPath ? text.joinRoom : text.start}
       </Link>
       <button
         type="button"

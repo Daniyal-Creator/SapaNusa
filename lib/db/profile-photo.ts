@@ -33,6 +33,16 @@ export async function signPhotoPaths(
   );
 }
 
+/** Menandatangani semua path yang ada sekaligus; hasilnya mencari URL untuk satu path, null berarti avatar Nusa. */
+export async function signOptionalPhotoPaths(
+  paths: (string | null)[],
+): Promise<(path: string | null) => string | null> {
+  const urls = await signPhotoPaths(
+    paths.filter((path): path is string => path !== null),
+  );
+  return (path) => (path ? (urls.get(path) ?? null) : null);
+}
+
 async function findPhotoPath(learnerId: string): Promise<string | null> {
   const [profile] = await db
     .select({ photoPath: profiles.photoPath })

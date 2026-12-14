@@ -26,6 +26,11 @@ export function getBadgeTier(languageXp: number): BadgeTier | null {
   return BADGE_TIERS.filter(({ minXp }) => languageXp >= minXp).at(-1) ?? null;
 }
 
+/** Lencana tertinggi dari beberapa Bahasa Target, ditentukan oleh bahasa dengan XP terbanyak. */
+export function getHighestBadgeTier(languageXps: number[]): BadgeTier | null {
+  return getBadgeTier(Math.max(0, ...languageXps));
+}
+
 /** Lencana berikutnya yang belum diraih, atau null bila lencana tertinggi sudah didapat. */
 export function getNextBadgeTier(languageXp: number): BadgeTier | null {
   return BADGE_TIERS.find(({ minXp }) => languageXp < minXp) ?? null;

@@ -1,4 +1,5 @@
 import type { Learner, TargetLanguage } from "@/lib/db/learning";
+import { getLevelProgress } from "@/lib/xp";
 
 export const LANGUAGE_PARAM = "bahasa";
 
@@ -12,4 +13,15 @@ export function getActiveTargetLanguage(
       (language) => language.code === requestedCode,
     ) ?? learner.targetLanguages[0]
   );
+}
+
+// Pemain yang masuk Room lewat kode bisa saja belum menjadikan bahasa Room sebagai Bahasa Target.
+export function getLanguageLevel(
+  learner: Learner,
+  languageCode: string,
+): number {
+  const language = learner.targetLanguages.find(
+    ({ code }) => code === languageCode,
+  );
+  return getLevelProgress(language?.xp ?? 0).level;
 }

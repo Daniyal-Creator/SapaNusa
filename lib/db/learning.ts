@@ -2,6 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { requireCurrentUserId } from "@/lib/auth";
+import { ROOM_RETURN_PARAM } from "@/lib/game/room";
 import {
   isLanguageCode,
   LANGUAGE_CODES,
@@ -55,7 +56,9 @@ export async function findProfile(userId: string) {
   return profile;
 }
 
-async function getTargetLanguages(userId: string): Promise<TargetLanguage[]> {
+export async function getTargetLanguages(
+  userId: string,
+): Promise<TargetLanguage[]> {
   const rows = await db
     .select({ code: userLanguages.languageCode, xp: userLanguages.xp })
     .from(userLanguages)
@@ -101,6 +104,15 @@ export async function getTargetLanguageXp(
 export async function isCurrentUserOnboarded(): Promise<boolean> {
   const profile = await findProfile(await requireCurrentUserId());
   return Boolean(profile?.onboardedAt);
+}
+
+/** Masuk Room lewat kode tidak memeriksa syarat Unit, tetapi tetap butuh onboarding; Room-nya dibawa agar bisa kembali. */
+export async function requireOnboardedRoomPlayer(
+  roomPath: string,
+): Promise<void> {
+  if (await isCurrentUserOnboarded()) return;
+  const params = new URLSearchParams({ [ROOM_RETURN_PARAM]: roomPath });
+  redirect(`${ONBOARDING_PATH}?${params}`);
 }
 
 // Pelajar yang sedang masuk. Yang belum menyelesaikan onboarding dikirim ke onboarding dulu.

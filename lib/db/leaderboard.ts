@@ -7,7 +7,7 @@ import {
   type LeaderboardScope,
 } from "@/lib/leaderboard";
 import { db } from "./client";
-import { signPhotoPaths } from "./profile-photo";
+import { signOptionalPhotoPaths } from "./profile-photo";
 
 const rankedRowSchema = z.object({
   user_id: z.string(),
@@ -89,8 +89,8 @@ export async function getLeaderboard(
   viewerId: string,
 ): Promise<Leaderboard> {
   const rows = await queryRankedRows(scope, viewerId);
-  const photoUrls = await signPhotoPaths(
-    rows.flatMap(({ photo_path }) => (photo_path ? [photo_path] : [])),
+  const photoUrlOf = await signOptionalPhotoPaths(
+    rows.map(({ photo_path }) => photo_path),
   );
   const entries = rows.map((row): LeaderboardEntry => ({
     rank: row.rank,
@@ -99,7 +99,7 @@ export async function getLeaderboard(
     xp: row.xp,
     topLanguageXp: row.top_language_xp,
     nusaOutfit: row.nusa_outfit,
-    photoUrl: row.photo_path ? (photoUrls.get(row.photo_path) ?? null) : null,
+    photoUrl: photoUrlOf(row.photo_path),
     isViewer: row.user_id === viewerId,
   }));
 

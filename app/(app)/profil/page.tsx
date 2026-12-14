@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProfileView } from "@/components/profile/profile-view";
+import { getInviteCode, listInvitedFriends } from "@/lib/db/invitations";
 import { getLearner } from "@/lib/db/learning";
 import { getPlayHistory, getPreferences } from "@/lib/db/profile";
 import { getProfilePhotoUrl } from "@/lib/db/profile-photo";
@@ -15,14 +16,23 @@ export default async function ProfilePage({
   searchParams,
 }: PageProps<"/profil">) {
   const learner = await getLearner();
-  const [preferences, history, savedReports, photoUrl, params] =
-    await Promise.all([
-      getPreferences(learner.id),
-      getPlayHistory(learner.id),
-      listSavedReports(learner.id),
-      getProfilePhotoUrl(learner.id),
-      searchParams,
-    ]);
+  const [
+    preferences,
+    history,
+    savedReports,
+    photoUrl,
+    inviteCode,
+    invitedFriends,
+    params,
+  ] = await Promise.all([
+    getPreferences(learner.id),
+    getPlayHistory(learner.id),
+    listSavedReports(learner.id),
+    getProfilePhotoUrl(learner.id),
+    getInviteCode(learner.id),
+    listInvitedFriends(learner.id),
+    searchParams,
+  ]);
   const initialTab = parseProfileTab(params[PROFILE_TAB_PARAM]);
 
   return (
@@ -33,6 +43,8 @@ export default async function ProfilePage({
       savedReports={savedReports}
       initialTab={initialTab}
       photoUrl={photoUrl}
+      inviteCode={inviteCode}
+      invitedFriends={invitedFriends}
     />
   );
 }

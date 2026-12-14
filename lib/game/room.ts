@@ -64,6 +64,26 @@ export const ROOM_PATHS: Record<GameKind, (code: string) => string> = {
   roleplay: (code) => `/main/ruang-peran/${code}`,
 };
 
+// Tujuan kembali tamu Tautan Room; tidak berguna lebih lama dari umur Room itu sendiri.
+export const ROOM_RETURN_COOKIE = "tujuan-room";
+export const ROOM_RETURN_MAX_AGE_SECONDS = ROOM_LIFETIME_MS / 1000;
+
+// Tujuan kembali juga dibawa lewat alamat onboarding, karena Akun lama belum onboarding sudah melewati /belajar.
+export const ROOM_RETURN_PARAM = "tujuan";
+
+const ROOM_PATH_PATTERN = /^\/main\/(?:adu-kosakata|ruang-peran)\/([^/]+)$/;
+
+/** Kode Room dari alamat Room yang sah, atau null untuk alamat lain. */
+export function findRoomCodeInPath(path: string): string | null {
+  const code = path.match(ROOM_PATH_PATTERN)?.[1];
+  return code && isValidRoomCode(code) ? code : null;
+}
+
+/** Alamat Room yang sah, atau null. Dipakai untuk tujuan kembali dari cookie, jadi alamat lain ditolak. */
+export function findRoomPath(path: string | undefined): string | null {
+  return path && findRoomCodeInPath(path) ? path : null;
+}
+
 // Pilihan kamera dibawa lewat alamat Room, karena pemain menyalakannya sebelum masuk.
 export function roleplayRoomPath(code: string, isCameraOn: boolean): string {
   const path = ROOM_PATHS.roleplay(code);
