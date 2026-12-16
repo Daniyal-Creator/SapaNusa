@@ -1,3 +1,4 @@
+import { findRegionalLanguageName } from "@/lib/regions/regional-language-names";
 import {
   MAX_OTHER_LANGUAGES,
   SPOKEN_LANGUAGE_NAMES,
@@ -8,9 +9,11 @@ import {
 const LISTED_NAMES = Object.values(SPOKEN_LANGUAGE_NAMES).map((name) =>
   name.toLowerCase(),
 );
+// Orang sering menulis "Bahasa Gayo"; awalannya dibuang sebelum dicocokkan.
+const LANGUAGE_PREFIX = /^bahasa\s+/i;
 
 export function normalizeLanguageName(name: string): string {
-  return name.trim().replace(/\s+/g, " ");
+  return name.trim().replace(/\s+/g, " ").replace(LANGUAGE_PREFIX, "");
 }
 
 export function isOtherLanguageLimitReached(
@@ -19,22 +22,30 @@ export function isOtherLanguageLimitReached(
   return languages.length >= MAX_OTHER_LANGUAGES;
 }
 
+export type AddOtherLanguageResult =
+  | { ok: true; languages: OtherLanguage[] }
+  | { ok: false; reason: "empty" | "unknown" | "duplicate" | "full" };
+
 /**
- * Menambah bahasa yang belum ada di daftar. Nama kosong, nama yang sudah ada
- * (termasuk yang sudah punya tombol sendiri), atau daftar yang penuh diabaikan.
+ * Menambah bahasa daerah yang benar-benar ada di daftar dan belum dipilih, termasuk bahasa
+ * yang sudah punya tombol sendiri.
  */
 export function addOtherLanguage(
   languages: OtherLanguage[],
   rawName: string,
   fluency: FluencyLevel,
-): OtherLanguage[] {
-  const name = normalizeLanguageName(rawName);
-  const key = name.toLowerCase();
+): AddOtherLanguageResult {
+  const typedName = normalizeLanguageName(rawName);
+  if (!typedName) return { ok: false, reason: "empty" };
+  if (isOtherLanguageLimitReached(languages)) {
+    return { ok: false, reason: "full" };
+  }
+  const key = typedName.toLowerCase();
   const isDuplicate =
     LISTED_NAMES.includes(key) ||
     languages.some((language) => language.name.toLowerCase() === key);
-  if (!name || isDuplicate || isOtherLanguageLimitReached(languages)) {
-    return languages;
-  }
-  return [...languages, { name, fluency }];
+  if (isDuplicate) return { ok: false, reason: "duplicate" };
+  const name = findRegionalLanguageName(typedName);
+  if (!name) return { ok: false, reason: "unknown" };
+  return { ok: true, languages: [...languages, { name, fluency }] };
 }

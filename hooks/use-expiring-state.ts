@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 
-export function useExpiringState<T>(durationMs: number) {
-  const [value, setValue] = useState<T | null>(null);
+/** Nilai yang kembali ke null sendiri setelah durationMs; initialValue ikut kedaluwarsa juga. */
+export function useExpiringState<T>(
+  durationMs: number,
+  initialValue: T | null = null,
+) {
+  const [value, setValue] = useState<T | null>(initialValue);
 
   useEffect(() => {
     if (value === null) return;

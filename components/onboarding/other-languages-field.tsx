@@ -1,13 +1,15 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState } from "react";
 import { Chip } from "@/components/ui/chip";
 import { INPUT_CLASSES } from "@/components/ui/form-field";
 import {
   addOtherLanguage,
   isOtherLanguageLimitReached,
+  type AddOtherLanguageResult,
 } from "@/lib/other-languages";
+import { OTHER_REGIONAL_LANGUAGE_NAMES } from "@/lib/regions/regional-language-names";
 import { UI_TEXT } from "@/lib/ui-text";
 import {
   MAX_OTHER_LANGUAGES,
@@ -17,71 +19,101 @@ import {
 
 const text = UI_TEXT.onboarding.spoken;
 
+type RejectionReason = Extract<AddOtherLanguageResult, { ok: false }>["reason"];
+
+// Nama kosong cukup ditandai lewat tombol yang tidak aktif; batas jumlah punya pesannya sendiri di bawah.
+const REJECTION_MESSAGES: Partial<Record<RejectionReason, string>> = {
+  unknown: text.otherUnknown,
+  duplicate: text.otherDuplicate,
+};
+
 type OtherLanguagesFieldProps = {
   languages: OtherLanguage[];
   defaultFluency: FluencyLevel;
   onChange: (languages: OtherLanguage[]) => void;
-  /** Kartu bahasa yang sudah ada di daftar; tombol Lainnya ditaruh di ujungnya. */
-  children: ReactNode;
+  onOpen: () => void;
 };
 
 export function OtherLanguagesField({
   languages,
   defaultFluency,
   onChange,
-  children,
+  onOpen,
 }: OtherLanguagesFieldProps) {
-  const inputId = useId();
+  const fieldId = useId();
+  const inputId = `${fieldId}-name`;
+  const suggestionsId = `${fieldId}-suggestions`;
+  const errorId = `${fieldId}-error`;
   const [isOpen, setIsOpen] = useState(languages.length > 0);
   const [draft, setDraft] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const isFull = isOtherLanguageLimitReached(languages);
 
+  function toggle() {
+    if (!isOpen) onOpen();
+    setIsOpen(!isOpen);
+  }
+
   function add() {
-    onChange(addOtherLanguage(languages, draft, defaultFluency));
+    const result = addOtherLanguage(languages, draft, defaultFluency);
+    if (!result.ok) {
+      setError(REJECTION_MESSAGES[result.reason] ?? null);
+      return;
+    }
+    onChange(result.languages);
     setDraft("");
+    setError(null);
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <div
-        role="group"
-        aria-label={text.languagesLabel}
-        className="grid grid-cols-2 gap-2 sm:grid-cols-3"
-      >
-        {children}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-bold text-muted">{text.otherHeading}</p>
         <Chip
           selected={isOpen}
           aria-expanded={isOpen}
-          aria-controls={inputId}
-          onClick={() => setIsOpen(!isOpen)}
-          className="min-h-16 justify-center rounded-2xl"
+          aria-controls={fieldId}
+          onClick={toggle}
         >
-          {!isOpen && <Plus className="size-4" />}
+          {!isOpen && <Plus aria-hidden="true" className="size-4" />}
           {text.other}
         </Chip>
       </div>
 
       {isOpen && (
         <form
-          id={inputId}
+          id={fieldId}
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
             add();
           }}
           className="flex flex-col gap-1.5"
         >
-          <label htmlFor={`${inputId}-name`} className="text-sm font-bold">
+          <label htmlFor={inputId} className="text-sm font-bold">
             {text.otherLabel}
           </label>
           <div className="flex gap-2">
             <input
-              id={`${inputId}-name`}
+              id={inputId}
               value={draft}
               disabled={isFull}
+              list={suggestionsId}
+              autoComplete="off"
               placeholder={text.otherPlaceholder}
-              onChange={(event) => setDraft(event.target.value)}
+              aria-invalid={error !== null}
+              aria-describedby={error ? errorId : undefined}
+              onChange={(event) => {
+                setDraft(event.target.value);
+                setError(null);
+              }}
               className={INPUT_CLASSES}
             />
+            <datalist id={suggestionsId}>
+              {OTHER_REGIONAL_LANGUAGE_NAMES.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
             <button
               type="submit"
               disabled={isFull || !draft.trim()}
@@ -90,6 +122,15 @@ export function OtherLanguagesField({
               {text.otherAdd}
             </button>
           </div>
+          {error && (
+            <p
+              id={errorId}
+              role="alert"
+              className="text-sm font-bold text-danger"
+            >
+              {error}
+            </p>
+          )}
           {isFull && (
             <p className="text-sm font-semibold text-muted">
               {text.otherLimit(MAX_OTHER_LANGUAGES)}

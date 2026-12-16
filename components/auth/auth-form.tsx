@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Suspense, useActionState, useState } from "react";
 import { signIn, signUp, type AccountFormState } from "@/app/(auth)/actions";
 import { Nusa } from "@/components/nusa/nusa";
@@ -37,17 +38,40 @@ type AuthFormProps = {
   preferredLanguageCode?: string;
 };
 
-export function AuthForm({ mode, preferredLanguageCode }: AuthFormProps) {
+// Next.js menyembunyikan halaman yang ditinggalkan (Activity) alih-alih melepasnya, jadi hasil
+// masuk ikut tersimpan. Tanpa ini, popup "Berhasil masuk" muncul lagi saat pengguna kembali ke
+// halaman ini setelah keluar. bfcacheId berganti di setiap kunjungan baru, jadi form mulai bersih.
+export function AuthForm(props: AuthFormProps) {
+  const { bfcacheId } = useRouter();
+  return <AuthFormContent key={bfcacheId} {...props} />;
+}
+
+function AuthFormContent({ mode, preferredLanguageCode }: AuthFormProps) {
   const isSignUp = mode === "sign-up";
   const [state, formAction, isPending] = useActionState(
     isSignUp ? signUp : signIn,
     INITIAL_STATE,
   );
   const [focusMood, setFocusMood] = useState<NusaMood>("wave");
+  // Nusa sedih saat masuk gagal (sandi salah, Google gagal) sampai pengguna mulai mengisi lagi.
+  const [handledState, setHandledState] = useState<AccountFormState | null>(
+    null,
+  );
+  const [hasGoogleFailed, setHasGoogleFailed] = useState(false);
   const isSuccess = state.status === "success";
-  const mood: NusaMood = isSuccess ? "happy" : focusMood;
+  const hasUnhandledError =
+    (state.status === "error" && handledState !== state) || hasGoogleFailed;
+  const mood: NusaMood = isSuccess
+    ? "happy"
+    : hasUnhandledError
+      ? "sad"
+      : focusMood;
 
-  const lookAtField = () => setFocusMood("talk");
+  const lookAtField = () => {
+    setFocusMood("talk");
+    setHandledState(state);
+    setHasGoogleFailed(false);
+  };
   const relax = () => setFocusMood("idle");
 
   return (
@@ -150,6 +174,7 @@ export function AuthForm({ mode, preferredLanguageCode }: AuthFormProps) {
           <GoogleSignInButton
             mode={mode}
             preferredLanguageCode={preferredLanguageCode}
+            onFailed={() => setHasGoogleFailed(true)}
           />
           <p className="text-center text-sm text-muted">{text.demoHint}</p>
         </div>

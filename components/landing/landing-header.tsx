@@ -23,8 +23,12 @@ const NAV_ITEMS = Object.entries(SECTION_IDS).map(([key, id]) => ({
 
 const SHRINK_TRANSITION = "duration-250 ease-standard";
 
+type LandingHeaderProps = {
+  hrefPrefix?: string;
+};
+
 // Di HP header selalu ramping; animasi menyusut hanya di tablet dan desktop (md ke atas).
-export function LandingHeader() {
+export function LandingHeader({ hrefPrefix = "" }: LandingHeaderProps) {
   return (
     <StickyHeader>
       <div
@@ -40,7 +44,7 @@ export function LandingHeader() {
           aria-label={text.navLabel}
           className="flex items-center gap-5 font-semibold max-md:hidden"
         >
-          <DesktopNavLinks items={NAV_ITEMS} />
+          <DesktopNavLinks items={NAV_ITEMS} hrefPrefix={hrefPrefix} />
           <Link
             href="/masuk"
             className={buttonClassName("secondary", "min-h-11 px-5 text-sm")}
@@ -50,7 +54,7 @@ export function LandingHeader() {
         </nav>
 
         {/* Menu burger untuk mobile (< md) */}
-        <MobileNavMenu items={NAV_ITEMS} />
+        <MobileNavMenu items={NAV_ITEMS} hrefPrefix={hrefPrefix} />
       </div>
       <div
         className={`ornament-tumpal opacity-70 transition-[height,opacity] md:group-data-[condensed=true]/header:h-0 md:group-data-[condensed=true]/header:opacity-0 ${SHRINK_TRANSITION}`}

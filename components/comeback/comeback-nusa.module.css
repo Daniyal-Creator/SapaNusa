@@ -1,0 +1,123 @@
+/* Ukuran gambar sumber 400 x 561, jadi rasio panggungnya disamakan. */
+.stage {
+  position: relative;
+  width: min(11rem, 45vw);
+  aspect-ratio: 400 / 561;
+}
+
+.motion {
+  position: absolute;
+  inset: 0;
+  /* Titik tumpu di kaki, supaya condong dan miring terasa dari badan, bukan melayang. */
+  transform-origin: 50% 95%;
+}
+
+.pose,
+.activePose {
+  position: absolute;
+  inset: 0;
+  background-position: bottom;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.pose {
+  opacity: 0;
+}
+
+/* 1. Mendongak dari buku: badan terangkat sedikit dengan pantulan, kayak kaget senang. */
+.lookUp {
+  animation: look-up 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* 2. Menutup buku pelan lalu memiringkan kepala, kayak mau berbagi rahasia. */
+.closeBook {
+  animation: tilt-secret 0.9s ease-out both;
+}
+
+/* 3. Condong ke depan sambil mengulurkan tangan. */
+.invite {
+  animation: lean-in 0.7s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+
+/* 4. Tangan terulur lebih jauh, lalu Nusa menunggu sambil bergoyang pelan dan berkedip. */
+.accompany {
+  animation:
+    reach-out 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    bob 2.4s ease-in-out 0.5s infinite;
+}
+
+.blink {
+  opacity: 0;
+  animation: blink 4.2s step-end 1.2s infinite;
+}
+
+@media (min-width: 48rem) {
+  .stage {
+    width: 13rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lookUp,
+  .closeBook,
+  .invite,
+  .accompany,
+  .blink {
+    animation: none;
+  }
+}
+
+@keyframes look-up {
+  from {
+    transform: translateY(8%) scale(0.96);
+  }
+}
+
+@keyframes tilt-secret {
+  to {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes lean-in {
+  to {
+    transform: translateY(-2%) scale(1.04);
+  }
+}
+
+@keyframes reach-out {
+  from {
+    transform: translateY(-2%) scale(1.04);
+  }
+
+  to {
+    transform: translateY(-3%) scale(1.07);
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(-3%) scale(1.07);
+  }
+
+  50% {
+    transform: translateY(-4.5%) scale(1.07);
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  94% {
+    opacity: 1;
+  }
+
+  97% {
+    opacity: 0;
+  }
+}

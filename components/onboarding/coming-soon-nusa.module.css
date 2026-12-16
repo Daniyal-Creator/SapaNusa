@@ -1,0 +1,78 @@
+/* Ukuran gambar sumber 400 x 561, jadi rasio tinggi panggungnya disamakan. */
+.stage {
+  position: relative;
+  width: min(11rem, 45vw);
+  aspect-ratio: 400 / 561;
+  margin-inline: auto;
+}
+
+.pose {
+  position: absolute;
+  inset: 0;
+  background-position: bottom;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+/* Pose lama tetap utuh sampai pose berikutnya muncul, lalu disembunyikan, jadi tidak ada saat kosong. */
+.passingPose {
+  visibility: hidden;
+  animation: pose-visible var(--visible-for) step-end var(--show-at) forwards;
+}
+
+.lastPose {
+  animation:
+    pose-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--show-at) both,
+    pose-bob 2.4s ease-in-out calc(var(--show-at) + 320ms) infinite;
+}
+
+.blink {
+  opacity: 0;
+  animation: pose-blink 4.2s step-end calc(var(--show-at) + 1.2s) infinite;
+}
+
+@keyframes pose-visible {
+  from {
+    visibility: visible;
+  }
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes pose-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes pose-bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes pose-blink {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  94% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passingPose {
+    display: none;
+  }
+
+  .lastPose,
+  .blink {
+    animation: none;
+  }
+}

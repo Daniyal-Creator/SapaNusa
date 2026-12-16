@@ -11,6 +11,8 @@ import {
 } from "@/components/landing/landing-header";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { LanguageExplorer } from "@/components/landing/language-explorer";
+import { OutfitCollectionSection } from "@/components/landing/outfit-collection-section";
+import { PatternDivider } from "@/components/landing/pattern-divider";
 import { Ribbon } from "@/components/ui/ribbon";
 import { SCROLL_NUSA_HIDE_ZONE } from "@/lib/scroll-nusa-placement";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -25,6 +27,7 @@ export default function LandingPage() {
         <HeroSection />
 
         <AboutSection />
+        <PatternDivider />
 
         <section
           id={SECTION_IDS.map}
@@ -40,8 +43,11 @@ export default function LandingPage() {
           <LanguageExplorer />
         </section>
 
+        <OutfitCollectionSection />
+
         <DuelShowcaseSection />
 
+        <PatternDivider />
         <FeaturesSection />
         <HowItWorksSection />
       </main>

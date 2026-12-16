@@ -43,7 +43,7 @@ export function buildLanguageProfile(
   draft: LanguageProfileDraft,
 ): ProfileRow[] {
   return [
-    { key: "origin", label: text.origin, value: describeOrigin(draft) },
+    { key: "origin", label: text.origin, value: describeOriginPlace(draft) },
     {
       key: "known",
       label: text.known,
@@ -53,7 +53,14 @@ export function buildLanguageProfile(
   ];
 }
 
-function describeOrigin({ province, regency }: LanguageProfileDraft) {
+/** "Bandung, Jawa Barat"; null bila provinsi belum dipilih. */
+export function describeOriginPlace({
+  province,
+  regency,
+}: {
+  province: string;
+  regency: string;
+}): string | null {
   if (!province) return null;
   if (!regency) return province;
   return text.place(shortenRegencyName(regency), province);

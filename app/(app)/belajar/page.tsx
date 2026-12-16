@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AksaraBoardCard } from "@/components/aksara/aksara-board-card";
+import { ComebackDialog } from "@/components/comeback/comeback-dialog";
 import { LeaderboardCard } from "@/components/leaderboard/leaderboard-card";
 import { CulturalBackdrop } from "@/components/learn/cultural-backdrop";
 import { LanguageProgress } from "@/components/learn/language-progress";
@@ -14,7 +15,9 @@ import {
   AKSARA_BOARD_PARAM,
   AKSARA_LESSON_BASE_PATH,
 } from "@/lib/aksara/routes";
+import { COMEBACK_SIMULATION_PARAM } from "@/lib/comeback/simulation";
 import { getAksaraUnits, getCompletedAksaraLessonIds } from "@/lib/db/aksara";
+import { getComebackGreeting } from "@/lib/db/comeback";
 import { getViewerStanding } from "@/lib/db/leaderboard";
 import { getLearner, getUnits } from "@/lib/db/learning";
 import { getPreferences } from "@/lib/db/profile";
@@ -57,6 +60,10 @@ export default async function LearnPage({
     getPreferences(learner.id),
     getProfilePhotoUrl(learner.id),
   ]);
+  const comebackGreeting = await getComebackGreeting(
+    activeLanguage.code,
+    params[COMEBACK_SIMULATION_PARAM],
+  );
 
   return (
     <main className="flex flex-1 flex-col">
@@ -132,6 +139,7 @@ export default async function LearnPage({
           </div>
         </div>
       </div>
+      <ComebackDialog greeting={comebackGreeting} learnerId={learner.id} />
     </main>
   );
 }

@@ -48,7 +48,7 @@ describe("onboardingSchema", () => {
     expect(
       onboardingSchema.safeParse({
         ...VALID_INPUT,
-        otherLanguages: [{ name: "Sasak", fluency: "beginner" }],
+        otherLanguages: [{ name: "Gayo", fluency: "beginner" }],
       }).success,
     ).toBe(true);
   });
@@ -78,6 +78,22 @@ describe("onboardingSchema", () => {
     expect(
       onboardingSchema.safeParse({ ...VALID_INPUT, targetLanguage: "min" })
         .success,
+    ).toBe(false);
+  });
+
+  it("keeps other languages only when they really exist", () => {
+    const parsed = onboardingSchema.safeParse({
+      ...VALID_INPUT,
+      otherLanguages: [{ name: "gayo", fluency: "beginner" }],
+    });
+    expect(parsed.data?.otherLanguages).toEqual([
+      { name: "Gayo", fluency: "beginner" },
+    ]);
+    expect(
+      onboardingSchema.safeParse({
+        ...VALID_INPUT,
+        otherLanguages: [{ name: "Bahasa Ngasal", fluency: "beginner" }],
+      }).success,
     ).toBe(false);
   });
 });

@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import {
   createNusaPuppetRenderer,
   type NusaPuppetRenderer,
@@ -11,11 +17,13 @@ import {
   SETTLED_TIMING,
   type PuppetScene,
 } from "@/lib/nusa-puppet";
-import { getRigPartSrc, RIG_PARTS, type RigPoint } from "@/lib/nusa-rig";
+import { getNusaRig, listOutfitRigs, type NusaOutfit } from "@/lib/nusa-outfit";
+import { getRigPartSrc, type RigPoint } from "@/lib/nusa-rig";
 import type { NusaCue, NusaPose } from "@/lib/onboarding-mascot";
 
-/** Apa yang sedang diperankan Nusa: pose, isyarat kepala, lama berbicara, dan arah pandang. */
+/** Apa yang sedang diperankan Nusa: busana, pose, isyarat kepala, lama berbicara, dan arah pandang. */
 export type NusaPerformance = {
+  outfit: NusaOutfit;
   pose: NusaPose;
   cue?: NusaCue;
   /** Berganti tiap reaksi baru supaya gerakan diputar lagi walau posenya sama. */
@@ -26,6 +34,18 @@ export type NusaPerformance = {
 };
 
 type PoseChange = { from: NusaPose; startedAt: number };
+
+/** Busana yang sedang dipakai Nusa beserta gambar potongannya yang sudah dimuat. */
+type Wardrobe = { outfit: NusaOutfit; images: PartImages };
+
+export type NusaPuppetState = {
+  /** Busana yang sedang tampil; null selama potongan gambar pertama dimuat. */
+  shownOutfit: NusaOutfit | null;
+  /** Bertambah tiap Nusa berganti busana, untuk memutar efek gantinya. */
+  outfitChangeCount: number;
+};
+
+type GetRenderer = () => NusaPuppetRenderer | null;
 
 // Bagian jarak ke arah pandang baru yang ditempuh tiap frame, supaya lirikan bergeser luwes.
 const GAZE_EASING = 0.18;
@@ -38,61 +58,83 @@ function easeToward(current: RigPoint, target: RigPoint): RigPoint {
 }
 
 /**
- * Menjalankan Nusa berlapis di canvas. Mengembalikan false selama potongan gambarnya dimuat,
- * supaya komponen menampilkan gambar diam sebagai gantinya.
+ * Menjalankan Nusa berlapis di canvas. Busana baru baru dipakai setelah semua potongannya dimuat,
+ * jadi Nusa tidak pernah tampil setengah jadi; sebelum busana pertama siap komponen menampilkan
+ * gambar diam.
  */
 export function useNusaPuppet(
   canvasRef: RefObject<HTMLCanvasElement | null>,
   nusaPerformance: NusaPerformance,
   isMotionReduced: boolean,
-): boolean {
-  const [renderer, setRenderer] = useState<NusaPuppetRenderer | null>(null);
-  usePuppetRenderer(canvasRef, setRenderer);
-  useCanvasResolution(canvasRef, renderer);
-  usePuppetAnimation(renderer, nusaPerformance, isMotionReduced);
-  return renderer !== null;
+): NusaPuppetState {
+  const rendererRef = useRef<NusaPuppetRenderer | null>(null);
+  const getRenderer = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (canvas) rendererRef.current ??= createNusaPuppetRenderer(canvas);
+    return rendererRef.current;
+  }, [canvasRef]);
+  const { wardrobe, changeCount } = useWardrobe(
+    nusaPerformance.outfit,
+    getRenderer,
+  );
+  useCanvasResolution(canvasRef, getRenderer);
+  usePuppetAnimation(getRenderer, wardrobe, nusaPerformance, isMotionReduced);
+  return {
+    shownOutfit: wardrobe?.outfit ?? null,
+    outfitChangeCount: changeCount,
+  };
 }
 
-function usePuppetRenderer(
-  canvasRef: RefObject<HTMLCanvasElement | null>,
-  onReady: (renderer: NusaPuppetRenderer | null) => void,
-) {
+function useWardrobe(outfit: NusaOutfit, getRenderer: GetRenderer) {
+  const [state, setState] = useState<{
+    wardrobe: Wardrobe | null;
+    changeCount: number;
+  }>({ wardrobe: null, changeCount: 0 });
+
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
     let isCancelled = false;
-    loadPartImages()
+    loadOutfitImages(outfit)
       .then((images) => {
-        if (!isCancelled) onReady(createNusaPuppetRenderer(canvas, images));
+        // Tanpa canvas 2D Nusa tetap tampil sebagai gambar diam.
+        if (isCancelled || !getRenderer()) return;
+        setState(({ wardrobe, changeCount }) => ({
+          wardrobe: { outfit, images },
+          changeCount: wardrobe ? changeCount + 1 : changeCount,
+        }));
       })
-      // Gambar gagal dimuat: Nusa tetap tampil sebagai gambar diam.
-      .catch(() => onReady(null));
+      // Gambar busana gagal dimuat: Nusa tetap memakai busana sebelumnya.
+      .catch(() => undefined);
     return () => {
       isCancelled = true;
-      onReady(null);
     };
-  }, [canvasRef, onReady]);
+  }, [outfit, getRenderer]);
+
+  return state;
 }
 
 function useCanvasResolution(
   canvasRef: RefObject<HTMLCanvasElement | null>,
-  renderer: NusaPuppetRenderer | null,
+  getRenderer: GetRenderer,
 ) {
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !renderer) return;
+    if (!canvas) return;
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
       const scale = window.devicePixelRatio;
-      renderer.resize(Math.round(width * scale), Math.round(height * scale));
+      getRenderer()?.resize(
+        Math.round(width * scale),
+        Math.round(height * scale),
+      );
     });
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [canvasRef, renderer]);
+  }, [canvasRef, getRenderer]);
 }
 
 function usePuppetAnimation(
-  renderer: NusaPuppetRenderer | null,
+  getRenderer: GetRenderer,
+  wardrobe: Wardrobe | null,
   { pose, cue, reactionKey, talkDurationMs, look }: NusaPerformance,
   isMotionReduced: boolean,
 ) {
@@ -108,7 +150,10 @@ function usePuppetAnimation(
   }, [look]);
 
   useEffect(() => {
-    if (!renderer) return;
+    const renderer = getRenderer();
+    if (!renderer || !wardrobe) return;
+    const { outfit, images } = wardrobe;
+    const rig = getNusaRig(outfit, pose);
     const now = performance.now();
     const isNewPose = shownPose.current !== pose;
     const isNewReaction = shownReactionKey.current !== reactionKey;
@@ -122,14 +167,17 @@ function usePuppetAnimation(
     shownReactionKey.current = reactionKey;
 
     if (isMotionReduced) {
-      renderer.render(
-        getPuppetFrame({ pose, previousPose: pose, cue }, SETTLED_TIMING),
+      const frame = getPuppetFrame(
+        { outfit, pose, previousPose: pose, cue },
+        SETTLED_TIMING,
       );
+      renderer.render({ rig, images, frame });
       return;
     }
 
     const startedAt = reactionStartedAt.current;
     const scene: PuppetScene = {
+      outfit,
       pose,
       previousPose: poseChange.current.from,
       cue,
@@ -137,27 +185,48 @@ function usePuppetAnimation(
     let animationFrame = 0;
     const draw = (clockMs: number) => {
       shownLook.current = easeToward(shownLook.current, latestLook.current);
-      renderer.render(
-        getPuppetFrame(scene, {
-          sinceReactionMs: clockMs - startedAt,
-          sincePoseChangeMs: clockMs - poseChange.current.startedAt,
-          clockMs,
-          talkDurationMs,
-          look: shownLook.current,
-        }),
-      );
+      const frame = getPuppetFrame(scene, {
+        sinceReactionMs: clockMs - startedAt,
+        sincePoseChangeMs: clockMs - poseChange.current.startedAt,
+        clockMs,
+        talkDurationMs,
+        look: shownLook.current,
+      });
+      renderer.render({ rig, images, frame });
       animationFrame = requestAnimationFrame(draw);
     };
     animationFrame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(animationFrame);
-  }, [renderer, pose, cue, reactionKey, talkDurationMs, isMotionReduced]);
+  }, [
+    getRenderer,
+    wardrobe,
+    pose,
+    cue,
+    reactionKey,
+    talkDurationMs,
+    isMotionReduced,
+  ]);
 }
 
-async function loadPartImages(): Promise<PartImages> {
+// Gambar tiap busana dimuat sekali saja per halaman, walau Nusa tampil di beberapa tempat.
+const outfitImageRequests = new Map<NusaOutfit, Promise<PartImages>>();
+
+function loadOutfitImages(outfit: NusaOutfit): Promise<PartImages> {
+  const pending = outfitImageRequests.get(outfit);
+  if (pending) return pending;
+  const request = fetchOutfitImages(outfit);
+  outfitImageRequests.set(outfit, request);
+  // Permintaan yang gagal dilupakan supaya bisa dicoba lagi saat busana itu dipilih ulang.
+  request.catch(() => outfitImageRequests.delete(outfit));
+  return request;
+}
+
+async function fetchOutfitImages(outfit: NusaOutfit): Promise<PartImages> {
+  const sources = listOutfitRigs(outfit).flatMap((rig) =>
+    rig.parts.map((part) => getRigPartSrc(rig, part.id)),
+  );
   const entries = await Promise.all(
-    RIG_PARTS.map(
-      async ({ id }) => [id, await loadImage(getRigPartSrc(id))] as const,
-    ),
+    sources.map(async (src) => [src, await loadImage(src)] as const),
   );
   return new Map(entries);
 }

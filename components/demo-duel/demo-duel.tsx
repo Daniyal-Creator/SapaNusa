@@ -35,13 +35,15 @@ export function DemoDuel({ initialLanguage }: DemoDuelProps) {
 
   if (isPlaying && selectedLanguage) {
     return (
-      <DemoMatch
-        key={matchNumber}
-        language={selectedLanguage}
-        nusaOutfit={getNusaOutfit(selectedLanguage)}
-        onPlayAgain={startMatch}
-        onChangeLanguage={() => setIsPlaying(false)}
-      />
+      <div className="mx-auto w-full max-w-lesson">
+        <DemoMatch
+          key={matchNumber}
+          language={selectedLanguage}
+          nusaOutfit={getNusaOutfit(selectedLanguage)}
+          onPlayAgain={startMatch}
+          onChangeLanguage={() => setIsPlaying(false)}
+        />
+      </div>
     );
   }
 

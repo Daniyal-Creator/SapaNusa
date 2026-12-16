@@ -1,15 +1,22 @@
 import { getEyeOpenness, getTalkingMouth } from "@/lib/nusa-face";
 import {
   NUSA_JOINTS,
+  type NusaFace,
   type NusaJoint,
   type NusaMouth,
   type RigPoint,
 } from "@/lib/nusa-rig";
+import {
+  getCostumeMood,
+  isArticulatedOutfit,
+  type CostumeMood,
+  type NusaOutfit,
+} from "@/lib/nusa-outfit";
 import { STILL_JOINT, type JointMotion } from "@/lib/nusa-skeleton";
 import type { NusaCue, NusaPose } from "@/lib/onboarding-mascot";
 
-// Ekspresi Nusa disusun dari sudut sendi, bentuk mulut, alis, dan mata. Arah putaran mengikuti
-// layar: positif searah jarum jam, jadi tangan kiri gambar terangkat dengan sudut positif dan
+// Ekspresi Nusa bersendi (Sunda, Jawa, dan busana daerah yang tangan-kakinya terpisah) disusun dari sudut sendi, bentuk mulut, alis, dan mata.
+// Arah putaran mengikuti layar: positif searah jarum jam, jadi tangan kiri gambar terangkat dengan sudut positif dan
 // tangan kanan dengan sudut negatif. Geser dalam piksel rakitan; y negatif berarti naik.
 
 type JointProperty = keyof JointMotion;
@@ -31,13 +38,27 @@ export type BrowShape = { lift: number; tilt: number };
 
 export type EyePair = { left: number; right: number };
 
+/** Wajah ekspresi yang digambar utuh, dipakai bila busananya punya gambar wajah itu. */
+type FaceChange = {
+  face: NusaFace;
+  /** Hanya selama Nusa bereaksi atau berbicara, lalu kembali ke wajah netral. */
+  brief?: boolean;
+  /** Wajah sekilas di awal reaksi, misalnya kaget dulu sebelum senang. */
+  leadIn?: NusaFace;
+};
+
 type Expression = {
   posture: Posture;
   gestures: readonly Gesture[];
   mouth: NusaMouth;
   brows: BrowShape | null;
-  /** Keterbukaan mata bawaan ekspresi, misalnya terpejam senang atau mengedip. */
+  /** Keterbukaan mata selama bereaksi atau berbicara, misalnya terpejam senang atau mengedip. */
   eyes: EyePair;
+  /** Keterbukaan mata setelah reaksinya selesai; bawaannya melek (dan tetap berkedip). */
+  restingEyes?: EyePair;
+  /** Kepala naik-turun pelan mengikuti napas, supaya Nusa yang berdiri diam tidak tampak membeku. */
+  breathes?: boolean;
+  face?: FaceChange;
 };
 
 export type PuppetFrame = {
@@ -47,9 +68,12 @@ export type PuppetFrame = {
   gaze: RigPoint;
   mouth: NusaMouth;
   brows: BrowShape | null;
+  /** Wajah ekspresi yang sedang tampil; null berarti wajah netral. */
+  face: NusaFace | null;
 };
 
 export type PuppetScene = {
+  outfit: NusaOutfit;
   pose: NusaPose;
   /** Pose sebelumnya, supaya sikap tubuh berpindah halus alih-alih melompat. */
   previousPose: NusaPose;
@@ -79,9 +103,57 @@ export const SETTLED_TIMING: PuppetTiming = {
 
 const OPEN_EYES: EyePair = { left: 1, right: 1 };
 const CLOSED_EYES: EyePair = { left: 0, right: 0 };
+const HALF_OPEN_EYES: EyePair = { left: 0.55, right: 0.55 };
 const OPPOSITE_PHASE = 0.5;
 
-const EXPRESSIONS: Record<NusaPose, Expression> = {
+// Senang: kedua tangan terangkat sambil memantul tiga kali dengan senyum lebar dan mata terpejam (^ ^).
+const HAPPY_MOTION: Expression = {
+  posture: {
+    "upper-arm-left": { rotation: 55 },
+    "forearm-left": { rotation: 20 },
+    "upper-arm-right": { rotation: -55 },
+    "forearm-right": { rotation: -20 },
+  },
+  gestures: [
+    {
+      joint: "body",
+      property: "offsetY",
+      amplitude: -18,
+      periodMs: 420,
+      repeats: 3,
+      oneWay: true,
+    },
+    {
+      joint: "upper-arm-left",
+      property: "rotation",
+      amplitude: 8,
+      periodMs: 420,
+      repeats: 3,
+    },
+    {
+      joint: "upper-arm-right",
+      property: "rotation",
+      amplitude: 8,
+      periodMs: 420,
+      repeats: 3,
+      phase: OPPOSITE_PHASE,
+    },
+  ],
+  mouth: "grin",
+  brows: null,
+  eyes: CLOSED_EYES,
+};
+
+const ARTICULATED_EXPRESSIONS: Record<NusaPose, Expression> = {
+  // Diam: berdiri santai dengan senyum tertutup; hanya bernapas, berkedip, dan mengayun ekor.
+  calm: {
+    posture: {},
+    gestures: [],
+    mouth: "smile",
+    brows: null,
+    eyes: OPEN_EYES,
+    breathes: true,
+  },
   greeting: {
     posture: {
       "upper-arm-left": { rotation: 60 },
@@ -126,61 +198,14 @@ const EXPRESSIONS: Record<NusaPose, Expression> = {
     brows: { lift: 10, tilt: 0 },
     eyes: OPEN_EYES,
   },
-  confused: {
-    posture: {
-      head: { rotation: -9 },
-      "upper-arm-left": { rotation: 35 },
-      "forearm-left": { rotation: 90 },
-    },
-    gestures: [
-      {
-        joint: "forearm-left",
-        property: "rotation",
-        amplitude: 6,
-        periodMs: 400,
-        repeats: 3,
-      },
-    ],
-    mouth: "o",
-    brows: { lift: 4, tilt: 12 },
-    eyes: OPEN_EYES,
+  happy: { ...HAPPY_MOTION, face: { face: "happy", brief: true } },
+  // Busananya baru berganti: kaget sekilas, lalu senang.
+  delighted: {
+    ...HAPPY_MOTION,
+    face: { face: "happy", brief: true, leadIn: "surprised" },
   },
-  happy: {
-    posture: {
-      "upper-arm-left": { rotation: 55 },
-      "forearm-left": { rotation: 20 },
-      "upper-arm-right": { rotation: -55 },
-      "forearm-right": { rotation: -20 },
-    },
-    gestures: [
-      {
-        joint: "body",
-        property: "offsetY",
-        amplitude: -18,
-        periodMs: 420,
-        repeats: 3,
-        oneWay: true,
-      },
-      {
-        joint: "upper-arm-left",
-        property: "rotation",
-        amplitude: 8,
-        periodMs: 420,
-        repeats: 3,
-      },
-      {
-        joint: "upper-arm-right",
-        property: "rotation",
-        amplitude: 8,
-        periodMs: 420,
-        repeats: 3,
-        phase: OPPOSITE_PHASE,
-      },
-    ],
-    mouth: "grin",
-    brows: null,
-    eyes: CLOSED_EYES,
-  },
+  // Gembira seperti senang tetapi mata tetap melek dan alis sedikit terangkat, untuk Nusa di hero.
+  cheer: { ...HAPPY_MOTION, eyes: OPEN_EYES, brows: { lift: 6, tilt: 0 } },
   surprised: {
     posture: {
       "upper-arm-left": { rotation: 40 },
@@ -201,6 +226,31 @@ const EXPRESSIONS: Record<NusaPose, Expression> = {
     mouth: "o",
     brows: { lift: 22, tilt: 0 },
     eyes: OPEN_EYES,
+    face: { face: "surprised", brief: true },
+  },
+  // Bingung: kepala miring sambil mengangkat bahu, kedua telapak sedikit terbuka. Lengan tidak
+  // diangkat tinggi, karena pangkal lengan baju busana daerah tidak digambar untuk sudut setinggi itu.
+  confused: {
+    posture: {
+      head: { rotation: -7 },
+      "upper-arm-left": { rotation: 12 },
+      "upper-arm-right": { rotation: -12 },
+      "forearm-left": { rotation: 28 },
+      "forearm-right": { rotation: -28 },
+    },
+    gestures: [
+      {
+        joint: "body",
+        property: "offsetY",
+        amplitude: -6,
+        periodMs: 500,
+        repeats: 1,
+      },
+    ],
+    mouth: "smile",
+    brows: { lift: 8, tilt: 10 },
+    eyes: OPEN_EYES,
+    face: { face: "confused" },
   },
   "thumbs-up": {
     posture: {
@@ -258,10 +308,108 @@ const EXPRESSIONS: Record<NusaPose, Expression> = {
     brows: null,
     eyes: OPEN_EYES,
   },
+  sad: {
+    posture: { head: { rotation: -5, offsetY: 6 } },
+    gestures: [],
+    mouth: "o",
+    brows: { lift: 2, tilt: 14 },
+    eyes: OPEN_EYES,
+    face: { face: "sad" },
+  },
+  bored: {
+    posture: { head: { rotation: 8 } },
+    gestures: [],
+    mouth: "smile",
+    brows: { lift: -4, tilt: 0 },
+    eyes: HALF_OPEN_EYES,
+    restingEyes: HALF_OPEN_EYES,
+    face: { face: "bored" },
+  },
 };
+
+// Tangan, kaki, dan ekor busana yang digambar utuh menyatu dengan gambar badan (lihat
+// nusa-costume-rigs). Jadi ekspresinya berupa gerak seluruh badan dan kepala saja; wajahnya memakai
+// mata terpejam dan mulut dari gambarnya sendiri.
+const COSTUME_EXPRESSIONS: Record<CostumeMood, Expression> = {
+  happy: {
+    posture: {},
+    gestures: [
+      {
+        joint: "body",
+        property: "offsetY",
+        amplitude: -10,
+        periodMs: 420,
+        repeats: 2,
+        oneWay: true,
+      },
+      {
+        joint: "body",
+        property: "rotation",
+        amplitude: 3,
+        periodMs: 840,
+        repeats: 1,
+      },
+    ],
+    mouth: "smile",
+    brows: null,
+    eyes: CLOSED_EYES,
+  },
+  sad: {
+    posture: { head: { offsetY: 6 } },
+    gestures: [
+      {
+        joint: "head",
+        property: "rotation",
+        amplitude: 2,
+        periodMs: 1800,
+        repeats: 1,
+      },
+    ],
+    mouth: "smile",
+    brows: null,
+    eyes: OPEN_EYES,
+  },
+  bored: {
+    posture: { head: { rotation: 4 } },
+    gestures: [
+      {
+        joint: "body",
+        property: "offsetY",
+        amplitude: 4,
+        periodMs: 1400,
+        repeats: 1,
+        oneWay: true,
+      },
+    ],
+    mouth: "smile",
+    brows: null,
+    eyes: OPEN_EYES,
+  },
+};
+
+// Busana yang digambar utuh bergerak sebagai satu badan, tetapi wajah kaget dan bingungnya
+// mengikuti wajah ekspresi yang sama dengan Nusa bersendi.
+function getExpression(outfit: NusaOutfit, pose: NusaPose): Expression {
+  if (isArticulatedOutfit(outfit)) return ARTICULATED_EXPRESSIONS[pose];
+  const bodyMotion = COSTUME_EXPRESSIONS[getCostumeMood(pose)];
+  return { ...bodyMotion, face: ARTICULATED_EXPRESSIONS[pose].face };
+}
+
+// Bagian di bawah dagu busana daerah hanya isian perkiraan. Kepala yang menoleh atau bergeser
+// dibatasi dan sekaligus diturunkan sedikit, supaya dagunya tetap menutupi kerah.
+const COSTUME_HEAD_MAX_DEG = 4;
+const COSTUME_HEAD_MAX_SHIFT = 3;
+const COSTUME_HEAD_SINK_PER_DEG = 3;
+const COSTUME_HEAD_SINK_PER_SHIFT = 2;
+
+// Mata terpejam senang atau mengedip hanya selama Nusa bereaksi, paling tidak selama ini, lalu
+// Nusa melek lagi supaya tidak tampak terpejam terus.
+const REACTION_FACE_MS = 1500;
+const LEAD_IN_FACE_MS = 600;
 
 const POSTURE_BLEND_MS = 350;
 const TAIL_SWAY: Swing = { amplitude: 4, periodMs: 3200 };
+const BREATH: Swing = { amplitude: 2, periodMs: 3600 };
 const EYE_LOOK_RANGE = 12;
 const HEAD_LOOK_SHIFT = 6;
 
@@ -353,13 +501,49 @@ function applyCue(
   }
 }
 
+function isReacting({ sinceReactionMs, talkDurationMs }: PuppetTiming) {
+  return sinceReactionMs < Math.max(talkDurationMs, REACTION_FACE_MS);
+}
+
+function getExpressionEyes(
+  expression: Expression,
+  timing: PuppetTiming,
+): EyePair {
+  if (isReacting(timing)) return expression.eyes;
+  return expression.restingEyes ?? OPEN_EYES;
+}
+
+function getExpressionFace(
+  { face }: Expression,
+  timing: PuppetTiming,
+): NusaFace | null {
+  if (!face) return null;
+  if (face.leadIn && timing.sinceReactionMs < LEAD_IN_FACE_MS) {
+    return face.leadIn;
+  }
+  if (face.brief && !isReacting(timing)) return null;
+  return face.face;
+}
+
+function clamp(value: number, limit: number) {
+  return Math.min(Math.max(value, -limit), limit);
+}
+
+function limitCostumeHead(head: JointMotion) {
+  head.rotation = clamp(head.rotation, COSTUME_HEAD_MAX_DEG);
+  head.offsetX = clamp(head.offsetX, COSTUME_HEAD_MAX_SHIFT);
+  head.offsetY +=
+    Math.abs(head.rotation) * COSTUME_HEAD_SINK_PER_DEG +
+    Math.abs(head.offsetX) * COSTUME_HEAD_SINK_PER_SHIFT;
+}
+
 export function getPuppetFrame(
-  { pose, previousPose, cue }: PuppetScene,
+  { outfit, pose, previousPose, cue }: PuppetScene,
   timing: PuppetTiming,
 ): PuppetFrame {
-  const expression = EXPRESSIONS[pose];
+  const expression = getExpression(outfit, pose);
   const joints = blendPostures(
-    EXPRESSIONS[previousPose].posture,
+    getExpression(outfit, previousPose).posture,
     expression.posture,
     timing.sincePoseChangeMs / POSTURE_BLEND_MS,
   );
@@ -370,18 +554,28 @@ export function getPuppetFrame(
       timing.sinceReactionMs,
     );
   }
-  joints.tail.rotation += swing(TAIL_SWAY, timing.clockMs);
+  // Tangan, kaki, dan ekor busana daerah menyatu dengan gambar badan, jadi hanya ekor Nusa bersendi
+  // yang berayun.
+  const isArticulated = isArticulatedOutfit(outfit);
+  if (isArticulated) {
+    joints.tail.rotation += swing(TAIL_SWAY, timing.clockMs);
+  }
+  if (expression.breathes) {
+    joints.head.offsetY += swing(BREATH, timing.clockMs);
+  }
 
   const cueFace = cue ? applyCue(joints.head, cue, timing.sinceReactionMs) : {};
   const look = cueFace.look ?? timing.look;
   joints.head.offsetX += look.x * HEAD_LOOK_SHIFT;
+  if (!isArticulated) limitCostumeHead(joints.head);
 
   const blink = getEyeOpenness(timing.clockMs);
+  const eyes = getExpressionEyes(expression, timing);
   return {
     joints,
     eyes: {
-      left: Math.min(blink, expression.eyes.left),
-      right: Math.min(blink, expression.eyes.right),
+      left: Math.min(blink, eyes.left),
+      right: Math.min(blink, eyes.right),
     },
     gaze: { x: look.x * EYE_LOOK_RANGE, y: look.y * EYE_LOOK_RANGE },
     mouth: getTalkingMouth(
@@ -390,5 +584,6 @@ export function getPuppetFrame(
       timing.talkDurationMs,
     ),
     brows: cueFace.brows ?? expression.brows,
+    face: getExpressionFace(expression, timing),
   };
 }

@@ -7,10 +7,15 @@ import {
 } from "@/app/(auth)/actions";
 import { buttonClassName } from "@/components/ui/button";
 import { LANGUAGE_QUERY_PARAM } from "@/lib/language-query";
+import {
+  hideNavigationLoader,
+  showNavigationLoader,
+} from "@/lib/page-transition-store";
 import { UI_TEXT } from "@/lib/ui-text";
 import type { AuthMode } from "./auth-form";
 
 const text = UI_TEXT.auth.google;
+const GOOGLE_PAGE_NAME = UI_TEXT.pageTransition.pageNames.google;
 const INITIAL_STATE: GoogleSignInState = { status: "idle" };
 
 // Logo resmi Google empat warna; warnanya bagian dari merek, bukan token tema.
@@ -40,14 +45,24 @@ function GoogleLogo() {
 type GoogleSignInButtonProps = {
   mode: AuthMode;
   preferredLanguageCode?: string;
+  onFailed: () => void;
 };
 
 export function GoogleSignInButton({
   mode,
   preferredLanguageCode,
+  onFailed,
 }: GoogleSignInButtonProps) {
   const [state, formAction, isPending] = useActionState(
-    startGoogleSignIn,
+    async (previous: GoogleSignInState, formData: FormData) => {
+      showNavigationLoader(GOOGLE_PAGE_NAME);
+      const next = await startGoogleSignIn(previous, formData);
+      if (next.status === "error") {
+        hideNavigationLoader();
+        onFailed();
+      }
+      return next;
+    },
     INITIAL_STATE,
   );
 

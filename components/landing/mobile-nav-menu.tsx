@@ -11,9 +11,10 @@ const text = UI_TEXT.landing;
 
 type MobileNavMenuProps = {
   items: readonly NavItem[];
+  hrefPrefix?: string;
 };
 
-export function MobileNavMenu({ items }: MobileNavMenuProps) {
+export function MobileNavMenu({ items, hrefPrefix = "" }: MobileNavMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
@@ -48,14 +49,14 @@ export function MobileNavMenu({ items }: MobileNavMenuProps) {
             className="mx-auto flex max-w-content flex-col gap-1.5"
           >
             {items.map((item) => (
-              <a
+              <Link
                 key={item.id}
-                href={`#${item.id}`}
+                href={`${hrefPrefix}#${item.id}`}
                 onClick={() => setIsOpen(false)}
                 className="flex min-h-11 items-center rounded-xl px-3 font-semibold text-heading transition-colors hover:bg-surface"
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
             <div className="mt-2 border-t border-border-deco/60 pt-3">
               <Link

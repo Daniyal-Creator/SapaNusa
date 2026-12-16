@@ -80,9 +80,43 @@ test("keeps the session in each browser and signs out only this one", async ({
   await expect(
     phone.getByRole("heading", { name: UI_TEXT.landing.title }),
   ).toBeVisible();
-
   await laptop.goto("/profil");
   await expect(laptop).toHaveURL(/\/profil$/);
+});
+
+// Next.js menyimpan halaman yang ditinggalkan; sapaan berhasil masuk tidak boleh ikut muncul lagi.
+test("does not greet again when returning to sign in after signing out", async ({
+  page,
+}) => {
+  // Semua perpindahan lewat klik, bukan memuat ulang, supaya halaman Masuk masih tersimpan.
+  await signIn(page, await createDemoTestAccount());
+  await page
+    .getByRole("link", { name: UI_TEXT.nav.profile, exact: true })
+    .filter({ visible: true })
+    .first()
+    .click();
+  await page
+    .getByRole("tab", { name: UI_TEXT.profile.tabs.pengaturan })
+    .click();
+  await page
+    .getByRole("button", { name: UI_TEXT.profile.signOut })
+    .filter({ visible: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/$/);
+
+  await page
+    .getByRole("link", { name: auth.signInTab, exact: true })
+    .filter({ visible: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/masuk$/);
+  await expect(
+    page.getByRole("heading", { name: auth.signInTitle }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(auth.successScreen["sign-in"].badge),
+  ).toBeHidden();
 });
 
 test("sends a new account to onboarding until it is finished", async ({

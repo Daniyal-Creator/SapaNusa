@@ -39,7 +39,16 @@ test("signs up, finishes onboarding, and reaches the first lesson", async ({
   await expect(page.getByText("Pilih provinsi asalmu.")).toBeVisible();
   await expect(nusaSpeech).toContainText(mascot.originMissing);
 
+  // Baju Nusa berganti mengikuti provinsi asal.
+  const nusaOutfit = nusaSpeech.locator("[data-outfit]");
+  await page.getByLabel(onboarding.origin.province).selectOption("DKI Jakarta");
+  await expect(nusaOutfit).toHaveAttribute("data-outfit", "betawi");
+  await page.getByLabel(onboarding.origin.province).selectOption("Papua");
+  await expect(nusaOutfit).toHaveAttribute("data-outfit", "papua");
+  await page.getByLabel(onboarding.origin.province).selectOption("Jawa Tengah");
+  await expect(nusaOutfit).toHaveAttribute("data-outfit", "jateng");
   await page.getByLabel(onboarding.origin.province).selectOption("Jawa Barat");
+  await expect(nusaOutfit).toHaveAttribute("data-outfit", "sunda");
   await expect(nusaSpeech).toContainText(mascot.provinceGreetings.su);
   await expect(page.getByLabel(onboarding.origin.regency)).toBeEnabled();
   await page.getByLabel(onboarding.origin.regency).selectOption("Kota Bandung");
@@ -54,12 +63,23 @@ test("signs up, finishes onboarding, and reaches the first lesson", async ({
   await expect(
     page.getByRole("radio", { name: onboarding.spoken.fluency.fluent }),
   ).toBeChecked();
+  // Bahasa yang dihapus membuat Nusa sedih; membuka kolom Lainnya membuatnya kaget.
+  await page.getByRole("button", { name: "Sunda", exact: true }).click();
+  await expect(nusaSpeech).toContainText(mascot.languageRemoved);
+  await page.getByRole("button", { name: "Sunda", exact: true }).click();
   await page.getByRole("button", { name: onboarding.spoken.other }).click();
-  await page.getByLabel(onboarding.spoken.otherLabel).fill("Sasak");
+  await expect(nusaSpeech).toContainText(mascot.otherLanguageOpened);
+  // Bahasa Lainnya harus bahasa daerah yang benar-benar ada.
+  await page.getByLabel(onboarding.spoken.otherLabel).fill("Bahasa Ngasal");
   await page
     .getByRole("button", { name: onboarding.spoken.otherAdd, exact: true })
     .click();
-  await expect(nusaSpeech).toContainText(mascot.languageAdded("Sasak"));
+  await expect(page.getByText(onboarding.spoken.otherUnknown)).toBeVisible();
+  await page.getByLabel(onboarding.spoken.otherLabel).fill("gayo");
+  await page
+    .getByRole("button", { name: onboarding.spoken.otherAdd, exact: true })
+    .click();
+  await expect(nusaSpeech).toContainText(mascot.languageAdded("Gayo"));
   // Lebih dari tiga bahasa membuat Nusa kagum.
   await page.getByRole("button", { name: "Jawa", exact: true }).click();
   await page.getByRole("button", { name: "Bali", exact: true }).click();
@@ -67,14 +87,34 @@ test("signs up, finishes onboarding, and reaches the first lesson", async ({
     mascot.languagesAppreciated(4, "Bali"),
   );
   await expect(page.getByText(onboarding.spoken.knownCount(4))).toBeVisible();
+  // Tingkat kelancaran dilipat per bahasa; bahasa yang baru ditambah langsung terbuka.
   await expect(
     page.getByRole("group", {
-      name: onboarding.spoken.fluencyLabel("Sasak"),
+      name: onboarding.spoken.fluencyLabel("Bali"),
     }),
   ).toBeVisible();
   await page.getByRole("button", { name: onboarding.next }).click();
 
   await expect(page.getByText(onboarding.stepCounter(3, 3))).toBeVisible();
+  // Asal daerah ikut dibawa ke peta.
+  await expect(
+    page.getByRole("button", { name: onboarding.target.showOrigin("Sunda") }),
+  ).toBeVisible();
+  // Semua provinsi bisa dipilih; bahasa selain Jawa dan Sunda baru diberi tahu saat dipilih.
+  await page.getByLabel(UI_TEXT.map.chipsLabel).selectOption("btk");
+  await page
+    .getByRole("button", { name: onboarding.target.choose("Batak") })
+    .click();
+  const comingSoon = page.getByRole("dialog", {
+    name: onboarding.target.comingSoon.title,
+  });
+  await expect(comingSoon).toContainText(
+    onboarding.target.comingSoon.body(
+      onboarding.target.comingSoon.languageLabel("Batak"),
+    ),
+  );
+  await page.keyboard.press("Escape");
+  await expect(comingSoon).toBeHidden();
   // Memilih bahasa langsung membacakan sapaannya.
   await mockSpeech(page, "plays");
   await page.getByLabel(UI_TEXT.map.chipsLabel).selectOption("jv");
@@ -127,9 +167,13 @@ test("lets a Google account confirm or change its nickname during onboarding", a
   await expect(page.getByText(onboarding.stepCounter(2, 3))).toBeVisible();
   await page.getByRole("button", { name: onboarding.next }).click();
   await mockSpeech(page, "plays");
-  await page.getByLabel(UI_TEXT.map.chipsLabel).selectOption("su");
+  // Dari popup Segera hadir, pengguna bisa langsung beralih ke Sunda.
+  await page.getByLabel(UI_TEXT.map.chipsLabel).selectOption("min");
   await page
-    .getByRole("button", { name: onboarding.target.choose("Sunda") })
+    .getByRole("button", { name: onboarding.target.choose("Minang") })
+    .click();
+  await page
+    .getByRole("button", { name: onboarding.target.comingSoon.pick("Sunda") })
     .click();
   await expect(
     page.getByRole("heading", { name: onboarding.success.title }),

@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 
-type ButtonVariant = "primary" | "secondary" | "gold" | "teal" | "plum";
+type ButtonVariant = "cta" | "primary" | "secondary" | "gold" | "teal" | "plum";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
@@ -15,6 +15,8 @@ const PRESSABLE_CLASSES =
   "transition duration-100 ease-out active:translate-y-0.5 active:shadow-none disabled:translate-y-0 disabled:cursor-not-allowed";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
+  // Khusus satu aksi terpenting di halaman (mis. daftar di landing); jangan dipakai lebih dari satu per layar.
+  cta: "bg-cta text-white shadow-cta hover:bg-cta-hover focus-visible:outline-heading active:bg-cta-dark",
   primary:
     "bg-primary text-page shadow-button hover:bg-gold hover:text-heading hover:shadow-button-hover active:bg-primary-active active:text-page disabled:bg-surface-strong disabled:text-disabled disabled:shadow-none",
   secondary:

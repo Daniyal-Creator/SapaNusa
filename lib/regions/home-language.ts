@@ -8,6 +8,7 @@ import type { IndonesianProvince } from "./provinces";
 const PROVINCE_LANGUAGES: Partial<
   Record<IndonesianProvince, SpokenLanguageCode>
 > = {
+  Aceh: "ace",
   "Sumatera Utara": "btk",
   "Sumatera Barat": "min",
   Riau: "ms",
@@ -37,6 +38,12 @@ const REGENCY_LANGUAGES: Record<string, SpokenLanguageCode> = {
   "Kabupaten Serang": "jv",
   "Kota Serang": "jv",
   "Kota Cilegon": "jv",
+  // Sasak hanya dominan di Pulau Lombok; Sumbawa dan Bima punya bahasanya sendiri.
+  "Kabupaten Lombok Barat": "sas",
+  "Kabupaten Lombok Tengah": "sas",
+  "Kabupaten Lombok Timur": "sas",
+  "Kabupaten Lombok Utara": "sas",
+  "Kota Mataram": "sas",
 };
 
 const HOME_LANGUAGE_FLUENCY = "fluent";
