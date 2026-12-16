@@ -20,3 +20,60 @@
 .canvas[data-ready="true"] {
   opacity: 1;
 }
+
+/* Kepulan asap saat Nusa berganti busana: beberapa gumpalan bulat yang membesar lalu menghilang. */
+.poof {
+  position: absolute;
+  inset: 20% 5% 10%;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 20% 70%,
+      var(--color-card) 0 14%,
+      transparent 15%
+    ),
+    radial-gradient(
+      circle at 80% 68%,
+      var(--color-card) 0 13%,
+      transparent 14%
+    ),
+    radial-gradient(
+      circle at 30% 30%,
+      var(--color-card) 0 12%,
+      transparent 13%
+    ),
+    radial-gradient(
+      circle at 72% 28%,
+      var(--color-card) 0 12%,
+      transparent 13%
+    ),
+    radial-gradient(
+      circle at 50% 88%,
+      var(--color-surface) 0 12%,
+      transparent 13%
+    ),
+    radial-gradient(
+      circle at 50% 12%,
+      var(--color-surface) 0 10%,
+      transparent 11%
+    );
+  opacity: 0;
+  animation: outfit-poof 520ms ease-out;
+}
+
+@keyframes outfit-poof {
+  from {
+    opacity: 0.95;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poof {
+    display: none;
+  }
+}

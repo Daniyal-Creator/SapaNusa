@@ -1,4 +1,9 @@
-import { NUSA_JOINTS, RIG_JOINTS, type NusaJoint } from "@/lib/nusa-rig";
+import {
+  JOINT_PARENTS,
+  NUSA_JOINTS,
+  type NusaJoint,
+  type RigPoint,
+} from "@/lib/nusa-rig";
 
 /** Gerak satu sendi relatif terhadap induknya: putaran (derajat) dan geser (piksel rakitan). */
 export type JointMotion = {
@@ -45,8 +50,7 @@ export function applyAffine(
 }
 
 // Putar di sekitar titik sendi, lalu geser: sama dengan translate(pivot + geser)·rotate·translate(−pivot).
-function localTransform(joint: NusaJoint, motion: JointMotion): Affine {
-  const { pivot } = RIG_JOINTS[joint];
+function localTransform(pivot: RigPoint, motion: JointMotion): Affine {
   const angle = motion.rotation * DEGREES_TO_RADIANS;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
@@ -62,15 +66,16 @@ function localTransform(joint: NusaJoint, motion: JointMotion): Affine {
 
 /** Transformasi dunia tiap sendi: gerak induk ikut terbawa ke anak-anaknya. */
 export function buildJointMatrices(
+  pivots: Record<NusaJoint, RigPoint>,
   motions: Record<NusaJoint, JointMotion>,
 ): Record<NusaJoint, Affine> {
   const matrices = {} as Record<NusaJoint, Affine>;
   for (const joint of NUSA_JOINTS) {
-    const { parent } = RIG_JOINTS[joint];
+    const parent = JOINT_PARENTS[joint];
     const parentMatrix = parent ? matrices[parent] : IDENTITY;
     matrices[joint] = multiply(
       parentMatrix,
-      localTransform(joint, motions[joint]),
+      localTransform(pivots[joint], motions[joint]),
     );
   }
   return matrices;

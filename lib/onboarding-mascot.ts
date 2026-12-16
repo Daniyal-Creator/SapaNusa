@@ -10,13 +10,18 @@ import {
 const text = UI_TEXT.onboarding.mascot;
 
 export const NUSA_POSES = [
+  "calm",
   "greeting",
   "asking",
-  "confused",
   "happy",
+  "delighted",
+  "cheer",
   "surprised",
+  "confused",
   "thumbs-up",
   "jumping",
+  "sad",
+  "bored",
 ] as const;
 export type NusaPose = (typeof NUSA_POSES)[number];
 
@@ -40,7 +45,7 @@ export type MascotReaction = {
 };
 
 export type MascotEvent =
-  | { kind: "step-entered"; stepIndex: number }
+  | { kind: "step-entered"; stepIndex: number; direction: StepDirection }
   | { kind: "origin-missing" }
   | { kind: "province-picked"; province: string }
   | { kind: "regency-picked"; regency: string }
@@ -50,6 +55,8 @@ export type MascotEvent =
       /** Semua bahasa yang dikuasai setelah penambahan, termasuk bahasa Lainnya. */
       knownLanguageNames: string[];
     }
+  | { kind: "language-removed" }
+  | { kind: "other-language-opened" }
   | { kind: "fluency-changed"; languageName: string; fluency: FluencyLevel }
   | {
       kind: "region-greeted";
@@ -62,8 +69,12 @@ export type MascotEvent =
   | { kind: "save-failed" }
   | { kind: "idle" };
 
-// Pose pembuka tiap langkah, urutannya sama dengan UI_TEXT.onboarding.stepNames.
+export type StepDirection = "forward" | "back";
+
+// Pose pembuka tiap langkah, urutannya sama dengan UI_TEXT.onboarding.stepNames. Maju ke langkah
+// berikutnya disambut senang; kembali ke langkah sebelumnya cukup disapa biasa.
 const STEP_POSES: readonly NusaPose[] = ["greeting", "asking", "greeting"];
+const STEP_FORWARD_POSE: NusaPose = "happy";
 
 const FLUENCY_POSES: Record<FluencyLevel, NusaPose> = {
   beginner: "happy",
@@ -94,16 +105,17 @@ const REGENCY_PREFIX = /^(Kabupaten|Kota)( Administrasi)? /;
 export function getMascotReaction(event: MascotEvent): MascotReaction {
   switch (event.kind) {
     case "step-entered":
-      return getStepReaction(event.stepIndex);
+      return getStepReaction(event.stepIndex, event.direction);
     case "origin-missing":
       return {
-        pose: "surprised",
+        pose: "confused",
         speech: { text: text.originMissing },
-        cue: "shake",
+        cue: "think",
       };
+    // Busananya berganti: Nusa kaget sekilas, lalu senang.
     case "province-picked":
       return {
-        pose: "asking",
+        pose: "delighted",
         speech: { text: getProvinceGreeting(event.province) },
         cue: "nod",
       };
@@ -118,6 +130,10 @@ export function getMascotReaction(event: MascotEvent): MascotReaction {
         event.languageName,
         event.knownLanguageNames,
       );
+    case "language-removed":
+      return { pose: "sad", speech: { text: text.languageRemoved } };
+    case "other-language-opened":
+      return { pose: "surprised", speech: { text: text.otherLanguageOpened } };
     case "fluency-changed":
       return {
         pose: FLUENCY_POSES[event.fluency],
@@ -138,7 +154,7 @@ export function getMascotReaction(event: MascotEvent): MascotReaction {
       };
     case "region-unavailable":
       return {
-        pose: "surprised",
+        pose: "sad",
         speech: { text: text.regionUnavailable },
         cue: "shake",
       };
@@ -146,12 +162,12 @@ export function getMascotReaction(event: MascotEvent): MascotReaction {
       return { pose: "asking", speech: { text: text.saving }, cue: "think" };
     case "save-failed":
       return {
-        pose: "confused",
+        pose: "sad",
         speech: { text: text.saveFailed },
         cue: "shake",
       };
     case "idle":
-      return { pose: "confused", speech: { text: text.idle } };
+      return { pose: "bored", speech: { text: text.idle } };
   }
 }
 
@@ -210,10 +226,14 @@ export function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(", ")}, dan ${names.at(-1)}`;
 }
 
-function getStepReaction(stepIndex: number): MascotReaction {
+function getStepReaction(
+  stepIndex: number,
+  direction: StepDirection,
+): MascotReaction {
   const index = Math.min(Math.max(stepIndex, 0), STEP_POSES.length - 1);
+  const isMovingOn = direction === "forward" && index > 0;
   return {
-    pose: STEP_POSES[index],
+    pose: isMovingOn ? STEP_FORWARD_POSE : STEP_POSES[index],
     speech: { text: text.stepIntros[index] },
   };
 }
@@ -249,11 +269,12 @@ export function describeOriginChange(
 
 export type NamedFluency = { name: string; fluency: FluencyLevel };
 
-// Melepas bahasa tidak memicu reaksi supaya Nusa tidak terkesan menegur.
+// Bahasa yang dilepas membuat Nusa sedih dengan nada bercanda, bukan menegur.
 export function describeLanguagesChange(
   previous: NamedFluency[],
   next: NamedFluency[],
 ): MascotEvent | null {
+  if (next.length < previous.length) return { kind: "language-removed" };
   const added = next.find(
     (language) => !previous.some(({ name }) => name === language.name),
   );

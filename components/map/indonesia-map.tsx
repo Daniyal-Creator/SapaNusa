@@ -28,6 +28,7 @@ import {
   type RegionalLanguage,
 } from "@/lib/map/regional-languages";
 import { UI_TEXT } from "@/lib/ui-text";
+import pinGlowStyles from "./pin-glow.module.css";
 
 const text = UI_TEXT.map;
 
@@ -667,6 +668,14 @@ export function IndonesiaMap({
                           onSelect({ kind: "language", language, provinceId })
                         }
                       >
+                        {language.mode === "full" && (
+                          <circle
+                            cx="0"
+                            cy="-16.5"
+                            r="16"
+                            className={`fill-gold ${pinGlowStyles.glow}`}
+                          />
+                        )}
                         <path
                           d="M0 0 C-5.5 -7.5 -8.5 -12 -8.5 -16.5 C-8.5 -21.5 -4.7 -25 0 -25 C4.7 -25 8.5 -21.5 8.5 -16.5 C8.5 -12 5.5 -7.5 0 0 Z"
                           strokeWidth="1.5"

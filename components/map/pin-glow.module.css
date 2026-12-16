@@ -1,0 +1,23 @@
+/* Cahaya berdenyut di pin bahasa Materi Lengkap, supaya pengunjung tahu bahasa mana yang bisa langsung dipelajari. */
+.glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glow {
+    animation: pin-glow 2s ease-out infinite;
+  }
+}
+
+@keyframes pin-glow {
+  from {
+    opacity: 0.75;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}

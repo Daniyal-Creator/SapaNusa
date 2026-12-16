@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Nusa } from "@/components/nusa/nusa";
 import { buttonClassName } from "@/components/ui/button";
+import { showNavigationLoaderFor } from "@/lib/page-transition-store";
 import { UI_TEXT } from "@/lib/ui-text";
 import type { AuthMode } from "./auth-form";
 
@@ -29,7 +30,10 @@ export function AuthSuccess({
   const copy = text[mode];
 
   useEffect(() => {
-    const timer = setTimeout(() => router.replace(nextPath), REDIRECT_DELAY_MS);
+    const timer = setTimeout(() => {
+      showNavigationLoaderFor(nextPath);
+      router.replace(nextPath);
+    }, REDIRECT_DELAY_MS);
     return () => clearTimeout(timer);
   }, [nextPath, router]);
 

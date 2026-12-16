@@ -1,0 +1,30 @@
+/* Hiasan di ruang kosong di atas Nusa pada layar lebar: stiker sapaan yang melayang pelan
+   dan kartu fakta bahasa yang berganti. Semua gerak berhenti saat reduced motion. */
+.sticker {
+  animation: sticker-float 5s ease-in-out infinite;
+  animation-delay: var(--float-delay);
+}
+
+.fact {
+  animation: fact-in 0.45s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+
+@keyframes sticker-float {
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes fact-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker,
+  .fact {
+    animation: none;
+  }
+}

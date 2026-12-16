@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useState } from "react";
 import type { MapSelection } from "@/components/map/indonesia-map";
 import { Nusa } from "@/components/nusa/nusa";
+import { OutfitStill } from "@/components/nusa/outfit-still";
+import { NUSA_OUTFITS, type NusaMood } from "@/components/nusa/rigs";
 import { buttonClassName } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Ribbon } from "@/components/ui/ribbon";
 import { DEMO_DUEL_PATH, SIGN_UP_PATH } from "@/lib/auth-paths";
+import { LANDING_SECTION_OUTFITS } from "@/lib/landing-outfits";
 import { findRegionalAudioSamples } from "@/lib/map/regional-audio";
 import type {
   RegionalCity,
@@ -16,6 +19,7 @@ import type {
 } from "@/lib/map/regional-languages";
 import { findRegionalScript } from "@/lib/map/regional-scripts";
 import { withPreferredLanguage } from "@/lib/language-query";
+import { getOutfitForLanguage } from "@/lib/nusa-outfit";
 import { UI_TEXT } from "@/lib/ui-text";
 import { AudioRegisterPlayer } from "./audio-register-player";
 import { ScriptSnippet } from "./script-snippet";
@@ -37,7 +41,6 @@ export function GreetingPanel({
 }: GreetingPanelProps) {
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const language = selection?.kind === "language" ? selection.language : null;
-  const mood = isAudioPlaying ? "talk" : language ? "wave" : "idle";
 
   return (
     <aside className="card relative flex h-full w-full flex-col gap-4 overflow-y-auto bg-page/98 p-5 shadow-popup backdrop-blur-sm">
@@ -51,11 +54,7 @@ export function GreetingPanel({
           <X className="size-4" />
         </button>
       )}
-      <Nusa
-        outfit={language?.code === "su" ? "su" : "jv"}
-        mood={mood}
-        className="w-28 self-center"
-      />
+      <PanelNusa language={language} mood={isAudioPlaying ? "talk" : "wave"} />
       <div aria-live="polite" className="flex flex-col gap-3">
         {!selection && (
           <div className="flex flex-col gap-2 text-center">
@@ -80,6 +79,29 @@ export function GreetingPanel({
         )}
       </div>
     </aside>
+  );
+}
+
+type PanelNusaProps = { language: RegionalLanguage | null; mood: NusaMood };
+
+const PANEL_NUSA_CLASS = "w-28 self-center";
+
+// Jawa dan Sunda punya Nusa animasi yang ikut berbicara saat sapaan diputar. Bahasa lain memakai Nusa
+// berbusana daerahnya; wilayah yang bahasanya belum tersedia memakai busana khas panel ini.
+function PanelNusa({ language, mood }: PanelNusaProps) {
+  const animatedOutfit = NUSA_OUTFITS.find(
+    (outfit) => outfit === language?.code,
+  );
+  if (animatedOutfit) {
+    return (
+      <Nusa outfit={animatedOutfit} mood={mood} className={PANEL_NUSA_CLASS} />
+    );
+  }
+  const outfit =
+    (language && getOutfitForLanguage(language.code)) ??
+    LANDING_SECTION_OUTFITS.mapPanel;
+  return (
+    <OutfitStill outfit={outfit} sizes="112px" className={PANEL_NUSA_CLASS} />
   );
 }
 

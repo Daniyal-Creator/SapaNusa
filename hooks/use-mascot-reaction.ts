@@ -8,8 +8,8 @@ import {
   type MascotReaction,
 } from "@/lib/onboarding-mascot";
 
-// Cukup lama untuk membaca pertanyaan, cukup singkat sebelum pengguna menyerah.
-const IDLE_TIMEOUT_MS = 8000;
+// Cukup lama untuk membaca dan memilih dengan tenang; baru setelah itu Nusa tampak bosan menunggu.
+const IDLE_TIMEOUT_MS = 15000;
 const IDLE_REACTION = getMascotReaction({ kind: "idle" });
 const IDLE_REACTION_KEY = "idle";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NUSA_JOINTS, RIG_JOINTS, type NusaJoint } from "@/lib/nusa-rig";
+import { NUSA_JOINTS, SUNDA_RIG, type NusaJoint } from "@/lib/nusa-rig";
 import {
   applyAffine,
   buildJointMatrices,
@@ -15,15 +15,17 @@ function stillJoints(): Record<NusaJoint, JointMotion> {
 
 describe("buildJointMatrices", () => {
   it("tidak menggeser apa pun saat semua sendi diam", () => {
-    const matrices = buildJointMatrices(stillJoints());
+    const matrices = buildJointMatrices(SUNDA_RIG.pivots, stillJoints());
     expect(applyAffine(matrices.head, 100, 200)).toEqual({ x: 100, y: 200 });
   });
 
   it("memutar part di sekitar titik sendinya", () => {
     const joints = stillJoints();
     joints["upper-arm-left"].rotation = 90;
-    const { pivot } = RIG_JOINTS["upper-arm-left"];
-    const matrix = buildJointMatrices(joints)["upper-arm-left"];
+    const pivot = SUNDA_RIG.pivots["upper-arm-left"];
+    const matrix = buildJointMatrices(SUNDA_RIG.pivots, joints)[
+      "upper-arm-left"
+    ];
     const pivotAfter = applyAffine(matrix, pivot.x, pivot.y);
     expect(pivotAfter.x).toBeCloseTo(pivot.x);
     expect(pivotAfter.y).toBeCloseTo(pivot.y);
@@ -36,7 +38,7 @@ describe("buildJointMatrices", () => {
   it("membawa gerak induk ke anak-anaknya", () => {
     const joints = stillJoints();
     joints.body.offsetY = -40;
-    const matrices = buildJointMatrices(joints);
+    const matrices = buildJointMatrices(SUNDA_RIG.pivots, joints);
     expect(applyAffine(matrices["forearm-right"], 0, 0).y).toBeCloseTo(-40);
     expect(applyAffine(matrices.head, 0, 0).y).toBeCloseTo(-40);
   });

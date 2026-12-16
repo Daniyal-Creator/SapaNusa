@@ -1,7 +1,8 @@
 import { Globe2, MessageCircleHeart, ShieldCheck } from "lucide-react";
-import { Nusa } from "@/components/nusa/nusa";
+import { OutfitStill } from "@/components/nusa/outfit-still";
 import { MegaMendung } from "@/components/ui/ornaments";
 import { Ribbon } from "@/components/ui/ribbon";
+import { LANDING_SECTION_OUTFITS } from "@/lib/landing-outfits";
 import { UI_TEXT } from "@/lib/ui-text";
 import { SECTION_IDS } from "./landing-header";
 import {
@@ -13,6 +14,8 @@ import {
 
 const text = UI_TEXT.landing.about;
 
+const NUSA_SIZES = "(min-width: 1024px) 240px, (min-width: 640px) 208px, 144px";
+
 const PILLAR_ICONS = [
   <MessageCircleHeart key="politeness" className="size-5 text-primary" />,
   <ShieldCheck key="safe-practice" className="size-5 text-primary" />,
@@ -23,7 +26,7 @@ export function AboutSection() {
   return (
     <section
       id={SECTION_IDS.about}
-      className="relative flex min-h-svh items-center overflow-hidden"
+      className="relative flex min-h-svh items-center overflow-hidden bg-surface"
     >
       {/* Ornamen latar Nusantara */}
       <MegaMendung
@@ -75,12 +78,16 @@ export function AboutSection() {
           <div className="flex flex-col items-center gap-3">
             <div className="relative flex items-end justify-center gap-6">
               <SoftGunungan className="absolute bottom-6 left-1/2 w-56 -translate-x-1/2 opacity-30 sm:w-80" />
-              <Nusa
-                outfit="jv"
-                mood="wave"
-                className="w-36 motion-safe:animate-nusa-float sm:w-52 lg:w-60"
+              <OutfitStill
+                outfit={LANDING_SECTION_OUTFITS.aboutLeft}
+                sizes={NUSA_SIZES}
+                className="relative w-36 motion-safe:animate-nusa-float sm:w-52 lg:w-60"
               />
-              <Nusa outfit="su" mood="happy" className="w-36 sm:w-52 lg:w-60" />
+              <OutfitStill
+                outfit={LANDING_SECTION_OUTFITS.aboutRight}
+                sizes={NUSA_SIZES}
+                className="relative w-36 sm:w-52 lg:w-60"
+              />
             </div>
             <p className="max-w-sm text-center text-sm leading-relaxed text-muted">
               {text.nusaCaptionBody}
@@ -93,7 +100,7 @@ export function AboutSection() {
           {text.pillars.map((pillar, index) => (
             <article
               key={pillar.title}
-              className="flex items-start gap-3.5 rounded-2xl border border-border-deco/70 bg-surface/65 p-4"
+              className="flex items-start gap-3.5 rounded-2xl border border-border-deco/70 bg-card p-4 shadow-card"
             >
               <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-border-deco bg-page">
                 {PILLAR_ICONS[index]}

@@ -1,0 +1,255 @@
+.overlay {
+  /* Navigasi yang cepat selesai sebelum jeda ini, jadi loading tidak sempat berkedip. */
+  --show-delay: 300ms;
+  /* Warna titik diambil dari aset Titik_Loading milik paket loading Nusa. */
+  --dot-dark: #a66013;
+  --dot-mid: #d78b31;
+  --dot-light: #eaba66;
+  /* Titik tumpu dalam persen kanvas lapisan (440 x 623): punggung buku, pinggang, dan leher Nusa. */
+  --book-spine: 48.4% 67.4%;
+  --waist: 50% 78%;
+  --neck: 48.4% 52%;
+
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  /* Latar transparan dan diburamkan supaya halaman di belakang masih terlihat samar. */
+  background: color-mix(in srgb, var(--color-page) 55%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: overlay-in 0.25s var(--ease-standard) var(--show-delay) both;
+}
+
+.scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.bubble {
+  position: relative;
+  max-width: 16rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--color-border-deco);
+  border-radius: 1.25rem;
+  background: var(--color-card);
+  box-shadow: var(--shadow-popup);
+  color: var(--color-heading);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* Ekor bubble mengarah ke kepala Nusa. */
+.bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -0.5rem;
+  left: 50%;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-right: 2px solid var(--color-border-deco);
+  border-bottom: 2px solid var(--color-border-deco);
+  background: var(--color-card);
+  translate: -50% 0;
+  rotate: 45deg;
+}
+
+.nusa {
+  position: relative;
+  width: 10rem;
+  aspect-ratio: 440 / 623;
+}
+
+.layer,
+.upperBody,
+.head {
+  position: absolute;
+  inset: 0;
+}
+
+.layer {
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.upperBody {
+  transform-origin: var(--waist);
+  animation: breathe 3.2s ease-in-out infinite;
+}
+
+.head {
+  transform-origin: var(--neck);
+  animation: head-sway 6.4s ease-in-out infinite;
+}
+
+.openEyes {
+  animation: blink-hide 4.8s linear infinite;
+}
+
+.eyelids {
+  opacity: 0;
+  animation: blink-show 4.8s linear infinite;
+}
+
+.flippingPage {
+  transform-origin: var(--book-spine);
+  animation: page-flip 3.6s ease-in-out infinite;
+}
+
+.dots {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 9999px;
+  background: var(--dot-dark);
+  animation: dot-bounce 1.2s ease-in-out infinite;
+}
+
+.dot:nth-child(2) {
+  background: var(--dot-mid);
+  animation-delay: 0.15s;
+}
+
+.dot:nth-child(3) {
+  background: var(--dot-light);
+  animation-delay: 0.3s;
+}
+
+@media (min-width: 48rem) {
+  .bubble {
+    max-width: 20rem;
+    font-size: 1.0625rem;
+  }
+
+  .nusa {
+    width: 13rem;
+  }
+
+  .dot {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upperBody,
+  .head,
+  .openEyes,
+  .eyelids,
+  .dot {
+    animation: none;
+  }
+
+  .flippingPage {
+    display: none;
+  }
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: translateY(-0.6%) scaleY(1.012);
+  }
+}
+
+@keyframes head-sway {
+  25% {
+    transform: rotate(-1.5deg);
+  }
+
+  75% {
+    transform: rotate(1.2deg);
+  }
+}
+
+@keyframes blink-hide {
+  0%,
+  92%,
+  100% {
+    opacity: 1;
+  }
+
+  94%,
+  97% {
+    opacity: 0;
+  }
+}
+
+@keyframes blink-show {
+  0%,
+  92%,
+  100% {
+    opacity: 0;
+  }
+
+  94%,
+  97% {
+    opacity: 1;
+  }
+}
+
+/* Halaman kanan diangkat berdiri di atas punggung buku, lalu rebah di kiri dan menghilang di atas halaman kiri.
+   Saat berdiri sisi tipisnya dibalik (scaleY) supaya halaman yang rebah di kiri tidak terbalik.
+   Awal putaran berikutnya tepat menutupi halaman kanan, jadi lompatannya tidak terlihat. */
+@keyframes page-flip {
+  0%,
+  40% {
+    opacity: 1;
+    transform: rotate(0deg) scaleY(1);
+  }
+
+  60% {
+    transform: rotate(-90deg) scaleY(1);
+  }
+
+  60.01% {
+    transform: rotate(-90deg) scaleY(-1);
+  }
+
+  80% {
+    opacity: 1;
+    transform: rotate(-180deg) scaleY(-1);
+  }
+
+  90%,
+  100% {
+    opacity: 0;
+    transform: rotate(-180deg) scaleY(-1);
+  }
+}
+
+@keyframes dot-bounce {
+  0%,
+  60%,
+  100% {
+    opacity: 0.55;
+    transform: translateY(0);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-40%);
+  }
+}

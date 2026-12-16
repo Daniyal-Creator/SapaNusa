@@ -3,6 +3,7 @@ import { languageCodeSchema } from "@/lib/languages";
 import { nicknameSchema } from "@/lib/validators/account";
 import { INDONESIAN_PROVINCES } from "@/lib/regions/provinces";
 import { listRegencies } from "@/lib/regions/regencies";
+import { findRegionalLanguageName } from "@/lib/regions/regional-language-names";
 
 // Kode ISO 639 agar cocok dengan kolom bahasa di database nanti.
 export const SPOKEN_LANGUAGE_NAMES = {
@@ -16,6 +17,9 @@ export const SPOKEN_LANGUAGE_NAMES = {
   bjn: "Banjar",
   bew: "Betawi",
   ms: "Melayu",
+  ace: "Aceh",
+  ljp: "Lampung",
+  sas: "Sasak",
 } as const;
 
 export type SpokenLanguageCode = keyof typeof SPOKEN_LANGUAGE_NAMES;
@@ -56,6 +60,17 @@ const otherLanguageSchema = z.object({
     .min(1, { error: "Tulis nama bahasanya." })
     .max(MAX_OTHER_LANGUAGE_LENGTH, {
       error: `Maksimal ${MAX_OTHER_LANGUAGE_LENGTH} karakter.`,
+    })
+    // Nama dari perangkat tidak dipercaya: hanya bahasa daerah yang ada di daftar yang disimpan,
+    // dengan ejaan baku dari daftar itu.
+    .transform((name, context) => {
+      const knownName = findRegionalLanguageName(name);
+      if (knownName) return knownName;
+      context.addIssue({
+        code: "custom",
+        message: "Bahasa ini belum dikenal.",
+      });
+      return z.NEVER;
     }),
   fluency: z.enum(FLUENCY_LEVELS),
 });

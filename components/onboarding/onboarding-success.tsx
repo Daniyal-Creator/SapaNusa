@@ -7,6 +7,7 @@ import { Button, buttonClassName } from "@/components/ui/button";
 import { useSpeechPlayback } from "@/hooks/use-speech-playback";
 import { buildLessonId, buildUnitId } from "@/lib/content-ids";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
+import type { NusaOutfit } from "@/lib/nusa-outfit";
 import { buildProfileSpeech, type ProfileRow } from "@/lib/onboarding-profile";
 import { UI_TEXT } from "@/lib/ui-text";
 import { ConfettiBurst } from "./confetti-burst";
@@ -20,6 +21,8 @@ const FIRST_ORDER = 1;
 
 type OnboardingSuccessProps = {
   languageCode: LanguageCode;
+  /** Nusa tetap memakai busana daerah asal pengguna sampai akhir. */
+  outfit: NusaOutfit;
   /** Ringkasan pilihan selama onboarding, ditampilkan sekali lagi sebelum mulai belajar. */
   profileRows: ProfileRow[];
   /** Teman yang datang lewat Tautan Room langsung diantar ke Room itu, bukan ke Pelajaran pertama. */
@@ -29,6 +32,7 @@ type OnboardingSuccessProps = {
 
 export function OnboardingSuccess({
   languageCode,
+  outfit,
   profileRows,
   roomPath,
   onChangeLanguage,
@@ -50,6 +54,7 @@ export function OnboardingSuccess({
     <div className="relative flex flex-col items-center gap-3 text-center">
       <ConfettiBurst />
       <ExpressiveNusa
+        outfit={outfit}
         pose="jumping"
         reactionKey={playback.status}
         talkDurationMs={isReading ? TALK_UNTIL_STOPPED_MS : 0}

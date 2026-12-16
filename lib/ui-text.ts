@@ -10,6 +10,15 @@ export const UI_TEXT = {
   xpReward: (xp: number) => `+${xp} XP`,
   loading: "Sebentar, lagi dimuat…",
   comingSoon: "Halaman ini lagi disiapin. Tunggu sebentar lagi, ya!",
+  pageTransition: {
+    message: (pageName: string) =>
+      `Tungguin ya, kamu lagi diarahin ke halaman ${pageName}…`,
+    pageNames: {
+      home: "Beranda",
+      google: "Google",
+      next: "berikutnya",
+    },
+  },
   nav: {
     label: "Navigasi utama",
     learn: "Belajar",
@@ -773,14 +782,34 @@ export const UI_TEXT = {
       howItWorks: "Cara Mulai",
     },
     signIn: "Masuk",
-    tagline: "Belajar bahasa daerah sambil bermain",
     title: "Sapa Nusantara, mulai dari satu kata.",
-    intro:
-      "Belajar Bahasa Jawa dan Sunda lewat pelajaran singkat, latihan bicara dengan AI, dan dua game bersama pemain lain: Adu Kosakata dan Ruang Peran.",
-    startLearning: "Mulai Belajar",
-    exploreMap: "Jelajahi peta",
-    nusaGreeting:
-      "Halo, aku Nusa! Sentuh peta di bawah, nanti aku bacakan sapaannya.",
+    hero: {
+      headingStart: "Ngobrol pakai bahasa",
+      headingHighlight: "daerahmu",
+      headingEnd: "yuk!",
+      headingEmoji: "✌️",
+      intro:
+        "Belajar Bahasa Jawa dan Sunda bareng Nusa, kumpulin XP, terus tantang temen di Adu Kosakata.",
+      startNow: "Mulai Sekarang",
+      clickHere: "klik sini!",
+      exploreMap: "atau intip peta bahasanya dulu",
+      greetingLabel: (languageName: string) => `Bahasa ${languageName}`,
+      stickers: {
+        xp: "+20 XP",
+        level: "Level 3 · Jawa",
+        streak: "Hari Beruntun 5",
+        vocabWord: "Hatur nuhun",
+        vocabMeaning: "terima kasih",
+      },
+    },
+    greetingStripLabel: "Sapaan dari berbagai daerah di Nusantara",
+    outfitCollection: {
+      heading: "Koleksi Baju Adat Nusa",
+      intro:
+        "Tiap bahasa punya baju adatnya sendiri. Pilih bahasa di peta, Nusa langsung ganti baju!",
+      fullBadge: "Materi Lengkap",
+      vocabBadge: "Kosakata Saja",
+    },
     mapHeading: "Peta Bahasa Nusantara",
     mapIntro:
       "Bahasa wilayah mana yang ingin kamu pelajari? Ketuk provinsinya buat zoom, lihat kota-kotanya, terus dengerin contoh sapaannya.",
@@ -922,12 +951,33 @@ export const UI_TEXT = {
   demoDuel: {
     pageTitle: "Coba Adu Kosakata",
     back: "Kembali ke beranda",
-    pickHeading: "Mau adu bahasa apa?",
+    pickKicker: "Mode tantangan",
+    pickHeading: "Pilih jagoan bahasamu!",
     pickIntro:
-      "Pilih satu bahasa daerah, terus lawan Nusa 3 soal. Gratis, nggak perlu daftar, dan skornya nggak disimpen.",
+      "20 bahasa daerah udah siap diadu. Pilih satu, terus tantang Nusa 3 soal kilat. Gratis, nggak perlu daftar, skornya juga nggak disimpen.",
+    pickStats: ["3 soal kilat", "10 detik per soal", "Lawan: Nusa"],
+    shuffle: "Acak aja!",
     languagesLabel: "Pilih bahasa daerah",
-    fullBadge: "Materi lengkap",
-    start: (languageName: string) => `Lawan Nusa (Bahasa ${languageName})`,
+    islands: {
+      sumatera: "Sumatera",
+      jawa: "Jawa",
+      "bali-nusa-tenggara": "Bali & Nusa Tenggara",
+      kalimantan: "Kalimantan",
+      sulawesi: "Sulawesi",
+      "maluku-papua": "Maluku & Papua",
+    },
+    islandCount: (count: number) => `${count} bahasa`,
+    fullBadge: "Lengkap",
+    fullBadgeLabel: "materi lengkap",
+    preview: {
+      heading: "Arena kamu",
+      emptyTitle: "Belum milih nih",
+      emptyBody:
+        "Ketuk salah satu kartu, atau pencet Acak aja kalau masih bingung.",
+      versus: "VS",
+      greetingLabel: "Sapaan khasnya",
+    },
+    start: (languageName: string) => `Gas, adu Bahasa ${languageName}!`,
     pickFirst: "Pilih bahasanya dulu",
     roundCounter: (round: number, total: number) =>
       `Soal ${round} dari ${total}`,
@@ -1048,6 +1098,13 @@ export const UI_TEXT = {
         conversational: "Bisa",
         fluent: "Lancar",
       },
+      fluencyHints: {
+        beginner: "Baru ngerti dikit-dikit",
+        conversational: "Bisa ngobrol sehari-hari",
+        fluent: "Udah lancar banget",
+      },
+      fluencyHeading: "Seberapa jago kamu?",
+      fluencyIntro: "Ketuk bahasanya buat atur tingkatnya.",
       noneSelected: "Belum ada yang dipilih. Nggak apa-apa!",
       knownCount: (count: number) => `Kamu menguasai ${count} bahasa`,
       // Sapaan sehari-hari yang umum dipakai penuturnya, sebagai contoh di kartu bahasa.
@@ -1062,32 +1119,62 @@ export const UI_TEXT = {
         bjn: "Apa habar?",
         bew: "Ape kabar?",
         ms: "Apa khabar?",
+        ace: "Peue haba?",
+        ljp: "Api kabar?",
+        sas: "Berembe kabar?",
       },
       homeHint: (languageName: string) =>
         `Bahasa ${languageName} udah Nusa centangin dari asal daerahmu. Ketuk lagi kalau ternyata belum bisa.`,
+      islands: {
+        sumatera: "Sumatera",
+        jawa: "Jawa",
+        kalimantan: "Kalimantan",
+        sulawesi: "Sulawesi",
+        "bali-nusa-tenggara": "Bali & Nusa Tenggara",
+      },
+      otherHeading: "Bahasamu nggak ada di daftar?",
       other: "Lainnya",
       otherLabel: "Nama bahasa lainnya",
-      otherPlaceholder: "Contoh: Sasak",
+      otherPlaceholder: "Contoh: Gayo",
       otherAdd: "Tambah",
+      otherUnknown:
+        "Nusa belum kenal bahasa itu. Coba pilih dari saran yang muncul pas kamu ngetik, ya.",
+      otherDuplicate: "Bahasa itu udah ada di daftarmu.",
       otherRemove: (languageName: string) => `Hapus Bahasa ${languageName}`,
       otherLimit: (max: number) => `Maksimal ${max} bahasa lainnya.`,
     },
     target: {
       title: "Bahasa apa yang mau kamu pelajari?",
       intro:
-        "Ketuk wilayah di peta atau pilih bahasanya untuk mendengar contoh dulu.",
+        "Jelajahi seluruh Indonesia! Ketuk provinsi mana aja buat dengerin sapaannya.",
       zoomHint:
         "Ketuk provinsi untuk memperbesar peta dan melihat kota-kotanya. Ketuk Kembali untuk melihat seluruh peta.",
-      emptyHint: "Pilih Jawa atau Sunda untuk mendengar sapaannya.",
-      vocabOnly: (languageName: string) =>
-        `Materi lengkap Bahasa ${languageName} segera hadir. Untuk sekarang, pilih Jawa atau Sunda dulu ya.`,
-      soonProvince: (provinceName: string) =>
-        `Bahasa dari ${provinceName} segera hadir. Untuk sekarang, pilih Jawa atau Sunda dulu ya.`,
+      emptyHint: "Ketuk provinsi di peta buat dengerin sapaannya.",
+      fromOrigin: (place: string) => `Kamu dari ${place}.`,
+      originLanguage: (languageName: string) =>
+        `Mau belajar Bahasa ${languageName} dari daerahmu sendiri, atau jelajah daerah lain?`,
+      originExplore: "Mau belajar bahasa daerah mana nih? Jelajahi petanya!",
+      showOrigin: (languageName: string) => `Lihat Bahasa ${languageName}`,
+      readyBadge: "Siap dipelajari",
+      soonBadge: "Segera hadir",
+      provinceSoon:
+        "Data bahasanya lagi dikumpulin. Kamu tetap boleh milih, nanti Nusa kabarin!",
       listen: "Dengar",
       listenSlow: "Lebih pelan",
       choose: (languageName: string) => `Pilih Bahasa ${languageName}`,
+      chooseProvince: (provinceName: string) =>
+        `Pilih bahasa dari ${provinceName}`,
       saving: "Menyimpan…",
       failed: "Pilihanmu belum tersimpan. Coba sekali lagi, ya.",
+      comingSoon: {
+        title: "Segera hadir!",
+        languageLabel: (languageName: string) => `Bahasa ${languageName}`,
+        provinceLabel: (provinceName: string) => `Bahasa dari ${provinceName}`,
+        body: (label: string) =>
+          `${label} lagi Nusa siapin nih, sabar ya! Sambil nunggu, cobain Jawa atau Sunda dulu yuk?`,
+        pick: (languageName: string) => `Pilih ${languageName}`,
+        backToMap: "Balik ke peta",
+      },
     },
     mascot: {
       label: "Kata Nusa",
@@ -1108,6 +1195,9 @@ export const UI_TEXT = {
         bjn: "Wah, urang Banjar! Kotanya mana?",
         bew: "Wah, anak Betawi! Daerah mana nih?",
         ms: "Wah, orang Melayu! Kotanya mana?",
+        ace: "Wah, ureueng Aceh! Kotanya mana?",
+        ljp: "Tabik pun! Dari kota mana nih?",
+        sas: "Wah, dari Lombok! Kotanya mana?",
       },
       provinceFallback: (province: string) =>
         `Wah, dari ${province}! Kotanya mana?`,
@@ -1123,6 +1213,8 @@ export const UI_TEXT = {
         `${count} bahasa sekaligus: ${languages}. Kamu keren banget!`,
       allLanguagesCelebrated: (count: number) =>
         `SEMUA bahasa, ${count} sekaligus?! Kamu duta bahasa Nusantara! Nusa sampai loncat-loncat!`,
+      languageRemoved: "Yahh, kok dihapus? Kamu nggak pede ya?",
+      otherLanguageOpened: "Wah, ada bahasa lain lagi? Tulis aja di sini!",
       fluencyChanged: {
         beginner: (languageName: string) =>
           `Pemula juga keren. Bahasa ${languageName} bisa diasah pelan-pelan.`,
@@ -1136,6 +1228,7 @@ export const UI_TEXT = {
       idle: "Bingung ya? Pilih aja dulu, nanti bisa diganti kok.",
       saving: "Hmm, sebentar ya. Nusa catat dulu pilihanmu…",
       saveFailed: "Yah, gagal nyimpen. Coba ketuk lagi, ya!",
+      factHeading: "Tahukah kamu",
     },
     profile: {
       title: "Profil bahasamu",
@@ -1165,6 +1258,23 @@ export const UI_TEXT = {
   nusa: {
     jv: "Nusa berbaju adat Jawa. Ketuk untuk menyapa.",
     su: "Nusa berbaju adat Sunda. Ketuk untuk menyapa.",
+  },
+  comeback: {
+    label: "Nusa nyambut kamu yang balik belajar",
+    speaker: "Nusa",
+    lines: {
+      "look-up": "Eh, kamu balik!",
+      "close-book": "Aku masih ingat kita berhenti di mana.",
+      invite:
+        "Hari Beruntun kita sempat putus. Gimana kalau mulai lagi hari ini?",
+      accompany: "Yuk! Aku temenin dari pelajaran terakhir.",
+    },
+    tapToContinue: "Ketuk buat lanjut",
+    stepProgress: (current: number, total: number) =>
+      `Kalimat ${current} dari ${total}`,
+    continueLearning: "Lanjut belajar",
+    lastLesson: (lessonTitle: string) => `Pelajaran terakhir: ${lessonTitle}`,
+    later: "Ntar dulu deh",
   },
   guide: {
     dialogLabel: "Panduan interaktif dari Nusa",

@@ -5,23 +5,31 @@ import { useState } from "react";
 import { z } from "zod";
 import { completeOnboarding } from "@/app/onboarding/actions";
 import { useMascotReaction } from "@/hooks/use-mascot-reaction";
-import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
+import { HOME_PATH } from "@/lib/auth-paths";
+import { getOutfitForProvince } from "@/lib/nusa-outfit";
 import {
   describeLanguagesChange,
   describeOriginChange,
+  type StepDirection,
 } from "@/lib/onboarding-mascot";
 import {
   buildLanguageProfile,
+  describeOriginPlace,
   listKnownLanguages,
 } from "@/lib/onboarding-profile";
-import {
-  findPreferredFullLanguage,
-  findPreferredLanguage,
-} from "@/lib/preferred-language";
+import { showNavigationLoaderFor } from "@/lib/page-transition-store";
+import type { FullModeLanguage } from "@/lib/map/regional-languages";
+import { findPreferredLanguage } from "@/lib/preferred-language";
 import {
   applyHomeLanguage,
   findHomeLanguage,
 } from "@/lib/regions/home-language";
+import {
+  findLearnableLanguage,
+  findOriginLanguage,
+  pickLanguage,
+  type TargetPick,
+} from "@/lib/target-pick";
 import { UI_TEXT } from "@/lib/ui-text";
 import { nicknameSchema } from "@/lib/validators/account";
 import {
@@ -56,8 +64,6 @@ const STEP_ENTER_CLASSES: Record<StepDirection, string> = {
   back: "motion-safe:animate-step-in-back",
 };
 
-type StepDirection = "forward" | "back";
-
 type OnboardingWizardProps = {
   /** Bahasa yang diklik di peta landing sebelum daftar; sudah dicek di server. */
   preferredLanguageCode?: string;
@@ -66,6 +72,11 @@ type OnboardingWizardProps = {
   /** Room dari Tautan Room yang dibuka sebelum mendaftar; null bila tidak ada. */
   roomPath: string | null;
 };
+
+function describeTargetName(pick: TargetPick | null): string | null {
+  if (!pick) return null;
+  return pick.kind === "language" ? pick.language.name : pick.provinceName;
+}
 
 function validateOrigin(origin: OriginDraft) {
   const parsedOrigin = originSchema.safeParse(origin);
@@ -104,19 +115,29 @@ export function OnboardingWizard({
   const [homeLanguage, setHomeLanguage] = useState<SpokenLanguageCode | null>(
     null,
   );
-  const [targetLanguage, setTargetLanguage] = useState<LanguageCode | null>(
-    () => findPreferredFullLanguage(preferredLanguageCode)?.code ?? null,
-  );
+  const [targetPick, setTargetPick] = useState<TargetPick | null>(() => {
+    const preferred = findPreferredLanguage(preferredLanguageCode);
+    return preferred ? pickLanguage(preferred) : null;
+  });
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const mascot = useMascotReaction({
     kind: "step-entered",
     stepIndex: FIRST_STEP,
+    direction: "forward",
   });
 
+  const nusaOutfit = getOutfitForProvince(origin.province);
+
   function goToStep(nextStep: number) {
-    setStepDirection(nextStep > step ? "forward" : "back");
+    const direction = nextStep > step ? "forward" : "back";
+    setStepDirection(direction);
     setStep(nextStep);
-    mascot.react({ kind: "step-entered", stepIndex: nextStep });
+    mascot.react({ kind: "step-entered", stepIndex: nextStep, direction });
+  }
+
+  function leaveToHome() {
+    showNavigationLoaderFor(HOME_PATH);
+    router.push(HOME_PATH);
   }
 
   function changeOrigin(nextOrigin: OriginDraft) {
@@ -163,31 +184,33 @@ export function OnboardingWizard({
     goToStep(SPOKEN_STEP);
   }
 
-  async function confirmTarget() {
+  async function confirmTarget(language: FullModeLanguage) {
     setSaveStatus("saving");
     mascot.react({ kind: "save-started" });
     const result = await completeOnboarding({
       ...origin,
       spokenLanguages,
       otherLanguages,
-      targetLanguage,
+      targetLanguage: language.code,
     });
     setSaveStatus(result.ok ? "idle" : "failed");
     if (result.ok) setIsDone(true);
     else mascot.react({ kind: "save-failed" });
   }
 
+  const learnableTarget = findLearnableLanguage(targetPick);
   const profileRows = buildLanguageProfile({
     ...origin,
     knownLanguages: listKnownLanguages(spokenLanguages, otherLanguages),
-    targetLanguageName: targetLanguage ? LANGUAGE_NAMES[targetLanguage] : null,
+    targetLanguageName: describeTargetName(targetPick),
   });
 
-  if (isDone && targetLanguage) {
+  if (isDone && learnableTarget) {
     return (
       <div className={`${CARD_CLASS} mx-auto max-w-5xl lg:my-10`}>
         <OnboardingSuccess
-          languageCode={targetLanguage}
+          languageCode={learnableTarget.code}
+          outfit={nusaOutfit}
           profileRows={profileRows}
           roomPath={roomPath}
           onChangeLanguage={() => setIsDone(false)}
@@ -200,6 +223,7 @@ export function OnboardingWizard({
     <div className="relative flex flex-col gap-4 lg:grid lg:grid-cols-[9fr_11fr] lg:items-start lg:gap-0">
       {mascot.reaction.celebrate && <ConfettiBurst key={mascot.reactionKey} />}
       <OnboardingMascot
+        outfit={nusaOutfit}
         reaction={mascot.reaction}
         reactionKey={mascot.reactionKey}
       />
@@ -211,7 +235,7 @@ export function OnboardingWizard({
             stepIndex={step}
             stepCount={STEP_COUNT}
             onBack={() =>
-              step === FIRST_STEP ? router.push("/") : goToStep(step - 1)
+              step === FIRST_STEP ? leaveToHome() : goToStep(step - 1)
             }
           />
           <div key={step} className={STEP_ENTER_CLASSES[stepDirection]}>
@@ -230,15 +254,22 @@ export function OnboardingWizard({
                 homeLanguage={homeLanguage}
                 onChange={changeSpokenLanguages}
                 onOtherChange={changeOtherLanguages}
+                onOtherOpen={() =>
+                  mascot.react({ kind: "other-language-opened" })
+                }
                 onNext={() => goToStep(TARGET_STEP)}
               />
             )}
             {step === TARGET_STEP && (
               <TargetLanguageStep
-                selectedCode={targetLanguage}
-                requestedLanguage={findPreferredLanguage(preferredLanguageCode)}
+                pick={targetPick}
+                originLanguage={findOriginLanguage(
+                  origin.province,
+                  origin.regency,
+                )}
+                originPlace={describeOriginPlace(origin)}
                 saveStatus={saveStatus}
-                onSelect={setTargetLanguage}
+                onPick={setTargetPick}
                 onConfirm={confirmTarget}
                 onMascotEvent={mascot.react}
               />

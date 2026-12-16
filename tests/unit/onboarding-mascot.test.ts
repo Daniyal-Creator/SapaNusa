@@ -14,27 +14,51 @@ import { SPOKEN_LANGUAGE_NAMES } from "@/lib/validators/onboarding";
 const text = UI_TEXT.onboarding.mascot;
 
 describe("getMascotReaction", () => {
-  it("menyapa di langkah pertama dan bertanya di langkah kedua", () => {
-    expect(getMascotReaction({ kind: "step-entered", stepIndex: 0 })).toEqual({
+  it("menyapa di langkah pertama dan bertanya saat kembali ke langkah kedua", () => {
+    expect(
+      getMascotReaction({
+        kind: "step-entered",
+        stepIndex: 0,
+        direction: "forward",
+      }),
+    ).toEqual({
       pose: "greeting",
       speech: { text: text.stepIntros[0] },
     });
-    expect(getMascotReaction({ kind: "step-entered", stepIndex: 1 }).pose).toBe(
-      "asking",
-    );
+    expect(
+      getMascotReaction({
+        kind: "step-entered",
+        stepIndex: 1,
+        direction: "back",
+      }).pose,
+    ).toBe("asking");
+  });
+
+  it("senang saat maju ke langkah berikutnya", () => {
+    expect(
+      getMascotReaction({
+        kind: "step-entered",
+        stepIndex: 1,
+        direction: "forward",
+      }),
+    ).toEqual({ pose: "happy", speech: { text: text.stepIntros[1] } });
   });
 
   it("memakai langkah terdekat bila nomor langkah di luar jangkauan", () => {
     expect(
-      getMascotReaction({ kind: "step-entered", stepIndex: 9 }).speech.text,
+      getMascotReaction({
+        kind: "step-entered",
+        stepIndex: 9,
+        direction: "back",
+      }).speech.text,
     ).toBe(text.stepIntros[2]);
   });
 
-  it("bertanya kota dengan sapaan daerah saat provinsi dipilih", () => {
+  it("senang dan bertanya kota dengan sapaan daerah saat provinsi dipilih", () => {
     expect(
       getMascotReaction({ kind: "province-picked", province: "Jawa Barat" }),
     ).toEqual({
-      pose: "asking",
+      pose: "delighted",
       speech: { text: "Wih, urang Sunda! Kotanya mana?" },
       cue: "nod",
     });
@@ -69,8 +93,23 @@ describe("getMascotReaction", () => {
     });
   });
 
-  it("menggeleng saat asal daerah belum dipilih", () => {
-    expect(getMascotReaction({ kind: "origin-missing" }).cue).toBe("shake");
+  it("bingung saat Lanjut ditekan sebelum asal daerah dipilih", () => {
+    const reaction = getMascotReaction({ kind: "origin-missing" });
+    expect(reaction.pose).toBe("confused");
+    expect(reaction.cue).toBe("think");
+  });
+
+  it("sedih bercanda saat bahasa dihapus", () => {
+    expect(getMascotReaction({ kind: "language-removed" })).toEqual({
+      pose: "sad",
+      speech: { text: "Yahh, kok dihapus? Kamu nggak pede ya?" },
+    });
+  });
+
+  it("kaget saat kolom bahasa Lainnya dibuka", () => {
+    expect(getMascotReaction({ kind: "other-language-opened" }).pose).toBe(
+      "surprised",
+    );
   });
 
   it("menimbang selama pilihan disimpan, menggeleng bila gagal", () => {
@@ -79,12 +118,15 @@ describe("getMascotReaction", () => {
       speech: { text: text.saving },
       cue: "think",
     });
-    expect(getMascotReaction({ kind: "save-failed" }).cue).toBe("shake");
+    expect(getMascotReaction({ kind: "save-failed" })).toMatchObject({
+      pose: "sad",
+      cue: "shake",
+    });
   });
 
-  it("bingung saat pengguna lama tidak memilih", () => {
+  it("bosan saat pengguna lama tidak memilih", () => {
     expect(getMascotReaction({ kind: "idle" })).toEqual({
-      pose: "confused",
+      pose: "bored",
       speech: { text: text.idle },
     });
   });
@@ -150,8 +192,10 @@ describe("describeLanguagesChange", () => {
     });
   });
 
-  it("diam saat bahasa dilepas", () => {
-    expect(describeLanguagesChange([sunda], [])).toBeNull();
+  it("melaporkan bahasa yang dilepas", () => {
+    expect(describeLanguagesChange([sunda], [])).toEqual({
+      kind: "language-removed",
+    });
   });
 });
 

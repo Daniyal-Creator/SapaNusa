@@ -37,10 +37,16 @@
   --color-plum-dark: #3f1d3a;
   --color-paddy: #9aab4a;
   --color-paddy-light: #c8d27a;
+  /* Oranye paling mencolok, khusus tombol aksi utama landing supaya mata langsung tertuju ke sana.
+     Teks putih di atasnya minimal 4.5:1 (WCAG AA): cta 5.2:1, cta-hover lebih gelap 5.9:1. */
+  --color-cta: #c2410c;
+  --color-cta-hover: #b23c0a;
+  --color-cta-dark: #8a2d06;
 
   --shadow-button: 0 4px 0 var(--color-heading);
   --shadow-button-hover: 0 4px 0 var(--color-map-mid);
   --shadow-card: 0 4px 0 var(--color-card-shadow);
+  --shadow-cta: 0 6px 0 var(--color-cta-dark);
   --shadow-popup: 0 12px 30px -10px rgb(75 32 2 / 0.4);
   --shadow-header: 0 6px 18px -12px rgb(75 32 2 / 0.45);
 

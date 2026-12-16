@@ -1,5 +1,6 @@
-import { FocusPlaceholder } from "@/components/shell/focus-placeholder";
+import { RouteLoadingSignal } from "@/components/page-transition/route-loading-signal";
+import { UI_TEXT } from "@/lib/ui-text";
 
 export default function OnboardingLoading() {
-  return <FocusPlaceholder />;
+  return <RouteLoadingSignal destinationName={UI_TEXT.onboarding.pageTitle} />;
 }
