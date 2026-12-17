@@ -3,6 +3,7 @@ import { getHighestBadgeTier, type BadgeTier } from "@/lib/achievement/badges";
 import type { InviteTrail } from "@/lib/invitation";
 import { getTargetLanguages, type TargetLanguage } from "./learning";
 import { db } from "./client";
+import { makeFriends } from "./friends";
 import {
   profileCardColumns,
   toProfileCard,
@@ -61,17 +62,22 @@ async function findInviterId(trail: InviteTrail): Promise<string | null> {
   return inviter?.id ?? null;
 }
 
-/** Mencatat Teman Undangan; rujukan yang tidak ditemukan atau menunjuk dirinya sendiri dilewati. */
+/** Mencatat Teman Undangan dan menjadikannya Teman; rujukan yang tidak ditemukan atau menunjuk dirinya sendiri dilewati. */
 export async function recordInvitation(
   inviteeId: string,
   trail: InviteTrail,
 ): Promise<void> {
   const inviterId = await findInviterId(trail);
   if (!inviterId || inviterId === inviteeId) return;
-  await db
-    .insert(invitations)
-    .values({ inviteeId, inviterId, source: trail.kind })
-    .onConflictDoNothing();
+  await db.transaction(async (transaction) => {
+    const [recorded] = await transaction
+      .insert(invitations)
+      .values({ inviteeId, inviterId, source: trail.kind })
+      .onConflictDoNothing()
+      .returning({ inviteeId: invitations.inviteeId });
+    // Teman Undangan otomatis menjadi Teman Pengundangnya.
+    if (recorded) await makeFriends(inviteeId, inviterId, transaction);
+  });
 }
 
 export type InvitedFriend = ProfileCard & { id: string };
