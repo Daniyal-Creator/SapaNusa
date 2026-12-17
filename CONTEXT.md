@@ -28,7 +28,49 @@ _Avoid_: referrer, pengajak
 
 **Teman Undangan**:
 Akun baru yang menyelesaikan onboarding setelah membuka Undangan atau Tautan Room, dengan Cara Masuk apa pun. Akun yang sudah selesai onboarding sebelumnya tidak pernah menjadi Teman Undangan. Hanya Pengundangnya yang bisa melihat daftar Teman Undangan.
-_Avoid_: referral, teman (tanpa keterangan)
+_Avoid_: referral, Teman (itu hubungan yang disetujui dua arah)
+
+## Pertemanan
+
+**Teman**:
+Akun lain yang terhubung dua arah dengan sebuah Akun setelah Permintaan Pertemanan diterima, atau karena salah satunya adalah Teman Undangan bagi yang lain. Gunanya terutama untuk mengirim Ajakan Main. Teman tidak bisa saling mengirim pesan pribadi. Salah satu pihak bisa menghapus pertemanan tanpa pemberitahuan ke pihak lain.
+_Avoid_: friend, pengikut, Teman Undangan (itu hal lain)
+
+**Permintaan Pertemanan**:
+Ajakan dari satu Akun ke Akun lain untuk menjadi Teman, yang bisa diterima atau ditolak penerimanya.
+_Avoid_: friend request, follow
+
+**Menu Pemain**:
+Pilihan tindakan terhadap Akun lain (Kunjungi Profil, Tambah Teman) yang dibuka dari nama Akun itu di Papan Peringkat, di ruang chat, atau di layar hasil game.
+_Avoid_: menu klik kanan, inspect
+
+**Profil Publik**:
+Halaman sebuah Akun yang bisa dilihat Akun lain: nama panggilan, Foto Profil, asal daerah, Lencana dan XP per Bahasa Target, serta Hari Beruntun. Email dan daftar Teman Undangan tidak pernah tampil.
+_Avoid_: profil (untuk halaman milik sendiri), halaman user
+
+**Ajakan Main**:
+Ajakan untuk masuk ke satu Room tertentu yang masih menunggu pemain kedua, dikirim pembuat Room ke satu atau beberapa Teman, atau ke Papan Ajakan. Ajakan Main berakhir saat Room penuh, dimulai, atau kedaluwarsa. Room Bot Latihan, Mode Latihan Solo, dan Room hasil Cari Lawan tidak bisa diajakkan.
+_Avoid_: Undangan (itu ajakan mendaftar), invite
+
+**Kartu Ajakan**:
+Tampilan Ajakan Main berisi game, bahasa, jumlah pemain, Pesan Siap Pakai, dan tombol Gabung. Di setiap tempat, satu Akun dan satu Room masing-masing hanya punya satu Kartu Ajakan aktif. Siapa yang lebih dulu menekan Gabung menurut server, dialah yang masuk. Kartu yang sudah berakhir tetap terlihat dengan statusnya: Penuh, Sudah Dimulai, atau Kedaluwarsa.
+_Avoid_: kartu undangan, game invitation
+
+**Pesan Siap Pakai**:
+Kalimat ajakan pendek dalam bahasa daerah yang dipilih pengirim untuk Kartu Ajakan, misalnya "Ayo dolanan bareng!". Pemain tidak bisa mengetik teks sendiri.
+_Avoid_: pesan, chat
+
+**Papan Ajakan**:
+Tempat bersama untuk berbagi Kartu Ajakan: Grup Bahasa atau Papan Global. Isinya hanya Kartu Ajakan, tanpa teks bebas, dan hanya kartu terbaru yang tetap terlihat.
+_Avoid_: chat, obrolan, group chat, lobby
+
+**Papan Global**:
+Papan Ajakan yang terbuka untuk semua Akun, dengan Kartu Ajakan untuk Room bahasa apa pun.
+_Avoid_: global chat, obrolan global
+
+**Grup Bahasa**:
+Papan Ajakan untuk satu bahasa, misalnya Grup Jawa. Kartu di dalamnya hanya untuk Room berbahasa grup itu, dan hanya anggota yang bisa melihat isinya. Akun otomatis menjadi anggota Grup Bahasa untuk setiap Bahasa Target-nya saat bahasa itu ditambahkan. Akun boleh bergabung ke grup lain dan keluar dari grup mana pun, dan tidak dimasukkan lagi secara otomatis setelah keluar.
+_Avoid_: group chat, channel
 
 ## Bahasa
 
