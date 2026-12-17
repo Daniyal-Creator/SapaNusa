@@ -335,3 +335,19 @@ export const playInvites = pgTable(
     ),
   ],
 ).enableRLS();
+
+// Anggota Grup Bahasa. Akun dimasukkan saat Bahasa Target ditambahkan; keluar berarti barisnya dihapus.
+export const languageGroupMembers = pgTable(
+  "language_group_members",
+  {
+    userId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    languageCode: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.languageCode] }),
+    index().on(table.languageCode),
+  ],
+).enableRLS();

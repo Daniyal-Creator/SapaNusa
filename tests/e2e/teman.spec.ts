@@ -4,6 +4,7 @@ import { db } from "@/lib/db/client";
 import { makeFriends } from "@/lib/db/friends";
 import { profiles } from "@/lib/db/schema";
 import { FRIENDS_PATH } from "@/lib/friendship";
+import { friendsTabHref } from "@/lib/play-board";
 import { UI_TEXT } from "@/lib/ui-text";
 import {
   expect,
@@ -183,4 +184,22 @@ test("invites Teman into a Room, and the first to join fills it", async ({
   await expect(latecomerCard.getByText(inviteText.status.full)).toBeVisible();
   await joiner.page.context().close();
   await latecomer.page.context().close();
+});
+
+test("leaves and joins a Grup Bahasa", async ({ page }) => {
+  await page.goto(friendsTabHref("grup", "jv"));
+  const group = page
+    .getByRole("main")
+    .getByRole("region", { name: friendsText.groupName("Jawa") });
+  await group.getByRole("button", { name: friendsText.leaveGroup }).click();
+  await expect(group.getByText(friendsText.notMemberHint)).toBeVisible();
+
+  await page.reload();
+  await expect(
+    group.getByRole("button", { name: friendsText.joinGroup }),
+  ).toBeVisible();
+  await group.getByRole("button", { name: friendsText.joinGroup }).click();
+  await expect(
+    group.getByRole("button", { name: friendsText.leaveGroup }),
+  ).toBeVisible();
 });
