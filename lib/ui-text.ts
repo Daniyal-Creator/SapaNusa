@@ -629,6 +629,17 @@ export const UI_TEXT = {
       expired: "Kedaluwarsa",
     },
     own: "Ajakanmu",
+    boardsLegend: "Pasang di papan",
+    sentToBoard: (board: string) => `Kartu Ajakan dipasang di ${board}!`,
+    refusals: {
+      "room-not-invitable": "Room-nya udah nggak nunggu pemain.",
+      "language-mismatch": "Bahasa Room beda sama bahasa grup ini.",
+      "not-a-member": "Gabung grupnya dulu buat pasang kartu di sana.",
+      "sender-has-active-card":
+        "Kamu masih punya Kartu Ajakan aktif di papan ini. Tunggu sampai berakhir, ya.",
+      "room-has-active-card": "Room ini udah punya kartu aktif di papan ini.",
+      "not-found": "Room-nya nggak ketemu.",
+    },
   },
   duel: {
     title: "Adu Kosakata",

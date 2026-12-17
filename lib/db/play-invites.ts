@@ -1,6 +1,13 @@
 import { and, desc, eq, gt, inArray, sql, type SQL } from "drizzle-orm";
 import { ROOM_LIFETIME_MS } from "@/lib/game/room";
 import { languageCodeSchema } from "@/lib/languages";
+import {
+  boardKeySchema,
+  checkBoardPost,
+  GLOBAL_BOARD,
+  type BoardKey,
+  type BoardPostRefusal,
+} from "@/lib/play-board";
 import { findPresetMessage } from "@/lib/play-invite-messages";
 import {
   isRoomInvitable,
@@ -9,6 +16,7 @@ import {
 } from "@/lib/play-invite";
 import { db } from "./client";
 import { getFriendshipStates } from "./friends";
+import { isLanguageGroupMember } from "./language-groups";
 import { loadPlayerCards } from "./player-cards";
 import { playInvites, roomPlayers, rooms } from "./schema";
 
@@ -37,13 +45,17 @@ function sentRecently(): SQL {
 
 type LoadedInvite = { recipientId: string | null; card: PlayInviteCard };
 
-async function loadInvites(where: SQL): Promise<LoadedInvite[]> {
-  const rows = await db
+async function loadInvites(
+  where: SQL,
+  limit?: number,
+): Promise<LoadedInvite[]> {
+  const query = db
     .select(inviteColumns)
     .from(playInvites)
     .innerJoin(rooms, eq(rooms.id, playInvites.roomId))
     .where(and(where, sentRecently()))
     .orderBy(desc(playInvites.createdAt));
+  const rows = await (limit ? query.limit(limit) : query);
   const senders = await loadPlayerCards([
     ...new Set(rows.map(({ senderId }) => senderId)),
   ]);
@@ -174,14 +186,112 @@ export async function sendFriendInvites(
   };
 }
 
-/** Penerima Ajakan Main sebuah Room, untuk mengabarkan bahwa Room itu sudah terisi. */
-export async function listInviteRecipients(
+/** Teman penerima dan Papan Ajakan yang memegang kartu sebuah Room, untuk mengabarkan bahwa Room itu sudah terisi. */
+export async function listInviteAudience(
   roomCode: string,
-): Promise<string[]> {
+): Promise<{ recipientIds: string[]; boardKeys: BoardKey[] }> {
   const rows = await db
-    .selectDistinct({ recipientId: playInvites.recipientId })
+    .selectDistinct({
+      recipientId: playInvites.recipientId,
+      boardKey: playInvites.boardKey,
+    })
     .from(playInvites)
     .innerJoin(rooms, eq(rooms.id, playInvites.roomId))
     .where(eq(rooms.code, roomCode));
-  return rows.flatMap(({ recipientId }) => (recipientId ? [recipientId] : []));
+  return {
+    recipientIds: rows.flatMap(({ recipientId }) =>
+      recipientId ? [recipientId] : [],
+    ),
+    boardKeys: rows.flatMap(({ boardKey }) => {
+      const parsed = boardKeySchema.safeParse(boardKey);
+      return parsed.success ? [parsed.data] : [];
+    }),
+  };
+}
+
+// Papan hanya menampilkan kartu terbaru agar tetap ringkas.
+const BOARD_CARD_LIMIT = 20;
+
+export async function listBoardInvites(
+  boardKey: BoardKey,
+): Promise<PlayInviteCard[]> {
+  const invites = await loadInvites(
+    eq(playInvites.boardKey, boardKey),
+    BOARD_CARD_LIMIT,
+  );
+  return invites.map(({ card }) => card);
+}
+
+export type BoardPostResult =
+  { ok: true } | { ok: false; reason: BoardPostRefusal | "not-found" };
+
+/** Mengirim Kartu Ajakan ke Papan Ajakan; pemeriksaan anti-spam dan penulisan berjalan dalam satu transaksi. */
+export async function postBoardInvite(
+  senderId: string,
+  roomCode: string,
+  boardKey: BoardKey,
+  messageId: string,
+): Promise<BoardPostResult> {
+  return db.transaction(async (transaction) => {
+    // Kiriman bersamaan dari Akun yang sama harus bergiliran agar aturan satu kartu aktif tidak terlewati.
+    await transaction.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtext(${`papan:${senderId}`}))`,
+    );
+    const [room] = await transaction
+      .select({
+        id: rooms.id,
+        hostId: rooms.hostId,
+        status: rooms.status,
+        expiresAt: rooms.expiresAt,
+        isBot: rooms.isBot,
+        languageCode: rooms.languageCode,
+        playerCount,
+      })
+      .from(rooms)
+      .where(eq(rooms.code, roomCode))
+      .for("update");
+    if (!room) return { ok: false, reason: "not-found" };
+    const languageCode = languageCodeSchema.parse(room.languageCode);
+    if (!findPresetMessage(languageCode, messageId)) {
+      return { ok: false, reason: "not-found" };
+    }
+
+    const [isMember, boardCards] = await Promise.all([
+      boardKey === GLOBAL_BOARD
+        ? false
+        : isLanguageGroupMember(senderId, boardKey, transaction),
+      transaction
+        .select({
+          senderId: playInvites.senderId,
+          roomId: playInvites.roomId,
+          status: rooms.status,
+          playerCount,
+          expiresAt: rooms.expiresAt,
+        })
+        .from(playInvites)
+        .innerJoin(rooms, eq(rooms.id, playInvites.roomId))
+        .where(and(eq(playInvites.boardKey, boardKey), sentRecently())),
+    ]);
+    const refusal = checkBoardPost(
+      {
+        boardKey,
+        senderId,
+        isMember,
+        roomId: room.id,
+        room: { ...room, languageCode, expiresAt: room.expiresAt.getTime() },
+      },
+      boardCards.map(({ senderId: cardSenderId, roomId, ...cardRoom }) => ({
+        senderId: cardSenderId,
+        roomId,
+        room: { ...cardRoom, expiresAt: cardRoom.expiresAt.getTime() },
+      })),
+      Date.now(),
+    );
+    if (refusal) return { ok: false, reason: refusal };
+
+    await transaction
+      .insert(playInvites)
+      .values({ roomId: room.id, senderId, messageId, boardKey });
+    return { ok: true };
+  });
 }

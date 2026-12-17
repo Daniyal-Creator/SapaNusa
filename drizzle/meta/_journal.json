@@ -155,6 +155,13 @@
       "when": 1797526394606,
       "tag": "0021_language_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797526668631,
+      "tag": "0022_board_channel",
+      "breakpoints": true
     }
   ]
 }

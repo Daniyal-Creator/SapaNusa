@@ -2,10 +2,10 @@
 
 import { Gamepad2 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { PlayerMenu } from "@/components/player/player-menu";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import { buttonClassName } from "@/components/ui/button";
+import { useNow } from "@/hooks/use-now";
 import { ROOM_PATHS } from "@/lib/game/room";
 import { LANGUAGE_NAMES } from "@/lib/languages";
 import { getInviteCardStatus, type PlayInviteCard } from "@/lib/play-invite";
@@ -14,26 +14,17 @@ import { formatMinutesSeconds } from "@/lib/time-format";
 import { UI_TEXT } from "@/lib/ui-text";
 
 const text = UI_TEXT.playInvite;
-const CLOCK_TICK_MS = 1_000;
 
 type InviteCardProps = {
   card: PlayInviteCard;
   viewerId: string;
 };
 
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const intervalId = setInterval(() => setNow(Date.now()), CLOCK_TICK_MS);
-    return () => clearInterval(intervalId);
-  }, []);
-  return now;
-}
-
 /** Kartu Ajakan: pengirim, Pesan Siap Pakai, game, bahasa, jumlah pemain, sisa waktu, dan tombol Gabung. */
 export function InviteCard({ card, viewerId }: InviteCardProps) {
   const now = useNow();
-  const status = getInviteCardStatus(card.room, now);
+  // Sebelum jam browser berjalan, kedaluwarsa belum dihitung; status lain sudah pasti dari Room.
+  const status = getInviteCardStatus(card.room, now ?? 0);
   const message = findPresetMessage(card.languageCode, card.messageId);
   const isOwn = card.sender.id === viewerId;
 
@@ -72,6 +63,7 @@ export function InviteCard({ card, viewerId }: InviteCardProps) {
           <span>
             {text.players(card.room.playerCount)}
             {status === "active" &&
+              now !== null &&
               ` · ${text.timeLeft(formatMinutesSeconds(card.room.expiresAt - now))}`}
           </span>
         </div>

@@ -3,10 +3,17 @@ import { FRIENDS_PATH } from "@/lib/friendship";
 import {
   isLanguageCode,
   LANGUAGE_CODES,
+  LANGUAGE_NAMES,
   languageCodeSchema,
   type LanguageCode,
 } from "@/lib/languages";
+import {
+  getInviteCardStatus,
+  isRoomInvitable,
+  type InvitableRoom,
+} from "@/lib/play-invite";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
+import { UI_TEXT } from "@/lib/ui-text";
 
 export const GLOBAL_BOARD = "global";
 
@@ -21,6 +28,9 @@ export type BoardKey = z.infer<typeof boardKeySchema>;
 export function boardTopic(boardKey: BoardKey): string {
   return `papan:${boardKey}`;
 }
+
+// Kabar di channel papan bahwa isinya berubah (kartu baru atau Room terisi) dan perlu dimuat ulang.
+export const BOARD_CHANGED_EVENT = "board-changed";
 
 export const FRIENDS_TABS = ["teman", "grup", "global"] as const;
 export type FriendsTab = (typeof FRIENDS_TABS)[number];
@@ -46,4 +56,59 @@ export function pickLanguageGroup(
 ): LanguageCode {
   if (requested && isLanguageCode(requested)) return requested;
   return memberCodes[0] ?? LANGUAGE_CODES[0];
+}
+
+export type BoardPostRefusal =
+  | "room-not-invitable"
+  | "language-mismatch"
+  | "not-a-member"
+  | "sender-has-active-card"
+  | "room-has-active-card";
+
+/** Kiriman Kartu Ajakan ke satu Papan Ajakan. */
+export type BoardPost = {
+  boardKey: BoardKey;
+  senderId: string;
+  /** Keanggotaan pengirim di Grup Bahasa tujuan; diabaikan untuk Papan Global. */
+  isMember: boolean;
+  roomId: string;
+  room: InvitableRoom & { languageCode: LanguageCode };
+};
+
+/** Kartu yang sudah ada di papan tujuan, cukup untuk aturan anti-spam. */
+export type BoardCard = {
+  senderId: string;
+  roomId: string;
+  room: Pick<InvitableRoom, "status" | "playerCount" | "expiresAt">;
+};
+
+/** Alasan kiriman ditolak, atau null bila boleh. Di setiap papan, satu Akun dan satu Room hanya punya satu kartu aktif. */
+export function checkBoardPost(
+  post: BoardPost,
+  boardCards: BoardCard[],
+  now: number,
+): BoardPostRefusal | null {
+  if (!isRoomInvitable(post.room, post.senderId, now)) {
+    return "room-not-invitable";
+  }
+  if (post.boardKey !== GLOBAL_BOARD) {
+    if (post.room.languageCode !== post.boardKey) return "language-mismatch";
+    if (!post.isMember) return "not-a-member";
+  }
+  const activeCards = boardCards.filter(
+    ({ room }) => getInviteCardStatus(room, now) === "active",
+  );
+  if (activeCards.some(({ senderId }) => senderId === post.senderId)) {
+    return "sender-has-active-card";
+  }
+  if (activeCards.some(({ roomId }) => roomId === post.roomId)) {
+    return "room-has-active-card";
+  }
+  return null;
+}
+
+export function boardName(boardKey: BoardKey): string {
+  return boardKey === GLOBAL_BOARD
+    ? UI_TEXT.friends.globalTitle
+    : UI_TEXT.friends.groupName(LANGUAGE_NAMES[boardKey]);
 }

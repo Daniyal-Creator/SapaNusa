@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { FriendsPanel } from "@/components/friends/friends-panel";
 import { LanguageGroupPanel } from "@/components/friends/language-group-panel";
+import { BoardPanel } from "@/components/play-invite/board-panel";
 import { InviteCardList } from "@/components/play-invite/invite-card-list";
 import { LinkTabs } from "@/components/ui/link-tabs";
 import { listFriendRequests, listFriends } from "@/lib/db/friends";
@@ -11,6 +12,7 @@ import {
   FRIENDS_TAB_PARAM,
   FRIENDS_TABS,
   friendsTabHref,
+  GLOBAL_BOARD,
   parseFriendsTab,
   pickLanguageGroup,
 } from "@/lib/play-board";
@@ -67,7 +69,7 @@ async function GroupTab({
   if (!selected) return null;
   return (
     <LanguageGroupPanel groups={groups} selected={selected}>
-      <p className="text-sm text-muted">{text.boardEmpty}</p>
+      <BoardPanel boardKey={languageCode} viewerId={learnerId} />
     </LanguageGroupPanel>
   );
 }
@@ -98,6 +100,18 @@ export default async function FriendsPage({
           />
         </header>
         {tab === "teman" && <FriendsTab learnerId={learner.id} />}
+        {tab === "global" && (
+          <section
+            aria-label={text.globalTitle}
+            className="flex flex-col gap-3"
+          >
+            <div>
+              <h2 className="text-xl">{text.globalTitle}</h2>
+              <p className="text-sm text-muted">{text.globalHint}</p>
+            </div>
+            <BoardPanel boardKey={GLOBAL_BOARD} viewerId={learner.id} />
+          </section>
+        )}
         {tab === "grup" && (
           <GroupTab
             learnerId={learner.id}

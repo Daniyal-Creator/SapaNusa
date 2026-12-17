@@ -4,8 +4,15 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { changeFriendship, getFriendshipStates } from "@/lib/db/friends";
 import { getLearner } from "@/lib/db/learning";
-import { sendFriendInvites } from "@/lib/db/play-invites";
+import { postBoardInvite, sendFriendInvites } from "@/lib/db/play-invites";
 import { isValidRoomCode } from "@/lib/game/room-code";
+import {
+  BOARD_CHANGED_EVENT,
+  boardKeySchema,
+  boardTopic,
+  type BoardKey,
+  type BoardPostRefusal,
+} from "@/lib/play-board";
 import { PLAY_INVITE_EVENT } from "@/lib/play-invite";
 import { friendshipActionSchema, type FriendshipState } from "@/lib/friendship";
 import { accountIdSchema } from "@/lib/player";
@@ -86,4 +93,42 @@ export async function inviteFriendsAction(
     ),
   );
   return result.deliveries.length;
+}
+
+const boardInviteSchema = z.object({
+  roomCode: z.string().refine(isValidRoomCode),
+  boardKeys: z.array(boardKeySchema).min(1),
+  messageId: z.string(),
+});
+
+export type BoardInviteOutcome = {
+  boardKey: BoardKey;
+  refusal: BoardPostRefusal | "not-found" | null;
+};
+
+/** Mengirim Kartu Ajakan ke setiap papan terpilih; hasilnya per papan, atau null bila masukan tidak sah. */
+export async function inviteToBoardsAction(
+  input: unknown,
+): Promise<BoardInviteOutcome[] | null> {
+  const parsed = boardInviteSchema.safeParse(input);
+  if (!parsed.success) return null;
+  const learner = await getLearner();
+  const { roomCode, boardKeys, messageId } = parsed.data;
+  const outcomes: BoardInviteOutcome[] = [];
+  // Berurutan agar kunci per pengirim tidak saling menunggu dalam satu permintaan.
+  for (const boardKey of new Set(boardKeys)) {
+    const result = await postBoardInvite(
+      learner.id,
+      roomCode,
+      boardKey,
+      messageId,
+    );
+    outcomes.push({ boardKey, refusal: result.ok ? null : result.reason });
+    if (result.ok) {
+      await broadcast(boardTopic(boardKey), [
+        { name: BOARD_CHANGED_EVENT, payload: {} },
+      ]);
+    }
+  }
+  return outcomes;
 }

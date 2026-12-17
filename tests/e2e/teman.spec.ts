@@ -154,10 +154,13 @@ test("invites Teman into a Room, and the first to join fills it", async ({
   baseURL,
   learnerAccount,
 }) => {
-  const [joiner, latecomer] = await Promise.all([
-    openFriendOf(learnerAccount, browser, baseURL, "Cepat"),
-    openFriendOf(learnerAccount, browser, baseURL, "Telat"),
-  ]);
+  const joiner = await openFriendOf(learnerAccount, browser, baseURL, "Cepat");
+  const latecomer = await openFriendOf(
+    learnerAccount,
+    browser,
+    baseURL,
+    "Telat",
+  );
   await joiner.page.goto(FRIENDS_PATH);
   await latecomer.page.goto(FRIENDS_PATH);
 
@@ -202,4 +205,63 @@ test("leaves and joins a Grup Bahasa", async ({ page }) => {
   await expect(
     group.getByRole("button", { name: friendsText.leaveGroup }),
   ).toBeVisible();
+});
+
+async function createDuelRoom(page: Page): Promise<string> {
+  await page.goto(`/main?bahasa=jv`);
+  await page.getByRole("button", { name: UI_TEXT.play.duel.action }).click();
+  await expect(page).toHaveURL(/\/main\/adu-kosakata\/[A-Z2-9]{6}$/);
+  return page.url();
+}
+
+async function postToGroup(page: Page) {
+  await page.getByRole("button", { name: inviteText.invite }).click();
+  await page
+    .getByRole("checkbox", { name: friendsText.groupName("Jawa") })
+    .check();
+  await page.getByRole("button", { name: inviteText.send }).click();
+}
+
+test("shares a Kartu Ajakan in a Grup Bahasa, one active card per Akun", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  // Masuk bergantian: masuk bersamaan di server dev sering melewati batas waktu.
+  const member = await openRankedSecondPlayer(browser, baseURL, "Anggota");
+  const onlooker = await openRankedSecondPlayer(browser, baseURL, "Penonton");
+  const groupHref = friendsTabHref("grup", "jv");
+  await member.page.goto(groupHref);
+  await onlooker.page.goto(groupHref);
+
+  const firstRoomUrl = await createDuelRoom(page);
+  await postToGroup(page);
+  await expect(
+    page.getByText(inviteText.sentToBoard(friendsText.groupName("Jawa"))),
+  ).toBeVisible();
+
+  await createDuelRoom(page);
+  await postToGroup(page);
+  await expect(
+    page.getByText(inviteText.refusals["sender-has-active-card"]),
+  ).toBeVisible();
+
+  const memberBoard = member.page
+    .getByRole("main")
+    .getByRole("list", { name: friendsText.groupName("Jawa") });
+  await memberBoard
+    .getByRole("link", { name: inviteText.join })
+    .first()
+    .click();
+  await expect(member.page).toHaveURL(firstRoomUrl);
+
+  await expect(
+    onlooker.page
+      .getByRole("main")
+      .getByRole("list", { name: friendsText.groupName("Jawa") })
+      .getByText(inviteText.status.full)
+      .first(),
+  ).toBeVisible();
+  await member.page.context().close();
+  await onlooker.page.context().close();
 });
