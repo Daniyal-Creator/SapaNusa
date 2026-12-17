@@ -22,11 +22,13 @@ import { UI_TEXT } from "@/lib/ui-text";
 type MonumentSidebarProps = {
   learner: Learner | null;
   fallbackLanguage: LanguageCode;
+  notificationCount: number;
 };
 
 export function MonumentSidebar({
   learner,
   fallbackLanguage,
+  notificationCount,
 }: MonumentSidebarProps) {
   return (
     <Suspense
@@ -34,12 +36,14 @@ export function MonumentSidebar({
         <MonumentSidebarFrame
           learner={learner}
           activeLanguageCode={fallbackLanguage}
+          notificationCount={notificationCount}
         />
       }
     >
       <MonumentSidebarWithParams
         learner={learner}
         fallbackLanguage={fallbackLanguage}
+        notificationCount={notificationCount}
       />
     </Suspense>
   );
@@ -48,6 +52,7 @@ export function MonumentSidebar({
 function MonumentSidebarWithParams({
   learner,
   fallbackLanguage,
+  notificationCount,
 }: MonumentSidebarProps) {
   const searchParams = useSearchParams();
   const targetCodes = learner
@@ -63,6 +68,7 @@ function MonumentSidebarWithParams({
     <MonumentSidebarFrame
       learner={learner}
       activeLanguageCode={activeLanguageCode}
+      notificationCount={notificationCount}
     />
   );
 }
@@ -70,11 +76,13 @@ function MonumentSidebarWithParams({
 type MonumentSidebarFrameProps = {
   learner: Learner | null;
   activeLanguageCode: LanguageCode;
+  notificationCount: number;
 };
 
 function MonumentSidebarFrame({
   learner,
   activeLanguageCode,
+  notificationCount,
 }: MonumentSidebarFrameProps) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-border-deco bg-page lg:pointer-events-none lg:inset-y-0 lg:right-auto lg:left-3 lg:flex lg:w-[188px] lg:items-end lg:border-t-0 lg:bg-transparent">
@@ -94,7 +102,7 @@ function MonumentSidebarFrame({
               <Logo className="flex scale-85" />
             </div>
 
-            <AppNav />
+            <AppNav notificationCount={notificationCount} />
 
             <div className="hidden flex-col gap-2.5 lg:mt-auto lg:flex">
               {learner && (

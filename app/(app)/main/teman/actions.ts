@@ -5,6 +5,11 @@ import { changeFriendship } from "@/lib/db/friends";
 import { getLearner } from "@/lib/db/learning";
 import { friendshipActionSchema, type FriendshipState } from "@/lib/friendship";
 import { accountIdSchema } from "@/lib/player";
+import { broadcast } from "@/lib/realtime/broadcast";
+import {
+  accountTopic,
+  NOTIFICATIONS_CHANGED_EVENT,
+} from "@/lib/realtime/topics";
 import { allowFriendRequest } from "@/lib/rate-limit";
 
 /** Keadaan baru setelah tindakan, atau null bila masukan tidak sah, terlalu sering, atau tidak boleh. */
@@ -25,7 +30,11 @@ export async function changeFriendshipAction(
     parsedId.data,
     parsedAction.data,
   );
-  // Daftar Teman dan lonceng di halaman yang sedang terbuka ikut diperbarui.
-  if (next) refresh();
+  if (!next) return null;
+  // Halaman pelaku dimuat ulang langsung; Akun lain diberi kabar lewat channel-nya.
+  refresh();
+  await broadcast(accountTopic(parsedId.data), [
+    { name: NOTIFICATIONS_CHANGED_EVENT, payload: {} },
+  ]);
   return next;
 }

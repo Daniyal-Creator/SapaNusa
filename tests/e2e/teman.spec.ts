@@ -90,6 +90,7 @@ test("sends, accepts, and removes a Teman", async ({
   baseURL,
 }) => {
   const friend = await openRankedSecondPlayer(browser, baseURL, "Kawan");
+  await friend.page.goto(FRIENDS_PATH);
 
   await page.goto("/peringkat");
   await page
@@ -98,7 +99,12 @@ test("sends, accepts, and removes a Teman", async ({
   await page.getByRole("button", { name: friendsText.add }).click();
   await expect(page.getByText(friendsText.requestSent)).toBeVisible();
 
-  await friend.page.goto(FRIENDS_PATH);
+  // Kabar datang lewat channel Akun, tanpa memuat ulang halaman.
+  await expect(
+    friend.page
+      .getByRole("navigation", { name: UI_TEXT.nav.label })
+      .getByText(UI_TEXT.nav.unread(1)),
+  ).toBeAttached();
   const incoming = friend.page
     .getByRole("main")
     .getByRole("region", { name: friendsText.incomingHeading });

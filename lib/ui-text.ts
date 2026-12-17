@@ -25,6 +25,8 @@ export const UI_TEXT = {
     play: "Main",
     profile: "Profil",
     leaderboard: "Peringkat",
+    friends: "Teman",
+    unread: (count: number) => `${count} kabar baru`,
     replayGuide: "Panduan Nusa",
   },
   error: {
