@@ -16,7 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { PlayerCard } from "@/lib/db/player-cards";
 import type { LanguageCode } from "@/lib/languages";
 import { boardName, type BoardKey } from "@/lib/play-board";
-import { PRESET_MESSAGES } from "@/lib/play-invite-messages";
+import { defaultPresetMessageId } from "@/lib/play-invite-messages";
 import { UI_TEXT } from "@/lib/ui-text";
 
 const text = UI_TEXT.playInvite;
@@ -46,7 +46,7 @@ export function InviteButton({
   const [friendIds, setFriendIds] = useState<string[]>([]);
   const [boardKeys, setBoardKeys] = useState<BoardKey[]>([]);
   const [messageId, setMessageId] = useState(
-    PRESET_MESSAGES[languageCode][0].id,
+    defaultPresetMessageId(languageCode),
   );
   const [isPending, startTransition] = useTransition();
   const { message, showToast } = useToast();

@@ -30,9 +30,12 @@ export function FriendshipButton({
   useEffect(() => {
     if (initialState) return;
     let isCurrent = true;
-    void readFriendshipAction(playerId).then((loaded) => {
-      if (isCurrent && loaded) setState(loaded);
-    });
+    readFriendshipAction(playerId)
+      .then((loaded) => {
+        if (isCurrent && loaded) setState(loaded);
+      })
+      // Gagal memuat keadaan berarti tombol pertemanan tidak ditampilkan; Kunjungi Profil tetap bisa dipakai.
+      .catch(() => undefined);
     return () => {
       isCurrent = false;
     };

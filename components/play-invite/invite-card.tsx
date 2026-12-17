@@ -6,7 +6,7 @@ import { PlayerMenu } from "@/components/player/player-menu";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import { buttonClassName } from "@/components/ui/button";
 import { useNow } from "@/hooks/use-now";
-import { ROOM_PATHS } from "@/lib/game/room";
+import { MAX_ROOM_PLAYERS, ROOM_PATHS } from "@/lib/game/room";
 import { LANGUAGE_NAMES } from "@/lib/languages";
 import { getInviteCardStatus, type PlayInviteCard } from "@/lib/play-invite";
 import { findPresetMessage } from "@/lib/play-invite-messages";
@@ -61,7 +61,7 @@ export function InviteCard({ card, viewerId }: InviteCardProps) {
             {LANGUAGE_NAMES[card.languageCode]}
           </span>
           <span>
-            {text.players(card.room.playerCount)}
+            {text.players(card.room.playerCount, MAX_ROOM_PLAYERS)}
             {status === "active" &&
               now !== null &&
               ` · ${text.timeLeft(formatMinutesSeconds(card.room.expiresAt - now))}`}

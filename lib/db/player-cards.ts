@@ -4,7 +4,7 @@ import { db } from "./client";
 import { signOptionalPhotoPaths } from "./profile-photo";
 import { profiles, userLanguages } from "./schema";
 
-/** Wajah Akun di halaman Undangan dan daftar Teman Undangan: cukup untuk ProfileAvatar dan namanya. */
+/** Wajah sebuah Akun: cukup untuk ProfileAvatar dan namanya. */
 export type ProfileCard = {
   nickname: string;
   nusaOutfit: LanguageCode;

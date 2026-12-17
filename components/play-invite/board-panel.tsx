@@ -9,7 +9,7 @@ type BoardPanelProps = { boardKey: BoardKey; viewerId: string };
 
 /** Kartu Ajakan terbaru di satu Papan Ajakan, diperbarui langsung lewat channel papan. */
 export async function BoardPanel({ boardKey, viewerId }: BoardPanelProps) {
-  const cards = await listBoardInvites(boardKey);
+  const cards = await listBoardInvites(boardKey, viewerId);
   return (
     <>
       <BoardListener boardKey={boardKey} />

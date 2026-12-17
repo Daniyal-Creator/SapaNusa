@@ -6,19 +6,18 @@ import { createBoardRoomAction } from "@/app/(app)/main/teman/actions";
 import { Button } from "@/components/ui/button";
 import { ChoiceGroup, ChoiceOption } from "@/components/ui/choice-option";
 import { Dialog } from "@/components/ui/dialog";
-import type { GameKind } from "@/lib/game/game-gates";
+import { GAME_KINDS, type GameKind } from "@/lib/game/game-gates";
 import {
   LANGUAGE_CODES,
   LANGUAGE_NAMES,
   type LanguageCode,
 } from "@/lib/languages";
 import { GLOBAL_BOARD, type BoardKey } from "@/lib/play-board";
-import { PRESET_MESSAGES } from "@/lib/play-invite-messages";
+import { defaultPresetMessageId } from "@/lib/play-invite-messages";
 import { UI_TEXT } from "@/lib/ui-text";
 import { PresetMessageChoices } from "./preset-message-choices";
 
 const text = UI_TEXT.playInvite;
-const GAMES: GameKind[] = ["duel", "roleplay"];
 
 /** Tombol Buat Ajakan di papan: memilih game (dan bahasa di Papan Global), lalu Room dibuat beserta kartunya. */
 export function CreateBoardInviteButton({ boardKey }: { boardKey: BoardKey }) {
@@ -29,14 +28,14 @@ export function CreateBoardInviteButton({ boardKey }: { boardKey: BoardKey }) {
     isGlobal ? LANGUAGE_CODES[0] : boardKey,
   );
   const [messageId, setMessageId] = useState(
-    PRESET_MESSAGES[languageCode][0].id,
+    defaultPresetMessageId(languageCode),
   );
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function chooseLanguage(code: LanguageCode) {
     setLanguageCode(code);
-    setMessageId(PRESET_MESSAGES[code][0].id);
+    setMessageId(defaultPresetMessageId(code));
   }
 
   function create(event: FormEvent) {
@@ -68,7 +67,7 @@ export function CreateBoardInviteButton({ boardKey }: { boardKey: BoardKey }) {
       >
         <form onSubmit={create} className="flex flex-col gap-4">
           <ChoiceGroup legend={text.gameLegend}>
-            {GAMES.map((option) => (
+            {GAME_KINDS.map((option) => (
               <ChoiceOption
                 key={option}
                 type="radio"

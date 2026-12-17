@@ -12,6 +12,7 @@ import {
 } from "@/lib/db/play-invites";
 import {
   countCompletedUnits,
+  gameKindSchema,
   isGameUnlocked,
   REQUIRED_COMPLETED_UNITS,
 } from "@/lib/game/game-gates";
@@ -19,18 +20,19 @@ import { ROOM_PATHS } from "@/lib/game/room";
 import { LANGUAGE_NAMES, languageCodeSchema } from "@/lib/languages";
 import { isValidRoomCode } from "@/lib/game/room-code";
 import {
-  BOARD_CHANGED_EVENT,
   boardKeySchema,
   GLOBAL_BOARD,
-  boardTopic,
   type BoardKey,
-  type BoardPostRefusal,
+  type BoardInviteRefusal,
 } from "@/lib/play-board";
-import { PLAY_INVITE_EVENT } from "@/lib/play-invite";
 import { UI_TEXT } from "@/lib/ui-text";
 import { friendshipActionSchema, type FriendshipState } from "@/lib/friendship";
 import { accountIdSchema } from "@/lib/player";
 import { broadcast } from "@/lib/realtime/broadcast";
+import {
+  announceBoardChanged,
+  deliverInvites,
+} from "@/lib/realtime/play-invite-broadcasts";
 import {
   accountTopic,
   NOTIFICATIONS_CHANGED_EVENT,
@@ -67,11 +69,13 @@ export async function changeFriendshipAction(
     parsedAction.data,
   );
   if (!next) return null;
-  // Halaman pelaku dimuat ulang langsung; Akun lain diberi kabar lewat channel-nya.
   refresh();
-  await broadcast(accountTopic(parsedId.data), [
-    { name: NOTIFICATIONS_CHANGED_EVENT, payload: {} },
-  ]);
+  // Hanya permintaan baru dan permintaan yang diterima dikabarkan; penolakan dan penghapusan tetap diam-diam.
+  if (next === "outgoing" || next === "friends") {
+    await broadcast(accountTopic(parsedId.data), [
+      { name: NOTIFICATIONS_CHANGED_EVENT, payload: {} },
+    ]);
+  }
   return next;
 }
 
@@ -99,13 +103,7 @@ export async function inviteFriendsAction(
     messageId,
   );
   if (!result.ok) return null;
-  await Promise.all(
-    result.deliveries.map(({ recipientId, card }) =>
-      broadcast(accountTopic(recipientId), [
-        { name: PLAY_INVITE_EVENT, payload: card },
-      ]),
-    ),
-  );
+  await deliverInvites(result.deliveries);
   return result.deliveries.length;
 }
 
@@ -117,7 +115,7 @@ const boardInviteSchema = z.object({
 
 export type BoardInviteOutcome = {
   boardKey: BoardKey;
-  refusal: BoardPostRefusal | "not-found" | null;
+  refusal: BoardInviteRefusal | null;
 };
 
 /** Mengirim Kartu Ajakan ke setiap papan terpilih; hasilnya per papan, atau null bila masukan tidak sah. */
@@ -139,9 +137,7 @@ export async function inviteToBoardsAction(
     });
     outcomes.push({ boardKey, refusal: result.ok ? null : result.reason });
     if (result.ok) {
-      await broadcast(boardTopic(boardKey), [
-        { name: BOARD_CHANGED_EVENT, payload: {} },
-      ]);
+      await announceBoardChanged(boardKey);
     }
   }
   return outcomes;
@@ -149,7 +145,7 @@ export async function inviteToBoardsAction(
 
 const boardRoomSchema = z.object({
   boardKey: boardKeySchema,
-  game: z.enum(["duel", "roleplay"]),
+  game: gameKindSchema,
   // Hanya dipakai di Papan Global; Grup Bahasa selalu memakai bahasanya sendiri.
   languageCode: languageCodeSchema,
   messageId: z.string(),
@@ -177,8 +173,6 @@ export async function createBoardRoomAction(input: unknown): Promise<string> {
     messageId,
   );
   if (!result.ok) return UI_TEXT.playInvite.refusals[result.reason];
-  await broadcast(boardTopic(boardKey), [
-    { name: BOARD_CHANGED_EVENT, payload: {} },
-  ]);
+  await announceBoardChanged(boardKey);
   redirect(ROOM_PATHS[game](result.room.code));
 }

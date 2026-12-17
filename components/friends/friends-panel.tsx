@@ -5,6 +5,7 @@ import type { FriendRequestLists } from "@/lib/db/friends";
 import type { PlayerCard } from "@/lib/db/player-cards";
 import type { FriendshipState } from "@/lib/friendship";
 import { LEADERBOARD_PATH } from "@/lib/leaderboard";
+import { friendsTabHref } from "@/lib/play-board";
 import { UI_TEXT } from "@/lib/ui-text";
 import { PlayerCardRow } from "./player-card-row";
 
@@ -36,12 +37,20 @@ export function FriendsPanel({ friends, requests }: FriendsPanelProps) {
         emptyState={
           <div className="card flex flex-col items-start gap-3 p-4">
             <p className="text-sm text-muted">{text.empty}</p>
-            <Link
-              href={LEADERBOARD_PATH}
-              className={buttonClassName("secondary")}
-            >
-              {text.openLeaderboard}
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href={LEADERBOARD_PATH}
+                className={buttonClassName("secondary")}
+              >
+                {text.openLeaderboard}
+              </Link>
+              <Link
+                href={friendsTabHref("global")}
+                className={buttonClassName("secondary")}
+              >
+                {text.openBoards}
+              </Link>
+            </div>
           </div>
         }
       />

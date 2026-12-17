@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   title: text.pageTitle,
 };
 
-async function FriendsTab({ learnerId }: { learnerId: string }) {
+async function FriendsTabContent({ learnerId }: { learnerId: string }) {
   const [friends, requests, invites] = await Promise.all([
     listFriends(learnerId),
     listFriendRequests(learnerId),
@@ -51,7 +51,7 @@ async function FriendsTab({ learnerId }: { learnerId: string }) {
   );
 }
 
-async function GroupTab({
+async function GroupTabContent({
   learnerId,
   requestedLanguage,
 }: {
@@ -99,7 +99,7 @@ export default async function FriendsPage({
             }))}
           />
         </header>
-        {tab === "teman" && <FriendsTab learnerId={learner.id} />}
+        {tab === "teman" && <FriendsTabContent learnerId={learner.id} />}
         {tab === "global" && (
           <section
             aria-label={text.globalTitle}
@@ -113,7 +113,7 @@ export default async function FriendsPage({
           </section>
         )}
         {tab === "grup" && (
-          <GroupTab
+          <GroupTabContent
             learnerId={learner.id}
             requestedLanguage={
               Array.isArray(requestedLanguage)

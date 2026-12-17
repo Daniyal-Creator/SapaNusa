@@ -9,6 +9,7 @@ import {
 } from "@/lib/db/roleplay-room";
 import { CARD_CHOSEN_EVENT } from "@/lib/game/roleplay-card-choice";
 import { broadcastToRoom } from "@/lib/realtime/broadcast";
+import { announceRoomTaken } from "@/lib/realtime/play-invite-broadcasts";
 
 const cardVoteSchema = z.object({
   roomCode: z.string().min(1),
@@ -32,6 +33,7 @@ export async function chooseRoomCard(input: unknown): Promise<CardVoteOutcome> {
     await broadcastToRoom(roomCode, [
       { name: CARD_CHOSEN_EVENT, payload: outcome.choice },
     ]);
+    await announceRoomTaken(roomCode);
   }
   return outcome;
 }

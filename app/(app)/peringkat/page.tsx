@@ -52,7 +52,10 @@ export default async function LeaderboardPage({
           >
             {rest.map((entry) => (
               <li key={entry.rank}>
-                <LeaderboardRow entry={entry} friendships={friendships} />
+                <LeaderboardRow
+                  entry={entry}
+                  friendship={friendships[entry.userId]}
+                />
               </li>
             ))}
           </ol>

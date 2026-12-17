@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { gameKindSchema } from "@/lib/game/game-gates";
 import { MAX_ROOM_PLAYERS, type Room } from "@/lib/game/room";
 import { languageCodeSchema } from "@/lib/languages";
 
-export type RoomStatus = "waiting" | "playing" | "finished";
+const roomStatusSchema = z.enum(["waiting", "playing", "finished"]);
+export type RoomStatus = z.infer<typeof roomStatusSchema>;
 
 /** Keadaan Room yang cukup untuk menentukan status Kartu Ajakan; dibawa kartu sampai ke browser. */
 export type InvitableRoom = {
@@ -55,7 +57,7 @@ export function pickInviteRecipients(
 export const playInviteCardSchema = z.object({
   id: z.string(),
   roomCode: z.string(),
-  game: z.enum(["duel", "roleplay"]),
+  game: gameKindSchema,
   languageCode: languageCodeSchema,
   messageId: z.string(),
   sender: z.object({
@@ -66,7 +68,7 @@ export const playInviteCardSchema = z.object({
     topLanguageXp: z.number(),
   }),
   room: z.object({
-    status: z.enum(["waiting", "playing", "finished"]),
+    status: roomStatusSchema,
     playerCount: z.number(),
     expiresAt: z.number(),
   }),
@@ -74,11 +76,20 @@ export const playInviteCardSchema = z.object({
 
 export type PlayInviteCard = z.infer<typeof playInviteCardSchema>;
 
-// Nama event di channel Akun: Ajakan Main baru (membawa kartu) dan perubahan isi Room (membawa kodenya).
+// Nama event di channel Akun: Ajakan Main baru (membawa kartu), dan Room yang sudah terisi atau dimulai (membawa kodenya).
 export const PLAY_INVITE_EVENT = "play-invite";
-export const ROOM_FILLED_EVENT = "room-filled";
+export const ROOM_TAKEN_EVENT = "room-taken";
 
-export const roomFilledPayloadSchema = z.object({ roomCode: z.string() });
+export const roomTakenPayloadSchema = z.object({ roomCode: z.string() });
+
+/** Kartu yang Room-nya sudah diambil pemain lain, agar berhenti menawarkan Gabung tanpa memuat ulang. */
+export function markRoomTaken(
+  card: PlayInviteCard,
+  roomCode: string,
+): PlayInviteCard {
+  if (card.roomCode !== roomCode) return card;
+  return { ...card, room: { ...card.room, playerCount: MAX_ROOM_PLAYERS } };
+}
 
 /** Apakah Akun ini boleh mengajak ke Room dari lapisan game saat ini. */
 export function canInviteToRoomNow(room: Room, senderId: string): boolean {

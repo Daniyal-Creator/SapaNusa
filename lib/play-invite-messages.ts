@@ -50,3 +50,7 @@ export function findPresetMessage(
 ): PresetMessage | undefined {
   return PRESET_MESSAGES[languageCode].find(({ id }) => id === messageId);
 }
+
+export function defaultPresetMessageId(languageCode: LanguageCode): string {
+  return PRESET_MESSAGES[languageCode][0].id;
+}

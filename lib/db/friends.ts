@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 import {
   applyFriendshipAction,
   type FriendshipAction,
@@ -6,10 +6,8 @@ import {
 } from "@/lib/friendship";
 import { db } from "./client";
 import { loadPlayerCards, type PlayerCard } from "./player-cards";
-import type { Transaction } from "./rooms";
-import { friendRequests, friendships } from "./schema";
-
-type Reader = Transaction | typeof db;
+import type { DatabaseExecutor } from "./rooms";
+import { friendRequests, friendships, profiles } from "./schema";
 
 function orderedPair(accountId: string, otherId: string) {
   return accountId < otherId
@@ -21,11 +19,11 @@ function orderedPair(accountId: string, otherId: string) {
 export async function getFriendshipStates(
   viewerId: string,
   otherIds: string[],
-  reader: Reader = db,
+  executor: DatabaseExecutor = db,
 ): Promise<Record<string, FriendshipState>> {
   if (otherIds.length === 0) return {};
   const [friendRows, requestRows] = await Promise.all([
-    reader
+    executor
       .select({ firstId: friendships.firstId, secondId: friendships.secondId })
       .from(friendships)
       .where(
@@ -40,7 +38,7 @@ export async function getFriendshipStates(
           ),
         ),
       ),
-    reader
+    executor
       .select({
         senderId: friendRequests.senderId,
         receiverId: friendRequests.receiverId,
@@ -83,13 +81,13 @@ export async function getFriendshipStates(
 
 // Semua jejak hubungan pasangan dihapus dulu, lalu hanya keadaan barunya yang ditulis.
 async function writeFriendship(
-  writer: Reader,
+  executor: DatabaseExecutor,
   viewerId: string,
   otherId: string,
   state: FriendshipState,
 ): Promise<void> {
   const pair = orderedPair(viewerId, otherId);
-  await writer
+  await executor
     .delete(friendRequests)
     .where(
       or(
@@ -104,13 +102,13 @@ async function writeFriendship(
       ),
     );
   if (state === "outgoing") {
-    await writer
+    await executor
       .insert(friendRequests)
       .values({ senderId: viewerId, receiverId: otherId });
   } else if (state === "friends") {
-    await writer.insert(friendships).values(pair).onConflictDoNothing();
+    await executor.insert(friendships).values(pair).onConflictDoNothing();
   } else {
-    await writer
+    await executor
       .delete(friendships)
       .where(
         and(
@@ -133,6 +131,12 @@ export async function changeFriendship(
     await transaction.execute(
       sql`SELECT pg_advisory_xact_lock(hashtext(${`${firstId}:${secondId}`}))`,
     );
+    // Id yang tidak dikenal ditolak di sini, bukan lewat galat foreign key saat menulis.
+    const [other] = await transaction
+      .select({ id: profiles.id })
+      .from(profiles)
+      .where(and(eq(profiles.id, otherId), isNotNull(profiles.onboardedAt)));
+    if (!other) return null;
     const states = await getFriendshipStates(viewerId, [otherId], transaction);
     const next = applyFriendshipAction(states[otherId], action);
     if (next) await writeFriendship(transaction, viewerId, otherId, next);
@@ -144,9 +148,9 @@ export async function changeFriendship(
 export function makeFriends(
   accountId: string,
   otherId: string,
-  writer: Reader = db,
+  executor: DatabaseExecutor = db,
 ): Promise<void> {
-  return writeFriendship(writer, accountId, otherId, "friends");
+  return writeFriendship(executor, accountId, otherId, "friends");
 }
 
 export async function listFriends(viewerId: string): Promise<PlayerCard[]> {

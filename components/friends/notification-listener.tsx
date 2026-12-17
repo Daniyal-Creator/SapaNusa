@@ -6,13 +6,13 @@ import { InviteCard } from "@/components/play-invite/invite-card";
 import { Dialog } from "@/components/ui/dialog";
 import { usePrivateChannel } from "@/hooks/use-private-channel";
 import {
+  markRoomTaken,
   PLAY_INVITE_EVENT,
   playInviteCardSchema,
-  ROOM_FILLED_EVENT,
-  roomFilledPayloadSchema,
+  ROOM_TAKEN_EVENT,
+  roomTakenPayloadSchema,
   type PlayInviteCard,
 } from "@/lib/play-invite";
-import { MAX_ROOM_PLAYERS } from "@/lib/game/room";
 import { accountTopic } from "@/lib/realtime/topics";
 import { UI_TEXT } from "@/lib/ui-text";
 
@@ -23,23 +23,19 @@ export function NotificationListener({ accountId }: NotificationListenerProps) {
   const router = useRouter();
   const [popupCard, setPopupCard] = useState<PlayInviteCard | null>(null);
 
-  function markRoomFilled(roomCode: string) {
-    setPopupCard((card) =>
-      card?.roomCode === roomCode
-        ? { ...card, room: { ...card.room, playerCount: MAX_ROOM_PLAYERS } }
-        : card,
-    );
-  }
-
   usePrivateChannel(accountTopic(accountId), (name, payload) => {
     router.refresh();
     if (name === PLAY_INVITE_EVENT) {
       const card = playInviteCardSchema.safeParse(payload);
       if (card.success) setPopupCard(card.data);
     }
-    if (name === ROOM_FILLED_EVENT) {
-      const filled = roomFilledPayloadSchema.safeParse(payload);
-      if (filled.success) markRoomFilled(filled.data.roomCode);
+    if (name === ROOM_TAKEN_EVENT) {
+      const taken = roomTakenPayloadSchema.safeParse(payload);
+      if (taken.success) {
+        setPopupCard(
+          (card) => card && markRoomTaken(card, taken.data.roomCode),
+        );
+      }
     }
   });
 

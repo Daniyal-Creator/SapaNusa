@@ -4,6 +4,7 @@ import { Book, Gamepad2, Trophy, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { findActiveNavHref } from "@/lib/active-nav";
 import type { GuideTargetId } from "@/lib/dashboard-guide";
 import { FRIENDS_PATH } from "@/lib/friendship";
 import { LEADERBOARD_PATH } from "@/lib/leaderboard";
@@ -34,12 +35,12 @@ const NAV_ITEMS: readonly NavItem[] = [
   },
 ];
 
-// Alamat halaman dinamis (misalnya Profil Publik) baru diketahui saat permintaan, jadi navigasi tanpa penanda halaman aktif tampil lebih dulu.
 type AppNavProps = {
   /** Permintaan Pertemanan dan Ajakan Main yang menunggu, tampil sebagai badge di item Teman. */
   notificationCount: number;
 };
 
+// Alamat halaman dinamis (misalnya Profil Publik) baru diketahui saat permintaan, jadi navigasi tanpa penanda halaman aktif tampil lebih dulu.
 export function AppNav({ notificationCount }: AppNavProps) {
   return (
     <Suspense
@@ -52,16 +53,13 @@ export function AppNav({ notificationCount }: AppNavProps) {
   );
 }
 
-// /main/teman juga diawali /main, jadi item aktif adalah yang alamatnya paling panjang cocok.
-function findActiveHref(pathname: string): string | null {
-  const matches = NAV_ITEMS.filter(({ href }) => pathname.startsWith(href));
-  return matches.sort((a, b) => b.href.length - a.href.length)[0]?.href ?? null;
-}
-
 function CurrentNavLinks({ notificationCount }: AppNavProps) {
   return (
     <NavLinks
-      activeHref={findActiveHref(usePathname())}
+      activeHref={findActiveNavHref(
+        usePathname(),
+        NAV_ITEMS.map(({ href }) => href),
+      )}
       notificationCount={notificationCount}
     />
   );

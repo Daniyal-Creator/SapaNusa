@@ -1,10 +1,8 @@
 import { and, count, eq } from "drizzle-orm";
 import { LANGUAGE_CODES, type LanguageCode } from "@/lib/languages";
 import { db } from "./client";
-import type { Transaction } from "./rooms";
+import type { DatabaseExecutor } from "./rooms";
 import { languageGroupMembers } from "./schema";
-
-type Writer = Transaction | typeof db;
 
 export type LanguageGroup = {
   languageCode: LanguageCode;
@@ -16,9 +14,9 @@ export type LanguageGroup = {
 export async function joinLanguageGroup(
   accountId: string,
   languageCode: LanguageCode,
-  writer: Writer = db,
+  executor: DatabaseExecutor = db,
 ): Promise<void> {
-  await writer
+  await executor
     .insert(languageGroupMembers)
     .values({ userId: accountId, languageCode })
     .onConflictDoNothing();
@@ -41,9 +39,9 @@ export async function leaveLanguageGroup(
 export async function isLanguageGroupMember(
   accountId: string,
   languageCode: LanguageCode,
-  reader: Writer = db,
+  executor: DatabaseExecutor = db,
 ): Promise<boolean> {
-  const [row] = await reader
+  const [row] = await executor
     .select({ userId: languageGroupMembers.userId })
     .from(languageGroupMembers)
     .where(

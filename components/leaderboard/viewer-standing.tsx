@@ -24,7 +24,7 @@ export function ViewerStanding({ viewer, outfit }: ViewerStandingProps) {
       <h2 className="text-lg">{text.viewerHeading}</h2>
       {viewer ? (
         <div className="overflow-hidden rounded-2xl border-2 border-primary">
-          <LeaderboardRow entry={viewer} friendships={{}} />
+          <LeaderboardRow entry={viewer} />
         </div>
       ) : (
         <div className="card flex items-center gap-3 p-4">

@@ -6,8 +6,8 @@ import { StatusMessage } from "@/components/shell/status-message";
 import { buttonClassName } from "@/components/ui/button";
 import { getLearner, requireOnboardedRoomPlayer } from "@/lib/db/learning";
 import { enterRoom } from "@/lib/db/rooms";
-import { MAX_ROOM_PLAYERS, ROOM_PATHS } from "@/lib/game/room";
-import { announceRoomFilled } from "@/lib/realtime/room-filled";
+import { ROOM_PATHS } from "@/lib/game/room";
+import { announceRoomTaken } from "@/lib/realtime/play-invite-broadcasts";
 import { UI_TEXT } from "@/lib/ui-text";
 import { getLanguageLevel } from "@/lib/target-language";
 
@@ -50,9 +50,8 @@ export default async function DuelRoomPage({
 
   const { room } = result;
   const learner = await getLearner();
-  if (room.playerIds.length >= MAX_ROOM_PLAYERS) {
-    await announceRoomFilled(room.code);
-  }
+  // Pemain kedua baru saja masuk, jadi Kartu Ajakan untuk Room ini berakhir.
+  if (result.isNewPlayer) await announceRoomTaken(room.code);
 
   return (
     <DuelRoom

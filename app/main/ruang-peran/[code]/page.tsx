@@ -10,13 +10,8 @@ import { getPreferences } from "@/lib/db/profile";
 import { getRoleplayCard } from "@/lib/db/roleplay-cards";
 import { findRoomPartnerName } from "@/lib/db/roleplay-room";
 import { enterRoom } from "@/lib/db/rooms";
-import {
-  CAMERA_ON_VALUE,
-  CAMERA_PARAM,
-  MAX_ROOM_PLAYERS,
-  ROOM_PATHS,
-} from "@/lib/game/room";
-import { announceRoomFilled } from "@/lib/realtime/room-filled";
+import { CAMERA_ON_VALUE, CAMERA_PARAM, ROOM_PATHS } from "@/lib/game/room";
+import { announceRoomTaken } from "@/lib/realtime/play-invite-broadcasts";
 import { getLanguageLevel } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 
@@ -51,9 +46,8 @@ export default async function RoleplayRoomPage({
   }
 
   const learner = await getLearner();
-  if (room.playerIds.length >= MAX_ROOM_PLAYERS) {
-    await announceRoomFilled(room.code);
-  }
+  // Pemain kedua baru saja masuk, jadi Kartu Ajakan untuk Room ini berakhir.
+  if (result.isNewPlayer) await announceRoomTaken(room.code);
   const level = getLanguageLevel(learner, room.languageCode);
   const card = room.cardId ? await getRoleplayCard(room.cardId) : undefined;
   if (!card) {

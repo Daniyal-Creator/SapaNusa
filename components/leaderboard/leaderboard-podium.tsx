@@ -1,10 +1,10 @@
 import { UserRound } from "lucide-react";
-import { PlayerMenu } from "@/components/player/player-menu";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import type { LeaderboardEntry } from "@/lib/db/leaderboard";
 import type { FriendshipState } from "@/lib/friendship";
 import { UI_TEXT } from "@/lib/ui-text";
 import { LeaderboardBadge } from "./leaderboard-badge";
+import { LeaderboardName } from "./leaderboard-name";
 import { ViewerPill } from "./viewer-pill";
 import { XpTag } from "./xp-tag";
 
@@ -75,15 +75,11 @@ function PodiumEntry({
         size="medium"
       />
       <div className="w-full truncate font-heading font-extrabold text-heading">
-        {entry.isViewer ? (
-          entry.nickname
-        ) : (
-          <PlayerMenu
-            player={{ id: entry.userId, nickname: entry.nickname }}
-            friendship={friendships[entry.userId]}
-            className="justify-center"
-          />
-        )}
+        <LeaderboardName
+          entry={entry}
+          friendship={friendships[entry.userId]}
+          className="justify-center"
+        />
       </div>
       {entry.isViewer && <ViewerPill />}
       <p className="w-full truncate text-xs text-muted">{entry.region}</p>

@@ -348,7 +348,6 @@ export const UI_TEXT = {
   player: {
     menuLabel: (name: string) => `Pilihan untuk ${name}`,
     visitProfile: "Kunjungi Profil",
-    profileTitle: (name: string) => `Profil ${name}`,
     languagesHeading: "Bahasa yang dipelajari",
     noLanguages: "Belum memilih Bahasa Target.",
     notFoundTitle: "Profil nggak ketemu",
@@ -374,6 +373,7 @@ export const UI_TEXT = {
     empty:
       "Belum punya Teman. Buka Papan Peringkat, ketuk nama pemain, lalu pilih Tambah Teman.",
     openLeaderboard: "Buka Papan Peringkat",
+    openBoards: "Buka Papan Ajakan",
     invitesHeading: "Ajakan Main",
     tabsLabel: "Bagian Teman",
     tabs: { teman: "Teman", grup: "Grup Bahasa", global: "Global" },
@@ -621,7 +621,7 @@ export const UI_TEXT = {
     sendFailed: "Ajakan gagal dikirim. Room-nya mungkin udah penuh.",
     popupTitle: "Ada yang ngajak main!",
     join: "Gabung",
-    players: (count: number) => `${count}/2 pemain`,
+    players: (count: number, capacity: number) => `${count}/${capacity} pemain`,
     timeLeft: (time: string) => `Sisa ${time}`,
     status: {
       full: "Penuh",

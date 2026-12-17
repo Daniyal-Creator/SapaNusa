@@ -1,9 +1,9 @@
-import { PlayerMenu } from "@/components/player/player-menu";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import type { LeaderboardEntry } from "@/lib/db/leaderboard";
 import type { FriendshipState } from "@/lib/friendship";
 import { UI_TEXT } from "@/lib/ui-text";
 import { LeaderboardBadge } from "./leaderboard-badge";
+import { LeaderboardName } from "./leaderboard-name";
 import { ViewerPill } from "./viewer-pill";
 import { XpTag } from "./xp-tag";
 
@@ -11,11 +11,12 @@ const text = UI_TEXT.leaderboard;
 
 type LeaderboardRowProps = {
   entry: LeaderboardEntry;
-  friendships: Record<string, FriendshipState>;
+  /** Keadaan pertemanan dengan Akun di baris ini; tidak ada untuk baris milik sendiri. */
+  friendship?: FriendshipState;
 };
 
 /** Satu baris daftar: nomor Peringkat, foto, nama dan daerah, Lencana, lalu XP di kanan seperti papan klasemen. */
-export function LeaderboardRow({ entry, friendships }: LeaderboardRowProps) {
+export function LeaderboardRow({ entry, friendship }: LeaderboardRowProps) {
   return (
     <div
       className={`flex items-center gap-2.5 py-2 pr-2 pl-0 sm:gap-3 ${entry.isViewer ? "bg-highlight" : "bg-card odd:bg-surface/60"}`}
@@ -32,17 +33,8 @@ export function LeaderboardRow({ entry, friendships }: LeaderboardRowProps) {
       />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
         <div className="min-w-0 truncate font-heading font-extrabold text-heading sm:flex-1">
-          {entry.isViewer ? (
-            <>
-              {entry.nickname}
-              <ViewerPill className="ml-1.5" />
-            </>
-          ) : (
-            <PlayerMenu
-              player={{ id: entry.userId, nickname: entry.nickname }}
-              friendship={friendships[entry.userId]}
-            />
-          )}
+          <LeaderboardName entry={entry} friendship={friendship} />
+          {entry.isViewer && <ViewerPill className="ml-1.5" />}
         </div>
         <p className="min-w-0 truncate text-xs text-muted sm:w-36">
           {entry.region}

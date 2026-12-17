@@ -33,17 +33,17 @@ export function boardTopic(boardKey: BoardKey): string {
 export const BOARD_CHANGED_EVENT = "board-changed";
 
 export const FRIENDS_TABS = ["teman", "grup", "global"] as const;
-export type FriendsTab = (typeof FRIENDS_TABS)[number];
+export type FriendsPageTab = (typeof FRIENDS_TABS)[number];
 export const FRIENDS_TAB_PARAM = "tab";
 
 export function parseFriendsTab(
   value: string | string[] | undefined,
-): FriendsTab {
+): FriendsPageTab {
   const candidate = Array.isArray(value) ? value[0] : value;
   return FRIENDS_TABS.find((tab) => tab === candidate) ?? "teman";
 }
 
-export function friendsTabHref(tab: FriendsTab, language?: LanguageCode) {
+export function friendsTabHref(tab: FriendsPageTab, language?: LanguageCode) {
   const params = new URLSearchParams({ [FRIENDS_TAB_PARAM]: tab });
   if (language) params.set(LANGUAGE_PARAM, language);
   return `${FRIENDS_PATH}?${params}`;
@@ -64,6 +64,9 @@ export type BoardPostRefusal =
   | "not-a-member"
   | "sender-has-active-card"
   | "room-has-active-card";
+
+/** Alasan kiriman ke papan gagal, termasuk Room atau Pesan Siap Pakai yang tidak ditemukan. */
+export type BoardInviteRefusal = BoardPostRefusal | "not-found";
 
 /** Kiriman Kartu Ajakan ke satu Papan Ajakan. */
 export type BoardPost = {
