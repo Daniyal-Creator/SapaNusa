@@ -1,7 +1,7 @@
 "use client";
 
 import { Bot } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { DuelMatch, type DuelPlayer } from "@/components/duel/duel-match";
 import { Button } from "@/components/ui/button";
 import { playAgainstPracticeBot } from "@/app/main/adu-kosakata/[code]/actions";
@@ -16,9 +16,15 @@ type DuelRoomProps = {
   roomCode: string;
   languageCode: LanguageCode;
   player: DuelPlayer;
+  invite?: ReactNode;
 };
 
-export function DuelRoom({ roomCode, languageCode, player }: DuelRoomProps) {
+export function DuelRoom({
+  roomCode,
+  languageCode,
+  player,
+  invite,
+}: DuelRoomProps) {
   const lobby = useLobby({ roomCode, self: player });
   const [opponent, setOpponent] = useState<DuelPlayer | null>(null);
 
@@ -63,6 +69,7 @@ export function DuelRoom({ roomCode, languageCode, player }: DuelRoomProps) {
       isSelfReady={lobby.isSelfReady}
       opponent={lobby.opponent}
       onToggleReady={lobby.toggleReady}
+      invite={invite}
       alternative={
         <>
           <p className="text-sm text-muted">{UI_TEXT.room.orPracticeBot}</p>

@@ -1,19 +1,11 @@
 import { Nusa } from "@/components/nusa/nusa";
 import { Button } from "@/components/ui/button";
 import type { LanguageCode } from "@/lib/languages";
+import { formatMinutesSeconds } from "@/lib/time-format";
 import { UI_TEXT } from "@/lib/ui-text";
 
 const text = UI_TEXT.matchmaking.search;
 const RADAR_DELAYS_SECONDS = [0, 0.6, 1.2];
-const MS_PER_SECOND = 1_000;
-const SECONDS_PER_MINUTE = 60;
-
-function formatElapsed(elapsedMs: number) {
-  const totalSeconds = Math.floor(elapsedMs / MS_PER_SECOND);
-  const minutes = Math.floor(totalSeconds / SECONDS_PER_MINUTE);
-  const seconds = String(totalSeconds % SECONDS_PER_MINUTE).padStart(2, "0");
-  return `${minutes}:${seconds}`;
-}
 
 type SearchPanelProps = {
   languageCode: LanguageCode;
@@ -46,7 +38,7 @@ export function SearchPanel({
       <p className="flex flex-col">
         <span className="text-xs font-bold text-muted">{text.elapsed}</span>
         <span className="font-heading text-4xl font-extrabold text-primary-active">
-          {formatElapsed(elapsedMs)}
+          {formatMinutesSeconds(elapsedMs)}
         </span>
       </p>
       <Button variant="secondary" onClick={onCancel} className="w-full">

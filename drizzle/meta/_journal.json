@@ -141,6 +141,13 @@
       "when": 1797525401631,
       "tag": "0019_invited_friends",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797526004570,
+      "tag": "0020_play_invites",
+      "breakpoints": true
     }
   ]
 }

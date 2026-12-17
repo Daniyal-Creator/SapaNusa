@@ -374,6 +374,7 @@ export const UI_TEXT = {
     empty:
       "Belum punya Teman. Buka Papan Peringkat, ketuk nama pemain, lalu pilih Tambah Teman.",
     openLeaderboard: "Buka Papan Peringkat",
+    invitesHeading: "Ajakan Main",
     playLink: "Teman & Papan Ajakan",
     playLinkHint: "Ajak Teman atau cari lawan di Grup Bahasa",
   },
@@ -593,6 +594,28 @@ export const UI_TEXT = {
     practiceSolo: "Mode Latihan Solo",
     notFoundTitle: "Room nggak ketemu",
     backToPlay: "Balik ke Main",
+  },
+  playInvite: {
+    invite: "Ajak Teman",
+    dialogTitle: "Ajak main",
+    friendsLegend: "Pilih Teman",
+    noFriends:
+      "Belum punya Teman buat diajak. Tambah Teman dari Papan Peringkat dulu, ya.",
+    messageLegend: "Pesan ajakan",
+    send: "Kirim Ajakan",
+    sent: (count: number) => `Ajakan terkirim ke ${count} Teman!`,
+    nothingSent: "Teman yang dipilih udah diajak ke Room ini.",
+    sendFailed: "Ajakan gagal dikirim. Room-nya mungkin udah penuh.",
+    popupTitle: "Ada yang ngajak main!",
+    join: "Gabung",
+    players: (count: number) => `${count}/2 pemain`,
+    timeLeft: (time: string) => `Sisa ${time}`,
+    status: {
+      full: "Penuh",
+      started: "Sudah Dimulai",
+      expired: "Kedaluwarsa",
+    },
+    own: "Ajakanmu",
   },
   duel: {
     title: "Adu Kosakata",

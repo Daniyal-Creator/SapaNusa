@@ -306,3 +306,32 @@ export const friendships = pgTable(
     ),
   ],
 ).enableRLS();
+
+// Ajakan Main ke satu Teman atau ke satu Papan Ajakan (board_key: "global" atau kode bahasa), tidak keduanya.
+// Status kartunya tidak disimpan: selalu dihitung dari Room (lib/play-invite.ts).
+export const playInvites = pgTable(
+  "play_invites",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    roomId: uuid()
+      .notNull()
+      .references(() => rooms.id, { onDelete: "cascade" }),
+    senderId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    // ID Pesan Siap Pakai dari materi di kode (ADR 0001).
+    messageId: text().notNull(),
+    recipientId: uuid().references(() => profiles.id, { onDelete: "cascade" }),
+    boardKey: text(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index().on(table.recipientId, table.createdAt),
+    index().on(table.boardKey, table.createdAt),
+    index().on(table.roomId),
+    check(
+      "play_invites_one_target",
+      sql`(${table.recipientId} IS NULL) <> (${table.boardKey} IS NULL)`,
+    ),
+  ],
+).enableRLS();

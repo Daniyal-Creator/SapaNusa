@@ -1,6 +1,7 @@
 import type { Browser, Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
+import { makeFriends } from "@/lib/db/friends";
 import { profiles } from "@/lib/db/schema";
 import { FRIENDS_PATH } from "@/lib/friendship";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -9,6 +10,7 @@ import {
   openSecondPlayer,
   setTargetLanguageXp,
   test,
+  type TestAccount,
 } from "./accounts";
 import {
   createRankedAccount,
@@ -19,6 +21,7 @@ import {
 
 const playerText = UI_TEXT.player;
 const friendsText = UI_TEXT.friends;
+const inviteText = UI_TEXT.playInvite;
 
 type NamedPlayer = { page: Page; nickname: string };
 
@@ -124,4 +127,60 @@ test("sends, accepts, and removes a Teman", async ({
     friend.page.getByRole("main").getByText(friendsText.isFriend),
   ).toHaveCount(0);
   await friend.page.context().close();
+});
+
+// Pemain kedua yang sudah menjadi Teman Akun tes utama.
+async function openFriendOf(
+  account: TestAccount,
+  browser: Browser,
+  baseURL: string | undefined,
+  prefix: string,
+): Promise<NamedPlayer> {
+  const nickname = uniqueNickname(prefix);
+  const page = await openSecondPlayer(browser, baseURL, async (friend) => {
+    await db
+      .update(profiles)
+      .set({ nickname })
+      .where(eq(profiles.id, friend.id));
+    await makeFriends(account.id, friend.id);
+  });
+  return { page, nickname };
+}
+
+test("invites Teman into a Room, and the first to join fills it", async ({
+  page,
+  browser,
+  baseURL,
+  learnerAccount,
+}) => {
+  const [joiner, latecomer] = await Promise.all([
+    openFriendOf(learnerAccount, browser, baseURL, "Cepat"),
+    openFriendOf(learnerAccount, browser, baseURL, "Telat"),
+  ]);
+  await joiner.page.goto(FRIENDS_PATH);
+  await latecomer.page.goto(FRIENDS_PATH);
+
+  await page.goto("/main");
+  await page.getByRole("button", { name: UI_TEXT.play.duel.action }).click();
+  await expect(page).toHaveURL(/\/main\/adu-kosakata\/[A-Z2-9]{6}$/);
+  const roomUrl = page.url();
+  await page.getByRole("button", { name: inviteText.invite }).click();
+  await page.getByRole("checkbox", { name: joiner.nickname }).check();
+  await page.getByRole("checkbox", { name: latecomer.nickname }).check();
+  await page.getByRole("button", { name: inviteText.send }).click();
+  await expect(page.getByText(inviteText.sent(2))).toBeVisible();
+
+  const popup = joiner.page.getByRole("dialog", {
+    name: inviteText.popupTitle,
+  });
+  await popup.getByRole("link", { name: inviteText.join }).click();
+  await expect(joiner.page).toHaveURL(roomUrl);
+  await expect(page.getByText(joiner.nickname)).toBeVisible();
+
+  const latecomerCard = latecomer.page
+    .getByRole("main")
+    .getByRole("region", { name: friendsText.invitesHeading });
+  await expect(latecomerCard.getByText(inviteText.status.full)).toBeVisible();
+  await joiner.page.context().close();
+  await latecomer.page.context().close();
 });
