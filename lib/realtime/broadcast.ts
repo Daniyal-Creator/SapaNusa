@@ -1,13 +1,13 @@
 import { roomTopic } from "@/lib/game/room";
 import { readEnv } from "@/lib/env";
 
-export type RoomEvent = { name: string; payload: object };
+export type RealtimeEvent = { name: string; payload: object };
 
-// Semua event game dikirim server lewat REST Realtime dengan secret key ke channel private room:KODE (ADR 0002).
-// Kegagalan tidak membatalkan aksi pemain: state sudah tersimpan, dan pemain lain menyusul lewat jawaban route berikutnya.
-export async function broadcastToRoom(
-  roomCode: string,
-  events: RoomEvent[],
+// Semua event dikirim server lewat REST Realtime dengan secret key ke channel private (ADR 0002).
+// Kegagalan tidak membatalkan aksi pemain: state sudah tersimpan, dan klien menyusul saat memuat data berikutnya.
+export async function broadcast(
+  topic: string,
+  events: RealtimeEvent[],
 ): Promise<boolean> {
   if (events.length === 0) return true;
   const response = await fetch(
@@ -20,7 +20,7 @@ export async function broadcastToRoom(
       },
       body: JSON.stringify({
         messages: events.map(({ name, payload }) => ({
-          topic: roomTopic(roomCode),
+          topic,
           event: name,
           payload,
           private: true,
@@ -29,4 +29,11 @@ export async function broadcastToRoom(
     },
   ).catch(() => null);
   return response?.ok ?? false;
+}
+
+export function broadcastToRoom(
+  roomCode: string,
+  events: RealtimeEvent[],
+): Promise<boolean> {
+  return broadcast(roomTopic(roomCode), events);
 }
