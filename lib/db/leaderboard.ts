@@ -24,6 +24,7 @@ const rankedRowSchema = z.object({
 type RankedRow = z.infer<typeof rankedRowSchema>;
 
 export type LeaderboardEntry = {
+  userId: string;
   rank: number;
   nickname: string;
   region: string;
@@ -93,6 +94,7 @@ export async function getLeaderboard(
     rows.map(({ photo_path }) => photo_path),
   );
   const entries = rows.map((row): LeaderboardEntry => ({
+    userId: row.user_id,
     rank: row.rank,
     nickname: row.nickname,
     region: formatRegion(row.regency, row.province),

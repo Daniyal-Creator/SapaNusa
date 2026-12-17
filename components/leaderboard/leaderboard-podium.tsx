@@ -1,4 +1,5 @@
 import { UserRound } from "lucide-react";
+import { PlayerMenu } from "@/components/player/player-menu";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import type { LeaderboardEntry } from "@/lib/db/leaderboard";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -59,7 +60,14 @@ function PodiumEntry({ entry }: { entry: LeaderboardEntry }) {
         size="medium"
       />
       <p className="w-full truncate font-heading font-extrabold text-heading">
-        {entry.nickname}
+        {entry.isViewer ? (
+          entry.nickname
+        ) : (
+          <PlayerMenu
+            player={{ id: entry.userId, nickname: entry.nickname }}
+            className="justify-center"
+          />
+        )}
       </p>
       {entry.isViewer && <ViewerPill />}
       <p className="w-full truncate text-xs text-muted">{entry.region}</p>

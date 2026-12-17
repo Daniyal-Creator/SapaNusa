@@ -1,3 +1,4 @@
+import { PlayerMenu } from "@/components/player/player-menu";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import type { LeaderboardEntry } from "@/lib/db/leaderboard";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -29,8 +30,16 @@ export function LeaderboardRow({ entry }: LeaderboardRowProps) {
       />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
         <p className="min-w-0 truncate font-heading font-extrabold text-heading sm:flex-1">
-          {entry.nickname}
-          {entry.isViewer && <ViewerPill className="ml-1.5" />}
+          {entry.isViewer ? (
+            <>
+              {entry.nickname}
+              <ViewerPill className="ml-1.5" />
+            </>
+          ) : (
+            <PlayerMenu
+              player={{ id: entry.userId, nickname: entry.nickname }}
+            />
+          )}
         </p>
         <p className="min-w-0 truncate text-xs text-muted sm:w-36">
           {entry.region}

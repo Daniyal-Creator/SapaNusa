@@ -71,7 +71,7 @@ export async function getTargetLanguages(
   );
 }
 
-async function getStreakDays(userId: string): Promise<number> {
+export async function getStreakDays(userId: string): Promise<number> {
   const activity = await db
     .select({ createdAt: xpEvents.createdAt })
     .from(xpEvents)

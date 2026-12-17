@@ -343,6 +343,17 @@ export const UI_TEXT = {
     cardTitle: "Peringkatmu",
     cardSummary: (rank: number, xp: number) => `#${rank} · ${xp} XP`,
   },
+  player: {
+    menuLabel: (name: string) => `Pilihan untuk ${name}`,
+    visitProfile: "Kunjungi Profil",
+    profileTitle: (name: string) => `Profil ${name}`,
+    languagesHeading: "Bahasa yang dipelajari",
+    noLanguages: "Belum memilih Bahasa Target.",
+    notFoundTitle: "Profil nggak ketemu",
+    notFoundDescription:
+      "Akun ini mungkin sudah dihapus atau link-nya salah ketik.",
+    backToLeaderboard: "Ke Papan Peringkat",
+  },
   invitation: {
     pageTitle: "Undangan ke SapaNusa",
     heading: (name: string) => `${name} ngajak kamu belajar bahasa daerah!`,

@@ -3,6 +3,7 @@
 import { Book, Gamepad2, Trophy, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import type { GuideTargetId } from "@/lib/dashboard-guide";
 import { LEADERBOARD_PATH } from "@/lib/leaderboard";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -31,9 +32,20 @@ const NAV_ITEMS: readonly NavItem[] = [
   },
 ];
 
+// Alamat halaman dinamis (misalnya Profil Publik) baru diketahui saat permintaan, jadi navigasi tanpa penanda halaman aktif tampil lebih dulu.
 export function AppNav() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<NavLinks pathname={null} />}>
+      <CurrentNavLinks />
+    </Suspense>
+  );
+}
 
+function CurrentNavLinks() {
+  return <NavLinks pathname={usePathname()} />;
+}
+
+function NavLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label={UI_TEXT.nav.label}>
       <ul className="grid grid-cols-4 gap-1 px-1.5 pt-2 pb-3.5 lg:flex lg:flex-col lg:gap-2 lg:p-0">
@@ -42,7 +54,7 @@ export function AppNav() {
             <Link
               href={href}
               data-guide-target={guideTarget}
-              aria-current={pathname.startsWith(href) ? "page" : undefined}
+              aria-current={pathname?.startsWith(href) ? "page" : undefined}
               className="flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-bold text-muted transition-colors hover:bg-highlight/60 aria-[current=page]:bg-highlight aria-[current=page]:font-extrabold aria-[current=page]:text-heading lg:min-h-11 lg:flex-row lg:justify-start lg:gap-2.5 lg:px-3 lg:text-sm"
             >
               <Icon className="size-6 lg:size-5" />
