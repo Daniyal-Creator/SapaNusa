@@ -387,7 +387,7 @@ export const UI_TEXT = {
     globalTitle: "Papan Global",
     globalHint: "Kartu Ajakan dari semua bahasa SapaNusa.",
     boardEmpty:
-      "Belum ada Kartu Ajakan. Buat Room lalu ajak orang lewat tombol Ajak Teman!",
+      "Belum ada Kartu Ajakan. Tekan Buat Ajakan buat cari lawan main!",
     playLink: "Teman & Papan Ajakan",
     playLinkHint: "Ajak Teman atau cari lawan di Grup Bahasa",
   },
@@ -630,6 +630,11 @@ export const UI_TEXT = {
     },
     own: "Ajakanmu",
     boardsLegend: "Pasang di papan",
+    createOnBoard: "Buat Ajakan",
+    createTitle: "Buat Ajakan baru",
+    gameLegend: "Mau main apa?",
+    languageLegend: "Bahasa",
+    create: "Buat Room & pasang kartu",
     sentToBoard: (board: string) => `Kartu Ajakan dipasang di ${board}!`,
     refusals: {
       "room-not-invitable": "Room-nya udah nggak nunggu pemain.",

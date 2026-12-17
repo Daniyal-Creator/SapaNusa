@@ -7,7 +7,9 @@ import {
   inviteToBoardsAction,
 } from "@/app/(app)/main/teman/actions";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
+import { PresetMessageChoices } from "./preset-message-choices";
 import { Button } from "@/components/ui/button";
+import { ChoiceGroup, ChoiceOption } from "@/components/ui/choice-option";
 import { Dialog } from "@/components/ui/dialog";
 import { Toast } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
@@ -40,11 +42,12 @@ export function InviteButton({
   friends,
   boards,
 }: InviteButtonProps) {
-  const messages = PRESET_MESSAGES[languageCode];
   const [isOpen, setIsOpen] = useState(false);
   const [friendIds, setFriendIds] = useState<string[]>([]);
   const [boardKeys, setBoardKeys] = useState<BoardKey[]>([]);
-  const [messageId, setMessageId] = useState(messages[0].id);
+  const [messageId, setMessageId] = useState(
+    PRESET_MESSAGES[languageCode][0].id,
+  );
   const [isPending, startTransition] = useTransition();
   const { message, showToast } = useToast();
 
@@ -101,76 +104,45 @@ export function InviteButton({
         variant="sheet"
       >
         <form onSubmit={send} className="flex flex-col gap-4">
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 font-heading font-extrabold">
-              {text.friendsLegend}
-            </legend>
+          <ChoiceGroup legend={text.friendsLegend}>
             {friends.length === 0 ? (
               <p className="text-sm text-muted">{text.noFriends}</p>
             ) : (
               friends.map((friend) => (
-                <label
+                <ChoiceOption
                   key={friend.id}
-                  className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-surface px-3 py-2"
+                  type="checkbox"
+                  checked={friendIds.includes(friend.id)}
+                  onChange={() => setFriendIds(toggle(friendIds, friend.id))}
                 >
-                  <input
-                    type="checkbox"
-                    checked={friendIds.includes(friend.id)}
-                    onChange={() => setFriendIds(toggle(friendIds, friend.id))}
-                    className="size-5 accent-primary"
-                  />
                   <ProfileAvatar
                     outfit={friend.nusaOutfit}
                     photoUrl={friend.photoUrl}
                     name={friend.nickname}
                     size="small"
                   />
-                  <span className="font-bold">{friend.nickname}</span>
-                </label>
+                  {friend.nickname}
+                </ChoiceOption>
               ))
             )}
-          </fieldset>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 font-heading font-extrabold">
-              {text.boardsLegend}
-            </legend>
+          </ChoiceGroup>
+          <ChoiceGroup legend={text.boardsLegend}>
             {boards.map((boardKey) => (
-              <label
+              <ChoiceOption
                 key={boardKey}
-                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-surface px-3 py-2"
+                type="checkbox"
+                checked={boardKeys.includes(boardKey)}
+                onChange={() => setBoardKeys(toggle(boardKeys, boardKey))}
               >
-                <input
-                  type="checkbox"
-                  checked={boardKeys.includes(boardKey)}
-                  onChange={() => setBoardKeys(toggle(boardKeys, boardKey))}
-                  className="size-5 accent-primary"
-                />
-                <span className="font-bold">{boardName(boardKey)}</span>
-              </label>
+                {boardName(boardKey)}
+              </ChoiceOption>
             ))}
-          </fieldset>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 font-heading font-extrabold">
-              {text.messageLegend}
-            </legend>
-            {messages.map((preset) => (
-              <label
-                key={preset.id}
-                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-surface px-3 py-2"
-              >
-                <input
-                  type="radio"
-                  name="preset-message"
-                  checked={messageId === preset.id}
-                  onChange={() => setMessageId(preset.id)}
-                  className="size-5 accent-primary"
-                />
-                <span lang={languageCode} className="font-bold">
-                  {preset.text}
-                </span>
-              </label>
-            ))}
-          </fieldset>
+          </ChoiceGroup>
+          <PresetMessageChoices
+            languageCode={languageCode}
+            messageId={messageId}
+            onChange={setMessageId}
+          />
           <Button
             type="submit"
             disabled={

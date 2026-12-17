@@ -7,6 +7,7 @@ import { FRIENDS_PATH } from "@/lib/friendship";
 import { friendsTabHref } from "@/lib/play-board";
 import { UI_TEXT } from "@/lib/ui-text";
 import {
+  clearLessonProgress,
   expect,
   openSecondPlayer,
   setTargetLanguageXp,
@@ -264,4 +265,47 @@ test("shares a Kartu Ajakan in a Grup Bahasa, one active card per Akun", async (
   ).toBeVisible();
   await member.page.context().close();
   await onlooker.page.context().close();
+});
+
+test("creates a Room straight from a Grup Bahasa with Buat Ajakan", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const groupHref = friendsTabHref("grup", "su");
+  const rival = await openRankedSecondPlayer(browser, baseURL, "Lawan");
+  await rival.page.goto(groupHref);
+
+  await page.goto(groupHref);
+  await page.getByRole("button", { name: inviteText.createOnBoard }).click();
+  await page.getByRole("radio", { name: UI_TEXT.play.duel.title }).check();
+  await page.getByRole("button", { name: inviteText.create }).click();
+  await expect(page).toHaveURL(/\/main\/adu-kosakata\/[A-Z2-9]{6}$/);
+  const roomUrl = page.url();
+
+  await rival.page
+    .getByRole("main")
+    .getByRole("list", { name: friendsText.groupName("Sunda") })
+    .getByRole("link", { name: inviteText.join })
+    .first()
+    .click();
+  await expect(rival.page).toHaveURL(roomUrl);
+  await rival.page.context().close();
+});
+
+test.describe("an Akun that has not finished a Unit", () => {
+  test.use({ freshAccount: true });
+
+  test("sees the Unit requirement instead of a new Room", async ({
+    page,
+    learnerAccount,
+  }) => {
+    await clearLessonProgress(learnerAccount);
+    await page.goto(friendsTabHref("global"));
+    await page.getByRole("button", { name: inviteText.createOnBoard }).click();
+    await page.getByRole("button", { name: inviteText.create }).click();
+    await expect(
+      page.getByRole("dialog").getByText(UI_TEXT.play.locked(1, "Jawa")),
+    ).toBeVisible();
+  });
 });

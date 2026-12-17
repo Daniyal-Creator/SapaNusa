@@ -1,19 +1,33 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { changeFriendship, getFriendshipStates } from "@/lib/db/friends";
-import { getLearner } from "@/lib/db/learning";
-import { postBoardInvite, sendFriendInvites } from "@/lib/db/play-invites";
+import { getLearner, getUnits } from "@/lib/db/learning";
+import {
+  createRoomWithBoardInvite,
+  postBoardInvite,
+  sendFriendInvites,
+} from "@/lib/db/play-invites";
+import {
+  countCompletedUnits,
+  isGameUnlocked,
+  REQUIRED_COMPLETED_UNITS,
+} from "@/lib/game/game-gates";
+import { ROOM_PATHS } from "@/lib/game/room";
+import { LANGUAGE_NAMES, languageCodeSchema } from "@/lib/languages";
 import { isValidRoomCode } from "@/lib/game/room-code";
 import {
   BOARD_CHANGED_EVENT,
   boardKeySchema,
+  GLOBAL_BOARD,
   boardTopic,
   type BoardKey,
   type BoardPostRefusal,
 } from "@/lib/play-board";
 import { PLAY_INVITE_EVENT } from "@/lib/play-invite";
+import { UI_TEXT } from "@/lib/ui-text";
 import { friendshipActionSchema, type FriendshipState } from "@/lib/friendship";
 import { accountIdSchema } from "@/lib/player";
 import { broadcast } from "@/lib/realtime/broadcast";
@@ -117,12 +131,12 @@ export async function inviteToBoardsAction(
   const outcomes: BoardInviteOutcome[] = [];
   // Berurutan agar kunci per pengirim tidak saling menunggu dalam satu permintaan.
   for (const boardKey of new Set(boardKeys)) {
-    const result = await postBoardInvite(
-      learner.id,
+    const result = await postBoardInvite({
+      senderId: learner.id,
       roomCode,
       boardKey,
       messageId,
-    );
+    });
     outcomes.push({ boardKey, refusal: result.ok ? null : result.reason });
     if (result.ok) {
       await broadcast(boardTopic(boardKey), [
@@ -131,4 +145,40 @@ export async function inviteToBoardsAction(
     }
   }
   return outcomes;
+}
+
+const boardRoomSchema = z.object({
+  boardKey: boardKeySchema,
+  game: z.enum(["duel", "roleplay"]),
+  // Hanya dipakai di Papan Global; Grup Bahasa selalu memakai bahasanya sendiri.
+  languageCode: languageCodeSchema,
+  messageId: z.string(),
+});
+
+/** Membuat Room lalu memasang Kartu Ajakannya di papan, lalu membuka Ruang Tunggu; mengembalikan pesan bila gagal. */
+export async function createBoardRoomAction(input: unknown): Promise<string> {
+  const parsed = boardRoomSchema.safeParse(input);
+  if (!parsed.success) return UI_TEXT.playInvite.sendFailed;
+  const { boardKey, game, messageId } = parsed.data;
+  const languageCode =
+    boardKey === GLOBAL_BOARD ? parsed.data.languageCode : boardKey;
+  const learner = await getLearner();
+  // Syarat Unit sama dengan membuat Room dari halaman Main.
+  const completedUnits = countCompletedUnits(await getUnits(languageCode));
+  if (!isGameUnlocked(game, completedUnits)) {
+    return UI_TEXT.play.locked(
+      REQUIRED_COMPLETED_UNITS[game],
+      LANGUAGE_NAMES[languageCode],
+    );
+  }
+  const result = await createRoomWithBoardInvite(
+    { game, languageCode, hostId: learner.id },
+    boardKey,
+    messageId,
+  );
+  if (!result.ok) return UI_TEXT.playInvite.refusals[result.reason];
+  await broadcast(boardTopic(boardKey), [
+    { name: BOARD_CHANGED_EVENT, payload: {} },
+  ]);
+  redirect(ROOM_PATHS[game](result.room.code));
 }

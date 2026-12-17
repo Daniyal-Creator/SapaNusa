@@ -1,6 +1,7 @@
 import { and, desc, eq, gt, inArray, sql, type SQL } from "drizzle-orm";
-import { ROOM_LIFETIME_MS } from "@/lib/game/room";
-import { languageCodeSchema } from "@/lib/languages";
+import type { GameKind } from "@/lib/game/game-gates";
+import { ROOM_LIFETIME_MS, type Room } from "@/lib/game/room";
+import { languageCodeSchema, type LanguageCode } from "@/lib/languages";
 import {
   boardKeySchema,
   checkBoardPost,
@@ -18,6 +19,8 @@ import { db } from "./client";
 import { getFriendshipStates } from "./friends";
 import { isLanguageGroupMember } from "./language-groups";
 import { loadPlayerCards } from "./player-cards";
+import { deleteAbandonedTranscripts } from "./roleplay-transcripts";
+import { insertRoom, type Transaction } from "./rooms";
 import { playInvites, roomPlayers, rooms } from "./schema";
 
 const playerCount =
@@ -225,73 +228,122 @@ export async function listBoardInvites(
 export type BoardPostResult =
   { ok: true } | { ok: false; reason: BoardPostRefusal | "not-found" };
 
+type BoardInviteInput = {
+  senderId: string;
+  roomCode: string;
+  boardKey: BoardKey;
+  messageId: string;
+};
+
 /** Mengirim Kartu Ajakan ke Papan Ajakan; pemeriksaan anti-spam dan penulisan berjalan dalam satu transaksi. */
-export async function postBoardInvite(
-  senderId: string,
-  roomCode: string,
+export function postBoardInvite(
+  input: BoardInviteInput,
+): Promise<BoardPostResult> {
+  return db.transaction((transaction) =>
+    postBoardInviteWithin(transaction, input),
+  );
+}
+
+class BoardPostRefused extends Error {
+  constructor(readonly reason: BoardPostRefusal | "not-found") {
+    super(reason);
+  }
+}
+
+/** Membuat Room lalu memasang kartunya sekaligus; bila kartu ditolak, Room batal dibuat. */
+export async function createRoomWithBoardInvite(
+  newRoom: { game: GameKind; languageCode: LanguageCode; hostId: string },
   boardKey: BoardKey,
   messageId: string,
-): Promise<BoardPostResult> {
-  return db.transaction(async (transaction) => {
-    // Kiriman bersamaan dari Akun yang sama harus bergiliran agar aturan satu kartu aktif tidak terlewati.
-    await transaction.execute(
-      sql`SELECT pg_advisory_xact_lock(hashtext(${`papan:${senderId}`}))`,
-    );
-    const [room] = await transaction
-      .select({
-        id: rooms.id,
-        hostId: rooms.hostId,
-        status: rooms.status,
-        expiresAt: rooms.expiresAt,
-        isBot: rooms.isBot,
-        languageCode: rooms.languageCode,
-        playerCount,
-      })
-      .from(rooms)
-      .where(eq(rooms.code, roomCode))
-      .for("update");
-    if (!room) return { ok: false, reason: "not-found" };
-    const languageCode = languageCodeSchema.parse(room.languageCode);
-    if (!findPresetMessage(languageCode, messageId)) {
-      return { ok: false, reason: "not-found" };
-    }
-
-    const [isMember, boardCards] = await Promise.all([
-      boardKey === GLOBAL_BOARD
-        ? false
-        : isLanguageGroupMember(senderId, boardKey, transaction),
-      transaction
-        .select({
-          senderId: playInvites.senderId,
-          roomId: playInvites.roomId,
-          status: rooms.status,
-          playerCount,
-          expiresAt: rooms.expiresAt,
-        })
-        .from(playInvites)
-        .innerJoin(rooms, eq(rooms.id, playInvites.roomId))
-        .where(and(eq(playInvites.boardKey, boardKey), sentRecently())),
-    ]);
-    const refusal = checkBoardPost(
-      {
+): Promise<
+  | { ok: true; room: Room }
+  | { ok: false; reason: BoardPostRefusal | "not-found" }
+> {
+  await deleteAbandonedTranscripts(Date.now());
+  try {
+    const room = await db.transaction(async (transaction) => {
+      const created = await insertRoom(transaction, newRoom);
+      const posted = await postBoardInviteWithin(transaction, {
+        senderId: newRoom.hostId,
+        roomCode: created.code,
         boardKey,
-        senderId,
-        isMember,
-        roomId: room.id,
-        room: { ...room, languageCode, expiresAt: room.expiresAt.getTime() },
-      },
-      boardCards.map(({ senderId: cardSenderId, roomId, ...cardRoom }) => ({
-        senderId: cardSenderId,
-        roomId,
-        room: { ...cardRoom, expiresAt: cardRoom.expiresAt.getTime() },
-      })),
-      Date.now(),
-    );
-    if (refusal) return { ok: false, reason: refusal };
+        messageId,
+      });
+      // Melempar membatalkan transaksi, termasuk Room yang baru dibuat.
+      if (!posted.ok) throw new BoardPostRefused(posted.reason);
+      return created;
+    });
+    return { ok: true, room };
+  } catch (error) {
+    if (error instanceof BoardPostRefused) {
+      return { ok: false, reason: error.reason };
+    }
+    throw error;
+  }
+}
 
-    await transaction
-      .insert(playInvites)
-      .values({ roomId: room.id, senderId, messageId, boardKey });
-    return { ok: true };
-  });
+async function postBoardInviteWithin(
+  transaction: Transaction,
+  { senderId, roomCode, boardKey, messageId }: BoardInviteInput,
+): Promise<BoardPostResult> {
+  // Kiriman bersamaan dari Akun yang sama harus bergiliran agar aturan satu kartu aktif tidak terlewati.
+  await transaction.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtext(${`papan:${senderId}`}))`,
+  );
+  const [room] = await transaction
+    .select({
+      id: rooms.id,
+      hostId: rooms.hostId,
+      status: rooms.status,
+      expiresAt: rooms.expiresAt,
+      isBot: rooms.isBot,
+      languageCode: rooms.languageCode,
+      playerCount,
+    })
+    .from(rooms)
+    .where(eq(rooms.code, roomCode))
+    .for("update");
+  if (!room) return { ok: false, reason: "not-found" };
+  const languageCode = languageCodeSchema.parse(room.languageCode);
+  if (!findPresetMessage(languageCode, messageId)) {
+    return { ok: false, reason: "not-found" };
+  }
+
+  const [isMember, boardCards] = await Promise.all([
+    boardKey === GLOBAL_BOARD
+      ? false
+      : isLanguageGroupMember(senderId, boardKey, transaction),
+    transaction
+      .select({
+        senderId: playInvites.senderId,
+        roomId: playInvites.roomId,
+        status: rooms.status,
+        playerCount,
+        expiresAt: rooms.expiresAt,
+      })
+      .from(playInvites)
+      .innerJoin(rooms, eq(rooms.id, playInvites.roomId))
+      .where(and(eq(playInvites.boardKey, boardKey), sentRecently())),
+  ]);
+  const refusal = checkBoardPost(
+    {
+      boardKey,
+      senderId,
+      isMember,
+      roomId: room.id,
+      room: { ...room, languageCode, expiresAt: room.expiresAt.getTime() },
+    },
+    boardCards.map(({ senderId: cardSenderId, roomId, ...cardRoom }) => ({
+      senderId: cardSenderId,
+      roomId,
+      room: { ...cardRoom, expiresAt: cardRoom.expiresAt.getTime() },
+    })),
+    Date.now(),
+  );
+  if (refusal) return { ok: false, reason: refusal };
+
+  await transaction
+    .insert(playInvites)
+    .values({ roomId: room.id, senderId, messageId, boardKey });
+  return { ok: true };
 }
