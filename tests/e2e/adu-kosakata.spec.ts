@@ -220,6 +220,14 @@ test("plays a match between two devices decided by the server", async ({
   await expect(
     friend.getByRole("heading", { level: 1, name: text.result.title.lose }),
   ).toBeVisible();
+
+  await page
+    .getByRole("button", {
+      name: UI_TEXT.player.menuLabel(SECOND_PLAYER_NAME),
+    })
+    .click();
+  await page.getByRole("button", { name: UI_TEXT.friends.add }).click();
+  await expect(page.getByText(UI_TEXT.friends.requestSent)).toBeVisible();
 });
 
 test("lets a friend without a completed Unit join through the Room link", async ({

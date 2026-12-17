@@ -22,7 +22,7 @@ export function PlayerCardRow({ player, friendship }: PlayerCardRowProps) {
           size="small"
         />
         <div className="min-w-0 flex-1 font-heading font-extrabold text-heading">
-          <PlayerMenu player={player} />
+          <PlayerMenu player={player} hideFriendship />
         </div>
         <LeaderboardBadge topLanguageXp={player.topLanguageXp} />
       </div>

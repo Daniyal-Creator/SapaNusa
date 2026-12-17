@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Nusa } from "@/components/nusa/nusa";
+import { PlayerMenu } from "@/components/player/player-menu";
 import { Button, buttonClassName } from "@/components/ui/button";
 import type { VocabularyEntry } from "@/lib/db/vocabulary";
 import type { DuelOutcome } from "@/lib/game/duel";
 import type { LanguageCode } from "@/lib/languages";
+import type { PlayerIdentity } from "@/lib/player";
 import { UI_TEXT } from "@/lib/ui-text";
 import { getDuelXpReward } from "@/lib/xp";
 
@@ -16,6 +18,8 @@ type MatchResultProps = {
   outcome: DuelOutcome;
   languageCode: LanguageCode;
   missedWords: VocabularyEntry[];
+  /** Lawan manusia yang bisa dijadikan Teman; null untuk Bot Latihan. */
+  opponent: PlayerIdentity | null;
   onPlayAgain: () => void;
 };
 
@@ -23,6 +27,7 @@ export function MatchResult({
   outcome,
   languageCode,
   missedWords,
+  opponent,
   onPlayAgain,
 }: MatchResultProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -47,6 +52,12 @@ export function MatchResult({
         {text.result.title[outcome]}
       </h1>
       <p className="text-muted">{description}</p>
+      {opponent && (
+        <div className="flex items-center gap-1.5 text-sm">
+          <span className="text-muted">{UI_TEXT.player.opponentLabel}</span>
+          <PlayerMenu player={opponent} className="font-extrabold" />
+        </div>
+      )}
       <p className="rounded-full bg-gold px-5 py-1.5 text-lg font-extrabold text-heading">
         {UI_TEXT.xpReward(getDuelXpReward(outcome))}
       </p>

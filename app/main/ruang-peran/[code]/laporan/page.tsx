@@ -1,6 +1,7 @@
 import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PlayerMenu } from "@/components/player/player-menu";
 import { PeerRatingForm } from "@/components/report/peer-rating-form";
 import { ReportActions } from "@/components/report/report-actions";
 import { ReportSummary } from "@/components/report/report-summary";
@@ -50,9 +51,19 @@ export default async function RoleplayReportPage({
         </Link>
         <div>
           <h1 className="text-2xl leading-tight lg:text-3xl">{text.heading}</h1>
-          <p className="text-xs font-semibold text-muted">
-            {text.withPartner(report.partnerName)}
-          </p>
+          {report.partnerId ? (
+            <div className="flex items-center gap-1 text-xs font-semibold text-muted">
+              {UI_TEXT.player.opponentLabel}
+              <PlayerMenu
+                player={{ id: report.partnerId, nickname: report.partnerName }}
+                className="text-heading"
+              />
+            </div>
+          ) : (
+            <p className="text-xs font-semibold text-muted">
+              {text.withPartner(report.partnerName)}
+            </p>
+          )}
         </div>
       </header>
 

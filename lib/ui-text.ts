@@ -355,6 +355,7 @@ export const UI_TEXT = {
     notFoundDescription:
       "Akun ini mungkin sudah dihapus atau link-nya salah ketik.",
     backToLeaderboard: "Ke Papan Peringkat",
+    opponentLabel: "Lawanmu",
   },
   friends: {
     pageTitle: "Teman",

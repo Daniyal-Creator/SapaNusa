@@ -14,8 +14,10 @@ const text = UI_TEXT.player;
 
 type PlayerMenuProps = {
   player: PlayerIdentity;
-  /** Keadaan pertemanan dengan Akun ini; tanpa nilai, tombol pertemanan tidak tampil. */
+  /** Keadaan pertemanan yang sudah dimuat; tanpa nilai, dibaca saat menu tampil. */
   friendship?: FriendshipState;
+  /** Untuk baris yang sudah punya tombol pertemanan sendiri, misalnya di tab Teman. */
+  hideFriendship?: boolean;
   className?: string;
 };
 
@@ -23,6 +25,7 @@ type PlayerMenuProps = {
 export function PlayerMenu({
   player,
   friendship,
+  hideFriendship = false,
   className = "",
 }: PlayerMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -59,7 +62,7 @@ export function PlayerMenu({
             <UserRound className="size-5" aria-hidden="true" />
             {text.visitProfile}
           </Link>
-          {friendship && (
+          {!hideFriendship && isOpen && (
             <FriendshipButton playerId={player.id} initialState={friendship} />
           )}
         </div>

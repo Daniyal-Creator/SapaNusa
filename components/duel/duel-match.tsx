@@ -86,6 +86,9 @@ export function DuelMatch({
         outcome={ownResult.outcome}
         languageCode={languageCode}
         missedWords={ownResult.missedWords}
+        opponent={
+          opponent.isBot ? null : { id: opponent.id, nickname: opponent.name }
+        }
         onPlayAgain={() => createDuelRoom(languageCode)}
       />
     );

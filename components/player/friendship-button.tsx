@@ -1,8 +1,11 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useState, useTransition } from "react";
-import { changeFriendshipAction } from "@/app/(app)/main/teman/actions";
+import { useEffect, useState, useTransition } from "react";
+import {
+  changeFriendshipAction,
+  readFriendshipAction,
+} from "@/app/(app)/main/teman/actions";
 import { Button } from "@/components/ui/button";
 import type { FriendshipAction, FriendshipState } from "@/lib/friendship";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -11,7 +14,8 @@ const text = UI_TEXT.friends;
 
 type FriendshipButtonProps = {
   playerId: string;
-  initialState: FriendshipState;
+  /** Tanpa nilai, keadaan dibaca dari server saat tombol tampil, misalnya di layar hasil game. */
+  initialState?: FriendshipState;
 };
 
 /** Tombol pertemanan yang mengikuti keadaan: Tambah Teman, Batalkan, Terima/Tolak, atau Hapus Teman. */
@@ -22,6 +26,17 @@ export function FriendshipButton({
   const [state, setState] = useState(initialState);
   const [hasFailed, setHasFailed] = useState(false);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (initialState) return;
+    let isCurrent = true;
+    void readFriendshipAction(playerId).then((loaded) => {
+      if (isCurrent && loaded) setState(loaded);
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [playerId, initialState]);
 
   function run(action: FriendshipAction) {
     startTransition(async () => {
@@ -46,7 +61,7 @@ export function FriendshipButton({
     );
   }
 
-  if (state === "self") return null;
+  if (!state || state === "self") return null;
   return (
     <div className="flex flex-col gap-2">
       {state !== "none" && state !== "incoming" && (
