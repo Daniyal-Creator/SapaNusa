@@ -1,5 +1,6 @@
 import {
   boolean,
+  check,
   integer,
   index,
   jsonb,
@@ -264,4 +265,44 @@ export const invitations = pgTable(
     createdAt: createdAt(),
   },
   (table) => [index().on(table.inviterId, table.createdAt)],
+).enableRLS();
+
+// Permintaan Pertemanan yang belum dijawab; baris dihapus saat diterima, ditolak, atau dibatalkan.
+export const friendRequests = pgTable(
+  "friend_requests",
+  {
+    senderId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    receiverId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.senderId, table.receiverId] }),
+    index().on(table.receiverId),
+  ],
+).enableRLS();
+
+// Satu baris per pasangan Teman: id yang lebih kecil selalu di kolom pertama agar pasangan tidak tercatat dua kali.
+export const friendships = pgTable(
+  "friendships",
+  {
+    firstId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    secondId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.firstId, table.secondId] }),
+    index().on(table.secondId),
+    check(
+      "friendships_ordered_pair",
+      sql`${table.firstId} < ${table.secondId}`,
+    ),
+  ],
 ).enableRLS();

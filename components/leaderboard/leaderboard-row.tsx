@@ -1,6 +1,7 @@
 import { PlayerMenu } from "@/components/player/player-menu";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import type { LeaderboardEntry } from "@/lib/db/leaderboard";
+import type { FriendshipState } from "@/lib/friendship";
 import { UI_TEXT } from "@/lib/ui-text";
 import { LeaderboardBadge } from "./leaderboard-badge";
 import { ViewerPill } from "./viewer-pill";
@@ -10,10 +11,11 @@ const text = UI_TEXT.leaderboard;
 
 type LeaderboardRowProps = {
   entry: LeaderboardEntry;
+  friendships: Record<string, FriendshipState>;
 };
 
 /** Satu baris daftar: nomor Peringkat, foto, nama dan daerah, Lencana, lalu XP di kanan seperti papan klasemen. */
-export function LeaderboardRow({ entry }: LeaderboardRowProps) {
+export function LeaderboardRow({ entry, friendships }: LeaderboardRowProps) {
   return (
     <div
       className={`flex items-center gap-2.5 py-2 pr-2 pl-0 sm:gap-3 ${entry.isViewer ? "bg-highlight" : "bg-card odd:bg-surface/60"}`}
@@ -29,7 +31,7 @@ export function LeaderboardRow({ entry }: LeaderboardRowProps) {
         size="small"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
-        <p className="min-w-0 truncate font-heading font-extrabold text-heading sm:flex-1">
+        <div className="min-w-0 truncate font-heading font-extrabold text-heading sm:flex-1">
           {entry.isViewer ? (
             <>
               {entry.nickname}
@@ -38,9 +40,10 @@ export function LeaderboardRow({ entry }: LeaderboardRowProps) {
           ) : (
             <PlayerMenu
               player={{ id: entry.userId, nickname: entry.nickname }}
+              friendship={friendships[entry.userId]}
             />
           )}
-        </p>
+        </div>
         <p className="min-w-0 truncate text-xs text-muted sm:w-36">
           {entry.region}
         </p>

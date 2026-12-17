@@ -4,10 +4,12 @@ import { redirect } from "next/navigation";
 import { PublicProfileView } from "@/components/player/public-profile-view";
 import { StatusMessage } from "@/components/shell/status-message";
 import { buttonClassName } from "@/components/ui/button";
+import { getFriendshipStates } from "@/lib/db/friends";
 import { getLearner } from "@/lib/db/learning";
 import { findPublicProfile } from "@/lib/db/public-profile";
 import { LEADERBOARD_PATH } from "@/lib/leaderboard";
-import { accountIdSchema, PROFILE_PATH } from "@/lib/player";
+import { accountIdSchema } from "@/lib/player";
+import { PROFILE_PATH } from "@/lib/profile-tabs";
 import { UI_TEXT } from "@/lib/ui-text";
 
 const text = UI_TEXT.player;
@@ -40,5 +42,8 @@ export default async function PublicProfilePage({
     );
   }
 
-  return <PublicProfileView profile={profile} />;
+  const friendships = await getFriendshipStates(learner.id, [profile.id]);
+  return (
+    <PublicProfileView profile={profile} friendship={friendships[profile.id]} />
+  );
 }

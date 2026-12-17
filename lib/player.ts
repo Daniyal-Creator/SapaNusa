@@ -1,6 +1,5 @@
 import { z } from "zod";
-
-export const PROFILE_PATH = "/profil";
+import { PROFILE_PATH } from "@/lib/profile-tabs";
 
 export const accountIdSchema = z.uuid();
 

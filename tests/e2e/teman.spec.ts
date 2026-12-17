@@ -1,5 +1,15 @@
+import type { Browser, Page } from "@playwright/test";
+import { eq } from "drizzle-orm";
+import { db } from "@/lib/db/client";
+import { profiles } from "@/lib/db/schema";
+import { FRIENDS_PATH } from "@/lib/friendship";
 import { UI_TEXT } from "@/lib/ui-text";
-import { expect, test } from "./accounts";
+import {
+  expect,
+  openSecondPlayer,
+  setTargetLanguageXp,
+  test,
+} from "./accounts";
 import {
   createRankedAccount,
   TOP_XP,
@@ -8,6 +18,35 @@ import {
 } from "./leaderboard-helpers";
 
 const playerText = UI_TEXT.player;
+const friendsText = UI_TEXT.friends;
+
+type NamedPlayer = { page: Page; nickname: string };
+
+// Pemain kedua bernama unik dengan XP besar, agar bisa ditemukan di Papan Peringkat.
+async function openRankedSecondPlayer(
+  browser: Browser,
+  baseURL: string | undefined,
+  prefix: string,
+): Promise<NamedPlayer> {
+  const nickname = uniqueNickname(prefix);
+  const page = await openSecondPlayer(browser, baseURL, async (account) => {
+    await db
+      .update(profiles)
+      .set({ nickname })
+      .where(eq(profiles.id, account.id));
+    await setTargetLanguageXp(account, "jv", TOP_XP + 400);
+  });
+  return { page, nickname };
+}
+
+function playerRow(page: Page, nickname: string) {
+  return page
+    .getByRole("main")
+    .getByRole("listitem")
+    .filter({
+      has: page.getByRole("button", { name: playerText.menuLabel(nickname) }),
+    });
+}
 
 let rival: RankedAccount;
 
@@ -43,4 +82,40 @@ test("shows a friendly message for an unknown profile", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: playerText.notFoundTitle }),
   ).toBeVisible();
+});
+
+test("sends, accepts, and removes a Teman", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const friend = await openRankedSecondPlayer(browser, baseURL, "Kawan");
+
+  await page.goto("/peringkat");
+  await page
+    .getByRole("button", { name: playerText.menuLabel(friend.nickname) })
+    .click();
+  await page.getByRole("button", { name: friendsText.add }).click();
+  await expect(page.getByText(friendsText.requestSent)).toBeVisible();
+
+  await friend.page.goto(FRIENDS_PATH);
+  const incoming = friend.page
+    .getByRole("main")
+    .getByRole("region", { name: friendsText.incomingHeading });
+  await incoming.getByRole("button", { name: friendsText.accept }).click();
+  await expect(
+    friend.page.getByRole("main").getByText(friendsText.isFriend),
+  ).toHaveCount(1);
+
+  await page.goto(FRIENDS_PATH);
+  const friendRow = playerRow(page, friend.nickname);
+  await expect(friendRow.getByText(friendsText.isFriend)).toBeVisible();
+  await friendRow.getByRole("button", { name: friendsText.remove }).click();
+  await expect(friendRow).toHaveCount(0);
+
+  await friend.page.reload();
+  await expect(
+    friend.page.getByRole("main").getByText(friendsText.isFriend),
+  ).toHaveCount(0);
+  await friend.page.context().close();
 });

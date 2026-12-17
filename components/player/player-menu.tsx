@@ -2,25 +2,27 @@
 
 import { Ellipsis, UserRound } from "lucide-react";
 import Link from "next/link";
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { useState, type MouseEvent } from "react";
 import { buttonClassName } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import type { FriendshipState } from "@/lib/friendship";
 import { publicProfilePath, type PlayerIdentity } from "@/lib/player";
 import { UI_TEXT } from "@/lib/ui-text";
+import { FriendshipButton } from "./friendship-button";
 
 const text = UI_TEXT.player;
 
 type PlayerMenuProps = {
   player: PlayerIdentity;
-  /** Tindakan tambahan di bawah Kunjungi Profil, misalnya tombol pertemanan. */
-  actions?: ReactNode;
+  /** Keadaan pertemanan dengan Akun ini; tanpa nilai, tombol pertemanan tidak tampil. */
+  friendship?: FriendshipState;
   className?: string;
 };
 
 /** Nama Akun lain yang membuka Menu Pemain lewat ketukan, tombol "⋯", atau klik kanan di desktop. */
 export function PlayerMenu({
   player,
-  actions,
+  friendship,
   className = "",
 }: PlayerMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -57,7 +59,9 @@ export function PlayerMenu({
             <UserRound className="size-5" aria-hidden="true" />
             {text.visitProfile}
           </Link>
-          {actions}
+          {friendship && (
+            <FriendshipButton playerId={player.id} initialState={friendship} />
+          )}
         </div>
       </Dialog>
     </>

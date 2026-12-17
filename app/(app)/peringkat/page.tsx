@@ -3,6 +3,7 @@ import { LeaderboardPodium } from "@/components/leaderboard/leaderboard-podium";
 import { LeaderboardRow } from "@/components/leaderboard/leaderboard-row";
 import { LeaderboardScopeTabs } from "@/components/leaderboard/leaderboard-scope-tabs";
 import { ViewerStanding } from "@/components/leaderboard/viewer-standing";
+import { getFriendshipStates } from "@/lib/db/friends";
 import { getLeaderboard } from "@/lib/db/leaderboard";
 import { getLearner } from "@/lib/db/learning";
 import { getPreferences } from "@/lib/db/profile";
@@ -26,6 +27,10 @@ export default async function LeaderboardPage({
     getPreferences(learner.id),
   ]);
   const { podium, rest } = splitPodium(leaderboard.entries);
+  const friendships = await getFriendshipStates(
+    learner.id,
+    leaderboard.entries.map(({ userId }) => userId),
+  );
 
   return (
     <main className="flex w-full flex-1 flex-col px-4 py-4 lg:py-6 lg:pr-6 lg:pl-sidebar-offset">
@@ -38,7 +43,7 @@ export default async function LeaderboardPage({
           <LeaderboardScopeTabs activeScope={scope} />
         </header>
 
-        <LeaderboardPodium podium={podium} />
+        <LeaderboardPodium podium={podium} friendships={friendships} />
 
         {rest.length > 0 && (
           <ol
@@ -47,7 +52,7 @@ export default async function LeaderboardPage({
           >
             {rest.map((entry) => (
               <li key={entry.rank}>
-                <LeaderboardRow entry={entry} />
+                <LeaderboardRow entry={entry} friendships={friendships} />
               </li>
             ))}
           </ol>

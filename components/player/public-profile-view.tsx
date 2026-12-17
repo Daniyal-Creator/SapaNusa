@@ -1,23 +1,23 @@
 import { Flame, MapPin } from "lucide-react";
-import type { ReactNode } from "react";
 import { LeaderboardBadge } from "@/components/leaderboard/leaderboard-badge";
 import { LanguageProgress } from "@/components/learn/language-progress";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import { ProfileBannerOrnament } from "@/components/profile/profile-banner-ornament";
 import type { PublicProfile } from "@/lib/db/public-profile";
+import type { FriendshipState } from "@/lib/friendship";
 import { UI_TEXT } from "@/lib/ui-text";
+import { FriendshipButton } from "./friendship-button";
 
 const text = UI_TEXT.player;
 
 type PublicProfileViewProps = {
   profile: PublicProfile;
-  /** Tombol pertemanan di bawah nama. */
-  actions?: ReactNode;
+  friendship: FriendshipState;
 };
 
 export function PublicProfileView({
   profile,
-  actions,
+  friendship,
 }: PublicProfileViewProps) {
   return (
     <main className="flex w-full flex-col gap-5 pb-6 lg:pl-sidebar-offset">
@@ -48,7 +48,7 @@ export function PublicProfileView({
       </div>
 
       <div className="mx-auto flex w-full max-w-content flex-col gap-4 px-4 lg:px-8">
-        {actions}
+        <FriendshipButton playerId={profile.id} initialState={friendship} />
         <section className="flex flex-col gap-3">
           <h2 className="text-xl">{text.languagesHeading}</h2>
           {profile.targetLanguages.length === 0 ? (
