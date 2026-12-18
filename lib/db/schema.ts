@@ -40,6 +40,8 @@ export const profiles = pgTable("profiles", {
     .unique()
     .default(sql`public.generate_invite_code()`),
   onboardedAt: timestamp({ withTimezone: true }),
+  // Bahasa Aktif yang terakhir dibuka; kosong berarti Bahasa Target pertama.
+  activeLanguageCode: text(),
   nusaOutfit: text().notNull().default("jv"),
   nusaVoice: text().notNull().default(DEFAULT_NUSA_VOICE),
   isCameraOffAtStart: boolean().notNull().default(true),

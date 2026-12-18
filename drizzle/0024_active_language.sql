@@ -1,0 +1,1 @@
+ALTER TABLE "profiles" ADD COLUMN "active_language_code" text;

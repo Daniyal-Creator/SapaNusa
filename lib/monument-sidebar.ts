@@ -33,7 +33,7 @@ export function resolveSidebarLanguage(
       return paramValue;
     }
   }
-  return targetCodes[0] ?? fallback;
+  return chooseFallbackLanguage(targetCodes, fallback) ?? fallback;
 }
 
 /** Menentukan monumen sidebar dari parameter bahasa dan daftar Bahasa Target pengguna. */
@@ -47,5 +47,16 @@ export function resolveSidebarMonument(
       return getSidebarMonument(paramValue);
     }
   }
-  return getSidebarMonument(targetCodes[0] ?? fallbackLanguage);
+  return getSidebarMonument(
+    chooseFallbackLanguage(targetCodes, fallbackLanguage),
+  );
+}
+
+// Bahasa cadangan (Bahasa Aktif) dipakai selama masih Bahasa Target; kalau tidak, Bahasa Target pertama.
+function chooseFallbackLanguage<Code extends string>(
+  targetCodes: readonly Code[],
+  fallback: Code | null,
+): Code | null {
+  if (fallback !== null && targetCodes.includes(fallback)) return fallback;
+  return targetCodes[0] ?? fallback;
 }

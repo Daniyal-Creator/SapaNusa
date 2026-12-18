@@ -6,8 +6,8 @@ import { readUserName } from "@/lib/user-name";
 import { nicknameSchema, type SignUpInput } from "@/lib/validators/account";
 import type { OnboardingInput } from "@/lib/validators/onboarding";
 import { db } from "./client";
-import { joinLanguageGroup } from "./language-groups";
 import { profiles, userLanguages } from "./schema";
+import { insertTargetLanguage } from "./target-languages";
 
 export type SignUpResult = { ok: true } | { ok: false; reason: "email-taken" };
 export type SignInResult = { ok: true; nickname: string } | { ok: false };
@@ -114,28 +114,26 @@ export async function saveOnboarding(
       .update(profiles)
       .set({ province, regency, nickname, onboardedAt: new Date() })
       .where(eq(profiles.id, userId));
-    const added = await transaction
-      .insert(userLanguages)
-      .values([
-        ...spokenLanguages.map(({ code, fluency }) => ({
-          userId,
-          languageCode: code,
-          role: "known" as const,
-          fluency,
-        })),
-        ...otherLanguages.map(({ name, fluency }) => ({
-          userId,
-          languageCode: `${OTHER_LANGUAGE_PREFIX}${name}`,
-          role: "known" as const,
-          fluency,
-        })),
-        { userId, languageCode: targetLanguage, role: "learning" as const },
-      ])
-      .onConflictDoNothing()
-      .returning({ role: userLanguages.role });
-    // Hanya Bahasa Target yang benar-benar baru memasukkan Akun ke Grup Bahasa-nya, agar Akun yang keluar tidak dimasukkan lagi.
-    if (added.some(({ role }) => role === "learning")) {
-      await joinLanguageGroup(userId, targetLanguage, transaction);
+    const knownLanguages = [
+      ...spokenLanguages.map(({ code, fluency }) => ({
+        userId,
+        languageCode: code,
+        role: "known" as const,
+        fluency,
+      })),
+      ...otherLanguages.map(({ name, fluency }) => ({
+        userId,
+        languageCode: `${OTHER_LANGUAGE_PREFIX}${name}`,
+        role: "known" as const,
+        fluency,
+      })),
+    ];
+    if (knownLanguages.length > 0) {
+      await transaction
+        .insert(userLanguages)
+        .values(knownLanguages)
+        .onConflictDoNothing();
     }
+    await insertTargetLanguage(userId, targetLanguage, transaction);
   });
 }

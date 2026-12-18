@@ -78,6 +78,10 @@ _Avoid_: group chat, channel
 Bahasa daerah yang sedang dipelajari pengguna. Satu pengguna bisa punya lebih dari satu.
 _Avoid_: bahasa pilihan, bahasa belajar
 
+**Bahasa Aktif**:
+Satu Bahasa Target yang sedang dibuka sebuah Akun. Materi, tema daerah, dan pilihan bahasa di halaman lain mengikutinya. Pilihan ini diingat sampai Akun menggantinya, dan Bahasa Target yang baru ditambahkan langsung menjadi Bahasa Aktif.
+_Avoid_: bahasa terpilih, modul aktif, tema bahasa
+
 **Bahasa Dikuasai**:
 Bahasa daerah yang sudah dikuasai pengguna, beserta tingkat kelancarannya.
 _Avoid_: bahasa ibu (tidak selalu bahasa ibu)
@@ -89,6 +93,10 @@ _Avoid_: Mode Lengkap, full
 **Kosakata Saja**:
 Bahasa yang hanya tersedia di Adu Kosakata, tanpa materi dan audio.
 _Avoid_: Mode Kosakata, vocab only, bahasa tambahan
+
+**Segera Hadir**:
+Bahasa yang tampil di peta tetapi belum punya materi apa pun. Bisa diketuk untuk dilihat, tetapi tidak bisa dijadikan Bahasa Target.
+_Avoid_: bahasa belum lengkap, Kosakata Saja (itu bahasa yang ada di Adu Kosakata)
 
 **Tingkat Tutur**:
 Ragam bahasa menurut kesopanan lawan bicara, misalnya ngoko dan krama (Jawa), loma dan lemes (Sunda).

@@ -10,10 +10,15 @@ describe("monument sidebar", () => {
   it("resolves active sidebar language from query parameter with safe fallback", () => {
     expect(resolveSidebarLanguage("jv", ["su", "jv"], "su")).toBe("jv");
     expect(resolveSidebarLanguage("su", ["su", "jv"], "jv")).toBe("su");
-    expect(resolveSidebarLanguage("invalid", ["su", "jv"], "jv")).toBe("su");
+    expect(resolveSidebarLanguage("invalid", ["su", "jv"], "jv")).toBe("jv");
     expect(resolveSidebarLanguage(null, ["jv"], "su")).toBe("jv");
     expect(resolveSidebarLanguage("su", ["jv"], "jv")).toBe("jv");
     expect(resolveSidebarLanguage(null, [], "su")).toBe("su");
+  });
+
+  it("falls back to the Bahasa Aktif when it is still a Bahasa Target", () => {
+    expect(resolveSidebarLanguage(null, ["su", "jv"], "jv")).toBe("jv");
+    expect(resolveSidebarMonument(null, ["su", "jv"], "jv")).toBe("tugu-jogja");
   });
 
   it("maps Jawa and Sunda to regional monuments and defaults other languages to Monas", () => {

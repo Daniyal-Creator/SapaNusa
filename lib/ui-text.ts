@@ -56,6 +56,7 @@ export const UI_TEXT = {
   learn: {
     title: (languageName: string) => `Yuk Belajar Bahasa ${languageName}!`,
     languageSwitcher: "Pilih bahasa yang mau dipelajari",
+    addLanguage: "Tambah bahasa",
     streakTarget: (milestone: number) => `${milestone}`,
     streakAllReached: "Maks",
     streakTierNames: [
@@ -531,6 +532,25 @@ export const UI_TEXT = {
     achievementsHeading: "Pencapaian",
     achievementsHint: "Bagikan lencana dan Level kamu",
     addLanguage: "Tambah bahasa dari peta",
+    addLanguageDialog: {
+      title: "Tambah bahasa",
+      intro:
+        "Ketuk provinsi di peta buat dengerin sapaannya, lalu pilih bahasa yang mau kamu pelajari.",
+      emptyHint: "Belum ada daerah yang dipilih.",
+      choose: (languageName: string) => `Pilih Bahasa ${languageName}`,
+      chooseProvince: (provinceName: string) =>
+        `Pilih bahasa dari ${provinceName}`,
+      alreadyLearning: "Sudah dipelajari",
+      cancel: "Batal",
+      confirmTitle: (languageName: string) =>
+        `Mulai belajar Bahasa ${languageName}?`,
+      confirmBody: (languageName: string) =>
+        `Nusa bakal nemenin kamu dari Unit pertama Bahasa ${languageName}.`,
+      start: "Mulai belajar",
+      back: "Kembali",
+      saving: "Menyimpan…",
+      failed: "Bahasanya belum tersimpan. Coba sekali lagi, ya.",
+    },
     allLanguagesAdded:
       "Keren! Kamu udah ambil semua bahasa Materi Lengkap. Bahasa lainnya segera nyusul!",
     wardrobeHeading: "Lemari baju adat",

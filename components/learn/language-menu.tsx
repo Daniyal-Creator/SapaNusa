@@ -1,8 +1,9 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import Link from "next/link";
+import { AddLanguageButton } from "@/components/profile/add-language-dialog";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
 import { REGIONAL_CULTURES } from "@/lib/regional-culture";
-import { buildLanguageHref } from "@/lib/target-language";
+import { buildLanguageHref, canAddTargetLanguage } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 import { RegionalEmblem } from "./regional-emblem";
 
@@ -53,6 +54,17 @@ export function LanguageMenu({
               </Link>
             </li>
           ))}
+          {canAddTargetLanguage(languageCodes) && (
+            <li>
+              <AddLanguageButton
+                ownedCodes={languageCodes}
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-2xl border-t border-dashed border-border-deco px-2.5 py-2 text-sm font-bold text-primary transition-colors hover:bg-highlight"
+              >
+                <Plus aria-hidden="true" className="size-5 shrink-0" />
+                {UI_TEXT.learn.addLanguage}
+              </AddLanguageButton>
+            </li>
+          )}
         </ul>
       </details>
     </nav>

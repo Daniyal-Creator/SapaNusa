@@ -46,6 +46,8 @@ export type Learner = {
   province: string;
   streakDays: number;
   targetLanguages: TargetLanguage[];
+  /** Bahasa Aktif yang tersimpan; null bila belum pernah dipilih atau tidak dikenal. */
+  savedActiveLanguageCode: LanguageCode | null;
 };
 
 export async function findProfile(userId: string) {
@@ -128,6 +130,10 @@ export const getLearner = cache(async (): Promise<Learner> => {
     province: profile.province ?? "",
     streakDays: await getStreakDays(userId),
     targetLanguages: await getTargetLanguages(userId),
+    savedActiveLanguageCode:
+      profile.activeLanguageCode && isLanguageCode(profile.activeLanguageCode)
+        ? profile.activeLanguageCode
+        : null,
   };
 });
 
