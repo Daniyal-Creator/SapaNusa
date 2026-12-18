@@ -1,3 +1,5 @@
+import type { NusaExpression } from "@/lib/nusa-avatar";
+
 export const UI_TEXT = {
   appName: "SapaNusa",
   nusaName: "Nusa",
@@ -30,25 +32,76 @@ export const UI_TEXT = {
     replayGuide: "Panduan Nusa",
   },
   error: {
-    title: "Yah, ada yang error nih",
-    body: "Halamannya gagal dimuat. Coba muat ulang sekali lagi, ya!",
+    title: "Ups, langkah kita terhenti sebentar!",
+    body: "Halaman ini belum bisa dimuat. Yuk, coba buka lagi.",
     retry: "Coba lagi",
+    goHome: "Ke beranda",
+    nusaTapLabel: "Sapa Nusa untuk lihat reaksi lain",
+    bubbles: [
+      "Coba bareng Nusa, yuk!",
+      "Santai aja, kita coba lagi!",
+      "Jalannya ketutup awan bentar nih…",
+    ] as const,
+  },
+  notFound: {
+    title: "Ups, jalannya nggak ketemu!",
+    body: "Halaman yang kamu cari mungkin udah pindah atau alamatnya keliru.",
+    goHome: "Ke beranda",
+    bubbles: [
+      "Kayaknya kita salah belok nih!",
+      "Yuk balik bareng Nusa!",
+      "Di beranda ada banyak pelajaran seru!",
+    ] as const,
   },
   learn: {
     title: (languageName: string) => `Yuk Belajar Bahasa ${languageName}!`,
     languageSwitcher: "Pilih bahasa yang mau dipelajari",
+    streakTarget: (milestone: number) => `${milestone}`,
+    streakAllReached: "Maks",
+    streakTierNames: [
+      "Bara",
+      "Api",
+      "Perunggu",
+      "Perak",
+      "Emas",
+      "Zamrud",
+      "Legenda",
+    ] as const,
+    streakBadgeLabel: (tierName: string) => `Lencana api tingkat ${tierName}`,
+    streakOpenBadges: "Lihat semua lencana Hari Beruntun",
+    streakDialogTitle: "Lencana Hari Beruntun",
+    streakDialogIntro: (days: number, tierName: string) =>
+      `Kamu udah ${days} hari beruntun. Lencanamu sekarang: ${tierName}. Belajar tiap hari biar lencananya naik tingkat!`,
+    streakTierRequirement: (days: number) =>
+      days === 0 ? "Sejak awal" : `${days} hari`,
+    streakTierCurrent: "Lencanamu",
+    streakTierLocked: "Belum kebuka",
+    streakMeterLabel: (days: number, milestone: number) =>
+      `Hari Beruntun ${days} dari target ${milestone} hari`,
+    regionalEmblem: {
+      gunungan: "Lambang Gunungan wayang Jawa",
+      kujang: "Lambang Kujang Sunda",
+    },
     languageLevel: (languageName: string, level: number) =>
       `Bahasa ${languageName} · Level ${level}`,
     levelShort: (level: number) => `Lv ${level}`,
     progressSummary: "Progres belajarmu",
     unitLabel: (order: number, title: string) => `Unit ${order} · ${title}`,
-    unitNumber: (order: number) => `Unit ${order}`,
     unitProgress: (completed: number, total: number) =>
       `${completed} dari ${total} pelajaran beres`,
     unitCompleted: "Beres!",
     unitLocked: (previousOrder: number) =>
       `Kebuka kalau Tes Unit ${previousOrder} udah beres`,
     unitsHeading: "Daftar Unit",
+    previousUnit: "Unit sebelumnya",
+    nextUnit: "Unit berikutnya",
+    goToUnit: (order: number, title: string, status: string) =>
+      `Lihat Unit ${order} · ${title}, ${status}`,
+    unitStatus: {
+      completed: "udah beres",
+      current: "lagi dipelajari",
+      locked: "masih terkunci",
+    },
     lessonStatus: {
       completed: "udah selesai",
       current: "pelajaran selanjutnya",
@@ -197,6 +250,10 @@ export const UI_TEXT = {
       "Pilih bahasa yang mau kamu latih bareng pemain lain. Peta cuma nandain bahasa yang lagi kamu pelajari.",
     searchingIntro: (languageName: string, min: number, max: number) =>
       `Lagi nunggu pemain Bahasa ${languageName} Level ${min}–${max}.`,
+    explorer: {
+      arrived: (languageName: string) => `Ini Bahasa ${languageName}!`,
+      soon: (provinceName: string) => `${provinceName}: segera hadir`,
+    },
     setup: {
       title: "Siap ngobrol bareng?",
       intro: "Partnernya dicariin dari bahasa dan Level yang seimbang.",
@@ -330,12 +387,13 @@ export const UI_TEXT = {
   },
   leaderboard: {
     title: "Papan Peringkat",
-    subtitle: "10 pelajar dengan XP terbanyak sepanjang masa",
     scopesLabel: "Saring Papan Peringkat",
     scopes: { all: "Semua", jv: "Jawa", su: "Sunda" },
     podiumLabel: "Tiga teratas",
     listLabel: "Peringkat 4 sampai 10",
     rank: (rank: number) => `Peringkat ${rank}`,
+    cheerMascot: (name: string, rank: number) =>
+      `Soraki Nusa milik ${name} di peringkat ${rank}`,
     you: "Kamu",
     emptySlot: "Belum ada",
     noBadge: "Belum ada",
@@ -447,6 +505,27 @@ export const UI_TEXT = {
       removed: "Foto Profil dihapus, Nusa kembali jadi avatarmu",
       saveFailed: "Foto Profil gagal disimpan. Coba lagi, ya.",
       removeFailed: "Foto Profil gagal dihapus. Coba lagi, ya.",
+      chooseExpression: "Pilih Avatar Ekspresi Nusa",
+      expressionTitle: "Pilih Avatar Nusa",
+      expressionHint:
+        "Nggak mau pakai foto? Pilih ekspresi Nusa favoritmu sebagai avatar.",
+      useExpression: "Pakai avatar ini",
+      expressionSaved: "Avatar Nusa tersimpan",
+      expressionSaveFailed: "Avatar Nusa gagal disimpan. Coba lagi, ya.",
+      expressions: {
+        senyum: "Senyum",
+        gembira: "Gembira",
+        tertawa: "Tertawa",
+        melet: "Melet",
+        "percaya-diri": "Percaya diri",
+        malu: "Malu",
+        penasaran: "Penasaran",
+        berpikir: "Berpikir",
+        kaget: "Kaget",
+        mengantuk: "Mengantuk",
+        kesal: "Kesal",
+        sedih: "Sedih",
+      } satisfies Record<NusaExpression, string>,
     },
     languagesHeading: "Bahasa Target kamu",
     achievementsHeading: "Pencapaian",
@@ -472,6 +551,15 @@ export const UI_TEXT = {
     historyEmpty:
       "Belum ada riwayat main nih. Cobain Adu Kosakata atau Ruang Peran dulu, nanti muncul di sini!",
     historyAction: "Yuk ke halaman Main",
+    historyOpen: (count: number) =>
+      `Buka gulungan riwayat main (${count} riwayat)`,
+    historyClose: "Gulung lagi riwayat main",
+    historyRange: (first: number, last: number, total: number) =>
+      `${first}–${last} dari ${total} riwayat`,
+    historyPagination: "Halaman riwayat main",
+    historyPreviousPage: "Halaman sebelumnya",
+    historyNextPage: "Halaman berikutnya",
+    historyPage: (pageNumber: number) => `Halaman ${pageNumber}`,
     historyGames: {
       duel: "Adu Kosakata",
       roleplay: "Ruang Peran",
@@ -584,10 +672,12 @@ export const UI_TEXT = {
     shareHint: "Kirim kode atau link ini ke temanmu biar langsung gabung!",
     stepsHeading: "Cara mulai main bareng",
     steps: [
-      "Salin kode atau link di atas lalu kirim ke temanmu.",
+      "Ketuk tombol + di samping maskotmu, lalu salin kode atau link dan kirim ke temanmu.",
       "Suruh teman masukin kode di halaman Main atau klik linknya.",
       "Kalau udah berdua di sini, sama-sama klik “Aku siap!”.",
     ],
+    inviteFriend: "Ajak teman masuk Room",
+    inviteTitle: "Ajak teman main",
     copyCode: "Salin kode",
     copyLink: "Salin link Room",
     codeCopied: "Kode Room kesalin!",
@@ -601,9 +691,10 @@ export const UI_TEXT = {
     markReady: "Aku siap!",
     cancelReady: "Batal siap",
     waitingForOpponent: "Lagi nunggu lawan siap…",
-    orPracticeBot: "Belum ada teman? Latihan dulu lawan bot aja!",
-    playBot: "Lawan Bot Latihan",
-    orPracticeSolo: "Teman belum dateng? Latihan dulu bareng Nusa, yuk!",
+    startingWithBot: "Bot udah siap! Permainan segera dimulai…",
+    addBot: "Tambah bot",
+    removeBot: "Keluarkan bot",
+    hostOnlyBot: "Cuma pembuat Room yang bisa nambah bot.",
     practiceSolo: "Mode Latihan Solo",
     notFoundTitle: "Room nggak ketemu",
     backToPlay: "Balik ke Main",
@@ -857,6 +948,8 @@ export const UI_TEXT = {
     soundOn: "Suara peta menyala",
     soundOff: "Nyalakan suara peta",
     backToIndonesia: "Kembali ke Peta Indonesia",
+    zoomOutIndonesia: "Zoom out",
+    zoomInJava: "Fokus Pulau Jawa",
     zoomHint: "Ketuk wilayah untuk zoom dan melihat kota di dalamnya.",
   },
   landing: {
@@ -1489,6 +1582,10 @@ export const UI_TEXT = {
         title: "Pilih Bahasa Targetmu",
         body: "Di sini kamu bisa gonta-ganti Bahasa Target yang lagi ingin dipelajari kapan saja. Tinggal ketuk bahasanya, jalurnya langsung ikut berubah!",
       },
+      "streak-meter": {
+        title: "Jaga Api Hari Beruntun!",
+        body: "Ini Hari Beruntun kamu. Belajar tiap hari biar apinya terus menyala! Tiap tembus 3, 7, 14 hari dan seterusnya, medali apimu naik tingkat dari Bara sampai Legenda. Ketuk pil ini kapan saja buat lihat semua lencana streak.",
+      },
       "learning-path": {
         title: "Jalur Belajar & XP",
         body: "Mulai perjalananmu dari pijakan yang menyala ini! Tiap Pelajaran selesai, XP kamu naik, Level bertambah, dan Hari Beruntun tetap terjaga.",
@@ -1509,9 +1606,97 @@ export const UI_TEXT = {
         title: "Rumah Progres & Lemari Nusa",
         body: "Di tab Ringkasan ada kemajuan bahasa dan Laporan Koreksi, di tab Nusa kamu bisa gonta-ganti baju adat serta suaraku, dan di Pengaturan kamu bisa putar ulang panduan ini kapan saja.",
       },
+      "profile-achievements": {
+        title: "Koleksi Lencana & Level",
+        body: "Kumpulkan XP di tiap bahasa buat membuka Lencana, mulai dari Tunas Nusa sampai Pusaka Nusantara. Lencana dan Level yang sudah kamu raih bisa langsung dibagikan ke teman, lho!",
+      },
       finale: {
         title: "Sip, kamu udah siap!",
         body: "Tur singkatnya beres! Sekarang waktunya buka Pelajaran pertamamu dan kumpulkan XP bareng aku. Semangat terus, ya!",
+      },
+    },
+  },
+  gameTour: {
+    replay: "Panduan",
+    replayHint: "Putar ulang panduan dari Nusa",
+    finish: "Siap, ayo main!",
+    // Soal contoh di arena selama tur pertama, sebelum Ronde sungguhan dimulai server.
+    previewQuestion: {
+      prompt: "Terima kasih",
+      options: ["?", "?", "?", "?"],
+    },
+    steps: {
+      "duel-room-code": {
+        title: "Ajak teman pakai Kode Room",
+        body: "Kasih tahu Kode Room ini ke temanmu. Ketuk tombol + di samping maskotmu buat menyalin kode atau tautannya, biar dia langsung masuk ke Room yang sama.",
+      },
+      "duel-practice-bot": {
+        title: "Nggak mau nunggu? Tambah bot",
+        body: "Kalau teman belum datang, tambahkan Bot Latihan ke ruang tunggu. Begitu kamu siap, duel langsung dimulai. Kalau temanmu keburu datang, dia otomatis gantikan bot.",
+      },
+      "duel-ready": {
+        title: "Tekan siap buat mulai duel",
+        body: "Begitu kamu dan temanmu sama-sama siap, Adu Kosakata langsung dimulai. Semangat!",
+      },
+      "duel-own-health": {
+        title: "Ini Nyawa kamu",
+        body: "Nyawa kamu mulai penuh. Kalau lawan lebih dulu jawab benar, Nyawa kamu berkurang. Jaga baik-baik, ya!",
+      },
+      "duel-opponent-health": {
+        title: "Nyawa lawan",
+        body: "Jawab benar lebih cepat dari lawan buat menyerang dan bikin Nyawanya habis duluan.",
+      },
+      "duel-timer": {
+        title: "Waktu tiap Ronde",
+        body: "Lingkaran ini menghitung mundur detik tiap Ronde. Kalau waktunya habis dan belum ada yang benar, nggak ada yang kena Serangan.",
+      },
+      "duel-options": {
+        title: "Pilih jawaban secepatnya",
+        body: "Ketuk jawaban yang benar. Hati-hati, sekali salah kamu terkunci sampai Ronde berikutnya!",
+      },
+      "roleplay-room-code": {
+        title: "Ajak teman pakai Kode Room",
+        body: "Kasih tahu Kode Room ini ke temanmu. Ketuk tombol + di samping maskotmu buat menyalin kode atau tautannya, biar kalian ngobrol di Room yang sama.",
+      },
+      "roleplay-practice-solo": {
+        title: "Atau ajak bot ngobrol",
+        body: "Teman belum datang? Tambah bot ke ruang tunggu. Begitu kamu siap, aku yang jadi lawan bicaramu. Kalau temanmu keburu datang, dia otomatis gantikan bot.",
+      },
+      "roleplay-ready": {
+        title: "Tekan siap kalau sudah oke",
+        body: "Setelah kalian berdua siap, kalian pilih Kartu Roleplay bareng lalu mulai ngobrol.",
+      },
+      "roleplay-language": {
+        title: "Bahasa Target kamu",
+        body: "Ruang Peran pakai Bahasa Target ini. Mau ganti? Ketuk penanda bahasa lain di peta.",
+      },
+      "roleplay-mode": {
+        title: "Cari teman atau latihan solo",
+        body: "Cari teman yang Level-nya mirip, bikin Room buat ajak teman sendiri, atau pilih Mode Latihan Solo bareng Nusa.",
+      },
+      "roleplay-card-list": {
+        title: "Pilih Kartu Roleplay",
+        body: "Tiap Kartu Roleplay punya situasi, peran, dan tiga Tujuan yang perlu kalian capai selama ngobrol.",
+      },
+      "roleplay-card-confirm": {
+        title: "Kunci pilihanmu",
+        body: "Kalau pilihan kalian beda, nanti diundi. Santai aja, semua kartunya seru!",
+      },
+      "session-card": {
+        title: "Kartu Roleplay & Tujuan",
+        body: "Lihat situasi dan Tujuan di sini. Tujuan tercentang otomatis waktu frasa kuncinya kamu ucapkan.",
+      },
+      "session-transcript": {
+        title: "Transkrip percakapan",
+        body: "Semua yang kalian ucapkan muncul di sini, jadi gampang dicek lagi.",
+      },
+      "session-controls": {
+        title: "Mikrofon & kamera",
+        body: "Atur mikrofon dan kamera dari sini. Di Mode Latihan Solo, rekam suaramu atau ketik balasan buat Nusa.",
+      },
+      "session-finish": {
+        title: "Akhiri buat lihat Laporan Koreksi",
+        body: "Kalau sudah selesai, tekan tombol ini. Kamu bakal dapat Laporan Koreksi dari semua ucapanmu.",
       },
     },
   },
@@ -1554,6 +1739,14 @@ export const UI_TEXT = {
     gunungan: "Gunungan wayang",
     tumpal: "Garis tumpal",
     kawung: "Pola kawung",
+    monumentsHeading: "Monumen sidebar",
+    monumentsIntro:
+      "Sidebar adaptif sesuai bahasa aktif. Jawa memakai Tugu Yogyakarta, Sunda memakai Tugu Kujang, dan bahasa daerah lain memakai Monas.",
+    monuments: {
+      "tugu-jogja": "Tugu Yogyakarta · Jawa",
+      "tugu-kujang": "Tugu Kujang · Sunda",
+      monas: "Monas · Default Nusantara",
+    },
     nusaHeading: "Maskot Nusa",
     nusaIntro: "Ketuk Nusa untuk melihat reaksinya.",
     outfits: { jv: "Jawa", su: "Sunda" },
@@ -1589,11 +1782,20 @@ export const UI_TEXT = {
     languageChip: (languageName: string) => `Bahasa ${languageName}`,
     cardByline: (learnerName: string) => `Diraih oleh ${learnerName}`,
     cardFooter: "Yuk belajar bahasa daerah bareng Nusa di SapaNusa!",
-    levelEmblemLabel: "LEVEL",
     unitEmblemLabel: (unitOrder: number) => `UNIT ${unitOrder}`,
     nextBadge: (xpNeeded: number, badgeName: string) =>
       `${xpNeeded} XP lagi buat dapet lencana ${badgeName}`,
     highestBadge: "Kamu udah pegang lencana tertinggi. Keren banget!",
+    roadmap: {
+      openButton: "Lihat semua pencapaian",
+      dialogTitle: "Semua pencapaian",
+      languageTabs: "Pilih bahasa",
+      badgesHeading: "Lencana",
+      levelsHeading: "Level",
+      earned: "Sudah didapat",
+      requirement: (minXp: number) => `Butuh ${minXp} XP`,
+      remaining: (xpNeeded: number) => `Kurang ${xpNeeded} XP lagi`,
+    },
     badgeNames: {
       tunas: "Tunas Nusa",
       penjelajah: "Penjelajah Kata",

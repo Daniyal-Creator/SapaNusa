@@ -1,9 +1,10 @@
 import { Lock } from "lucide-react";
+import Link from "next/link";
 import { Nusa } from "@/components/nusa/nusa";
-import { JoinRoomForm } from "@/components/play/join-room-form";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
 import { useMicLevel } from "@/hooks/use-mic-level";
 import { getLevelRange } from "@/lib/game/matchmaking";
+import { soloRoleplayPath } from "@/lib/game/room";
 import { LANGUAGE_NAMES } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
 import type { MatchmakingLanguage } from "./matchmaking-screen";
@@ -35,15 +36,18 @@ export function SetupPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <Nusa outfit={language.code} mood="wave" className="w-16 shrink-0" />
+      <div className="flex items-center gap-3 pr-10">
+        <Nusa outfit={language.code} mood="wave" className="w-14 shrink-0" />
         <div>
-          <h2 className="text-2xl">{text.title}</h2>
+          <h2 className="text-xl">{text.title}</h2>
           <p className="text-sm text-muted">{text.intro}</p>
         </div>
       </div>
 
-      <div className="flex flex-col gap-1 rounded-2xl border-[1.5px] border-border-deco bg-surface p-3.5">
+      <div
+        data-guide-target="roleplay-language"
+        className="flex flex-col gap-1 rounded-2xl border-[1.5px] border-border-deco bg-surface p-3.5"
+      >
         <span className="text-xs font-bold tracking-wider text-muted uppercase">
           {text.languageLabel}
         </span>
@@ -62,32 +66,40 @@ export function SetupPanel({
         </p>
       ) : (
         <>
-          <MicTest />
-          <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-bold">
-            <span>
-              {text.camera}
-              <span className="block text-xs font-medium text-muted">
-                {text.cameraHint}
+          <div className="flex flex-col gap-3 rounded-2xl border-[1.5px] border-border-deco bg-surface p-3.5">
+            <MicTest />
+            <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 border-t-[1.5px] border-dashed border-border-deco pt-3 text-sm font-bold">
+              <span>
+                {text.camera}
+                <span className="block text-xs font-medium text-muted">
+                  {text.cameraHint}
+                </span>
               </span>
-            </span>
-            <input
-              type="checkbox"
-              checked={isCameraOn}
-              onChange={(event) => onCameraChange(event.target.checked)}
-              className="size-5.5 accent-primary-active"
-            />
-          </label>
-          <Button onClick={onSearch}>{text.search}</Button>
-          <Button variant="secondary" onClick={onCreateRoom}>
-            {text.createRoom}
-          </Button>
+              <input
+                type="checkbox"
+                checked={isCameraOn}
+                onChange={(event) => onCameraChange(event.target.checked)}
+                className="size-5.5 shrink-0 accent-primary-active"
+              />
+            </label>
+          </div>
+          <div
+            data-guide-target="roleplay-mode"
+            className="flex flex-col gap-3"
+          >
+            <Button onClick={onSearch}>{text.search}</Button>
+            <Button variant="secondary" onClick={onCreateRoom}>
+              {text.createRoom}
+            </Button>
+            <Link
+              href={soloRoleplayPath(language.code)}
+              className={buttonClassName("secondary")}
+            >
+              {UI_TEXT.room.practiceSolo}
+            </Link>
+          </div>
         </>
       )}
-
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-bold text-muted">{text.orJoin}</p>
-        <JoinRoomForm />
-      </div>
     </div>
   );
 }

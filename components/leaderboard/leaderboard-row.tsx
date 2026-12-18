@@ -19,9 +19,11 @@ type LeaderboardRowProps = {
 export function LeaderboardRow({ entry, friendship }: LeaderboardRowProps) {
   return (
     <div
-      className={`flex items-center gap-2.5 py-2 pr-2 pl-0 sm:gap-3 ${entry.isViewer ? "bg-highlight" : "bg-card odd:bg-surface/60"}`}
+      className={`flex items-center gap-2.5 px-3 py-2.5 transition-colors sm:gap-3.5 sm:px-4 ${entry.isViewer ? "bg-highlight/85 ring-2 ring-inset ring-primary/45" : "bg-card hover:bg-surface/70"}`}
     >
-      <span className="flex w-10 shrink-0 self-stretch items-center justify-center bg-primary font-heading text-lg font-extrabold text-page">
+      <span
+        className={`flex size-9 shrink-0 items-center justify-center rounded-xl font-heading text-base font-extrabold shadow-xs sm:size-10 sm:text-lg ${entry.isViewer ? "bg-primary text-page" : "border border-border-deco/70 bg-surface text-primary"}`}
+      >
         <span className="sr-only">{text.rank(entry.rank)}</span>
         <span aria-hidden="true">{entry.rank}</span>
       </span>
@@ -43,7 +45,10 @@ export function LeaderboardRow({ entry, friendship }: LeaderboardRowProps) {
       <div className="shrink-0 sm:w-40">
         <LeaderboardBadge topLanguageXp={entry.topLanguageXp} />
       </div>
-      <XpTag xp={entry.xp} />
+      <XpTag
+        xp={entry.xp}
+        className={entry.isViewer ? "bg-page/90 shadow-xs" : ""}
+      />
     </div>
   );
 }

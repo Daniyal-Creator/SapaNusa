@@ -53,7 +53,8 @@ test("creates a room and starts a match against the practice bot", async ({
   const code = await createRoom(page);
   await expect(page.getByText(code, { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: room.playBot }).click();
+  await page.getByRole("button", { name: room.addBot }).click();
+  await page.getByRole("button", { name: room.markReady }).click();
   await expect(
     page.getByText(UI_TEXT.duel.roundCounter(1, ROUND_COUNT)),
   ).toBeVisible();

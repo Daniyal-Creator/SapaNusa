@@ -3,12 +3,22 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Nusa } from "@/components/nusa/nusa";
 import { NUSA_MOODS, NUSA_OUTFITS } from "@/components/nusa/rigs";
+import { Logo } from "@/components/shell/logo";
+import {
+  MonumentCrown,
+  MonumentPedestal,
+} from "@/components/shell/monument-art";
+import { MonumentBodyOrnament } from "@/components/shell/monument-body-ornament";
 import { Button, IconButton } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { LabeledMeter } from "@/components/ui/labeled-meter";
 import { Gunungan, MegaMendung } from "@/components/ui/ornaments";
 import { HealthBar, XpBar } from "@/components/ui/progress-bar";
 import { Ribbon } from "@/components/ui/ribbon";
+import {
+  SIDEBAR_MONUMENTS,
+  type SidebarMonument,
+} from "@/lib/monument-sidebar";
 import { UI_TEXT } from "@/lib/ui-text";
 import { OverlayDemo } from "./overlay-demo";
 
@@ -109,6 +119,17 @@ export default function CatalogPage() {
         </div>
       </CatalogSection>
 
+      <CatalogSection title={text.monumentsHeading}>
+        <p className="text-muted">{text.monumentsIntro}</p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {SIDEBAR_MONUMENTS.map((monument) => (
+            <CatalogTile key={monument} label={text.monuments[monument]}>
+              <MonumentPreview monument={monument} />
+            </CatalogTile>
+          ))}
+        </div>
+      </CatalogSection>
+
       <CatalogSection title={text.nusaHeading}>
         <p className="text-muted">{text.nusaIntro}</p>
         {NUSA_OUTFITS.map((outfit) => (
@@ -155,5 +176,20 @@ function CatalogTile({
       {children}
       <figcaption className="text-sm font-bold">{label}</figcaption>
     </figure>
+  );
+}
+
+function MonumentPreview({ monument }: { monument: SidebarMonument }) {
+  return (
+    <div className="flex w-[164px] flex-col drop-shadow-[0_10px_18px_rgb(75_32_2/0.18)]">
+      <MonumentCrown monument={monument} className="-mb-0.5 w-full" />
+      <div className="relative mx-[2px] flex h-52 flex-col items-center border-x-[2.2px] border-heading bg-card/98 px-2.5 py-3 shadow-[inset_0_0_0_2.5px_var(--color-surface)]">
+        <MonumentBodyOrnament className="block" />
+        <div className="relative flex flex-col items-center">
+          <Logo className="flex scale-75" />
+        </div>
+      </div>
+      <MonumentPedestal monument={monument} className="-mt-0.5 w-full" />
+    </div>
   );
 }

@@ -1,6 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
 import { eq } from "drizzle-orm";
 import { readEnv } from "@/lib/env";
+import {
+  findExpressionAvatarSrc,
+  nusaExpressionSchema,
+  type NusaExpression,
+  type ProfilePicture,
+} from "@/lib/nusa-avatar";
 import { db } from "./client";
 import { profiles } from "./schema";
 
@@ -17,9 +23,7 @@ function photoBucket() {
 }
 
 /** URL bertanda untuk setiap path. Path yang gagal ditandatangani tidak ada di hasil, jadi pemakainya kembali ke avatar Nusa. */
-export async function signPhotoPaths(
-  paths: string[],
-): Promise<Map<string, string>> {
+async function signPhotoPaths(paths: string[]): Promise<Map<string, string>> {
   if (paths.length === 0) return new Map();
   const { data, error } = await photoBucket().createSignedUrls(
     paths,
@@ -33,44 +37,67 @@ export async function signPhotoPaths(
   );
 }
 
-/** Menandatangani semua path yang ada sekaligus; hasilnya mencari URL untuk satu path, null berarti avatar Nusa. */
-export async function signOptionalPhotoPaths(
-  paths: (string | null)[],
-): Promise<(path: string | null) => string | null> {
+/** Sumber gambar profil satu Akun: Foto Profil, Avatar Ekspresi, atau keduanya kosong. */
+export type ProfilePictureSource = {
+  nusaOutfit: string;
+  photoPath: string | null;
+  avatarExpression: string | null;
+};
+
+/** Menandatangani semua foto sekaligus; hasilnya memberi URL gambar profil satu Akun, null berarti avatar Nusa bawaan busananya. */
+export async function resolveProfilePictures(
+  sources: ProfilePictureSource[],
+): Promise<(source: ProfilePictureSource) => string | null> {
   const urls = await signPhotoPaths(
-    paths.filter((path): path is string => path !== null),
+    sources.flatMap(({ photoPath }) => (photoPath ? [photoPath] : [])),
   );
-  return (path) => (path ? (urls.get(path) ?? null) : null);
+  return ({ nusaOutfit, photoPath, avatarExpression }) =>
+    photoPath
+      ? (urls.get(photoPath) ?? null)
+      : findExpressionAvatarSrc(nusaOutfit, avatarExpression);
 }
 
-async function findPhotoPath(learnerId: string): Promise<string | null> {
+async function findPictureSource(
+  learnerId: string,
+): Promise<ProfilePictureSource | null> {
   const [profile] = await db
-    .select({ photoPath: profiles.photoPath })
+    .select({
+      nusaOutfit: profiles.nusaOutfit,
+      photoPath: profiles.photoPath,
+      avatarExpression: profiles.avatarExpression,
+    })
     .from(profiles)
     .where(eq(profiles.id, learnerId));
-  return profile?.photoPath ?? null;
+  return profile ?? null;
 }
 
-export async function getProfilePhotoUrl(
+export async function getProfilePicture(
   learnerId: string,
-): Promise<string | null> {
-  const photoPath = await findPhotoPath(learnerId);
-  if (!photoPath) return null;
-  const urls = await signPhotoPaths([photoPath]);
-  return urls.get(photoPath) ?? null;
+): Promise<ProfilePicture> {
+  const source = await findPictureSource(learnerId);
+  if (!source) return { url: null, expression: null };
+  const pictureUrlOf = await resolveProfilePictures([source]);
+  const expression = nusaExpressionSchema.safeParse(source.avatarExpression);
+  return {
+    url: pictureUrlOf(source),
+    expression: expression.success ? expression.data : null,
+  };
 }
+
+type ProfilePictureChoice = Pick<
+  ProfilePictureSource,
+  "photoPath" | "avatarExpression"
+>;
 
 // shortcut: baca lalu tulis tanpa transaksi, jadi dua unggahan bersamaan bisa meninggalkan objek yatim di bucket; pakai transaksi bila sampah bucket jadi masalah.
-async function setPhotoPath(
+/** Menyimpan gambar profil baru dan mengembalikan path Foto Profil lama untuk dihapus dari bucket. */
+async function setProfilePicture(
   learnerId: string,
-  photoPath: string | null,
+  choice: ProfilePictureChoice,
 ): Promise<string | null> {
-  const previousPath = await findPhotoPath(learnerId);
-  await db
-    .update(profiles)
-    .set({ photoPath })
-    .where(eq(profiles.id, learnerId));
-  return previousPath;
+  const previous = await findPictureSource(learnerId);
+  await db.update(profiles).set(choice).where(eq(profiles.id, learnerId));
+  return previous?.photoPath ?? null;
 }
 
 // Objek lama yang gagal dihapus hanya menjadi sampah di bucket, tidak merusak profil, jadi kegagalannya diabaikan.
@@ -96,7 +123,10 @@ export async function replaceProfilePhoto(
 
   let previousPath: string | null;
   try {
-    previousPath = await setPhotoPath(learnerId, path);
+    previousPath = await setProfilePicture(learnerId, {
+      photoPath: path,
+      avatarExpression: null,
+    });
   } catch (saveError) {
     await removeObject(path);
     throw saveError;
@@ -104,6 +134,25 @@ export async function replaceProfilePhoto(
   await removeObject(previousPath);
 }
 
+/** Menghapus Foto Profil maupun Avatar Ekspresi, jadi avatar kembali ke Nusa bawaan busananya. */
 export async function removeProfilePhoto(learnerId: string): Promise<void> {
-  await removeObject(await setPhotoPath(learnerId, null));
+  await removeObject(
+    await setProfilePicture(learnerId, {
+      photoPath: null,
+      avatarExpression: null,
+    }),
+  );
+}
+
+/** Avatar Ekspresi menggantikan Foto Profil, jadi foto lama dihapus dari bucket. */
+export async function chooseAvatarExpression(
+  learnerId: string,
+  expression: NusaExpression,
+): Promise<void> {
+  await removeObject(
+    await setProfilePicture(learnerId, {
+      photoPath: null,
+      avatarExpression: expression,
+    }),
+  );
 }

@@ -7,7 +7,7 @@ import {
   getTargetLanguages,
   type TargetLanguage,
 } from "./learning";
-import { signOptionalPhotoPaths } from "./profile-photo";
+import { resolveProfilePictures } from "./profile-photo";
 import { profiles } from "./schema";
 
 export type PublicProfile = {
@@ -31,13 +31,14 @@ export async function findPublicProfile(
       regency: profiles.regency,
       nusaOutfit: profiles.nusaOutfit,
       photoPath: profiles.photoPath,
+      avatarExpression: profiles.avatarExpression,
     })
     .from(profiles)
     .where(and(eq(profiles.id, accountId), isNotNull(profiles.onboardedAt)));
   if (!profile) return null;
 
-  const [photoUrlOf, streakDays, targetLanguages] = await Promise.all([
-    signOptionalPhotoPaths([profile.photoPath]),
+  const [pictureUrlOf, streakDays, targetLanguages] = await Promise.all([
+    resolveProfilePictures([profile]),
     getStreakDays(accountId),
     getTargetLanguages(accountId),
   ]);
@@ -46,7 +47,7 @@ export async function findPublicProfile(
     nickname: profile.nickname,
     region: formatRegion(profile.regency, profile.province),
     nusaOutfit: languageCodeSchema.parse(profile.nusaOutfit),
-    photoUrl: photoUrlOf(profile.photoPath),
+    photoUrl: pictureUrlOf(profile),
     streakDays,
     targetLanguages,
   };

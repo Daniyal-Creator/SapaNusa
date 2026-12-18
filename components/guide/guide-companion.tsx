@@ -4,18 +4,22 @@ import { ArrowLeft, ArrowRight, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Nusa } from "@/components/nusa/nusa";
 import type { NusaMood, NusaOutfit } from "@/components/nusa/rigs";
-import { Button, IconButton } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/button";
 import { useTypewriter } from "@/hooks/use-typewriter";
 import {
   getGuideStepNumber,
   type CompanionDirection,
   type CompanionPlacement,
-  type GuideStepId,
   type Size,
 } from "@/lib/dashboard-guide";
 import { UI_TEXT } from "@/lib/ui-text";
 
 const text = UI_TEXT.guide;
+
+const COMPACT_BUTTON_BASE =
+  "inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full font-bold whitespace-nowrap transition duration-100 ease-out active:translate-y-0.5 active:shadow-none";
+const COMPACT_SECONDARY_BUTTON = `${COMPACT_BUTTON_BASE} border-2 border-accent-brown bg-surface px-3.5 text-xs text-primary hover:bg-highlight sm:text-[0.8125rem]`;
+const COMPACT_PRIMARY_BUTTON = `${COMPACT_BUTTON_BASE} bg-primary px-4 text-xs text-page shadow-button hover:bg-gold hover:text-heading hover:shadow-button-hover active:bg-primary-active active:text-page sm:text-[0.8125rem]`;
 
 const TAIL_CLASSES: Partial<Record<CompanionDirection, string>> = {
   right: "-left-2.5 -translate-y-1/2 border-b-2 border-l-2",
@@ -24,8 +28,8 @@ const TAIL_CLASSES: Partial<Record<CompanionDirection, string>> = {
   top: "-bottom-2.5 -translate-x-1/2 border-r-2 border-b-2",
 };
 
-type GuideCompanionProps = {
-  stepId: GuideStepId;
+export type GuideCompanionProps = {
+  stepId: string;
   stepIndex: number;
   totalSteps: number;
   title: string;
@@ -35,6 +39,9 @@ type GuideCompanionProps = {
   placement: CompanionPlacement;
   canGoBack: boolean;
   canDismiss: boolean;
+  nextLabel?: string;
+  // Diisi bila tombol Lewati perlu selalu terlihat, misalnya pada tur game pertama kali.
+  skipLabel?: string;
   onSizeChange: (size: Size) => void;
   onNext: () => void;
   onPrevious: () => void;
@@ -52,6 +59,8 @@ export function GuideCompanion({
   placement,
   canGoBack,
   canDismiss,
+  nextLabel = text.next,
+  skipLabel,
   onSizeChange,
   onNext,
   onPrevious,
@@ -64,7 +73,7 @@ export function GuideCompanion({
     placement.direction,
     placement.arrowOffset,
   );
-  const stepNumber = getGuideStepNumber(stepIndex);
+  const stepNumber = getGuideStepNumber(stepIndex, totalSteps);
 
   useEffect(() => {
     const node = cardRef.current;
@@ -128,11 +137,11 @@ export function GuideCompanion({
           </div>
 
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center rounded-full bg-highlight px-2.5 py-0.5 font-heading text-xs font-extrabold text-heading">
                 {text.stepCounter(stepNumber, totalSteps)}
               </span>
-              {canDismiss && (
+              {canDismiss ? (
                 <IconButton
                   label={text.closeLabel}
                   onClick={onSkip}
@@ -140,6 +149,16 @@ export function GuideCompanion({
                 >
                   <X className="size-4" />
                 </IconButton>
+              ) : (
+                skipLabel && (
+                  <button
+                    type="button"
+                    onClick={onSkip}
+                    className="-mr-1.5 inline-flex min-h-8 cursor-pointer items-center rounded-full px-2.5 text-xs font-bold text-muted transition-colors hover:bg-surface hover:text-heading"
+                  >
+                    {skipLabel}
+                  </button>
+                )
               )}
             </div>
 
@@ -162,28 +181,40 @@ export function GuideCompanion({
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border-deco/40 pt-3">
+        <div
+          className={`mt-3 border-t border-border-deco/40 pt-3 ${
+            canGoBack
+              ? "flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between"
+              : "flex items-center justify-between gap-2"
+          }`}
+        >
           <StepDots currentIndex={stepIndex} totalSteps={totalSteps} />
 
-          <div className="flex items-center gap-2">
+          <div
+            className={
+              canGoBack
+                ? "grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:items-center"
+                : "flex shrink-0 items-center"
+            }
+          >
             {canGoBack && (
-              <Button
-                variant="secondary"
+              <button
+                type="button"
                 onClick={onPrevious}
-                className="min-h-10 px-3 text-xs sm:text-sm"
+                className={COMPACT_SECONDARY_BUTTON}
               >
-                <ArrowLeft className="size-4" />
+                <ArrowLeft className="size-3.5 shrink-0" aria-hidden="true" />
                 {text.back}
-              </Button>
+              </button>
             )}
-            <Button
-              variant="primary"
+            <button
+              type="button"
               onClick={onNext}
-              className="min-h-10 px-4 text-xs sm:text-sm"
+              className={COMPACT_PRIMARY_BUTTON}
             >
-              {text.next}
-              <ArrowRight className="size-4" />
-            </Button>
+              {nextLabel}
+              <ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </div>

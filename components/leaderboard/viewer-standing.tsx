@@ -23,11 +23,16 @@ export function ViewerStanding({ viewer, outfit }: ViewerStandingProps) {
     <section aria-label={text.viewerHeading} className="flex flex-col gap-2">
       <h2 className="text-lg">{text.viewerHeading}</h2>
       {viewer ? (
-        <div className="overflow-hidden rounded-2xl border-2 border-primary">
+        <div className="overflow-hidden rounded-3xl border-2 border-primary bg-card shadow-card">
+          <div aria-hidden="true" className="ornament-tumpal opacity-70" />
           <LeaderboardRow entry={viewer} />
         </div>
       ) : (
-        <div className="card flex items-center gap-3 p-4">
+        <div className="card relative flex items-center gap-3 overflow-hidden p-4 pt-5">
+          <div
+            aria-hidden="true"
+            className="ornament-tumpal absolute inset-x-0 top-0 opacity-70"
+          />
           <Nusa outfit={outfit} mood="happy" className="w-16 shrink-0" />
           <div className="flex flex-col items-start gap-2">
             <p className="font-bold text-heading">{text.firstXpPrompt}</p>

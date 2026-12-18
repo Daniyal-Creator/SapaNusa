@@ -9,7 +9,7 @@ import {
   toProfileCard,
   type ProfileCard,
 } from "./player-cards";
-import { signOptionalPhotoPaths } from "./profile-photo";
+import { resolveProfilePictures } from "./profile-photo";
 import { invitations, profiles, rooms } from "./schema";
 
 export type Inviter = ProfileCard & {
@@ -27,12 +27,12 @@ export async function findInviter(inviteCode: string): Promise<Inviter | null> {
     );
   if (!profile) return null;
 
-  const [photoUrlOf, targetLanguages] = await Promise.all([
-    signOptionalPhotoPaths([profile.photoPath]),
+  const [pictureUrlOf, targetLanguages] = await Promise.all([
+    resolveProfilePictures([profile]),
     getTargetLanguages(profile.id),
   ]);
   return {
-    ...toProfileCard(profile, photoUrlOf),
+    ...toProfileCard(profile, pictureUrlOf),
     targetLanguages,
     highestBadge: getHighestBadgeTier(targetLanguages.map(({ xp }) => xp)),
   };
@@ -91,8 +91,9 @@ export async function listInvitedFriends(
     .innerJoin(profiles, eq(profiles.id, invitations.inviteeId))
     .where(eq(invitations.inviterId, inviterId))
     .orderBy(desc(invitations.createdAt));
-  const photoUrlOf = await signOptionalPhotoPaths(
-    rows.map(({ photoPath }) => photoPath),
-  );
-  return rows.map((row) => ({ id: row.id, ...toProfileCard(row, photoUrlOf) }));
+  const pictureUrlOf = await resolveProfilePictures(rows);
+  return rows.map((row) => ({
+    id: row.id,
+    ...toProfileCard(row, pictureUrlOf),
+  }));
 }

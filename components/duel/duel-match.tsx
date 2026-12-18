@@ -1,15 +1,25 @@
 "use client";
 
 import { Bot } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ExpressiveNusa } from "@/components/nusa/expressive-nusa";
 import { Nusa } from "@/components/nusa/nusa";
 import type { NusaMood } from "@/components/nusa/rigs";
 import { createDuelRoom } from "@/app/(app)/main/actions";
+import { GameTourButton } from "@/components/guide/game-tour-button";
+import { GameTourOverlay } from "@/components/guide/game-tour-overlay";
+import { LobbyLandscape } from "@/components/room/lobby-landscape";
 import { FocusPlaceholder } from "@/components/shell/focus-placeholder";
-import { useDuelMatch } from "@/hooks/use-duel-match";
+import { useDuelMatch, type RoundQuestion } from "@/hooks/use-duel-match";
+import { useGameTour } from "@/hooks/use-game-tour";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import type { RoomEventListener } from "@/lib/adapters/realtime";
 import { getRoundStatus, type RoundStatus } from "@/lib/game/duel";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
+import type { NusaOutfit } from "@/lib/nusa-outfit";
+import type { NusaPose } from "@/lib/onboarding-mascot";
 import { UI_TEXT } from "@/lib/ui-text";
+import { DEFEAT_SCENE_MS, FallingMascot } from "./falling-mascot";
 import { LeaveMatch } from "./leave-match";
 import { MatchResult } from "./match-result";
 import { PlayerPanel } from "./player-panel";
@@ -18,6 +28,37 @@ import { RoundHeader } from "./round-header";
 import { RoundHint } from "./round-hint";
 
 const text = UI_TEXT.duel;
+
+// Soal contoh selama tur pertama; tidak bisa dijawab dan bukan Ronde dari server.
+const TOUR_PREVIEW_QUESTION: RoundQuestion = {
+  round: 1,
+  direction: "to-regional",
+  prompt: UI_TEXT.gameTour.previewQuestion.prompt,
+  options: [...UI_TEXT.gameTour.previewQuestion.options],
+  correctOptionIndex: null,
+};
+
+// Arena berpemandangan hanya untuk layar lebar; tampilan HP belum diubah.
+const WIDE_SCREEN_QUERY = "(min-width: 64rem)";
+
+// Pose maskot arena di luar momen serangan, dilihat dari sisi pemain.
+const ARENA_POSE_BY_STATUS: Record<RoundStatus, NusaPose> = {
+  open: "calm",
+  locked: "asking",
+  won: "cheer",
+  lost: "surprised",
+  "no-winner": "calm",
+};
+
+function getArenaPose(
+  isAttacking: boolean,
+  isHit: boolean,
+  restingPose: NusaPose,
+): NusaPose {
+  if (isHit) return "surprised";
+  if (isAttacking) return "cheer";
+  return restingPose;
+}
 
 const NUSA_MOOD_BY_STATUS: Record<RoundStatus, NusaMood> = {
   open: "idle",
@@ -51,6 +92,9 @@ type DuelMatchProps = {
   languageCode: LanguageCode;
   player: DuelPlayer;
   opponent: DuelPlayer;
+  /** Busana maskot di arena desktop, sama seperti di ruang tunggu. */
+  playerOutfit: NusaOutfit;
+  opponentOutfit: NusaOutfit;
   listenForEvents: (listener: RoomEventListener) => () => void;
   isOpponentConnected: boolean;
 };
@@ -60,9 +104,18 @@ export function DuelMatch({
   languageCode,
   player,
   opponent,
+  playerOutfit,
+  opponentOutfit,
   listenForEvents,
   isOpponentConnected,
 }: DuelMatchProps) {
+  const isWideScreen = useMediaQuery(WIDE_SCREEN_QUERY);
+  // Hanya duel pertama melawan Bot Latihan yang menampilkan tur otomatis, karena Ronde-nya bisa ditahan.
+  const tour = useGameTour({
+    learnerId: player.id,
+    context: "duel-match",
+    canAutoStart: opponent.isBot,
+  });
   const {
     state,
     question,
@@ -77,10 +130,31 @@ export function DuelMatch({
     opponentId: opponent.id,
     listenForEvents,
     isOpponentConnected,
+    canStart: !tour.isHoldingStart,
   });
 
+  // Di arena desktop pihak yang kalah (karena HP habis, HP lebih sedikit, atau keluar) jatuh dulu
+  // sebelum layar hasil muncul. Seri tidak punya pihak yang jatuh.
+  const endOutcome = matchEnd?.results[player.id]?.outcome;
+  const loserId =
+    endOutcome === "lose"
+      ? player.id
+      : endOutcome === "win"
+        ? opponent.id
+        : null;
+  const hasDefeatScene = isWideScreen && loserId !== null;
+  const [isDefeatSceneOver, setIsDefeatSceneOver] = useState(false);
+  useEffect(() => {
+    if (!hasDefeatScene) return;
+    const timer = window.setTimeout(
+      () => setIsDefeatSceneOver(true),
+      DEFEAT_SCENE_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [hasDefeatScene]);
+
   const ownResult = matchEnd?.results[player.id];
-  if (ownResult) {
+  if (ownResult && (!hasDefeatScene || isDefeatSceneOver)) {
     return (
       <MatchResult
         outcome={ownResult.outcome}
@@ -93,24 +167,62 @@ export function DuelMatch({
       />
     );
   }
-  if (!question) return <FocusPlaceholder />;
+  const isPreviewing = !question && tour.isHoldingStart;
+  const shownQuestion =
+    question ?? (isPreviewing ? TOUR_PREVIEW_QUESTION : null);
+  if (!shownQuestion) return <FocusPlaceholder />;
 
   const status = getRoundStatus(state, player.id);
-  const isAnswering = state.phase === "answering";
+  // Selama adegan kalah soal terakhir tetap tampil, tapi timer berhenti dan jawaban tidak bisa dipilih.
+  const isAnswering = state.phase === "answering" && !isPreviewing && !matchEnd;
+
+  const isSelfAttacking = attackerId === player.id;
+  const isOpponentAttacking = attackerId === opponent.id;
+  const reactionKey = `${state.roundNumber}-${state.phase}-${loserId ?? ""}`;
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-content flex-col lg:grid lg:grid-cols-[14rem_minmax(0,1fr)_14rem] lg:content-center lg:items-stretch lg:gap-8 lg:px-8 lg:py-10 xl:grid-cols-[18rem_minmax(0,1fr)_18rem]">
+    <main
+      className={`mx-auto flex min-h-dvh w-full max-w-content flex-col lg:relative lg:isolate lg:block lg:max-w-none lg:overflow-hidden ${attackerId ? "lg:motion-safe:animate-arena-shake" : ""}`}
+    >
       <h1 className="sr-only">{text.title}</h1>
+      {isWideScreen && <LobbyLandscape languageCode={languageCode} isBlurred />}
+      <div className="absolute top-6 right-8 z-20 hidden items-center gap-3 lg:flex">
+        <GameTourButton
+          onClick={tour.replay}
+          className="min-h-12 border-solid! border-card! bg-card/95! px-4! text-sm shadow-[0_4px_0_var(--color-heading)]"
+        />
+        <LeaveMatch className="inline-flex min-h-12 cursor-pointer items-center rounded-full border-2 border-card bg-card/95 px-4 text-sm font-extrabold text-heading shadow-[0_4px_0_var(--color-heading)] transition-colors hover:bg-highlight" />
+      </div>
       <PlayerPanel
         side="opponent"
         name={opponent.name}
         level={opponent.level}
         health={state.health[opponent.id]}
         avatar={<OpponentAvatar opponent={opponent} />}
-        isAttacking={attackerId === opponent.id}
-        isHit={attackerId === player.id}
+        arenaMascot={
+          isWideScreen &&
+          (loserId === opponent.id ? (
+            <FallingMascot outfit={opponentOutfit} isFacingLeft />
+          ) : (
+            <ExpressiveNusa
+              outfit={opponentOutfit}
+              pose={
+                loserId === player.id
+                  ? "cheer"
+                  : getArenaPose(isOpponentAttacking, isSelfAttacking, "calm")
+              }
+              reactionKey={reactionKey}
+              className="w-full -scale-x-100"
+            />
+          ))
+        }
+        tourTarget="duel-opponent-health"
+        isAttacking={isOpponentAttacking}
+        isHit={isSelfAttacking}
       />
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-4 px-4 py-6 lg:px-0 lg:py-0">
+      {/* Di desktop soal, pilihan jawaban, dan timer berada di tengah agak ke atas, di atas kepala maskot. */}
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-4 px-4 py-6 lg:absolute lg:inset-x-0 lg:top-[7vh] lg:z-10 lg:max-w-2xl lg:justify-start lg:px-0 lg:py-0">
+        <GameTourButton onClick={tour.replay} className="self-end lg:hidden" />
         <RoundHeader
           roundNumber={state.roundNumber}
           languageName={LANGUAGE_NAMES[languageCode]}
@@ -118,10 +230,10 @@ export function DuelMatch({
           onExpire={expireRound}
         />
         <QuestionPanel
-          question={question}
+          question={shownQuestion}
           languageCode={languageCode}
           selectedOptionIndex={selectedOptionIndex}
-          canAnswer={status === "open"}
+          canAnswer={status === "open" && !isPreviewing && !matchEnd}
           isRoundOver={!isAnswering}
           onSelectOption={answerQuestion}
         />
@@ -139,11 +251,40 @@ export function DuelMatch({
             className="w-21 lg:w-36"
           />
         }
-        isAttacking={attackerId === player.id}
-        isHit={attackerId === opponent.id}
+        arenaMascot={
+          isWideScreen &&
+          (loserId === player.id ? (
+            <FallingMascot outfit={playerOutfit} isFacingLeft={false} />
+          ) : (
+            <ExpressiveNusa
+              outfit={playerOutfit}
+              pose={
+                loserId === opponent.id
+                  ? "cheer"
+                  : getArenaPose(
+                      isSelfAttacking,
+                      isOpponentAttacking,
+                      ARENA_POSE_BY_STATUS[status],
+                    )
+              }
+              reactionKey={reactionKey}
+              className="w-full"
+            />
+          ))
+        }
+        isAttacking={isSelfAttacking}
+        isHit={isOpponentAttacking}
+        tourTarget="duel-own-health"
       >
-        <LeaveMatch />
+        <LeaveMatch className="min-h-11 self-start text-sm font-bold text-muted underline underline-offset-4 hover:text-heading lg:hidden" />
       </PlayerPanel>
+      {attackerId && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-30 hidden bg-white opacity-0 motion-safe:animate-impact-flash motion-reduce:hidden lg:block"
+        />
+      )}
+      <GameTourOverlay tour={tour} outfit={languageCode} />
     </main>
   );
 }

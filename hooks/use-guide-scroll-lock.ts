@@ -28,7 +28,7 @@ export function scrollTargetWithGuideLock(
   behavior: ScrollBehavior,
 ): void {
   if (activeScrollLockCount === 0) {
-    element.scrollIntoView({ behavior, block: "center", inline: "nearest" });
+    element.scrollIntoView({ behavior, block: "center", inline: "center" });
     return;
   }
 
@@ -38,7 +38,7 @@ export function scrollTargetWithGuideLock(
   }
 
   applyOverflowLock(false);
-  element.scrollIntoView({ behavior, block: "center", inline: "nearest" });
+  element.scrollIntoView({ behavior, block: "center", inline: "center" });
 
   if (behavior === "instant") {
     applyOverflowLock(true);

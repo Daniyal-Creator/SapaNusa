@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Speaker } from "@/lib/adapters/call";
-import { joinRoomChannel, type LobbyMember } from "@/lib/adapters/realtime";
+import { joinRoomChannel, type LobbyIdentity } from "@/lib/adapters/realtime";
 import { sendSpeechChunk } from "@/lib/adapters/roleplay-session";
 import {
   startSpeechChunks,
@@ -15,7 +15,7 @@ import { getRecorderProblem, type RecorderProblem } from "./use-recorder";
 
 type UsePairTranscriptOptions = {
   roomCode: string;
-  self: Omit<LobbyMember, "isReady">;
+  self: LobbyIdentity;
   /** Merekam ucapan sendiri hanya saat sesi berjalan dan lawan sudah hadir. */
   isRecording: boolean;
   isMicOn: boolean;
@@ -46,7 +46,12 @@ export function usePairTranscript({
   const handleLine = useEffectEvent(onLine);
   const handleCorrections = useEffectEvent(onCorrections);
   const readMicState = useEffectEvent(() => isMicOn);
-  const { id: selfId, name: selfName, level: selfLevel } = self;
+  const {
+    id: selfId,
+    name: selfName,
+    level: selfLevel,
+    outfit: selfOutfit,
+  } = self;
 
   const showChunk = useEffectEvent(
     ({ id, speakerId, text }: TranscriptChunk) => {
@@ -61,6 +66,7 @@ export function usePairTranscript({
       id: selfId,
       name: selfName,
       level: selfLevel,
+      outfit: selfOutfit,
     });
     const unsubscribe = channel.subscribe((members) => {
       if (members.length > 0) handlePartnerJoined();
@@ -75,7 +81,7 @@ export function usePairTranscript({
       stopListening();
       unsubscribe();
     };
-  }, [roomCode, selfId, selfName, selfLevel]);
+  }, [roomCode, selfId, selfName, selfLevel, selfOutfit]);
 
   const uploadChunk = useEffectEvent(async (audio: Blob) => {
     try {

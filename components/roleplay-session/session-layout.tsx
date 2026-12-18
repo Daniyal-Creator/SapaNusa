@@ -9,8 +9,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { GameTourButton } from "@/components/guide/game-tour-button";
+import { GameTourOverlay } from "@/components/guide/game-tour-overlay";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import type { GameTourController } from "@/hooks/use-game-tour";
 import type {
   SessionSummary,
   useRoleplaySession,
@@ -42,6 +45,7 @@ type SessionLayoutProps = {
   notice?: string | null;
   tiles: ReactNode;
   controls: ReactNode;
+  tour: GameTourController;
   /** Menyimpan hasil sesi; mengembalikan alamat Laporan Koreksi, atau null bila gagal. */
   onFinish: (summary: SessionSummary) => Promise<string | null>;
 };
@@ -65,6 +69,7 @@ export function SessionLayout({
   notice,
   tiles,
   controls,
+  tour,
   onFinish,
 }: SessionLayoutProps) {
   const router = useRouter();
@@ -118,6 +123,7 @@ export function SessionLayout({
           <NotebookPen className="size-3.5" />
           {text.corrections(session.correctionCount)}
         </p>
+        <GameTourButton onClick={tour.replay} isCompactOnMobile />
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-3 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-5 lg:overflow-hidden lg:px-0">
@@ -180,6 +186,7 @@ export function SessionLayout({
         ) : (
           <button
             type="button"
+            data-guide-target="session-finish"
             onClick={() => setIsConfirmingEnd(true)}
             disabled={!session.isActive}
             className="flex min-h-13 flex-1 items-center justify-center gap-2 rounded-full bg-danger font-extrabold text-page shadow-[0_4px_0_var(--color-danger-dark)] hover:brightness-90 disabled:opacity-60"
@@ -215,6 +222,7 @@ export function SessionLayout({
           </Button>
         </div>
       </Dialog>
+      <GameTourOverlay tour={tour} outfit={languageCode} />
     </main>
   );
 }

@@ -12,12 +12,15 @@ type GuideSpotlightProps = {
   frame: Rect;
   viewport: ViewportSize;
   isInteractive: boolean;
+  // Saat false, area gelap tidak menahan klik agar permainan yang sedang berjalan tetap bisa dimainkan.
+  isBlocking?: boolean;
 };
 
 export function GuideSpotlight({
   frame,
   viewport,
   isInteractive,
+  isBlocking = true,
 }: GuideSpotlightProps) {
   const rightEdge = frame.left + frame.width;
   const bottomEdge = frame.top + frame.height;
@@ -32,20 +35,23 @@ export function GuideSpotlight({
       viewport.width - HINT_HORIZONTAL_MARGIN_PX,
     ),
   );
+  const shieldClass = isBlocking
+    ? "pointer-events-auto"
+    : "pointer-events-none";
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50">
       {/* Empat panel transparan menahan klik di luar area sorotan; lubang target tetap bisa diklik saat interaktif. */}
       <div
-        className="pointer-events-auto fixed top-0 right-0 left-0"
+        className={`${shieldClass} fixed top-0 right-0 left-0`}
         style={{ height: Math.max(0, frame.top) }}
       />
       <div
-        className="pointer-events-auto fixed right-0 bottom-0 left-0"
+        className={`${shieldClass} fixed right-0 bottom-0 left-0`}
         style={{ top: Math.max(0, bottomEdge) }}
       />
       <div
-        className="pointer-events-auto fixed left-0"
+        className={`${shieldClass} fixed left-0`}
         style={{
           top: Math.max(0, frame.top),
           height: Math.max(0, frame.height),
@@ -53,7 +59,7 @@ export function GuideSpotlight({
         }}
       />
       <div
-        className="pointer-events-auto fixed right-0"
+        className={`${shieldClass} fixed right-0`}
         style={{
           top: Math.max(0, frame.top),
           height: Math.max(0, frame.height),
@@ -62,7 +68,7 @@ export function GuideSpotlight({
       />
       {!isInteractive && (
         <div
-          className="pointer-events-auto fixed"
+          className={`${shieldClass} fixed`}
           style={{
             top: frame.top,
             left: frame.left,

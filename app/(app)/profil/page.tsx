@@ -3,7 +3,7 @@ import { ProfileView } from "@/components/profile/profile-view";
 import { getInviteCode, listInvitedFriends } from "@/lib/db/invitations";
 import { getLearner } from "@/lib/db/learning";
 import { getPlayHistory, getPreferences } from "@/lib/db/profile";
-import { getProfilePhotoUrl } from "@/lib/db/profile-photo";
+import { getProfilePicture } from "@/lib/db/profile-photo";
 import { listSavedReports } from "@/lib/db/roleplay-reports";
 import { parseProfileTab, PROFILE_TAB_PARAM } from "@/lib/profile-tabs";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -20,7 +20,7 @@ export default async function ProfilePage({
     preferences,
     history,
     savedReports,
-    photoUrl,
+    picture,
     inviteCode,
     invitedFriends,
     params,
@@ -28,7 +28,7 @@ export default async function ProfilePage({
     getPreferences(learner.id),
     getPlayHistory(learner.id),
     listSavedReports(learner.id),
-    getProfilePhotoUrl(learner.id),
+    getProfilePicture(learner.id),
     getInviteCode(learner.id),
     listInvitedFriends(learner.id),
     searchParams,
@@ -42,7 +42,7 @@ export default async function ProfilePage({
       history={history}
       savedReports={savedReports}
       initialTab={initialTab}
-      photoUrl={photoUrl}
+      picture={picture}
       inviteCode={inviteCode}
       invitedFriends={invitedFriends}
     />

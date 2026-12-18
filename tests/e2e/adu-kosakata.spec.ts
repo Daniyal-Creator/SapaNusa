@@ -11,6 +11,7 @@ import { VOCABULARY } from "@/lib/db/fixtures";
 import { ATTACK_DAMAGE, ROUND_COUNT } from "@/lib/game/duel";
 import { MAX_HEALTH } from "@/lib/game/health";
 import { DISCONNECT_FORFEIT_MS } from "@/hooks/use-duel-match";
+import { getGameTourStorageKey } from "@/lib/game-tour";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 import { getDuelXpReward } from "@/lib/xp";
@@ -41,7 +42,8 @@ function findEntry(promptWord: string) {
 async function startBotMatch(page: Page) {
   await page.goto(PLAY_URL);
   await page.getByRole("button", { name: UI_TEXT.play.duel.action }).click();
-  await page.getByRole("button", { name: UI_TEXT.room.playBot }).click();
+  await page.getByRole("button", { name: UI_TEXT.room.addBot }).click();
+  await page.getByRole("button", { name: UI_TEXT.room.markReady }).click();
   await expect(page.getByText(text.roundCounter(1, ROUND_COUNT))).toBeVisible();
 }
 
@@ -154,7 +156,7 @@ test("plays a full match against the practice bot", async ({ page }) => {
   await playAgain.click();
   await expect(page).not.toHaveURL(finishedRoomUrl);
   await expect(
-    page.getByRole("button", { name: UI_TEXT.room.playBot }),
+    page.getByRole("button", { name: UI_TEXT.room.addBot }),
   ).toBeVisible();
 });
 
@@ -317,4 +319,38 @@ test("asks for confirmation before leaving the match", async ({ page }) => {
 
   await page.getByRole("link", { name: UI_TEXT.nav.profile }).click();
   await expect(page).toHaveURL(/\/profil$/);
+});
+
+test("holds the first practice bot round until the arena tour is skipped", async ({
+  page,
+  learnerAccount,
+}) => {
+  await page.goto(PLAY_URL);
+  await page.evaluate(
+    (key) => localStorage.removeItem(key),
+    getGameTourStorageKey("duel-match", learnerAccount.id),
+  );
+  await page.getByRole("button", { name: UI_TEXT.play.duel.action }).click();
+  await page.getByRole("button", { name: UI_TEXT.room.addBot }).click();
+  await page.getByRole("button", { name: UI_TEXT.room.markReady }).click();
+
+  const tour = page.getByRole("dialog", { name: UI_TEXT.guide.dialogLabel });
+  await expect(
+    tour.getByText(UI_TEXT.gameTour.steps["duel-own-health"].title),
+  ).toBeVisible();
+  await expect(optionButtons(page).first()).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+
+  await tour.getByRole("button", { name: UI_TEXT.guide.skip }).click();
+  await expect(tour).toBeHidden();
+  await expect(optionButtons(page).first()).not.toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await answerRound(page, "correct");
+  await expect(page.getByRole("main").getByRole("status")).toHaveText(
+    text.roundStatus.won(text.practiceBotName, ATTACK_DAMAGE),
+  );
 });

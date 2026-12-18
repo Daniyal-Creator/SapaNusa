@@ -1,6 +1,7 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { z } from "zod";
 import { roomTopic } from "@/lib/game/room";
+import { NUSA_OUTFIT_NAMES } from "@/lib/nusa-outfit";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 const lobbyMemberSchema = z.object({
@@ -8,9 +9,12 @@ const lobbyMemberSchema = z.object({
   name: z.string(),
   level: z.int(),
   isReady: z.boolean(),
+  outfit: z.enum(NUSA_OUTFIT_NAMES),
 });
 
 export type LobbyMember = z.infer<typeof lobbyMemberSchema>;
+/** Data diri pemain yang tidak berubah selama di Room; status siap dikelola channel. */
+export type LobbyIdentity = Omit<LobbyMember, "isReady">;
 
 type LobbyListener = (members: LobbyMember[]) => void;
 export type RoomEventListener = (name: string, payload: unknown) => void;
@@ -39,7 +43,7 @@ function readOtherMembers(
 // Hanya anggota Room yang diizinkan policy database.
 export function joinRoomChannel(
   roomCode: string,
-  self: Omit<LobbyMember, "isReady">,
+  self: LobbyIdentity,
 ): RoomChannel {
   let channel: RealtimeChannel | null = null;
   let presence: LobbyMember = { ...self, isReady: false };

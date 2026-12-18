@@ -18,15 +18,16 @@ describe("toPlayHistoryEntry", () => {
       title: "Adu Kosakata · Bahasa Jawa",
       playedAt: "8 Des 2026",
       result: "Menang",
+      outcome: "win",
       xp: 15,
     });
   });
 
   it.each([
-    ["duel_lose", "duel", "Kalah"],
-    ["roleplay", "roleplay", "Selesai"],
-    ["ai_practice", "ai-practice", "Selesai"],
-  ] as const)("maps %s to the %s game", (source, game, result) => {
+    ["duel_lose", "duel", "Kalah", "lose"],
+    ["roleplay", "roleplay", "Selesai", "finished"],
+    ["ai_practice", "ai-practice", "Selesai", "finished"],
+  ] as const)("maps %s to the %s game", (source, game, result, outcome) => {
     const entry = toPlayHistoryEntry({
       id: "event-2",
       source,
@@ -36,5 +37,6 @@ describe("toPlayHistoryEntry", () => {
     });
     expect(entry.game).toBe(game);
     expect(entry.result).toBe(result);
+    expect(entry.outcome).toBe(outcome);
   });
 });

@@ -14,7 +14,11 @@ import {
 } from "@/components/nusa/rigs";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
 import styles from "./nusa-path-jump.module.css";
-import { type HopFacing, PATH_JUMP_DURATION_MS } from "./path-geometry";
+import {
+  type HopFacing,
+  type HopKind,
+  PATH_JUMP_DURATION_MS,
+} from "./path-geometry";
 
 // Kanvas gambar lompatan lebih lebar dan tinggi dari kotak Nusa; lebar ini membuat tinggi Nusa berdiri sama dengan rig biasa.
 const JUMP_CANVAS_ASPECT_RATIO = "550 / 650";
@@ -36,16 +40,35 @@ const JUMP_FRAMES: PoseFrame<PathJumpPose>[] = [
 
 type JumpPhase = "jumping" | "handoff" | "settled";
 
-function getInitialPhase(hopCount: number): JumpPhase {
-  return hopCount > 0 && !prefersReducedMotion() ? "jumping" : "settled";
+/** Arah hadap Nusa di jalur tegak (layar sempit) dan jalur mendatar (mulai `lg`). */
+export type ResponsiveFacing = { compact: HopFacing; wide: HopFacing };
+
+const COMPACT_FACING_CLASSES: Record<HopFacing, string> = {
+  left: "-scale-x-100",
+  right: "scale-x-100",
+};
+
+const WIDE_FACING_CLASSES: Record<HopFacing, string> = {
+  left: "lg:-scale-x-100",
+  right: "lg:scale-x-100",
+};
+
+function shouldPlayTravelJump(hopCount: number, hopKind: HopKind): boolean {
+  return hopCount > 0 && hopKind === "travel" && !prefersReducedMotion();
+}
+
+function getInitialPhase(hopCount: number, hopKind: HopKind): JumpPhase {
+  return shouldPlayTravelJump(hopCount, hopKind) ? "jumping" : "settled";
 }
 
 type NusaPathJumpProps = {
   outfit: NusaOutfit;
   mood: NusaMood;
-  facing: HopFacing;
+  facing: ResponsiveFacing;
   /** Komponen dipasang ulang lewat key setiap lompatan; 0 berarti belum pernah melompat. */
   hopCount: number;
+  /** "travel" memakai animasi berpindah pijakan; "in-place" cukup lompat di pijakan yang sama. */
+  hopKind: HopKind;
 };
 
 export function NusaPathJump({
@@ -53,8 +76,9 @@ export function NusaPathJump({
   mood,
   facing,
   hopCount,
+  hopKind,
 }: NusaPathJumpProps) {
-  const [phase, setPhase] = useState(() => getInitialPhase(hopCount));
+  const [phase, setPhase] = useState(() => getInitialPhase(hopCount, hopKind));
 
   // Gambar pose dimuat sejak Nusa diam, supaya lompatan pertama tidak menunggu unduhan.
   for (const pose of PATH_JUMP_POSES) {
@@ -63,6 +87,8 @@ export function NusaPathJump({
 
   // Nusa biasa baru dipasang setelah mendarat, agar ekspresinya (misalnya lompat senang) dimulai sesudah lompatan.
   useEffect(() => {
+    if (!shouldPlayTravelJump(hopCount, hopKind)) return;
+
     const handoffTimeoutId = setTimeout(
       () =>
         setPhase((current) => (current === "jumping" ? "handoff" : current)),
@@ -76,7 +102,7 @@ export function NusaPathJump({
       clearTimeout(handoffTimeoutId);
       clearTimeout(settleTimeoutId);
     };
-  }, []);
+  }, [hopCount, hopKind]);
 
   if (phase === "jumping") {
     return (
@@ -105,6 +131,9 @@ export function NusaPathJump({
   );
 
   if (phase === "settled") {
+    if (hopCount > 0 && hopKind === "in-place") {
+      return <div className="motion-safe:animate-nusa-hop">{restingNusa}</div>;
+    }
     return restingNusa;
   }
 
@@ -127,7 +156,7 @@ export function NusaPathJump({
 
 type JumpStageProps = {
   outfit: NusaOutfit;
-  facing: HopFacing;
+  facing: ResponsiveFacing;
   /** Hanya saat melompat; saat serah terima ke Nusa biasa pose sudah di tanah. */
   hasArc: boolean;
   children: ReactNode;
@@ -143,7 +172,7 @@ function JumpStage({ outfit, facing, hasArc, children }: JumpStageProps) {
       }}
     >
       <div
-        className={`absolute bottom-0 left-1/2 -translate-x-1/2 ${facing === "left" ? "-scale-x-100" : ""}`}
+        className={`absolute bottom-0 left-1/2 -translate-x-1/2 ${COMPACT_FACING_CLASSES[facing.compact]} ${WIDE_FACING_CLASSES[facing.wide]}`}
         style={{
           aspectRatio: JUMP_CANVAS_ASPECT_RATIO,
           width: JUMP_CANVAS_WIDTH,

@@ -2,6 +2,7 @@
 
 import { finishSoloSession } from "@/app/main/ruang-peran/actions";
 import { ChatComposer } from "@/components/tutor/chat-composer";
+import { useGameTour } from "@/hooks/use-game-tour";
 import { useRoleplaySession } from "@/hooks/use-roleplay-session";
 import { useSoloPartner } from "@/hooks/use-solo-partner";
 import type { RoleplayCard } from "@/lib/db/roleplay-cards";
@@ -13,13 +14,25 @@ import { VideoTile } from "./video-tile";
 const text = UI_TEXT.roleplay;
 
 type SoloSessionProps = {
+  learnerId: string;
   card: RoleplayCard;
   languageCode: LanguageCode;
   level: number;
 };
 
-export function SoloSession({ card, languageCode, level }: SoloSessionProps) {
-  const session = useRoleplaySession(card);
+export function SoloSession({
+  learnerId,
+  card,
+  languageCode,
+  level,
+}: SoloSessionProps) {
+  // Waktu sesi Solo pertama baru berjalan setelah tur selesai atau dilewati.
+  const tour = useGameTour({
+    learnerId,
+    context: "roleplay-session",
+    canAutoStart: true,
+  });
+  const session = useRoleplaySession(card, !tour.isHoldingStart);
   const partner = useSoloPartner({
     card,
     languageCode,
@@ -39,6 +52,7 @@ export function SoloSession({ card, languageCode, level }: SoloSessionProps) {
       level={level}
       partnerName={UI_TEXT.nusaName}
       transcriptIntro={text.soloConnected}
+      tour={tour}
       onFinish={async (summary) => {
         const result = await finishSoloSession({ cardId: card.id, ...summary });
         return result.ok ? result.reportPath : null;
@@ -66,7 +80,10 @@ export function SoloSession({ card, languageCode, level }: SoloSessionProps) {
         </>
       }
       controls={
-        <div className="flex w-full min-w-0 flex-col gap-1 lg:w-auto lg:flex-2">
+        <div
+          data-guide-target="session-controls"
+          className="flex w-full min-w-0 flex-col gap-1 lg:w-auto lg:flex-2"
+        >
           {partner.hasReplyFailed && (
             <p role="alert" className="text-xs font-bold text-danger">
               {UI_TEXT.tutor.replyFailed}

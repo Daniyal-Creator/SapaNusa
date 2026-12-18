@@ -43,6 +43,7 @@ export default async function MatchmakingPage({
 
   return (
     <MatchmakingScreen
+      learnerId={learner.id}
       languages={languages}
       initialCode={activeLanguage.code}
       ownArea={learner.province}

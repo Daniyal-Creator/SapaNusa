@@ -25,3 +25,12 @@ export function getLanguageLevel(
   );
   return getLevelProgress(language?.xp ?? 0).level;
 }
+
+/** Alamat halaman dengan Bahasa Target tertentu, sambil membawa parameter lain seperti mode belajar. */
+export function buildLanguageHref(
+  basePath: string,
+  languageCode: string,
+  extraParams: Record<string, string> = {},
+): string {
+  return `${basePath}?${new URLSearchParams({ [LANGUAGE_PARAM]: languageCode, ...extraParams })}`;
+}

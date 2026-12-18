@@ -2,6 +2,7 @@ import type { BrowShape, PuppetFrame } from "@/lib/nusa-puppet";
 import {
   getRigPartSrc,
   type NusaFace,
+  type NusaJoint,
   type NusaMouth,
   type NusaRig,
   type NusaSide,
@@ -18,11 +19,19 @@ import {
 /** Gambar potongan, dikunci dengan alamat gambarnya. */
 export type PartImages = ReadonlyMap<string, HTMLImageElement>;
 
+/** Gambar tambahan di atas Nusa memakai transformasi panggung dan sendi yang sama, misalnya piala di tangan. */
+export type PuppetOverlayDrawer = (
+  context: CanvasRenderingContext2D,
+  stage: Affine,
+  joints: Record<NusaJoint, Affine>,
+) => void;
+
 /** Satu gambar Nusa: rig busana dan ekspresi yang dipakai, gambar potongannya, dan sikap tubuhnya. */
 export type PuppetDrawing = {
   rig: NusaRig;
   images: PartImages;
   frame: PuppetFrame;
+  afterDraw?: PuppetOverlayDrawer;
 };
 
 export type NusaPuppetRenderer = {
@@ -84,7 +93,7 @@ export function createNusaPuppetRenderer(
 
 function drawPuppet(
   context: CanvasRenderingContext2D,
-  { rig, images, frame }: PuppetDrawing,
+  { rig, images, frame, afterDraw }: PuppetDrawing,
 ) {
   const { width, height } = context.canvas;
   const scale = width / rig.stage.width;
@@ -107,6 +116,7 @@ function drawPuppet(
     context.setTransform(...multiply(stage, joints[part.joint]));
     drawPart(context, part, image, frame);
   }
+  if (afterDraw) afterDraw(context, stage, joints);
 }
 
 // Busana yang belum punya gambar wajah ekspresi itu tetap memakai wajah netral yang digerakkan.

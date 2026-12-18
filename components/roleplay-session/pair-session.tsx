@@ -3,11 +3,12 @@
 import { Mic, MicOff, Video, VideoOff } from "lucide-react";
 import { useState } from "react";
 import { RECORDER_PROBLEM_MESSAGES } from "@/components/tutor/chat-composer";
+import { useGameTour } from "@/hooks/use-game-tour";
 import { usePairCall } from "@/hooks/use-pair-call";
 import { usePairTranscript } from "@/hooks/use-pair-transcript";
 import { useRoleplaySession } from "@/hooks/use-roleplay-session";
 import { useTopicCheck } from "@/hooks/use-topic-check";
-import type { LobbyMember } from "@/lib/adapters/realtime";
+import type { LobbyIdentity } from "@/lib/adapters/realtime";
 import { finishPairSession } from "@/lib/adapters/roleplay-session";
 import type { RoleplayCard } from "@/lib/db/roleplay-cards";
 import type { LanguageCode } from "@/lib/languages";
@@ -24,7 +25,7 @@ type PairSessionProps = {
   roomCode: string;
   card: RoleplayCard;
   languageCode: LanguageCode;
-  self: Omit<LobbyMember, "isReady">;
+  self: LobbyIdentity;
   partnerName: string;
   initialCameraOn: boolean;
 };
@@ -39,6 +40,12 @@ export function PairSession({
 }: PairSessionProps) {
   const [hasPartnerJoined, setHasPartnerJoined] = useState(false);
   const session = useRoleplaySession(card, hasPartnerJoined);
+  // Sesi berpasangan tidak pernah menampilkan tur sendiri agar lawan bicara tidak menunggu.
+  const tour = useGameTour({
+    learnerId: self.id,
+    context: "roleplay-session",
+    canAutoStart: false,
+  });
   const [isMicOn, setIsMicOn] = useState(true);
   const [isCameraOn, setIsCameraOn] = useState(initialCameraOn);
   const call = usePairCall({
@@ -84,6 +91,7 @@ export function PairSession({
           : text.waitingPartner(partnerName)
       }
       notice={notice}
+      tour={tour}
       onFinish={({ outcome, warningCount }) =>
         finishPairSession(roomCode, { outcome, warningCount }).catch(() => null)
       }
@@ -112,7 +120,7 @@ export function PairSession({
         </>
       }
       controls={
-        <>
+        <div data-guide-target="session-controls" className="flex gap-3">
           <button
             type="button"
             aria-pressed={isMicOn}
@@ -143,7 +151,7 @@ export function PairSession({
               <VideoOff className="size-6" />
             )}
           </button>
-        </>
+        </div>
       }
     />
   );

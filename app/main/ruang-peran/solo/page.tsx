@@ -21,8 +21,9 @@ export default async function SoloRoleplayPage({
   searchParams,
 }: PageProps<"/main/ruang-peran/solo">) {
   const query = await searchParams;
+  const learner = await getLearner();
   const { code: languageCode } = getActiveTargetLanguage(
-    await getLearner(),
+    learner,
     query[LANGUAGE_PARAM],
   );
   const access = await getRoleplayAccess(languageCode);
@@ -49,6 +50,11 @@ export default async function SoloRoleplayPage({
   const card = cards.find(({ id }) => id === query[CARD_PARAM]) ?? cards[0];
 
   return (
-    <SoloSession card={card} languageCode={languageCode} level={access.level} />
+    <SoloSession
+      learnerId={learner.id}
+      card={card}
+      languageCode={languageCode}
+      level={access.level}
+    />
   );
 }

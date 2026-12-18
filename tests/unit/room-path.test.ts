@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findRoomPath } from "@/lib/game/room";
+import { findRoomPath, soloRoleplayPath } from "@/lib/game/room";
 
 describe("findRoomPath", () => {
   it("accepts the address of an Adu Kosakata or Ruang Peran Room", () => {
@@ -19,5 +19,11 @@ describe("findRoomPath", () => {
       findRoomPath("https://contoh.com/main/adu-kosakata/JWA4K2"),
     ).toBeNull();
     expect(findRoomPath("//contoh.com/main/adu-kosakata/JWA4K2")).toBeNull();
+  });
+});
+
+describe("soloRoleplayPath", () => {
+  it("opens the Mode Latihan Solo page for the chosen language", () => {
+    expect(soloRoleplayPath("su")).toBe("/main/ruang-peran/solo?bahasa=su");
   });
 });

@@ -23,6 +23,14 @@ export const PATH_JUMP_POSES = [
 ] as const;
 export type PathJumpPose = (typeof PATH_JUMP_POSES)[number];
 
+// Frame jalan dari ilustrator, menghadap kanan, dipotong rata untuk semua busana.
+export const WALK_FRAME_COUNT = 8;
+export const WALK_FRAME_SIZE = { width: 316, height: 428 } as const;
+
+export function getWalkFrameSrc(outfit: NusaOutfit, frameIndex: number) {
+  return `/nusa/${outfit}/walk-${String(frameIndex + 1).padStart(2, "0")}.webp`;
+}
+
 // Lembar sprite Nusa yang bosan perlahan duduk: 4 pose ilustrator dengan gambar perantara di antaranya, dari berdiri ke duduk.
 export const BORED_SIT_FRAME_COUNT = 16;
 
@@ -150,3 +158,41 @@ export const POSE_VIEWBOX = "0 0 910 1232";
 export const BORED_POSE_CANVAS_WIDTH = "122%";
 // Dua tetes air mata bergantian per sisi.
 export const SAD_POSE_TEAR_SCALE = 2;
+
+// Ukuran gambar pose utuh (bersorak dan sedih) dalam piksel, dipakai untuk memotong wajahnya.
+const POSE_IMAGE_SIZE = { width: 746, height: 1010 };
+
+export type NusaFaceMood = "happy" | "sad";
+
+/** Kotak persegi di sekitar kepala pada gambar pose utuh, dalam piksel gambar. */
+type FaceCrop = { x: number; y: number; size: number };
+
+const FACE_POSE_LAYERS: Record<NusaFaceMood, RigLayerName> = {
+  happy: "cheer",
+  sad: "sad-body",
+};
+
+const FACE_CROPS: Record<NusaOutfit, Record<NusaFaceMood, FaceCrop>> = {
+  jv: {
+    happy: { x: 140, y: 70, size: 520 },
+    sad: { x: 20, y: 50, size: 560 },
+  },
+  su: {
+    happy: { x: 140, y: 40, size: 520 },
+    sad: { x: 20, y: 40, size: 560 },
+  },
+};
+
+function toPercent(value: number) {
+  return `${(value * 100).toFixed(2)}%`;
+}
+
+/** Gaya latar CSS yang menampilkan hanya wajah Nusa dari gambar pose utuhnya. */
+export function getFaceBackground(outfit: NusaOutfit, mood: NusaFaceMood) {
+  const { x, y, size } = FACE_CROPS[outfit][mood];
+  return {
+    backgroundImage: `url(${getLayerSrc(outfit, FACE_POSE_LAYERS[mood])})`,
+    backgroundSize: toPercent(POSE_IMAGE_SIZE.width / size),
+    backgroundPosition: `${toPercent(x / (POSE_IMAGE_SIZE.width - size))} ${toPercent(y / (POSE_IMAGE_SIZE.height - size))}`,
+  };
+}

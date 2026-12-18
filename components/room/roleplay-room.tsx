@@ -1,22 +1,20 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { CardPicker } from "@/components/roleplay/card-picker";
-import { buttonClassName } from "@/components/ui/button";
 import { useLobby } from "@/hooks/use-lobby";
-import type { LobbyMember } from "@/lib/adapters/realtime";
-import { ROOM_PATHS } from "@/lib/game/room";
+import type { LobbyIdentity } from "@/lib/adapters/realtime";
+import { ROOM_PATHS, soloRoleplayPath } from "@/lib/game/room";
 import type { LanguageCode } from "@/lib/languages";
-import { LANGUAGE_PARAM } from "@/lib/target-language";
-import { UI_TEXT } from "@/lib/ui-text";
 import { RoomLobby } from "./room-lobby";
 
 type RoleplayRoomProps = {
   roomCode: string;
   languageCode: LanguageCode;
-  player: Omit<LobbyMember, "isReady">;
+  player: LobbyIdentity;
   invite?: ReactNode;
+  isHost: boolean;
 };
 
 export function RoleplayRoom({
@@ -24,7 +22,9 @@ export function RoleplayRoom({
   languageCode,
   player,
   invite,
+  isHost,
 }: RoleplayRoomProps) {
+  const router = useRouter();
   const lobby = useLobby({ roomCode, self: player });
   const [isPickingCard, setIsPickingCard] = useState(false);
 
@@ -33,30 +33,27 @@ export function RoleplayRoom({
 
   if (isPickingCard) {
     return (
-      <CardPicker roomCode={roomCode} listenForEvents={lobby.listenForEvents} />
+      <CardPicker
+        learnerId={player.id}
+        outfit={languageCode}
+        roomCode={roomCode}
+        listenForEvents={lobby.listenForEvents}
+      />
     );
   }
 
   return (
     <RoomLobby
+      tourContext="roleplay-lobby"
+      tourOutfit={languageCode}
+      languageCode={languageCode}
       roomCode={roomCode}
       invitePath={ROOM_PATHS.roleplay(roomCode)}
-      selfName={player.name}
-      isSelfReady={lobby.isSelfReady}
-      opponent={lobby.opponent}
-      onToggleReady={lobby.toggleReady}
+      self={player}
+      lobby={lobby}
+      isHost={isHost}
       invite={invite}
-      alternative={
-        <>
-          <p className="text-sm text-muted">{UI_TEXT.room.orPracticeSolo}</p>
-          <Link
-            href={`/main/ruang-peran/solo?${LANGUAGE_PARAM}=${languageCode}`}
-            className={buttonClassName("secondary")}
-          >
-            {UI_TEXT.room.practiceSolo}
-          </Link>
-        </>
-      }
+      onStartWithBot={() => router.push(soloRoleplayPath(languageCode))}
     />
   );
 }

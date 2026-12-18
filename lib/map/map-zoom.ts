@@ -87,10 +87,82 @@ export function getPathBounds(pathData: string): PathBounds {
   };
 }
 
+export const JAVA_PROVINCE_IDS: ReadonlySet<string> = new Set([
+  "banten",
+  "dki-jakarta",
+  "jawa-barat",
+  "jawa-tengah",
+  "di-yogyakarta",
+  "jawa-timur",
+]);
+
+export function combinePathBounds(
+  boundsList: readonly PathBounds[],
+): PathBounds {
+  const valid = boundsList.filter(
+    (bounds) => bounds.width > 0 || bounds.height > 0,
+  );
+  if (valid.length === 0) {
+    return {
+      minX: 0,
+      minY: 0,
+      maxX: 0,
+      maxY: 0,
+      width: 0,
+      height: 0,
+      cx: 0,
+      cy: 0,
+      area: 0,
+    };
+  }
+
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+
+  for (const bounds of valid) {
+    if (bounds.minX < minX) minX = bounds.minX;
+    if (bounds.minY < minY) minY = bounds.minY;
+    if (bounds.maxX > maxX) maxX = bounds.maxX;
+    if (bounds.maxY > maxY) maxY = bounds.maxY;
+  }
+
+  const width = maxX - minX;
+  const height = maxY - minY;
+
+  return {
+    minX,
+    minY,
+    maxX,
+    maxY,
+    width,
+    height,
+    cx: (minX + maxX) / 2,
+    cy: (minY + maxY) / 2,
+    area: width * height,
+  };
+}
+
+export function viewBoxToBounds(rect: ViewBoxRect): PathBounds {
+  return {
+    minX: rect.x,
+    minY: rect.y,
+    maxX: rect.x + rect.width,
+    maxY: rect.y + rect.height,
+    width: rect.width,
+    height: rect.height,
+    cx: rect.x + rect.width / 2,
+    cy: rect.y + rect.height / 2,
+    area: rect.width * rect.height,
+  };
+}
+
 export function computeZoomTransform(
   bounds: PathBounds,
   viewBox: ViewBoxRect,
   centerXRatio = 0.5,
+  targetFillRatio = TARGET_FILL_RATIO,
 ): ZoomTransform {
   if (bounds.width <= 0 && bounds.height <= 0) {
     return IDENTITY_ZOOM;
@@ -99,7 +171,7 @@ export function computeZoomTransform(
   const boundedWidth = Math.max(bounds.width, MIN_DIMENSION);
   const boundedHeight = Math.max(bounds.height, MIN_DIMENSION);
   const rawScale =
-    TARGET_FILL_RATIO /
+    targetFillRatio /
     Math.max(boundedWidth / viewBox.width, boundedHeight / viewBox.height);
   const scale = Math.min(MAX_ZOOM_SCALE, Math.max(MIN_ZOOM_SCALE, rawScale));
 

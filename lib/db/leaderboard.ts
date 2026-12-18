@@ -7,7 +7,7 @@ import {
   type LeaderboardScope,
 } from "@/lib/leaderboard";
 import { db } from "./client";
-import { signOptionalPhotoPaths } from "./profile-photo";
+import { resolveProfilePictures } from "./profile-photo";
 
 const rankedRowSchema = z.object({
   user_id: z.string(),
@@ -19,6 +19,7 @@ const rankedRowSchema = z.object({
   top_language_xp: z.coerce.number(),
   nusa_outfit: languageCodeSchema,
   photo_path: z.string().nullable(),
+  avatar_expression: z.string().nullable(),
 });
 
 type RankedRow = z.infer<typeof rankedRowSchema>;
@@ -70,7 +71,7 @@ async function queryRankedRows(
     ranked AS (
       SELECT scores.user_id, scores.xp, scores.top_language_xp,
         profiles.nickname, profiles.province, profiles.regency,
-        profiles.nusa_outfit, profiles.photo_path,
+        profiles.nusa_outfit, profiles.photo_path, profiles.avatar_expression,
         ROW_NUMBER() OVER (
           ORDER BY scores.xp DESC, reached.reached_at ASC NULLS LAST, scores.user_id
         ) AS rank
@@ -90,10 +91,13 @@ export async function getLeaderboard(
   viewerId: string,
 ): Promise<Leaderboard> {
   const rows = await queryRankedRows(scope, viewerId);
-  const photoUrlOf = await signOptionalPhotoPaths(
-    rows.map(({ photo_path }) => photo_path),
-  );
-  const entries = rows.map((row): LeaderboardEntry => ({
+  const pictureSources = rows.map((row) => ({
+    nusaOutfit: row.nusa_outfit,
+    photoPath: row.photo_path,
+    avatarExpression: row.avatar_expression,
+  }));
+  const pictureUrlOf = await resolveProfilePictures(pictureSources);
+  const entries = rows.map((row, index): LeaderboardEntry => ({
     userId: row.user_id,
     rank: row.rank,
     nickname: row.nickname,
@@ -101,7 +105,7 @@ export async function getLeaderboard(
     xp: row.xp,
     topLanguageXp: row.top_language_xp,
     nusaOutfit: row.nusa_outfit,
-    photoUrl: photoUrlOf(row.photo_path),
+    photoUrl: pictureUrlOf(pictureSources[index]),
     isViewer: row.user_id === viewerId,
   }));
 

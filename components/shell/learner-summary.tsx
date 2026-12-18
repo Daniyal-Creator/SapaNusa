@@ -1,5 +1,4 @@
 import { LanguageProgress } from "@/components/learn/language-progress";
-import { StreakBadge } from "@/components/learn/streak-badge";
 import { XpBar } from "@/components/ui/progress-bar";
 import type { Learner } from "@/lib/db/learning";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
@@ -32,9 +31,6 @@ export function LearnerSummary({
       aria-label={UI_TEXT.learn.progressSummary}
       className={`flex-col gap-2 rounded-2xl border border-border-deco/75 bg-surface/80 p-2.5 ${className}`}
     >
-      <div className={compact ? "text-sm [&>p]:text-sm" : ""}>
-        <StreakBadge days={learner.streakDays} />
-      </div>
       {visibleLanguages.map((language) =>
         compact ? (
           <CompactLanguageProgress

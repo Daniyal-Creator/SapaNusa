@@ -11,6 +11,7 @@ import {
 const PHOTO_SIZES = {
   large: "size-24 border-[3px] lg:size-32",
   medium: "size-20 border-[3px] sm:size-24",
+  podium: "size-13 border-[3px] sm:size-18",
   small: "size-10 border-2",
 } as const;
 

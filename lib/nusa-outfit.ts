@@ -55,6 +55,12 @@ export type ArticulatedOutfit = (typeof ARTICULATED_OUTFITS)[number];
 
 export type NusaOutfit = ArticulatedOutfit | CostumeOutfit;
 
+/** Semua busana, untuk memeriksa busana yang dikirim perangkat pemain lain. */
+export const NUSA_OUTFIT_NAMES = [
+  ...ARTICULATED_OUTFITS,
+  ...COSTUME_OUTFITS,
+] as const;
+
 /** Busana bawaan, juga untuk provinsi yang busananya belum dibuat. */
 export const DEFAULT_OUTFIT: NusaOutfit = "sunda";
 
@@ -154,9 +160,14 @@ const COSTUME_MOOD_BY_POSE: Record<NusaPose, CostumeMood> = {
   bored: "bored",
 };
 
+/** Busana provinsi asal, atau null bila provinsinya kosong atau busananya belum dibuat. */
+export function findOutfitForProvince(province: string): NusaOutfit | null {
+  if (!isIndonesianProvince(province)) return null;
+  return PROVINCE_OUTFITS[province] ?? null;
+}
+
 export function getOutfitForProvince(province: string): NusaOutfit {
-  if (!isIndonesianProvince(province)) return DEFAULT_OUTFIT;
-  return PROVINCE_OUTFITS[province] ?? DEFAULT_OUTFIT;
+  return findOutfitForProvince(province) ?? DEFAULT_OUTFIT;
 }
 
 export function getOutfitForLanguage(languageCode: string): NusaOutfit | null {

@@ -54,7 +54,11 @@ export function LessonResult({
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lesson flex-col items-center gap-4 px-4 py-10 text-center">
-      <Nusa outfit={languageCode} mood="happy" className="w-32 lg:w-40" />
+      <Nusa
+        outfit={languageCode}
+        mood={reward.isPassed ? "happy" : "sad"}
+        className="w-32 lg:w-40"
+      />
       <h1 ref={titleRef} tabIndex={-1} className="text-4xl outline-none">
         {reward.isPassed ? text.title : text.unitTestFailedTitle}
       </h1>

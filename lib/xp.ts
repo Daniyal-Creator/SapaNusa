@@ -33,6 +33,15 @@ export function getLevelProgress(totalXp: number): LevelProgress {
   return { level, xpIntoLevel, xpForNextLevel: getXpForNextLevel(level) };
 }
 
+/** Total XP bahasa yang dibutuhkan untuk mencapai sebuah Level. */
+export function getLevelMinXp(level: number): number {
+  let minXp = 0;
+  for (let previousLevel = 1; previousLevel < level; previousLevel += 1) {
+    minXp += getXpForNextLevel(previousLevel);
+  }
+  return minXp;
+}
+
 // Seri dihitung seperti kalah: xp_events hanya punya sumber duel_win dan duel_lose.
 export function getDuelXpReward(outcome: DuelOutcome): number {
   return outcome === "win" ? DUEL_WIN_XP_REWARD : DUEL_LOSS_XP_REWARD;

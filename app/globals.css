@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Layar laptop pendek (misalnya 1366x768): gulungan riwayat main memakai baris satu garis agar Laporan Koreksi tetap terlihat. */
+@custom-variant short-desktop (@media (min-width: 64rem) and (max-height: 55.99rem));
+
 /* Breakpoint memakai bawaan Tailwind karena sudah sesuai spec: md 768, lg 1024, xl 1280. */
 @theme {
   --color-page: #fef7e7;
@@ -59,9 +62,22 @@
 
   --animate-sheet-up: sheet-up 0.3s var(--ease-standard);
   --animate-node-pulse: node-pulse 1.6s ease-in-out infinite;
+  --animate-streak-medal-wiggle: streak-medal-wiggle 2.4s ease-in-out infinite;
+  --animate-streak-glow: streak-glow 2.4s ease-in-out infinite;
   --animate-attack: attack 0.45s cubic-bezier(0.5, 0, 0.8, 0.6) both;
   --animate-hit: hit 0.5s 0.3s ease-in-out both;
   --animate-damage: damage 0.9s 0.3s ease-out both;
+  /* Efek serangan keris di arena desktop; keris mengenai sasaran tepat 0.9 detik setelah dilempar. */
+  --animate-keris-flight: keris-flight 1.15s linear both;
+  --animate-knockback: knockback 0.6s 0.9s ease-out both;
+  --animate-spark-burst: spark-burst 0.6s 0.9s ease-out both;
+  --animate-impact-flash: impact-flash 0.45s 0.9s ease-out both;
+  --animate-arena-shake: arena-shake 0.4s 0.9s linear both;
+  --animate-damage-late: damage 0.9s 0.95s ease-out both;
+  /* Adegan kalah: maskot terguling (busana tanpa frame jatuh) lalu pusing. */
+  --animate-tumble: tumble 0.8s cubic-bezier(0.5, 0, 0.7, 1) both;
+  --animate-dizzy-sway: dizzy-sway 1.4s ease-in-out infinite;
+  --animate-dizzy-orbit: dizzy-orbit 1.2s linear infinite;
   --animate-ring: ring 1.2s ease-out infinite;
   --animate-bar: bar 0.7s ease-in-out infinite;
   --animate-unroll: unroll 0.9s 0.15s var(--ease-standard) both;
@@ -92,11 +108,38 @@
   --animate-recap-pop: recap-pop 0.5s cubic-bezier(0.22, 1.15, 0.36, 1) both;
   --animate-level-fill: level-fill 1.1s var(--ease-standard) both;
   --animate-level-glow: level-glow 1.4s ease-in-out infinite;
+  --animate-unit-sparkle-trail: unit-sparkle-trail 0.85s ease-out both;
+  --animate-unit-confetti-burst: unit-confetti-burst 1.25s
+    cubic-bezier(0.16, 0.88, 0.32, 1) both;
+  --animate-unit-ribbon-glow: unit-ribbon-glow 1.6s ease-in-out both;
+  --animate-podium-rise: podium-rise 0.56s cubic-bezier(0.22, 1.18, 0.36, 1)
+    both;
+  --animate-podium-nusa-land: podium-nusa-land 0.62s
+    cubic-bezier(0.22, 1.22, 0.36, 1) both;
+  --animate-podium-spotlight-in: podium-spotlight-in 0.85s ease-out both;
+  --animate-podium-rays: podium-rays 24s linear infinite;
+  --animate-podium-twinkle: podium-twinkle 2.6s ease-in-out infinite;
+  --animate-podium-confetti: podium-confetti 1.35s
+    cubic-bezier(0.14, 0.88, 0.3, 1) both;
+  --animate-podium-sparkle: podium-sparkle 0.9s ease-out both;
+  --animate-podium-row-in: podium-row-in 0.38s var(--ease-standard) both;
+  --animate-rope-sway: rope-sway 2.4s ease-in-out infinite;
 
   /* Gulungan laporan terbuka dari atas ke bawah. */
   @keyframes unroll {
     from {
       clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  /* Tali gulungan riwayat main berayun pelan, mengajak untuk ditarik. */
+  @keyframes rope-sway {
+    0%,
+    100% {
+      transform: rotate(-5deg);
+    }
+    50% {
+      transform: rotate(5deg);
     }
   }
 
@@ -127,6 +170,37 @@
     }
   }
 
+  @keyframes streak-medal-wiggle {
+    0%,
+    60%,
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+    70% {
+      transform: scale(1.1) rotate(-8deg);
+    }
+    80% {
+      transform: scale(1.1) rotate(6deg);
+    }
+    90% {
+      transform: scale(1.04) rotate(-3deg);
+    }
+  }
+
+  @keyframes streak-glow {
+    0%,
+    100% {
+      box-shadow:
+        0 4px 0 var(--color-cta-dark),
+        0 0 0 0 rgb(253 177 44 / 0.45);
+    }
+    50% {
+      box-shadow:
+        0 4px 0 var(--color-cta-dark),
+        0 0 0 8px rgb(253 177 44 / 0);
+    }
+  }
+
   @keyframes node-pulse {
     0%,
     100% {
@@ -142,11 +216,12 @@
         var(--shadow-button);
     }
   }
-  /* Jarak terbang bintang diatur lewat --attack-x dan --attack-y pada elemennya. */
+  /* Jarak terbang keris diatur lewat --attack-x dan --attack-y, arah ujungnya lewat --keris-turn. */
   @keyframes attack {
     from {
       opacity: 0;
-      transform: translate(0, 0) scale(0.6) rotate(0);
+      transform: translate(0, 0) scale(0.6)
+        rotate(calc(var(--keris-turn, 0deg) - 720deg));
     }
     15%,
     80% {
@@ -155,7 +230,159 @@
     to {
       opacity: 0;
       transform: translate(var(--attack-x, 0), var(--attack-y, 0)) scale(1.4)
-        rotate(540deg);
+        rotate(var(--keris-turn, 0deg));
+    }
+  }
+
+  /* Keris melesat sambil berputar, melambat dramatis menjelang sasaran, lalu menghunjam (78% = 0.9 detik). */
+  @keyframes keris-flight {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.7)
+        rotate(calc(var(--keris-turn, 0deg) - 1080deg));
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+    }
+    8% {
+      opacity: 1;
+    }
+    40% {
+      transform: translate(
+          calc(var(--attack-x, 0px) * 0.72),
+          calc(var(--attack-y, 0px) * 0.72 - 3.5rem)
+        )
+        scale(1.35) rotate(calc(var(--keris-turn, 0deg) - 60deg));
+      animation-timing-function: linear;
+    }
+    70% {
+      transform: translate(
+          calc(var(--attack-x, 0px) * 0.84),
+          calc(var(--attack-y, 0px) * 0.84 - 2rem)
+        )
+        scale(1.6) rotate(var(--keris-turn, 0deg));
+      animation-timing-function: cubic-bezier(0.7, 0, 1, 0.5);
+    }
+    78% {
+      opacity: 1;
+      transform: translate(var(--attack-x, 0px), var(--attack-y, 0px))
+        scale(1.2) rotate(var(--keris-turn, 0deg));
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--attack-x, 0px), var(--attack-y, 0px))
+        scale(0.8) rotate(var(--keris-turn, 0deg));
+    }
+  }
+
+  @keyframes knockback {
+    0% {
+      transform: none;
+    }
+    25% {
+      transform: translateX(var(--knock-x, 0)) rotate(var(--knock-turn, 0deg))
+        scale(0.94, 1.04);
+    }
+    55% {
+      transform: translateX(calc(var(--knock-x, 0) * 0.6))
+        rotate(calc(var(--knock-turn, 0deg) * -0.4));
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes spark-burst {
+    0% {
+      opacity: 0;
+      transform: rotate(var(--spark-angle, 0deg)) translateX(0) scale(0.3);
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: rotate(var(--spark-angle, 0deg)) translateX(5.5rem) scale(1.2);
+    }
+  }
+
+  @keyframes impact-flash {
+    0% {
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.75;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes tumble {
+    0% {
+      transform: none;
+      opacity: 1;
+    }
+    70% {
+      transform: translate(-8%, 6%) rotate(-78deg);
+    }
+    85% {
+      transform: translate(-8%, 3%) rotate(-70deg);
+    }
+    100% {
+      transform: translate(-8%, 6%) rotate(-78deg);
+      opacity: 0.55;
+    }
+  }
+
+  @keyframes dizzy-sway {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    25% {
+      transform: rotate(-2deg);
+    }
+    75% {
+      transform: rotate(2deg);
+    }
+  }
+
+  /* Bintang mengitari kepala di lintasan lonjong: membesar di depan, mengecil dan pudar di belakang. */
+  @keyframes dizzy-orbit {
+    0%,
+    100% {
+      transform: translate(2.4rem, 0) scale(1);
+      opacity: 1;
+    }
+    25% {
+      transform: translate(0, 0.7rem) scale(1.2);
+      opacity: 1;
+    }
+    50% {
+      transform: translate(-2.4rem, 0) scale(1);
+      opacity: 1;
+    }
+    75% {
+      transform: translate(0, -0.7rem) scale(0.7);
+      opacity: 0.5;
+    }
+  }
+
+  @keyframes arena-shake {
+    0%,
+    100% {
+      transform: none;
+    }
+    20% {
+      transform: translate(-9px, 4px);
+    }
+    40% {
+      transform: translate(8px, -5px);
+    }
+    60% {
+      transform: translate(-6px, 3px);
+    }
+    80% {
+      transform: translate(4px, -2px);
     }
   }
 
@@ -245,7 +472,7 @@
     }
   }
 
-  /* Lompatan melengkung lembut saat Nusa berpindah antarpijakan. */
+  /* Lompatan lembut di tempat saat Nusa memantul pada pijakan atau panduan. */
   @keyframes nusa-hop {
     0% {
       transform: translateY(0) scale(1, 1);
@@ -358,6 +585,66 @@
     }
   }
 
+  /* Jejak kilau emas halus saat Nusa melompat membuka unit baru di desktop. */
+  @keyframes unit-sparkle-trail {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.3) rotate(0deg);
+    }
+    30% {
+      opacity: 1;
+      transform: translate(var(--trail-x, -18px), var(--trail-y, -10px))
+        scale(1.15) rotate(35deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(
+          calc(var(--trail-x, -18px) * 1.9),
+          calc(var(--trail-y, -10px) * 1.7 + 12px)
+        )
+        scale(0.4) rotate(90deg);
+    }
+  }
+
+  /* Letupan konfeti & bintang palet hangat SapaNusa saat Nusa mendarat di unit baru. */
+  @keyframes unit-confetti-burst {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.35) rotate(0deg);
+    }
+    18% {
+      opacity: 1;
+    }
+    75% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--burst-x, 0px), var(--burst-y, -60px))
+        scale(0.95) rotate(var(--burst-rot, 180deg));
+    }
+  }
+
+  /* Sorotan hangat pada pita judul Unit baru sesaat setelah Nusa mendarat. */
+  @keyframes unit-ribbon-glow {
+    0% {
+      transform: scale(1);
+      filter: drop-shadow(0 0 0 rgb(253 177 44 / 0));
+    }
+    35% {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 14px rgb(253 177 44 / 0.65));
+    }
+    70% {
+      transform: scale(1.02);
+      filter: drop-shadow(0 0 10px rgb(253 177 44 / 0.35));
+    }
+    100% {
+      transform: scale(1);
+      filter: drop-shadow(0 0 0 rgb(253 177 44 / 0));
+    }
+  }
+
   @keyframes guide-enter {
     0% {
       opacity: 0;
@@ -448,6 +735,123 @@
     }
     50% {
       box-shadow: 0 0 0 6px var(--color-gold-light);
+    }
+  }
+
+  /* Balok podium Nusantara naik dari lantai panggung dengan pantulan pegas halus. */
+  @keyframes podium-rise {
+    from {
+      opacity: 0;
+      transform: translateY(42px) scaleY(0.86);
+      transform-origin: bottom center;
+    }
+    70% {
+      opacity: 1;
+      transform: translateY(-4px) scaleY(1.02);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scaleY(1);
+    }
+  }
+
+  /* Maskot Nusa melompat mendarat di puncak podium dengan squash-and-stretch ringan. */
+  @keyframes podium-nusa-land {
+    0% {
+      opacity: 0;
+      transform: translateY(-34px) scale(0.84, 1.08);
+    }
+    55% {
+      opacity: 1;
+      transform: translateY(3px) scale(1.06, 0.94);
+    }
+    78% {
+      transform: translateY(-5px) scale(0.98, 1.03);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1, 1);
+    }
+  }
+
+  @keyframes podium-spotlight-in {
+    from {
+      opacity: 0;
+      transform: scale(0.55);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes podium-rays {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes podium-twinkle {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: scale(0.7) rotate(0deg);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.15) rotate(24deg);
+    }
+  }
+
+  @keyframes podium-confetti {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+    }
+    18% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(
+          calc(-50% + var(--confetti-dx, 0px)),
+          calc(-50% + var(--confetti-dy, -80px) + 56px)
+        )
+        scale(0.95) rotate(var(--confetti-rot, 120deg));
+    }
+  }
+
+  @keyframes podium-sparkle {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.4) rotate(0deg);
+    }
+    30% {
+      opacity: 1;
+      transform: translate(
+          calc(var(--sparkle-dx, 0px) * 0.6),
+          calc(var(--sparkle-dy, -20px) * 0.6)
+        )
+        scale(1.15) rotate(28deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--sparkle-dx, 0px), var(--sparkle-dy, -20px))
+        scale(0.35) rotate(72deg);
+    }
+  }
+
+  @keyframes podium-row-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
     }
   }
 }

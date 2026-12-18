@@ -14,7 +14,7 @@ export type LessonSession = {
 export type LessonEvent =
   | { type: "check"; isCorrect: boolean }
   | { type: "continue" }
-  | { type: "reset" }
+  | { type: "reset"; startsWithExplanation?: boolean }
   | { type: "openExplanation" }
   | { type: "closeExplanation" };
 
@@ -73,7 +73,8 @@ export function reduceLessonSession(
           };
     case "reset":
       return createLessonSession(session.questionCount, {
-        startsWithExplanation: session.startsWithExplanation,
+        startsWithExplanation:
+          event.startsWithExplanation ?? session.startsWithExplanation,
       });
   }
 }

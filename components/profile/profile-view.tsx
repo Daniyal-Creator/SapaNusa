@@ -13,22 +13,29 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { savePreferences, signOut } from "@/app/(app)/profil/actions";
 import { ReplayGuideButton } from "@/components/guide/replay-guide-button";
 import { LanguageProgress } from "@/components/learn/language-progress";
 import { Nusa } from "@/components/nusa/nusa";
+import type { NusaOutfit } from "@/components/nusa/rigs";
+import { AchievementRoadmapButton } from "@/components/profile/achievement-roadmap-dialog";
 import { InviteFriends } from "@/components/profile/invite-friends";
 import { LanguageAchievements } from "@/components/profile/language-achievements";
+import { PlayHistoryScroll } from "@/components/profile/play-history-scroll";
 import { ProfilePhotoEditor } from "@/components/profile/profile-photo-editor";
+import type { ProfilePicture } from "@/lib/nusa-avatar";
 import { ProfileBannerOrnament } from "@/components/profile/profile-banner-ornament";
-import { buttonClassName } from "@/components/ui/button";
 import { Toast } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import type { InvitedFriend } from "@/lib/db/invitations";
 import type { Learner } from "@/lib/db/learning";
 import type { PlayHistoryEntry } from "@/lib/play-history";
 import type { SavedReportSummary } from "@/lib/db/roleplay-reports";
+import {
+  GUIDE_TARGET_REVEAL_EVENT,
+  type GuideTargetId,
+} from "@/lib/dashboard-guide";
 import { roleplayReportPath } from "@/lib/game/room";
 import {
   LANGUAGE_CODES,
@@ -36,6 +43,11 @@ import {
   type LanguageCode,
 } from "@/lib/languages";
 import { NUSA_VOICES, type NusaVoice } from "@/lib/nusa-voice";
+import {
+  estimateOverviewSectionHeights,
+  splitOverviewIntoColumns,
+  type ProfileOverviewSectionId,
+} from "@/lib/profile-layout";
 import {
   getProfileTabHref,
   PROFILE_TABS,
@@ -63,7 +75,7 @@ type ProfileViewProps = {
   history: PlayHistoryEntry[];
   savedReports: SavedReportSummary[];
   initialTab: ProfileTab;
-  photoUrl: string | null;
+  picture: ProfilePicture;
   inviteCode: string;
   invitedFriends: InvitedFriend[];
 };
@@ -74,7 +86,7 @@ export function ProfileView({
   history,
   savedReports,
   initialTab,
-  photoUrl,
+  picture,
   inviteCode,
   invitedFriends,
 }: ProfileViewProps) {
@@ -91,6 +103,20 @@ export function ProfileView({
     setActiveTab(tab);
     window.history.replaceState(null, "", getProfileTabHref(tab));
   }
+
+  // Saat Panduan Nusa menyorot Pencapaian, pindah ke tab Ringkasan supaya bagiannya terlihat.
+  useEffect(() => {
+    function handleRevealTarget(event: Event) {
+      const detail = (event as CustomEvent<{ targetId?: string }>).detail;
+      if (detail?.targetId !== "profile-achievements") return;
+      setActiveTab("ringkasan");
+      window.history.replaceState(null, "", getProfileTabHref("ringkasan"));
+    }
+
+    window.addEventListener(GUIDE_TARGET_REVEAL_EVENT, handleRevealTarget);
+    return () =>
+      window.removeEventListener(GUIDE_TARGET_REVEAL_EVENT, handleRevealTarget);
+  }, []);
 
   // Perubahan tampil langsung; bila gagal disimpan, kembalikan ke nilai sebelumnya.
   function update(patch: Partial<Preferences>) {
@@ -111,7 +137,7 @@ export function ProfileView({
           <div className="relative mx-auto flex max-w-content items-center gap-4 px-5 py-5">
             <ProfilePhotoEditor
               outfit={preferences.nusaOutfit}
-              photoUrl={photoUrl}
+              picture={picture}
               name={learner.nickname}
             />
             <div className="flex min-w-0 flex-col items-start gap-1.5">
@@ -173,129 +199,15 @@ export function ProfileView({
         className="mx-auto w-full max-w-content px-4 lg:px-8"
       >
         {activeTab === "ringkasan" && (
-          <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-            <Section title={text.languagesHeading}>
-              <ul className="flex flex-col gap-2">
-                {learner.targetLanguages.map(({ code, xp }) => (
-                  <li key={code}>
-                    <Link
-                      href={`/belajar?${LANGUAGE_PARAM}=${code}`}
-                      className="card flex items-center gap-3 p-3 transition-colors hover:bg-surface"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <LanguageProgress languageCode={code} xp={xp} />
-                      </div>
-                      <ChevronRight className="size-5 shrink-0 text-primary" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              {canAddLanguage ? (
-                <Link
-                  href="/onboarding"
-                  className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-border-deco text-sm font-extrabold text-primary hover:bg-surface"
-                >
-                  <Plus className="size-4" />
-                  {text.addLanguage}
-                </Link>
-              ) : (
-                <p className="rounded-2xl bg-surface px-3 py-2.5 text-sm text-muted">
-                  {text.allLanguagesAdded}
-                </p>
-              )}
-            </Section>
-
-            <div className="flex flex-col gap-6">
-              <Section
-                title={text.achievementsHeading}
-                hint={text.achievementsHint}
-              >
-                <ul className="flex flex-col gap-2">
-                  {learner.targetLanguages.map(({ code, xp }) => (
-                    <li key={code}>
-                      <LanguageAchievements
-                        languageCode={code}
-                        languageXp={xp}
-                        learnerName={learner.nickname}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </Section>
-
-              <Section
-                title={UI_TEXT.invitation.sectionTitle}
-                hint={UI_TEXT.invitation.sectionHint}
-              >
-                <InviteFriends
-                  inviteCode={inviteCode}
-                  inviterName={learner.nickname}
-                  friends={invitedFriends}
-                />
-              </Section>
-
-              <Section title={text.historyHeading}>
-                {history.length === 0 ? (
-                  <EmptyState message={text.historyEmpty}>
-                    <Link href="/main" className={buttonClassName("secondary")}>
-                      {text.historyAction}
-                    </Link>
-                  </EmptyState>
-                ) : (
-                  <ul className="card divide-y-[1.5px] divide-surface-strong">
-                    {history.map((entry) => (
-                      <li
-                        key={entry.id}
-                        className="flex items-center gap-3 px-3.5 py-3"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <b className="block text-sm">{entry.title}</b>
-                          <span className="text-xs text-muted">
-                            {entry.playedAt}
-                          </span>
-                        </div>
-                        <span className="text-xs font-extrabold">
-                          {entry.result}
-                        </span>
-                        <span className="text-xs font-extrabold text-primary-active">
-                          {UI_TEXT.xpReward(entry.xp)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Section>
-
-              <Section title={text.reportsHeading}>
-                {savedReports.length === 0 ? (
-                  <EmptyState message={text.reportsEmpty} />
-                ) : (
-                  <ul className="flex flex-col gap-2">
-                    {savedReports.map((report) => (
-                      <li key={report.roomCode}>
-                        <Link
-                          href={roleplayReportPath(report.roomCode)}
-                          className="card flex items-center gap-3 p-3 hover:bg-surface"
-                        >
-                          <ScrollText className="size-7 shrink-0 text-primary" />
-                          <div className="min-w-0 flex-1">
-                            <b className="block text-sm">{report.title}</b>
-                            <span className="text-xs text-muted">
-                              {text.reportMeta(
-                                LANGUAGE_NAMES[report.languageCode],
-                                report.correctionCount,
-                              )}
-                            </span>
-                          </div>
-                          <ChevronRight className="size-5 text-primary" />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Section>
-            </div>
-          </div>
+          <OverviewColumns
+            learner={learner}
+            canAddLanguage={canAddLanguage}
+            history={history}
+            nusaOutfit={preferences.nusaOutfit}
+            savedReports={savedReports}
+            inviteCode={inviteCode}
+            invitedFriends={invitedFriends}
+          />
         )}
 
         {activeTab === "nusa" && (
@@ -369,15 +281,162 @@ export function ProfileView({
   );
 }
 
+type OverviewColumnsProps = {
+  learner: Learner;
+  canAddLanguage: boolean;
+  history: PlayHistoryEntry[];
+  nusaOutfit: NusaOutfit;
+  savedReports: SavedReportSummary[];
+  inviteCode: string;
+  invitedFriends: InvitedFriend[];
+};
+
+function OverviewColumns({
+  learner,
+  canAddLanguage,
+  history,
+  nusaOutfit,
+  savedReports,
+  inviteCode,
+  invitedFriends,
+}: OverviewColumnsProps) {
+  const columns = splitOverviewIntoColumns(
+    estimateOverviewSectionHeights({
+      languageCount: learner.targetLanguages.length,
+      canAddLanguage,
+      invitedFriendCount: invitedFriends.length,
+      savedReportCount: savedReports.length,
+    }),
+  );
+
+  const sectionNodes: Record<ProfileOverviewSectionId, ReactNode> = {
+    languages: (
+      <Section key="languages" title={text.languagesHeading}>
+        <ul className="flex flex-col gap-2">
+          {learner.targetLanguages.map(({ code, xp }) => (
+            <li key={code}>
+              <Link
+                href={`/belajar?${LANGUAGE_PARAM}=${code}`}
+                className="card flex items-center gap-3 p-3 transition-colors hover:bg-surface"
+              >
+                <div className="min-w-0 flex-1">
+                  <LanguageProgress languageCode={code} xp={xp} />
+                </div>
+                <ChevronRight className="size-5 shrink-0 text-primary" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {canAddLanguage ? (
+          <Link
+            href="/onboarding"
+            className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-border-deco text-sm font-extrabold text-primary hover:bg-surface"
+          >
+            <Plus className="size-4" />
+            {text.addLanguage}
+          </Link>
+        ) : (
+          <p className="rounded-2xl bg-surface px-3 py-2.5 text-sm text-muted">
+            {text.allLanguagesAdded}
+          </p>
+        )}
+      </Section>
+    ),
+    achievements: (
+      <Section
+        key="achievements"
+        title={text.achievementsHeading}
+        hint={text.achievementsHint}
+        guideTarget="profile-achievements"
+      >
+        <ul className="flex flex-col gap-2">
+          {learner.targetLanguages.map(({ code, xp }) => (
+            <li key={code}>
+              <LanguageAchievements
+                languageCode={code}
+                languageXp={xp}
+                learnerName={learner.nickname}
+              />
+            </li>
+          ))}
+        </ul>
+        <AchievementRoadmapButton targetLanguages={learner.targetLanguages} />
+      </Section>
+    ),
+    invite: (
+      <Section
+        key="invite"
+        title={UI_TEXT.invitation.sectionTitle}
+        hint={UI_TEXT.invitation.sectionHint}
+      >
+        <InviteFriends
+          inviteCode={inviteCode}
+          inviterName={learner.nickname}
+          friends={invitedFriends}
+        />
+      </Section>
+    ),
+    playRecords: (
+      <div key="playRecords" className="flex flex-col gap-6">
+        <Section title={text.historyHeading}>
+          <PlayHistoryScroll history={history} outfit={nusaOutfit} />
+        </Section>
+        <Section title={text.reportsHeading}>
+          {savedReports.length === 0 ? (
+            <EmptyState message={text.reportsEmpty} />
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {savedReports.map((report) => (
+                <li key={report.roomCode}>
+                  <Link
+                    href={roleplayReportPath(report.roomCode)}
+                    className="card flex items-center gap-3 p-3 hover:bg-surface"
+                  >
+                    <ScrollText className="size-7 shrink-0 text-primary" />
+                    <div className="min-w-0 flex-1">
+                      <b className="block text-sm">{report.title}</b>
+                      <span className="text-xs text-muted">
+                        {text.reportMeta(
+                          LANGUAGE_NAMES[report.languageCode],
+                          report.correctionCount,
+                        )}
+                      </span>
+                    </div>
+                    <ChevronRight className="size-5 text-primary" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      </div>
+    ),
+  };
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+      <div className="flex flex-col gap-6">
+        {columns.left.map((id) => sectionNodes[id])}
+      </div>
+      {columns.right.length > 0 && (
+        <div className="flex flex-col gap-6">
+          {columns.right.map((id) => sectionNodes[id])}
+        </div>
+      )}
+    </div>
+  );
+}
+
 type SectionProps = {
   title: string;
   hint?: string;
+  guideTarget?: GuideTargetId;
   children: ReactNode;
 };
 
-function Section({ title, hint, children }: SectionProps) {
+function Section({ title, hint, guideTarget, children }: SectionProps) {
   return (
-    <section className="flex flex-col gap-2.5">
+    <section data-guide-target={guideTarget} className="flex flex-col gap-2.5">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-xl">{title}</h2>
         {hint && <span className="text-xs text-muted">{hint}</span>}
@@ -387,17 +446,10 @@ function Section({ title, hint, children }: SectionProps) {
   );
 }
 
-function EmptyState({
-  message,
-  children,
-}: {
-  message: string;
-  children?: ReactNode;
-}) {
+function EmptyState({ message }: { message: string }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-border-deco bg-surface px-4 py-5 text-center">
       <p className="text-sm text-muted">{message}</p>
-      {children}
     </div>
   );
 }

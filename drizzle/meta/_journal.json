@@ -162,6 +162,13 @@
       "when": 1797526668631,
       "tag": "0022_board_channel",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797579477211,
+      "tag": "0023_avatar_expression",
+      "breakpoints": true
     }
   ]
 }

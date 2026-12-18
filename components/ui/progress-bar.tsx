@@ -9,6 +9,8 @@ type ProgressBarProps = {
   max: number;
   label: string;
   fillClassName: string;
+  /** Tinggi dan warna lintasan bar; bawaannya seperti bar XP. */
+  trackClassName?: string;
 };
 
 export function ProgressBar({
@@ -16,6 +18,7 @@ export function ProgressBar({
   max,
   label,
   fillClassName,
+  trackClassName = "h-3.5 bg-surface-strong",
 }: ProgressBarProps) {
   const percent = Math.min(100, Math.max(0, (value / max) * 100));
 
@@ -26,7 +29,7 @@ export function ProgressBar({
       aria-valuenow={value}
       aria-valuemin={0}
       aria-valuemax={max}
-      className="h-3.5 overflow-hidden rounded-full bg-surface-strong"
+      className={`overflow-hidden rounded-full ${trackClassName}`}
     >
       <div
         className={`h-full rounded-full transition-[width] duration-500 ease-standard ${fillClassName}`}

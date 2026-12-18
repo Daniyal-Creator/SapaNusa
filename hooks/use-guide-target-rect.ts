@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { scrollTargetWithGuideLock } from "@/hooks/use-guide-scroll-lock";
 import {
   GUIDE_TARGET_ATTRIBUTE,
-  type GuideTargetId,
+  GUIDE_TARGET_REVEAL_EVENT,
+  isRectOutsideComfortZone,
+  isRectOutsideHorizontalViewport,
   type Rect,
   type ViewportSize,
 } from "@/lib/dashboard-guide";
@@ -13,18 +15,19 @@ import { prefersReducedMotion } from "@/lib/reduced-motion";
 const TARGET_RETRY_DELAY_MS = 120;
 const MAX_TARGET_RETRIES = 20;
 const SCROLL_SAFE_MARGIN_PX = 96;
-const POST_SCROLL_MEASURE_DELAY_MS = 480;
+const POST_SCROLL_MEASURE_DELAY_MS = 520;
 const DEFAULT_VIEWPORT_WIDTH_PX = 1280;
 const DEFAULT_VIEWPORT_HEIGHT_PX = 800;
 
+// Dipakai bersama oleh panduan dashboard dan tur game, jadi id sasarannya berupa string bebas.
 export type TargetSnapshot = {
-  targetId: GuideTargetId;
+  targetId: string;
   rect: Rect | null;
   viewport: ViewportSize;
 };
 
 export function useGuideTargetRect(
-  targetId: GuideTargetId | null,
+  targetId: string | null,
   pathname: string,
 ): {
   targetRect: Rect | null;
@@ -36,6 +39,7 @@ export function useGuideTargetRect(
     if (targetId === null) return;
 
     let retryCount = 0;
+    let hasRevealedTarget = false;
     let hasScrolledIntoView = false;
     let retryTimer: number | null = null;
     let postScrollTimer: number | null = null;
@@ -43,6 +47,23 @@ export function useGuideTargetRect(
 
     const measure = () => {
       const viewport = readViewportSize();
+
+      if (!hasRevealedTarget) {
+        hasRevealedTarget = true;
+        const revealEvent = new CustomEvent<{ targetId: string }>(
+          GUIDE_TARGET_REVEAL_EVENT,
+          { detail: { targetId }, cancelable: true },
+        );
+        const handledExternally = !window.dispatchEvent(revealEvent);
+        if (handledExternally) {
+          hasScrolledIntoView = true;
+          postScrollTimer = window.setTimeout(
+            scheduleMeasure,
+            POST_SCROLL_MEASURE_DELAY_MS,
+          );
+        }
+      }
+
       const element = findVisibleTargetElement(targetId);
 
       if (!element) {
@@ -55,7 +76,17 @@ export function useGuideTargetRect(
       }
 
       const domRect = element.getBoundingClientRect();
-      if (!hasScrolledIntoView && isOutsideComfortZone(domRect, viewport)) {
+      const rect: Rect = {
+        top: domRect.top,
+        left: domRect.left,
+        width: domRect.width,
+        height: domRect.height,
+      };
+
+      if (
+        !hasScrolledIntoView &&
+        isRectOutsideComfortZone(rect, viewport, SCROLL_SAFE_MARGIN_PX)
+      ) {
         hasScrolledIntoView = true;
         const behavior: ScrollBehavior = prefersReducedMotion()
           ? "instant"
@@ -67,14 +98,20 @@ export function useGuideTargetRect(
         );
       }
 
+      // Saat sasaran masih di luar layar mendatar (mis. unit lain sedang digeser masuk),
+      // tunggu sejenak agar kotak sorotan tidak tersangkut di tepi layar.
+      if (
+        isRectOutsideHorizontalViewport(rect, viewport) &&
+        retryCount < MAX_TARGET_RETRIES
+      ) {
+        retryCount += 1;
+        retryTimer = window.setTimeout(measure, TARGET_RETRY_DELAY_MS);
+        return;
+      }
+
       setSnapshot({
         targetId,
-        rect: {
-          top: domRect.top,
-          left: domRect.left,
-          width: domRect.width,
-          height: domRect.height,
-        },
+        rect,
         viewport,
       });
     };
@@ -117,7 +154,7 @@ export function useGuideTargetRect(
   return { targetRect: snapshot.rect, viewport: snapshot.viewport };
 }
 
-function findVisibleTargetElement(targetId: GuideTargetId): HTMLElement | null {
+function findVisibleTargetElement(targetId: string): HTMLElement | null {
   const selector = `[${GUIDE_TARGET_ATTRIBUTE}="${targetId}"]`;
   const candidates = document.querySelectorAll<HTMLElement>(selector);
 
@@ -128,13 +165,6 @@ function findVisibleTargetElement(targetId: GuideTargetId): HTMLElement | null {
     }
   }
   return null;
-}
-
-function isOutsideComfortZone(rect: DOMRect, viewport: ViewportSize): boolean {
-  return (
-    rect.top < SCROLL_SAFE_MARGIN_PX ||
-    rect.bottom > viewport.height - SCROLL_SAFE_MARGIN_PX
-  );
 }
 
 function readViewportSize(): ViewportSize {

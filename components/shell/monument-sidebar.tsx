@@ -15,13 +15,18 @@ import {
 import { MonumentBodyOrnament } from "@/components/shell/monument-body-ornament";
 import type { Learner } from "@/lib/db/learning";
 import type { LanguageCode } from "@/lib/languages";
-import { resolveSidebarLanguage } from "@/lib/monument-sidebar";
+import {
+  getSidebarMonument,
+  resolveSidebarLanguage,
+  resolveSidebarMonument,
+  type SidebarMonument,
+} from "@/lib/monument-sidebar";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 
 type MonumentSidebarProps = {
   learner: Learner | null;
-  fallbackLanguage: LanguageCode;
+  fallbackLanguage: LanguageCode | null;
   notificationCount: number;
 };
 
@@ -37,6 +42,7 @@ export function MonumentSidebar({
           learner={learner}
           activeLanguageCode={fallbackLanguage}
           notificationCount={notificationCount}
+          monument={getSidebarMonument(fallbackLanguage)}
         />
       }
     >
@@ -55,11 +61,16 @@ function MonumentSidebarWithParams({
   notificationCount,
 }: MonumentSidebarProps) {
   const searchParams = useSearchParams();
+  const languageParam = searchParams.get(LANGUAGE_PARAM);
   const targetCodes = learner
     ? learner.targetLanguages.map((language) => language.code)
     : [];
-  const activeLanguageCode = resolveSidebarLanguage(
-    searchParams.get(LANGUAGE_PARAM),
+  const defaultLanguage = fallbackLanguage ?? targetCodes[0] ?? null;
+  const activeLanguageCode = defaultLanguage
+    ? resolveSidebarLanguage(languageParam, targetCodes, defaultLanguage)
+    : null;
+  const monument = resolveSidebarMonument(
+    languageParam,
     targetCodes,
     fallbackLanguage,
   );
@@ -69,33 +80,33 @@ function MonumentSidebarWithParams({
       learner={learner}
       activeLanguageCode={activeLanguageCode}
       notificationCount={notificationCount}
+      monument={monument}
     />
   );
 }
 
 type MonumentSidebarFrameProps = {
   learner: Learner | null;
-  activeLanguageCode: LanguageCode;
+  activeLanguageCode: LanguageCode | null;
   notificationCount: number;
+  monument: SidebarMonument;
 };
 
 function MonumentSidebarFrame({
   learner,
   activeLanguageCode,
   notificationCount,
+  monument,
 }: MonumentSidebarFrameProps) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-border-deco bg-page lg:pointer-events-none lg:inset-y-0 lg:right-auto lg:left-3 lg:flex lg:w-[188px] lg:items-end lg:border-t-0 lg:bg-transparent">
       <div className="relative w-full lg:pointer-events-auto lg:flex lg:h-[min(43rem,calc(100dvh-2.25rem))] lg:flex-col lg:drop-shadow-[0_14px_24px_rgb(75_32_2/0.22)]">
         <div className="hidden shrink-0 lg:block">
-          <MonumentCrown
-            languageCode={activeLanguageCode}
-            className="-mb-0.5 w-full"
-          />
+          <MonumentCrown monument={monument} className="-mb-0.5 w-full" />
         </div>
 
         <div className="lg:relative lg:mx-[2px] lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:border-x-[2.2px] lg:border-heading lg:bg-card/98 lg:px-2.5 lg:py-3.5 lg:shadow-[inset_0_0_0_2.5px_var(--color-surface)] lg:backdrop-blur-xs">
-          <MonumentBodyOrnament languageCode={activeLanguageCode} />
+          <MonumentBodyOrnament />
 
           <div className="lg:relative lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:gap-3">
             <div className="hidden justify-center lg:flex">
@@ -108,7 +119,7 @@ function MonumentSidebarFrame({
               {learner && (
                 <LearnerSummary
                   learner={learner}
-                  activeLanguageCode={activeLanguageCode}
+                  activeLanguageCode={activeLanguageCode ?? undefined}
                   compact
                   className="flex"
                 />
@@ -131,10 +142,7 @@ function MonumentSidebarFrame({
         </div>
 
         <div className="hidden shrink-0 lg:block">
-          <MonumentPedestal
-            languageCode={activeLanguageCode}
-            className="-mt-0.5 w-full"
-          />
+          <MonumentPedestal monument={monument} className="-mt-0.5 w-full" />
         </div>
       </div>
     </div>

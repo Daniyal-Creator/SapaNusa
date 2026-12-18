@@ -1,14 +1,14 @@
 "use client";
 
-import { Bot } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { DuelMatch, type DuelPlayer } from "@/components/duel/duel-match";
-import { Button } from "@/components/ui/button";
 import { playAgainstPracticeBot } from "@/app/main/adu-kosakata/[code]/actions";
 import { useLobby } from "@/hooks/use-lobby";
 import { BOT_PLAYER_ID } from "@/lib/game/bot";
+import { getBotOutfit } from "@/lib/game/lobby-mascot";
 import { ROOM_PATHS } from "@/lib/game/room";
 import type { LanguageCode } from "@/lib/languages";
+import type { NusaOutfit } from "@/lib/nusa-outfit";
 import { UI_TEXT } from "@/lib/ui-text";
 import { RoomLobby } from "./room-lobby";
 
@@ -17,6 +17,8 @@ type DuelRoomProps = {
   languageCode: LanguageCode;
   player: DuelPlayer;
   invite?: ReactNode;
+  outfit: NusaOutfit;
+  isHost: boolean;
 };
 
 export function DuelRoom({
@@ -24,13 +26,24 @@ export function DuelRoom({
   languageCode,
   player,
   invite,
+  outfit,
+  isHost,
 }: DuelRoomProps) {
-  const lobby = useLobby({ roomCode, self: player });
-  const [opponent, setOpponent] = useState<DuelPlayer | null>(null);
+  const self = {
+    id: player.id,
+    name: player.name,
+    level: player.level,
+    outfit,
+  };
+  const lobby = useLobby({ roomCode, self });
+  const [opponent, setOpponent] = useState<
+    (DuelPlayer & { outfit: NusaOutfit }) | null
+  >(null);
 
   // Lawan dikunci saat pertandingan dimulai, agar pertandingan tetap tampil walau lawan sempat terputus.
   if (!opponent && lobby.isEveryoneReady && lobby.opponent) {
-    setOpponent({ ...lobby.opponent, isBot: false });
+    const { id, name, level, outfit: opponentOutfit } = lobby.opponent;
+    setOpponent({ id, name, level, isBot: false, outfit: opponentOutfit });
   }
 
   function playAgainstBot() {
@@ -42,6 +55,7 @@ export function DuelRoom({
           name: UI_TEXT.duel.practiceBotName,
           level: player.level,
           isBot: true,
+          outfit: getBotOutfit(languageCode),
         }),
     );
   }
@@ -53,6 +67,8 @@ export function DuelRoom({
         languageCode={languageCode}
         player={player}
         opponent={opponent}
+        playerOutfit={outfit}
+        opponentOutfit={opponent.outfit}
         listenForEvents={lobby.listenForEvents}
         isOpponentConnected={
           opponent.isBot || lobby.opponent?.id === opponent.id
@@ -63,22 +79,16 @@ export function DuelRoom({
 
   return (
     <RoomLobby
+      tourContext="duel-lobby"
+      tourOutfit={languageCode}
+      languageCode={languageCode}
       roomCode={roomCode}
       invitePath={ROOM_PATHS.duel(roomCode)}
-      selfName={player.name}
-      isSelfReady={lobby.isSelfReady}
-      opponent={lobby.opponent}
-      onToggleReady={lobby.toggleReady}
+      self={self}
+      lobby={lobby}
+      isHost={isHost}
       invite={invite}
-      alternative={
-        <>
-          <p className="text-sm text-muted">{UI_TEXT.room.orPracticeBot}</p>
-          <Button variant="secondary" onClick={playAgainstBot}>
-            <Bot className="size-5" />
-            {UI_TEXT.room.playBot}
-          </Button>
-        </>
-      }
+      onStartWithBot={playAgainstBot}
     />
   );
 }

@@ -1,7 +1,10 @@
 import { eq, inArray, sql } from "drizzle-orm";
 import { languageCodeSchema, type LanguageCode } from "@/lib/languages";
 import { db } from "./client";
-import { signOptionalPhotoPaths } from "./profile-photo";
+import {
+  resolveProfilePictures,
+  type ProfilePictureSource,
+} from "./profile-photo";
 import { profiles, userLanguages } from "./schema";
 
 /** Wajah sebuah Akun: cukup untuk ProfileAvatar dan namanya. */
@@ -15,22 +18,19 @@ export const profileCardColumns = {
   nickname: profiles.nickname,
   nusaOutfit: profiles.nusaOutfit,
   photoPath: profiles.photoPath,
+  avatarExpression: profiles.avatarExpression,
 };
 
-type ProfileCardRow = {
-  nickname: string;
-  nusaOutfit: string;
-  photoPath: string | null;
-};
+type ProfileCardRow = ProfilePictureSource & { nickname: string };
 
 export function toProfileCard(
-  { nickname, nusaOutfit, photoPath }: ProfileCardRow,
-  photoUrlOf: (path: string | null) => string | null,
+  row: ProfileCardRow,
+  pictureUrlOf: (source: ProfilePictureSource) => string | null,
 ): ProfileCard {
   return {
-    nickname,
-    nusaOutfit: languageCodeSchema.parse(nusaOutfit),
-    photoUrl: photoUrlOf(photoPath),
+    nickname: row.nickname,
+    nusaOutfit: languageCodeSchema.parse(row.nusaOutfit),
+    photoUrl: pictureUrlOf(row),
   };
 }
 
@@ -57,16 +57,14 @@ export async function loadPlayerCards(ids: string[]): Promise<PlayerCard[]> {
     .leftJoin(userLanguages, eq(userLanguages.userId, profiles.id))
     .where(inArray(profiles.id, ids))
     .groupBy(profiles.id);
-  const photoUrlOf = await signOptionalPhotoPaths(
-    rows.map(({ photoPath }) => photoPath),
-  );
+  const pictureUrlOf = await resolveProfilePictures(rows);
   const cardOf = new Map(
     rows.map((row) => [
       row.id,
       {
         id: row.id,
         topLanguageXp: row.topLanguageXp,
-        ...toProfileCard(row, photoUrlOf),
+        ...toProfileCard(row, pictureUrlOf),
       },
     ]),
   );
