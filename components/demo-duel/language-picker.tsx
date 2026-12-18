@@ -2,7 +2,7 @@
 
 import { Dices, Swords } from "lucide-react";
 import { OutfitStill } from "@/components/nusa/outfit-still";
-import { listOutfitCollection } from "@/lib/landing-outfits";
+import { findDemoOutfit } from "@/lib/demo-outfits";
 import {
   findDemoIsland,
   groupDemoLanguages,
@@ -22,9 +22,6 @@ import { LanguageCard } from "./language-card";
 
 const text = UI_TEXT.demoDuel;
 
-const OUTFIT_BY_LANGUAGE = new Map<string, NusaOutfit>(
-  listOutfitCollection().map((item) => [item.code, item.outfit]),
-);
 const HEADER_OUTFIT: NusaOutfit = "sunda";
 const STAT_TONES = ["bg-teal", "bg-cta", "bg-plum"];
 // Pulau dengan banyak bahasa memakai satu baris penuh; pulau lain berdampingan supaya layar tetap padat.
@@ -35,7 +32,7 @@ function toChallengeChoice(
 ): ChallengeChoice | null {
   if (!language) return null;
   const island = findDemoIsland(language.code);
-  const outfit = OUTFIT_BY_LANGUAGE.get(language.code);
+  const outfit = findDemoOutfit(language.code);
   return island && outfit ? { language, island, outfit } : null;
 }
 
@@ -164,7 +161,7 @@ function IslandGroup({ group, selectedCode, onSelect }: IslandGroupProps) {
         className={`grid grid-cols-3 gap-2.5 ${isWide ? "sm:grid-cols-6" : ""}`}
       >
         {group.languages.map((language) => {
-          const outfit = OUTFIT_BY_LANGUAGE.get(language.code);
+          const outfit = findDemoOutfit(language.code);
           if (!outfit) return null;
           return (
             <LanguageCard

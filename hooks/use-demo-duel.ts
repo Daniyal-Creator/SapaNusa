@@ -1,12 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef } from "react";
-import { planBotAnswer } from "@/lib/game/bot";
 import {
   createDemoDuel,
-  DEMO_BOT_LEVEL,
   DEMO_REVEAL_MS,
   pickBotOption,
+  planDemoBotAnswer,
   reduceDemoDuel,
   type DemoDuelEvent,
   type DemoDuelState,
@@ -28,7 +27,8 @@ export function useDemoDuel(questions: readonly DemoQuestion[]) {
   useEffect(() => {
     if (!isAnswering) return;
     roundStartedAtRef.current = Date.now();
-    const plan = planBotAnswer(DEMO_BOT_LEVEL, Math.random);
+    const plan = planDemoBotAnswer(Math.random);
+    if (plan.kind === "timeout") return;
     const timeoutId = setTimeout(
       () =>
         dispatch({

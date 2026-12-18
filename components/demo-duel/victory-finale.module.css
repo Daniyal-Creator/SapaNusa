@@ -1,0 +1,636 @@
+/*
+ * Layar penutup duel demo: panggung dengan podium 3D. Juara 1 naik lebih dulu, lalu juara 2,
+ * kemudian banner juara meluncur dari kanan di depan podium yang digelapkan sedikit.
+ * Semua jeda diatur di sini agar urutannya terbaca di satu tempat.
+ */
+.finale {
+  --rise-first-delay: 300ms;
+  --rise-step: 700ms;
+  --rise-duration: 650ms;
+  --jump-delay: 450ms;
+  --banner-delay: 2100ms;
+  --badge-delay: calc(var(--banner-delay) + 450ms);
+  --confetti-delay: calc(var(--banner-delay) + 350ms);
+  /* Satuan dasar ukuran podium: ikut lebar dan tinggi layar supaya muat di HP maupun desktop. */
+  --unit: min(1vw, 0.8vh);
+
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--color-page);
+  background:
+    radial-gradient(
+      ellipse 70% 55% at 50% 30%,
+      color-mix(in srgb, var(--color-map-dark) 85%, var(--color-gold)) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-ribbon) 70%, black) 0%,
+      var(--color-ribbon) 55%,
+      color-mix(in srgb, var(--color-ribbon) 55%, black) 100%
+    );
+}
+
+.finale[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.finale::backdrop {
+  background: var(--color-ribbon);
+}
+
+/* ---------- Panggung ---------- */
+
+.spotlight {
+  position: absolute;
+  top: -10%;
+  width: 38vmax;
+  height: 120%;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-gold-light) 55%, transparent),
+    transparent 75%
+  );
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  filter: blur(6px);
+  mix-blend-mode: screen;
+}
+
+.spotlightCenter {
+  left: 50%;
+  translate: -50% 0;
+  opacity: 0.9;
+}
+
+.spotlightLeft {
+  left: 8%;
+  rotate: 14deg;
+  opacity: 0.35;
+}
+
+.spotlightRight {
+  right: 8%;
+  rotate: -14deg;
+  opacity: 0.35;
+}
+
+.heading {
+  position: relative;
+  padding: max(1.25rem, 4vh) 1rem 0;
+  text-align: center;
+}
+
+.kicker {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold-light) 40%, transparent);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.25);
+  color: var(--color-gold-light);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.stageTitle {
+  margin-top: 0.375rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.625rem, 5vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 3px 0 var(--color-heading);
+}
+
+/* Konteks tumpukan sendiri supaya peserta di atas balok tetap berada di belakang banner. */
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4vh;
+}
+
+.podiumRow {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--unit) * 9);
+}
+
+.floor {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(120vw, 70rem);
+  height: 22vh;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in srgb, var(--color-gold) 45%, transparent),
+    color-mix(in srgb, var(--color-gold) 8%, transparent) 55%,
+    transparent 72%
+  );
+}
+
+.floor::after {
+  content: "";
+  position: absolute;
+  inset: 18% 20%;
+  border: 2px dashed
+    color-mix(in srgb, var(--color-gold-light) 35%, transparent);
+  border-radius: 50%;
+}
+
+/* ---------- Podium ---------- */
+
+/* Ukuran balok dipakai juga oleh peserta di atasnya, jadi didefinisikan di tiap anak tangga. */
+.step {
+  --block-width: max(calc(var(--unit) * 24), 8.25rem);
+  --top: calc(var(--block-width) * 0.22);
+  --bevel: calc(var(--block-width) * 0.12);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.contestant {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: calc(var(--top) * -0.45);
+  text-align: center;
+}
+
+.crown {
+  color: var(--color-gold-light);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.name {
+  font-size: clamp(0.875rem, 2vw, 1.25rem);
+  font-weight: 700;
+}
+
+.score {
+  padding: 0.375rem 1rem 0.25rem;
+  border-radius: 999px;
+  background: var(--color-page);
+  box-shadow: 0 3px 0 var(--color-heading);
+  color: var(--color-heading);
+  font-family: var(--font-heading);
+  font-size: clamp(1.125rem, 2.6vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.avatar {
+  display: grid;
+  width: max(calc(var(--unit) * 15), 5.25rem);
+  aspect-ratio: 1;
+  place-items: center;
+  filter: drop-shadow(0 8px 6px rgb(0 0 0 / 0.4));
+}
+
+.mysteryAvatar {
+  width: clamp(5.25rem, 8vw, 6.5rem);
+  border: 4px solid var(--color-heading);
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-gold-light);
+  color: var(--color-gold);
+  font-family: var(--font-heading);
+  font-size: clamp(2.75rem, 4.5vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Kesan 3D dari sisi atas berbentuk trapesium, sisi depan bergaris tepi, dan bayangan di lantai. */
+.block {
+  position: relative;
+  width: var(--block-width);
+  height: calc(var(--block-height) + var(--top));
+  filter: drop-shadow(0 18px 14px rgb(0 0 0 / 0.45));
+}
+
+.blockFirst {
+  --block-height: max(calc(var(--unit) * 30), 11rem);
+}
+
+.blockSecond {
+  --block-height: max(calc(var(--unit) * 19), 7rem);
+}
+
+.blockTop {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--top);
+  clip-path: polygon(
+    var(--bevel) 0,
+    calc(100% - var(--bevel)) 0,
+    100% 100%,
+    0 100%
+  );
+}
+
+.blockTop::after {
+  content: "";
+  position: absolute;
+  inset: 22% 18%;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.35);
+  filter: blur(4px);
+}
+
+.blockFront {
+  position: absolute;
+  inset: var(--top) 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 10%;
+  border-radius: 0 0 6px 6px;
+  box-shadow:
+    inset 0 0 0 3px var(--color-heading),
+    inset -14px 0 0 rgb(0 0 0 / 0.12),
+    inset 14px 0 0 rgb(255 255 255 / 0.18);
+  color: var(--color-heading);
+}
+
+.blockFront::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: var(--color-heading);
+  opacity: 0.85;
+}
+
+.blockFirst .blockTop {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-gold-light) 50%, white),
+    var(--color-gold-light)
+  );
+}
+
+.blockFirst .blockFront {
+  background: linear-gradient(
+    180deg,
+    var(--color-gold-light),
+    var(--color-gold) 55%,
+    color-mix(in srgb, var(--color-gold) 85%, var(--color-map-mid))
+  );
+}
+
+.blockSecond .blockTop {
+  background: linear-gradient(180deg, white, var(--color-silver-light));
+}
+
+.blockSecond .blockFront {
+  background: linear-gradient(
+    180deg,
+    var(--color-silver-light),
+    var(--color-silver) 70%,
+    color-mix(in srgb, var(--color-silver) 80%, var(--color-silver-dark))
+  );
+}
+
+.blockNumber {
+  font-family: var(--font-heading);
+  font-size: calc(var(--block-width) * 0.46);
+  font-weight: 800;
+  line-height: 0.9;
+  text-shadow: 0 4px 0 rgb(255 255 255 / 0.45);
+}
+
+.blockStripe {
+  width: 78%;
+  height: 0.75rem;
+  margin-top: 6%;
+  border-radius: 3px;
+  opacity: 0.55;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-heading) 0 10px,
+    transparent 10px 14px,
+    var(--color-map-dark) 14px 22px,
+    transparent 22px 26px
+  );
+}
+
+.blockLabel {
+  margin-top: 6%;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  opacity: 0.75;
+  text-transform: uppercase;
+}
+
+/* ---------- Banner di depan podium ---------- */
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: rgb(28 12 0 / 0.45);
+  pointer-events: none;
+}
+
+/* Gambar banner dibatasi tingginya supaya tombol tetap terlihat; pitanya diteruskan sampai
+   ujung layar dengan warna yang sama, jadi banner tetap terasa full lebar. Banner menutup badan
+   balok, bukan peserta, supaya wajah dan skor di podium tetap terlihat. */
+.bannerArea {
+  --banner-width: min(max(100vw, 30rem), 92vh);
+
+  position: absolute;
+  inset: 60% 0 auto;
+  display: flex;
+  justify-content: center;
+  translate: 0 -50%;
+  overflow-x: clip;
+  pointer-events: none;
+}
+
+.ribbonExtension {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: calc(var(--banner-width) * 3 / 8 * 0.53);
+  translate: 0 -50%;
+  border-block: 3px solid var(--color-gold-light);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.4);
+}
+
+/* Warna diambil dari pita pada aset banner juara 1 (hijau) dan juara 2 (biru perak). */
+.ribbonFirst {
+  background: linear-gradient(180deg, #2f5f3c, #1d4a30 50%, #163a26);
+}
+
+.ribbonSecond {
+  background: linear-gradient(180deg, #24606a, #1a4b55 50%, #133a42);
+}
+
+.banner {
+  position: relative;
+  flex: none;
+  width: var(--banner-width);
+  aspect-ratio: 8 / 3;
+  container-type: inline-size;
+}
+
+.layer {
+  pointer-events: none;
+}
+
+/* Kotak tulisan mengikuti posisi tulisan bawaan aset (sekitar 41 sampai 72 persen lebar). */
+.bannerTitle {
+  position: absolute;
+  left: 40.5%;
+  width: 31.5%;
+  top: 47%;
+  height: 16%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--color-page);
+  font-family: var(--font-heading);
+  font-size: 5.1cqw;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow:
+    0 0.06em 0 var(--color-heading),
+    0 0.12em 0.3em rgb(0 0 0 / 0.35);
+}
+
+.footer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1rem max(1rem, 3vh);
+  text-align: center;
+}
+
+.message {
+  font-weight: 700;
+}
+
+.finalScore {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.hint {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  display: none;
+}
+
+.piece {
+  position: absolute;
+  top: -1rem;
+  left: var(--start);
+  width: 0.5rem;
+  height: 0.875rem;
+  border-radius: 2px;
+  opacity: 0;
+}
+
+.pieceRound {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+}
+
+/* ---------- Gerakan, hanya bila pengguna tidak meminta gerakan dikurangi ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .block {
+    transform-origin: bottom;
+    animation: podium-rise var(--rise-duration)
+      cubic-bezier(0.2, 0.8, 0.3, 1.15) both;
+    animation-delay: calc(
+      var(--rise-first-delay) + var(--rise-order) * var(--rise-step)
+    );
+  }
+
+  .contestant {
+    animation: jump-on 520ms cubic-bezier(0.3, 0.7, 0.3, 1.2) both;
+    animation-delay: calc(
+      var(--rise-first-delay) + var(--rise-order) * var(--rise-step) +
+        var(--jump-delay)
+    );
+  }
+
+  .shade,
+  .ribbonExtension {
+    animation: fade-in 450ms ease both;
+    animation-delay: var(--banner-delay);
+  }
+
+  .banner {
+    animation: banner-enter 700ms cubic-bezier(0.22, 0.78, 0.2, 1) both;
+    animation-delay: var(--banner-delay);
+  }
+
+  .layerNusa {
+    animation: pop-in 420ms cubic-bezier(0.2, 0.7, 0.3, 1.3) both;
+    animation-delay: calc(var(--banner-delay) + 500ms);
+  }
+
+  .layerNumber {
+    animation:
+      number-drop 520ms cubic-bezier(0.2, 0.7, 0.3, 1.25) both,
+      number-bounce 1.6s ease-in-out infinite;
+    animation-delay: var(--badge-delay), calc(var(--badge-delay) + 900ms);
+  }
+
+  .layerSparkle {
+    animation: twinkle 1.8s ease-in-out infinite both;
+    animation-delay: calc(var(--banner-delay) + var(--sparkle-order) * 280ms);
+  }
+
+  .bannerTitle,
+  .footer {
+    animation: fade-up 450ms ease both;
+    animation-delay: calc(var(--banner-delay) + 600ms);
+  }
+
+  .confetti {
+    display: block;
+  }
+
+  .piece {
+    animation: confetti-fall var(--duration) ease-in both;
+    animation-delay: calc(var(--confetti-delay) + var(--delay));
+  }
+}
+
+@keyframes podium-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes jump-on {
+  0% {
+    opacity: 0;
+    transform: translateY(-3rem) scale(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0.25rem) scale(1.04);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.7);
+  }
+}
+
+@keyframes banner-enter {
+  from {
+    opacity: 0;
+    transform: translateX(60%) skewX(-8deg);
+  }
+}
+
+@keyframes number-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-18%) scale(1.6);
+  }
+}
+
+@keyframes number-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5%);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--drift) 105dvh;
+    rotate: 600deg;
+  }
+}

@@ -51,7 +51,7 @@ export function HeroNusa() {
         className={`relative z-20 mb-1 flex flex-col items-center rounded-2xl sm:flex-row sm:items-baseline sm:gap-2 border-2 border-heading bg-card px-4 py-2 shadow-card ${styles.bubblePop}`}
       >
         <span className="font-heading text-xl font-extrabold text-heading md:text-2xl">
-          {greeting.phrase}! 👋
+          {greeting.phrase}!
         </span>
         <span className="text-xs font-semibold text-muted">
           {UI_TEXT.landing.hero.greetingLabel(greeting.languageName)}

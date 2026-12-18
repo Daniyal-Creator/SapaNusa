@@ -14,6 +14,8 @@ type FormFieldProps = {
   /** True bila judul lain di dekatnya sudah menjelaskan isian, jadi label hanya untuk pembaca layar. */
   isLabelHidden?: boolean;
   errors?: string[];
+  /** Keterangan tetap di bawah isian, misalnya syarat kata sandi. Ikut dibacakan pembaca layar. */
+  hint?: ReactNode;
   /** Menerima atribut aksesibilitas yang wajib dipasang pada input atau select. */
   children: (controlProps: FieldControlProps) => ReactNode;
 };
@@ -22,11 +24,16 @@ export function FormField({
   label,
   isLabelHidden = false,
   errors,
+  hint,
   children,
 }: FormFieldProps) {
   const id = useId();
+  const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const error = errors?.[0];
+  const describedBy = [hint ? hintId : null, error ? errorId : null]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -39,8 +46,9 @@ export function FormField({
       {children({
         id,
         "aria-invalid": !!error,
-        "aria-describedby": error ? errorId : undefined,
+        "aria-describedby": describedBy || undefined,
       })}
+      {hint && <div id={hintId}>{hint}</div>}
       {error && (
         <p id={errorId} className="text-sm font-semibold text-danger">
           {error}

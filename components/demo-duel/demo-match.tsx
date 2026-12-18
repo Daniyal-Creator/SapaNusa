@@ -6,7 +6,11 @@ import { Nusa } from "@/components/nusa/nusa";
 import type { NusaOutfit } from "@/components/nusa/rigs";
 import { AnswerOption, type OptionState } from "@/components/ui/answer-option";
 import { useDemoDuel } from "@/hooks/use-demo-duel";
-import type { DemoDuelState } from "@/lib/game/demo-duel";
+import {
+  buildDemoRecap,
+  getDemoOutcome,
+  type DemoDuelState,
+} from "@/lib/game/demo-duel";
 import {
   buildDemoQuestions,
   type DemoQuestion,
@@ -15,14 +19,13 @@ import type { RegionalLanguage } from "@/lib/map/regional-languages";
 import { UI_TEXT } from "@/lib/ui-text";
 import { DemoResult } from "./demo-result";
 import { MysteryAvatar, ScoreCard } from "./demo-scoreboard";
+import { VictoryFinale } from "./victory-finale";
 
 const text = UI_TEXT.demoDuel;
 
 type DemoMatchProps = {
   language: RegionalLanguage;
   nusaOutfit: NusaOutfit;
-  onPlayAgain: () => void;
-  onChangeLanguage: () => void;
 };
 
 function getOptionState(
@@ -45,31 +48,29 @@ function getRevealMessage(question: DemoQuestion, state: DemoDuelState) {
 }
 
 function getNusaStatus(question: DemoQuestion, state: DemoDuelState) {
-  if (state.phase === "reveal" && state.choices.nusa !== null) {
-    return text.nusaPicked(state.choices.nusa === question.correctOptionIndex);
+  const nusaChoice = state.choices.nusa;
+  if (state.phase === "answering") {
+    return nusaChoice === null
+      ? text.nusaStatus.thinking
+      : text.nusaStatus.answered;
   }
-  return state.choices.nusa === null
-    ? text.nusaStatus.thinking
-    : text.nusaStatus.answered;
+  if (nusaChoice === null) return text.nusaStatus.timeout;
+  return text.nusaPicked(nusaChoice === question.correctOptionIndex);
 }
 
-export function DemoMatch({
-  language,
-  nusaOutfit,
-  onPlayAgain,
-  onChangeLanguage,
-}: DemoMatchProps) {
+export function DemoMatch({ language, nusaOutfit }: DemoMatchProps) {
   const [questions] = useState(() => buildDemoQuestions(language, Math.random));
   const { state, question, answer, expireRound } = useDemoDuel(questions);
+  const [isFinaleOpen, setIsFinaleOpen] = useState(true);
+  const isFinished = state.phase === "finished";
 
-  if (state.phase === "finished") {
+  if (isFinished && !isFinaleOpen) {
     return (
       <DemoResult
         language={language}
         nusaOutfit={nusaOutfit}
         scores={state.scores}
-        onPlayAgain={onPlayAgain}
-        onChangeLanguage={onChangeLanguage}
+        recap={buildDemoRecap(questions, state.history)}
       />
     );
   }
@@ -144,8 +145,18 @@ export function DemoMatch({
         aria-live="polite"
         className="min-h-6 text-center font-bold text-heading"
       >
-        {state.phase === "reveal" && getRevealMessage(question, state)}
+        {!isAnswering && getRevealMessage(question, state)}
       </p>
+
+      {isFinished && (
+        <VictoryFinale
+          language={language}
+          outcome={getDemoOutcome(state.scores)}
+          scores={state.scores}
+          nusaOutfit={nusaOutfit}
+          onClose={() => setIsFinaleOpen(false)}
+        />
+      )}
     </section>
   );
 }

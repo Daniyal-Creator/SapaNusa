@@ -5,6 +5,7 @@ import {
   GOOGLE_GIVEN_NAME,
   uniqueTestEmail,
 } from "./accounts";
+import { chooseRegency } from "./onboarding-helpers";
 import { mockSpeech } from "./service-mocks";
 
 const auth = UI_TEXT.auth;
@@ -51,7 +52,7 @@ test("signs up, finishes onboarding, and reaches the first lesson", async ({
   await expect(nusaOutfit).toHaveAttribute("data-outfit", "sunda");
   await expect(nusaSpeech).toContainText(mascot.provinceGreetings.su);
   await expect(page.getByLabel(onboarding.origin.regency)).toBeEnabled();
-  await page.getByLabel(onboarding.origin.regency).selectOption("Kota Bandung");
+  await chooseRegency(page, "Kota Bandung");
   await expect(nusaSpeech).toContainText(mascot.regencyPicked("Bandung"));
   await page.getByRole("button", { name: onboarding.next }).click();
 
@@ -157,7 +158,7 @@ test("lets a Google account confirm or change its nickname during onboarding", a
   await expect(nickname).toHaveValue(GOOGLE_GIVEN_NAME);
   await nickname.fill("D");
   await page.getByLabel(onboarding.origin.province).selectOption("Jawa Barat");
-  await page.getByLabel(onboarding.origin.regency).selectOption("Kota Bogor");
+  await chooseRegency(page, "Kota Bogor");
   await page.getByRole("button", { name: onboarding.next }).click();
   await expect(page.getByText("Nama panggilan minimal 2 huruf.")).toBeVisible();
   await expect(page.getByText(onboarding.stepCounter(1, 3))).toBeVisible();
@@ -206,9 +207,7 @@ test("keeps the language picked on the landing map through sign-up", async ({
 
   await expect(page).toHaveURL(/\/onboarding\?bahasa=su$/);
   await page.getByLabel(onboarding.origin.province).selectOption("Bali");
-  await page
-    .getByLabel(onboarding.origin.regency)
-    .selectOption("Kota Denpasar");
+  await chooseRegency(page, "Kota Denpasar");
   await page.getByRole("button", { name: onboarding.next }).click();
   await page.getByRole("button", { name: onboarding.next }).click();
 

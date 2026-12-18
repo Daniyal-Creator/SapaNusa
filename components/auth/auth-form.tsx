@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useActionState, useState } from "react";
 import { signIn, signUp, type AccountFormState } from "@/app/(auth)/actions";
@@ -7,13 +8,15 @@ import { Nusa } from "@/components/nusa/nusa";
 import type { NusaMood } from "@/components/nusa/rigs";
 import { Button } from "@/components/ui/button";
 import { FormField, INPUT_CLASSES } from "@/components/ui/form-field";
-import { LEARN_PATH, ONBOARDING_PATH } from "@/lib/auth-paths";
+import { LEARN_PATH, ONBOARDING_PATH, PRIVACY_PATH } from "@/lib/auth-paths";
 import { withPreferredLanguage } from "@/lib/language-query";
 import { UI_TEXT } from "@/lib/ui-text";
 import { AuthSuccess } from "./auth-success";
 import { AuthTabs } from "./auth-tabs";
 import { GoogleErrorNotice } from "./google-error-notice";
 import { GoogleSignInButton } from "./google-sign-in-button";
+import { PasswordField } from "./password-field";
+import { SignUpStepsPreview } from "./sign-up-steps-preview";
 
 const text = UI_TEXT.auth;
 
@@ -93,6 +96,7 @@ function AuthFormContent({ mode, preferredLanguageCode }: AuthFormProps) {
             <p className="-mt-2 text-center text-muted">
               {isSignUp ? text.signUpIntro : text.signInIntro}
             </p>
+            {isSignUp && <SignUpStepsPreview />}
 
             {isSignUp && (
               <FormField
@@ -128,23 +132,13 @@ function AuthFormContent({ mode, preferredLanguageCode }: AuthFormProps) {
                 />
               )}
             </FormField>
-            <FormField
-              label={text.password}
+            <PasswordField
               errors={state.fieldErrors.password}
-            >
-              {(controlProps) => (
-                <input
-                  {...controlProps}
-                  name="password"
-                  type="password"
-                  autoComplete={isSignUp ? "new-password" : "current-password"}
-                  placeholder={text.passwordPlaceholder}
-                  onFocus={() => setFocusMood("think")}
-                  onBlur={relax}
-                  className={INPUT_CLASSES}
-                />
-              )}
-            </FormField>
+              showsLengthRule={isSignUp}
+              autoComplete={isSignUp ? "new-password" : "current-password"}
+              onFocus={() => setFocusMood("think")}
+              onBlur={relax}
+            />
 
             <Suspense fallback={null}>
               <GoogleErrorNotice />
@@ -176,7 +170,20 @@ function AuthFormContent({ mode, preferredLanguageCode }: AuthFormProps) {
             preferredLanguageCode={preferredLanguageCode}
             onFailed={() => setHasGoogleFailed(true)}
           />
-          <p className="text-center text-sm text-muted">{text.demoHint}</p>
+          {isSignUp ? (
+            <p className="text-center text-sm text-muted">
+              {text.privacyConsent}{" "}
+              <Link
+                href={PRIVACY_PATH}
+                className="font-bold text-primary underline underline-offset-2"
+              >
+                {text.privacyLink}
+              </Link>
+              .
+            </p>
+          ) : (
+            <p className="text-center text-sm text-muted">{text.demoHint}</p>
+          )}
         </div>
       </div>
       {isSuccess && (

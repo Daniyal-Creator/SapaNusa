@@ -34,6 +34,12 @@ describe("findDestinationName", () => {
     );
   });
 
+  it("names the privacy page", () => {
+    expect(findDestinationName("/kebijakan-privasi")).toBe(
+      UI_TEXT.privacy.pageTitle,
+    );
+  });
+
   it("names lessons as Belajar", () => {
     expect(findDestinationName("/belajar/su-1/su-1-1")).toBe(UI_TEXT.nav.learn);
   });
@@ -82,6 +88,15 @@ describe("findLoaderDestination", () => {
         LANDING_URL,
       ),
     ).toBeNull();
+  });
+
+  it("shows when the demo duel sends a visitor to sign up", () => {
+    expect(
+      findLoaderDestination(
+        click({ href: `${ORIGIN}/daftar?bahasa=bew` }),
+        new URL(`${ORIGIN}/coba-adu-kosakata`),
+      ),
+    ).toBe("/daftar?bahasa=bew");
   });
 
   it("stays off outside the landing and register pages", () => {

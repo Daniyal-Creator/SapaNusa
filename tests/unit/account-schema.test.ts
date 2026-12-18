@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
+  isPasswordLongEnough,
+  MIN_PASSWORD_LENGTH,
   nicknameSchema,
   signInSchema,
   signUpSchema,
@@ -76,5 +78,23 @@ describe("signInSchema", () => {
     expect(
       signInSchema.safeParse({ email: "arya@email.com", password: "" }).success,
     ).toBe(false);
+  });
+});
+
+describe("isPasswordLongEnough", () => {
+  it("ticks the sign-up rule exactly at the minimum the server accepts", () => {
+    expect(isPasswordLongEnough(MIN_PASSWORD_LENGTH - 1)).toBe(false);
+    expect(isPasswordLongEnough(MIN_PASSWORD_LENGTH)).toBe(true);
+  });
+
+  it("matches the sign-up schema for the same length", () => {
+    const password = "a".repeat(MIN_PASSWORD_LENGTH);
+    expect(
+      signUpSchema.safeParse({
+        nickname: "Arya",
+        email: "arya@email.com",
+        password,
+      }).success,
+    ).toBe(isPasswordLongEnough(password.length));
   });
 });
