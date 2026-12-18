@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AksaraBoardCard } from "@/components/aksara/aksara-board-card";
 import { ComebackDialog } from "@/components/comeback/comeback-dialog";
 import { LeaderboardCard } from "@/components/leaderboard/leaderboard-card";
+import { ActiveLanguageMemory } from "@/components/learn/active-language-memory";
 import { LanguageMenu } from "@/components/learn/language-menu";
 import { LanguageProgress } from "@/components/learn/language-progress";
 import { LanguageSwitcher } from "@/components/learn/language-switcher";
@@ -73,6 +74,7 @@ export default async function LearnPage({
               languageCodes={languageCodes}
               activeCode={activeLanguage.code}
               extraParams={learningModeParams(mode)}
+              hasAddLanguage
             />
             <StreakMeter days={learner.streakDays} />
           </div>
@@ -132,6 +134,11 @@ export default async function LearnPage({
         }
       />
       <ComebackDialog greeting={comebackGreeting} learnerId={learner.id} />
+      <ActiveLanguageMemory
+        activeCode={activeLanguage.code}
+        savedCode={learner.savedActiveLanguageCode}
+        isRequestedByAddress={activeLanguage.code === params[LANGUAGE_PARAM]}
+      />
     </main>
   );
 }

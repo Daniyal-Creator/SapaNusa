@@ -169,6 +169,13 @@
       "when": 1797579477211,
       "tag": "0023_avatar_expression",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797607482901,
+      "tag": "0024_active_language",
+      "breakpoints": true
     }
   ]
 }

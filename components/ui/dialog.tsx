@@ -7,6 +7,7 @@ import {
   useRef,
   type MouseEvent,
   type ReactNode,
+  type SyntheticEvent,
 } from "react";
 import { IconButton } from "@/components/ui/button";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -52,11 +53,16 @@ export function Dialog({
     if (event.target === event.currentTarget) event.currentTarget.close();
   }
 
+  // React meneruskan close dari dialog bersarang ke dialog induk, jadi hanya close milik dialog ini yang menutupnya.
+  function closeOwnDialog(event: SyntheticEvent<HTMLDialogElement>) {
+    if (event.target === event.currentTarget) onClose();
+  }
+
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      onClose={onClose}
+      onClose={closeOwnDialog}
       onClick={closeOnBackdropClick}
       className={`bg-card text-heading shadow-popup ${VARIANT_CLASSES[variant]}`}
     >

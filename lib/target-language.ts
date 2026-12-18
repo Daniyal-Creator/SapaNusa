@@ -1,17 +1,23 @@
 import type { Learner, TargetLanguage } from "@/lib/db/learning";
+import { LANGUAGE_CODES, type LanguageCode } from "@/lib/languages";
 import { getLevelProgress } from "@/lib/xp";
 
 export const LANGUAGE_PARAM = "bahasa";
 
-// Kode dari URL hanya dipakai bila memang salah satu Bahasa Target pengguna.
+/**
+ * Bahasa Aktif untuk halaman: bahasa dari alamat, lalu Bahasa Aktif yang tersimpan, lalu Bahasa Target pertama.
+ * Kode dari alamat atau yang tersimpan hanya dipakai bila memang salah satu Bahasa Target Akun.
+ */
 export function getActiveTargetLanguage(
   learner: Learner,
   requestedCode: string | string[] | undefined,
 ): TargetLanguage {
+  const findTarget = (code: string | string[] | null | undefined) =>
+    learner.targetLanguages.find((language) => language.code === code);
   return (
-    learner.targetLanguages.find(
-      (language) => language.code === requestedCode,
-    ) ?? learner.targetLanguages[0]
+    findTarget(requestedCode) ??
+    findTarget(learner.savedActiveLanguageCode) ??
+    learner.targetLanguages[0]
   );
 }
 
@@ -33,4 +39,9 @@ export function buildLanguageHref(
   extraParams: Record<string, string> = {},
 ): string {
   return `${basePath}?${new URLSearchParams({ [LANGUAGE_PARAM]: languageCode, ...extraParams })}`;
+}
+
+/** Masih ada bahasa Materi Lengkap yang belum menjadi Bahasa Target Akun. */
+export function canAddTargetLanguage(ownedCodes: LanguageCode[]): boolean {
+  return LANGUAGE_CODES.some((code) => !ownedCodes.includes(code));
 }

@@ -17,6 +17,11 @@ export type TargetPick =
   | { kind: "language"; language: RegionalLanguage; provinceId: string | null }
   | { kind: "province"; provinceName: string; provinceId: string | null };
 
+/** Daerah yang diketuk di peta: bahasa yang ada datanya, atau provinsi yang bahasanya segera hadir. */
+export type MapSelection =
+  | { kind: "language"; language: RegionalLanguage; provinceId?: string }
+  | { kind: "soon"; provinceName: string; provinceId?: string };
+
 export function pickLanguage(
   language: RegionalLanguage,
   provinceId?: string | null,
@@ -26,6 +31,16 @@ export function pickLanguage(
     language,
     provinceId: provinceId ?? language.provinceIds[0] ?? null,
   };
+}
+
+export function toTargetPick(selection: MapSelection): TargetPick {
+  return selection.kind === "language"
+    ? pickLanguage(selection.language, selection.provinceId)
+    : {
+        kind: "province",
+        provinceName: selection.provinceName,
+        provinceId: selection.provinceId ?? null,
+      };
 }
 
 export function pickFullLanguage(code: LanguageCode): TargetPick | null {
@@ -41,6 +56,18 @@ export function findLearnableLanguage(
 ): FullModeLanguage | null {
   if (pick?.kind !== "language" || pick.language.mode !== "full") return null;
   return pick.language;
+}
+
+/** Status pilihan peta saat Akun menambah Bahasa Target. */
+export type TargetPickStatus = "addable" | "alreadyLearning" | "comingSoon";
+
+export function classifyTargetPick(
+  pick: TargetPick,
+  ownedCodes: LanguageCode[],
+): TargetPickStatus {
+  const language = findLearnableLanguage(pick);
+  if (!language) return "comingSoon";
+  return ownedCodes.includes(language.code) ? "alreadyLearning" : "addable";
 }
 
 export function getPickedLanguageCode(pick: TargetPick | null): string | null {

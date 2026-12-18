@@ -33,6 +33,7 @@ import {
   type RegionalCity,
   type RegionalLanguage,
 } from "@/lib/map/regional-languages";
+import type { MapSelection } from "@/lib/target-pick";
 import { UI_TEXT } from "@/lib/ui-text";
 import { MapExplorer } from "./map-explorer";
 import pinGlowStyles from "./pin-glow.module.css";
@@ -46,9 +47,7 @@ export type MapExplorerTarget = {
   outfit: NusaOutfit;
 };
 
-export type MapSelection =
-  | { kind: "language"; language: RegionalLanguage; provinceId?: string }
-  | { kind: "soon"; provinceName: string; provinceId?: string };
+export type { MapSelection };
 
 type ProvinceMode = LanguageMode | "soon";
 

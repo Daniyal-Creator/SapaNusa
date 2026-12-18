@@ -20,6 +20,7 @@ import { LanguageProgress } from "@/components/learn/language-progress";
 import { Nusa } from "@/components/nusa/nusa";
 import type { NusaOutfit } from "@/components/nusa/rigs";
 import { AchievementRoadmapButton } from "@/components/profile/achievement-roadmap-dialog";
+import { AddLanguageButton } from "@/components/profile/add-language-dialog";
 import { InviteFriends } from "@/components/profile/invite-friends";
 import { LanguageAchievements } from "@/components/profile/language-achievements";
 import { PlayHistoryScroll } from "@/components/profile/play-history-scroll";
@@ -53,7 +54,7 @@ import {
   PROFILE_TABS,
   type ProfileTab,
 } from "@/lib/profile-tabs";
-import { LANGUAGE_PARAM } from "@/lib/target-language";
+import { canAddTargetLanguage, LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 import type { Preferences } from "@/lib/validators/preferences";
 
@@ -94,10 +95,8 @@ export function ProfileView({
   const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab);
   const [, startTransition] = useTransition();
   const { message, showToast } = useToast();
-  const learnedCodes = learner.targetLanguages.map(({ code }) => code);
-  const canAddLanguage = LANGUAGE_CODES.some(
-    (code) => !learnedCodes.includes(code),
-  );
+  const ownedLanguageCodes = learner.targetLanguages.map(({ code }) => code);
+  const canAddLanguage = canAddTargetLanguage(ownedLanguageCodes);
 
   function selectTab(tab: ProfileTab) {
     setActiveTab(tab);
@@ -202,6 +201,7 @@ export function ProfileView({
           <OverviewColumns
             learner={learner}
             canAddLanguage={canAddLanguage}
+            ownedLanguageCodes={ownedLanguageCodes}
             history={history}
             nusaOutfit={preferences.nusaOutfit}
             savedReports={savedReports}
@@ -284,6 +284,7 @@ export function ProfileView({
 type OverviewColumnsProps = {
   learner: Learner;
   canAddLanguage: boolean;
+  ownedLanguageCodes: LanguageCode[];
   history: PlayHistoryEntry[];
   nusaOutfit: NusaOutfit;
   savedReports: SavedReportSummary[];
@@ -294,6 +295,7 @@ type OverviewColumnsProps = {
 function OverviewColumns({
   learner,
   canAddLanguage,
+  ownedLanguageCodes,
   history,
   nusaOutfit,
   savedReports,
@@ -328,13 +330,13 @@ function OverviewColumns({
           ))}
         </ul>
         {canAddLanguage ? (
-          <Link
-            href="/onboarding"
-            className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-border-deco text-sm font-extrabold text-primary hover:bg-surface"
+          <AddLanguageButton
+            ownedCodes={ownedLanguageCodes}
+            className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-border-deco text-sm font-extrabold text-primary hover:bg-surface"
           >
             <Plus className="size-4" />
             {text.addLanguage}
-          </Link>
+          </AddLanguageButton>
         ) : (
           <p className="rounded-2xl bg-surface px-3 py-2.5 text-sm text-muted">
             {text.allLanguagesAdded}

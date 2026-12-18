@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ChevronRight, Users } from "lucide-react";
 import Link from "next/link";
+import { ActiveLanguageMemory } from "@/components/learn/active-language-memory";
 import { ArenaBanner } from "@/components/play/arena-banner";
 import { GameCard } from "@/components/play/game-card";
 import { JoinRoomForm } from "@/components/play/join-room-form";
@@ -36,10 +37,8 @@ export const metadata: Metadata = {
 
 export default async function PlayPage({ searchParams }: PageProps<"/main">) {
   const learner = await getLearner();
-  const language = getActiveTargetLanguage(
-    learner,
-    (await searchParams)[LANGUAGE_PARAM],
-  );
+  const requestedCode = (await searchParams)[LANGUAGE_PARAM];
+  const language = getActiveTargetLanguage(learner, requestedCode);
   const languageName = LANGUAGE_NAMES[language.code];
   const completedUnits = countCompletedUnits(await getUnits(language.code));
   const languageQuery = `${LANGUAGE_PARAM}=${language.code}`;
@@ -52,6 +51,11 @@ export default async function PlayPage({ searchParams }: PageProps<"/main">) {
 
   return (
     <main className="flex w-full flex-1 flex-col gap-4 px-4 py-4 lg:py-5 lg:pr-6 lg:pl-sidebar-offset">
+      <ActiveLanguageMemory
+        activeCode={language.code}
+        savedCode={learner.savedActiveLanguageCode}
+        isRequestedByAddress={language.code === requestedCode}
+      />
       <PlayHeader
         languageCodes={learner.targetLanguages.map(({ code }) => code)}
         activeLanguageCode={language.code}

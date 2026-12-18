@@ -10,6 +10,8 @@ import {
   removeProfilePhoto,
   replaceProfilePhoto,
 } from "@/lib/db/profile-photo";
+import { addTargetLanguage } from "@/lib/db/target-languages";
+import { languageCodeSchema } from "@/lib/languages";
 import { LEADERBOARD_PATH } from "@/lib/leaderboard";
 import { nusaExpressionSchema } from "@/lib/nusa-avatar";
 import { PROFILE_PATH } from "@/lib/profile-tabs";
@@ -68,4 +70,26 @@ export async function saveAvatarExpression(
 export async function signOut() {
   await signOutCurrentUser();
   redirect("/");
+}
+
+const APP_ROOT_PATH = "/";
+
+export type AddTargetLanguageResult = { ok: true } | { ok: false };
+
+// Hanya bahasa Materi Lengkap yang belum dimiliki yang boleh ditambahkan, apa pun yang dikirim perangkat.
+export async function addTargetLanguageFromMap(
+  languageCode: unknown,
+): Promise<AddTargetLanguageResult> {
+  const parsed = languageCodeSchema.safeParse(languageCode);
+  if (!parsed.success) return { ok: false };
+  const learner = await getLearner();
+  try {
+    const isAdded = await addTargetLanguage(learner.id, parsed.data);
+    if (!isAdded) return { ok: false };
+  } catch {
+    return { ok: false };
+  }
+  // Sidebar di layout aplikasi ikut menampilkan Bahasa Target, jadi seluruh layout disegarkan.
+  revalidatePath(APP_ROOT_PATH, "layout");
+  return { ok: true };
 }
