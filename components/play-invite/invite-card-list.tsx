@@ -13,7 +13,7 @@ export function InviteCardList({
   viewerId,
 }: InviteCardListProps) {
   return (
-    <ul aria-label={label} className="flex flex-col gap-2">
+    <ul aria-label={label} className="flex flex-col gap-5">
       {cards.map((card) => (
         <li key={card.id}>
           <InviteCard card={card} viewerId={viewerId} />

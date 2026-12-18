@@ -60,6 +60,7 @@ export const playInviteCardSchema = z.object({
   game: gameKindSchema,
   languageCode: languageCodeSchema,
   messageId: z.string(),
+  sentAt: z.number(),
   sender: z.object({
     id: z.string(),
     nickname: z.string(),

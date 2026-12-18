@@ -34,6 +34,7 @@ const inviteColumns = {
   recipientId: playInvites.recipientId,
   senderId: playInvites.senderId,
   messageId: playInvites.messageId,
+  sentAt: playInvites.createdAt,
   roomCode: rooms.code,
   game: rooms.game,
   languageCode: rooms.languageCode,
@@ -73,6 +74,7 @@ async function loadInvites(
       game: row.game,
       languageCode: languageCodeSchema.parse(row.languageCode),
       messageId: row.messageId,
+      sentAt: row.sentAt.getTime(),
       sender,
       room: {
         status: row.status,

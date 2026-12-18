@@ -55,7 +55,7 @@ export function CreateBoardInviteButton({ boardKey }: { boardKey: BoardKey }) {
 
   return (
     <>
-      <Button className="self-start" onClick={() => setIsOpen(true)}>
+      <Button className="w-full" onClick={() => setIsOpen(true)}>
         <Plus className="size-5" aria-hidden="true" />
         {text.createOnBoard}
       </Button>
