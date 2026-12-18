@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RoomInvite } from "@/components/play-invite/room-invite";
 import { RoleplayRoom } from "@/components/room/roleplay-room";
 import { PairSession } from "@/components/roleplay-session/pair-session";
 import { StatusMessage } from "@/components/shell/status-message";
@@ -10,6 +11,7 @@ import { getRoleplayCard } from "@/lib/db/roleplay-cards";
 import { findRoomPartnerName } from "@/lib/db/roleplay-room";
 import { enterRoom } from "@/lib/db/rooms";
 import { CAMERA_ON_VALUE, CAMERA_PARAM, ROOM_PATHS } from "@/lib/game/room";
+import { announceRoomTaken } from "@/lib/realtime/play-invite-broadcasts";
 import { getLanguageLevel } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 
@@ -44,6 +46,8 @@ export default async function RoleplayRoomPage({
   }
 
   const learner = await getLearner();
+  // Pemain kedua baru saja masuk, jadi Kartu Ajakan untuk Room ini berakhir.
+  if (result.isNewPlayer) await announceRoomTaken(room.code);
   const level = getLanguageLevel(learner, room.languageCode);
   const card = room.cardId ? await getRoleplayCard(room.cardId) : undefined;
   if (!card) {
@@ -52,6 +56,7 @@ export default async function RoleplayRoomPage({
         roomCode={room.code}
         languageCode={room.languageCode}
         player={{ id: learner.id, name: learner.nickname, level }}
+        invite={<RoomInvite room={room} learnerId={learner.id} />}
       />
     );
   }

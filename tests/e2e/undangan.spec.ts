@@ -1,5 +1,6 @@
 import type { Browser, Page } from "@playwright/test";
 import { LEARN_PATH } from "@/lib/auth-paths";
+import { FRIENDS_PATH } from "@/lib/friendship";
 import { invitePath } from "@/lib/invitation";
 import { PROFILE_PATH } from "@/lib/profile-tabs";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -164,6 +165,15 @@ test("counts a guest who signs up through the Undangan as a Teman Undangan", asy
 
   await expect(page.getByText(text.friendCount(1))).toBeVisible();
   await expect(page.getByText(FRIEND_NICKNAME, { exact: true })).toBeVisible();
+
+  await page.goto(FRIENDS_PATH);
+  await expect(
+    page
+      .getByRole("region", { name: UI_TEXT.friends.friendsHeading(1) })
+      .getByRole("button", {
+        name: UI_TEXT.player.menuLabel(FRIEND_NICKNAME),
+      }),
+  ).toBeVisible();
 });
 
 test("does not count an existing Akun that signs in through the Undangan", async ({

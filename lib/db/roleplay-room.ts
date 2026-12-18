@@ -5,6 +5,7 @@ import {
   type CardChoiceResult,
 } from "@/lib/game/roleplay-card-choice";
 import type { LanguageCode } from "@/lib/languages";
+import type { PlayerIdentity } from "@/lib/player";
 import { getLevelProgress } from "@/lib/xp";
 import { db } from "./client";
 import { getTargetLanguageXp } from "./learning";
@@ -17,15 +18,18 @@ export type CardVoteOutcome =
   | { status: "chosen"; choice: CardChoiceResult }
   | { status: "rejected" };
 
-export async function findPartnerName(roomId: string, learnerId: string) {
+export async function findPartner(
+  roomId: string,
+  learnerId: string,
+): Promise<PlayerIdentity | undefined> {
   const [partner] = await db
-    .select({ nickname: profiles.nickname })
+    .select({ id: profiles.id, nickname: profiles.nickname })
     .from(roomPlayers)
     .innerJoin(profiles, eq(profiles.id, roomPlayers.userId))
     .where(
       and(eq(roomPlayers.roomId, roomId), ne(roomPlayers.userId, learnerId)),
     );
-  return partner?.nickname;
+  return partner;
 }
 
 // Room Ruang Peran milik pengguna saat ini, atau undefined bila ia bukan pemainnya.
@@ -132,5 +136,5 @@ export async function findRoomPartnerName(
     .select({ id: rooms.id })
     .from(rooms)
     .where(eq(rooms.code, own.room.code));
-  return room && findPartnerName(room.id, own.userId);
+  return room && (await findPartner(room.id, own.userId))?.nickname;
 }

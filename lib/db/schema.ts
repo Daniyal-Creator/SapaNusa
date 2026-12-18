@@ -1,5 +1,6 @@
 import {
   boolean,
+  check,
   integer,
   index,
   jsonb,
@@ -264,4 +265,89 @@ export const invitations = pgTable(
     createdAt: createdAt(),
   },
   (table) => [index().on(table.inviterId, table.createdAt)],
+).enableRLS();
+
+// Permintaan Pertemanan yang belum dijawab; baris dihapus saat diterima, ditolak, atau dibatalkan.
+export const friendRequests = pgTable(
+  "friend_requests",
+  {
+    senderId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    receiverId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.senderId, table.receiverId] }),
+    index().on(table.receiverId),
+  ],
+).enableRLS();
+
+// Satu baris per pasangan Teman: id yang lebih kecil selalu di kolom pertama agar pasangan tidak tercatat dua kali.
+export const friendships = pgTable(
+  "friendships",
+  {
+    firstId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    secondId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.firstId, table.secondId] }),
+    index().on(table.secondId),
+    check(
+      "friendships_ordered_pair",
+      sql`${table.firstId} < ${table.secondId}`,
+    ),
+  ],
+).enableRLS();
+
+// Ajakan Main ke satu Teman atau ke satu Papan Ajakan (board_key: "global" atau kode bahasa), tidak keduanya.
+// Status kartunya tidak disimpan: selalu dihitung dari Room (lib/play-invite.ts).
+export const playInvites = pgTable(
+  "play_invites",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    roomId: uuid()
+      .notNull()
+      .references(() => rooms.id, { onDelete: "cascade" }),
+    senderId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    // ID Pesan Siap Pakai dari materi di kode (ADR 0001).
+    messageId: text().notNull(),
+    recipientId: uuid().references(() => profiles.id, { onDelete: "cascade" }),
+    boardKey: text(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index().on(table.recipientId, table.createdAt),
+    index().on(table.boardKey, table.createdAt),
+    index().on(table.roomId),
+    check(
+      "play_invites_one_target",
+      sql`(${table.recipientId} IS NULL) <> (${table.boardKey} IS NULL)`,
+    ),
+  ],
+).enableRLS();
+
+// Anggota Grup Bahasa. Akun dimasukkan saat Bahasa Target ditambahkan; keluar berarti barisnya dihapus.
+export const languageGroupMembers = pgTable(
+  "language_group_members",
+  {
+    userId: uuid()
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    languageCode: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.languageCode] }),
+    index().on(table.languageCode),
+  ],
 ).enableRLS();

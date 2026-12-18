@@ -1,8 +1,10 @@
 import { UserRound } from "lucide-react";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import type { LeaderboardEntry } from "@/lib/db/leaderboard";
+import type { FriendshipState } from "@/lib/friendship";
 import { UI_TEXT } from "@/lib/ui-text";
 import { LeaderboardBadge } from "./leaderboard-badge";
+import { LeaderboardName } from "./leaderboard-name";
 import { ViewerPill } from "./viewer-pill";
 import { XpTag } from "./xp-tag";
 
@@ -18,9 +20,13 @@ const PODIUM_PLACES = [
 type LeaderboardPodiumProps = {
   /** Tepat tiga slot berurutan Peringkat 1–3; null berarti slot kosong. */
   podium: (LeaderboardEntry | null)[];
+  friendships: Record<string, FriendshipState>;
 };
 
-export function LeaderboardPodium({ podium }: LeaderboardPodiumProps) {
+export function LeaderboardPodium({
+  podium,
+  friendships,
+}: LeaderboardPodiumProps) {
   return (
     <ol
       aria-label={text.podiumLabel}
@@ -41,7 +47,11 @@ export function LeaderboardPodium({ podium }: LeaderboardPodiumProps) {
               {rank}
             </span>
             <span className="sr-only">{text.rank(rank)}</span>
-            {entry ? <PodiumEntry entry={entry} /> : <EmptySlot />}
+            {entry ? (
+              <PodiumEntry entry={entry} friendships={friendships} />
+            ) : (
+              <EmptySlot />
+            )}
           </li>
         );
       })}
@@ -49,7 +59,13 @@ export function LeaderboardPodium({ podium }: LeaderboardPodiumProps) {
   );
 }
 
-function PodiumEntry({ entry }: { entry: LeaderboardEntry }) {
+function PodiumEntry({
+  entry,
+  friendships,
+}: {
+  entry: LeaderboardEntry;
+  friendships: Record<string, FriendshipState>;
+}) {
   return (
     <>
       <ProfileAvatar
@@ -58,9 +74,13 @@ function PodiumEntry({ entry }: { entry: LeaderboardEntry }) {
         name={entry.nickname}
         size="medium"
       />
-      <p className="w-full truncate font-heading font-extrabold text-heading">
-        {entry.nickname}
-      </p>
+      <div className="w-full truncate font-heading font-extrabold text-heading">
+        <LeaderboardName
+          entry={entry}
+          friendship={friendships[entry.userId]}
+          className="justify-center"
+        />
+      </div>
       {entry.isViewer && <ViewerPill />}
       <p className="w-full truncate text-xs text-muted">{entry.region}</p>
       <LeaderboardBadge topLanguageXp={entry.topLanguageXp} />

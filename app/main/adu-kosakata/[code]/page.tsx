@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RoomInvite } from "@/components/play-invite/room-invite";
 import { DuelRoom } from "@/components/room/duel-room";
 import { StatusMessage } from "@/components/shell/status-message";
 import { buttonClassName } from "@/components/ui/button";
 import { getLearner, requireOnboardedRoomPlayer } from "@/lib/db/learning";
 import { enterRoom } from "@/lib/db/rooms";
 import { ROOM_PATHS } from "@/lib/game/room";
+import { announceRoomTaken } from "@/lib/realtime/play-invite-broadcasts";
 import { UI_TEXT } from "@/lib/ui-text";
 import { getLanguageLevel } from "@/lib/target-language";
 
@@ -48,6 +50,8 @@ export default async function DuelRoomPage({
 
   const { room } = result;
   const learner = await getLearner();
+  // Pemain kedua baru saja masuk, jadi Kartu Ajakan untuk Room ini berakhir.
+  if (result.isNewPlayer) await announceRoomTaken(room.code);
 
   return (
     <DuelRoom
@@ -59,6 +63,7 @@ export default async function DuelRoomPage({
         level: getLanguageLevel(learner, room.languageCode),
         isBot: false,
       }}
+      invite={<RoomInvite room={room} learnerId={learner.id} />}
     />
   );
 }

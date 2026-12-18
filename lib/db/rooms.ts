@@ -14,6 +14,8 @@ import { deleteAbandonedTranscripts } from "./roleplay-transcripts";
 import { roomPlayers, rooms } from "./schema";
 
 export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+/** Database biasa atau transaksi yang sedang berjalan, untuk fungsi yang dipakai di keduanya. */
+export type DatabaseExecutor = Transaction | typeof db;
 type RoomRow = typeof rooms.$inferSelect;
 
 type NewRoom = {
@@ -101,8 +103,11 @@ export async function findJoinableRoom(input: string): Promise<RoomJoinResult> {
   return checkRoomJoin(input, findRoom, Date.now(), userId);
 }
 
+/** Hasil masuk Room; isNewPlayer benar hanya saat permintaan ini yang menambahkan pemain. */
+export type EnterRoomResult = RoomJoinResult & { isNewPlayer?: boolean };
+
 // Memasukkan pengguna ke Room. Baris Room dikunci agar dua pemain yang masuk bersamaan tidak melebihi kapasitas.
-export async function enterRoom(input: string): Promise<RoomJoinResult> {
+export async function enterRoom(input: string): Promise<EnterRoomResult> {
   const userId = await requireCurrentUserId();
   return db.transaction(async (transaction) => {
     let roomRow: RoomRow | undefined;
@@ -129,7 +134,7 @@ export async function enterRoom(input: string): Promise<RoomJoinResult> {
       ...result.room,
       playerIds: [...result.room.playerIds, userId],
     };
-    return { ok: true, room };
+    return { ok: true, room, isNewPlayer: true };
   });
 }
 

@@ -1,6 +1,9 @@
+import { z } from "zod";
 import type { Unit } from "@/lib/db/learning";
 
-export type GameKind = "duel" | "roleplay";
+export const GAME_KINDS = ["duel", "roleplay"] as const;
+export const gameKindSchema = z.enum(GAME_KINDS);
+export type GameKind = z.infer<typeof gameKindSchema>;
 
 // Jumlah Unit selesai pada Bahasa Target yang sama sebelum game terbuka.
 export const REQUIRED_COMPLETED_UNITS: Record<GameKind, number> = {

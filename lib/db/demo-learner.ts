@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { buildLessonId, buildUnitId } from "@/lib/content-ids";
 import { LANGUAGE_CODES, type LanguageCode } from "@/lib/languages";
 import { db } from "./client";
+import { joinLanguageGroup } from "./language-groups";
 import { getLessonQuestions } from "./lessons";
 import { lessonProgress, profiles, userLanguages, xpEvents } from "./schema";
 
@@ -87,6 +88,7 @@ export async function seedDemoLearner(
     await db
       .insert(userLanguages)
       .values({ userId, languageCode: code, role: "learning", xp });
+    await joinLanguageGroup(userId, code);
   }
   await seedDemoProgress(userId);
   await seedDemoXpHistory(userId, streakDays);

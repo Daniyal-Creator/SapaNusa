@@ -1,46 +1,21 @@
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { getHighestBadgeTier, type BadgeTier } from "@/lib/achievement/badges";
 import type { InviteTrail } from "@/lib/invitation";
-import { languageCodeSchema, type LanguageCode } from "@/lib/languages";
 import { getTargetLanguages, type TargetLanguage } from "./learning";
 import { db } from "./client";
+import { makeFriends } from "./friends";
+import {
+  profileCardColumns,
+  toProfileCard,
+  type ProfileCard,
+} from "./player-cards";
 import { signOptionalPhotoPaths } from "./profile-photo";
 import { invitations, profiles, rooms } from "./schema";
-
-/** Wajah Akun di halaman Undangan dan daftar Teman Undangan: cukup untuk ProfileAvatar dan namanya. */
-export type ProfileCard = {
-  nickname: string;
-  nusaOutfit: LanguageCode;
-  photoUrl: string | null;
-};
 
 export type Inviter = ProfileCard & {
   targetLanguages: TargetLanguage[];
   highestBadge: BadgeTier | null;
 };
-
-const profileCardColumns = {
-  nickname: profiles.nickname,
-  nusaOutfit: profiles.nusaOutfit,
-  photoPath: profiles.photoPath,
-};
-
-type ProfileCardRow = {
-  nickname: string;
-  nusaOutfit: string;
-  photoPath: string | null;
-};
-
-function toProfileCard(
-  { nickname, nusaOutfit, photoPath }: ProfileCardRow,
-  photoUrlOf: (path: string | null) => string | null,
-): ProfileCard {
-  return {
-    nickname,
-    nusaOutfit: languageCodeSchema.parse(nusaOutfit),
-    photoUrl: photoUrlOf(photoPath),
-  };
-}
 
 // Hanya data yang memang tampil di halaman publik Undangan; email dan asal daerah tidak ikut.
 export async function findInviter(inviteCode: string): Promise<Inviter | null> {
@@ -87,17 +62,22 @@ async function findInviterId(trail: InviteTrail): Promise<string | null> {
   return inviter?.id ?? null;
 }
 
-/** Mencatat Teman Undangan; rujukan yang tidak ditemukan atau menunjuk dirinya sendiri dilewati. */
+/** Mencatat Teman Undangan dan menjadikannya Teman; rujukan yang tidak ditemukan atau menunjuk dirinya sendiri dilewati. */
 export async function recordInvitation(
   inviteeId: string,
   trail: InviteTrail,
 ): Promise<void> {
   const inviterId = await findInviterId(trail);
   if (!inviterId || inviterId === inviteeId) return;
-  await db
-    .insert(invitations)
-    .values({ inviteeId, inviterId, source: trail.kind })
-    .onConflictDoNothing();
+  await db.transaction(async (transaction) => {
+    const [recorded] = await transaction
+      .insert(invitations)
+      .values({ inviteeId, inviterId, source: trail.kind })
+      .onConflictDoNothing()
+      .returning({ inviteeId: invitations.inviteeId });
+    // Teman Undangan otomatis menjadi Teman Pengundangnya.
+    if (recorded) await makeFriends(inviteeId, inviterId, transaction);
+  });
 }
 
 export type InvitedFriend = ProfileCard & { id: string };

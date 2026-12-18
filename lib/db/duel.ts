@@ -12,7 +12,7 @@ import { buildMatchEnd } from "@/lib/game/duel-match-end";
 import { buildDuelQuestions, getPromptWord } from "@/lib/game/duel-questions";
 import { replayDuel, settleBotAnswer } from "@/lib/game/duel-rounds";
 import { languageCodeSchema } from "@/lib/languages";
-import type { RoomEvent } from "@/lib/realtime/broadcast";
+import type { RealtimeEvent } from "@/lib/realtime/broadcast";
 import { getLevelProgress } from "@/lib/xp";
 import { db } from "./client";
 import { awardXp } from "./progress";
@@ -25,7 +25,7 @@ type RoundRow = typeof duelRounds.$inferSelect;
 type RoomRow = typeof rooms.$inferSelect;
 
 // Event dikirim setelah transaksi selesai, agar pemain tidak menerima kabar dari perubahan yang batal.
-export type DuelOutcome<T> = { response: T; events: RoomEvent[] };
+export type DuelOutcome<T> = { response: T; events: RealtimeEvent[] };
 
 type LockedDuel = {
   room: RoomRow;
@@ -49,7 +49,10 @@ function replayRounds(duel: LockedDuel, now: number): DuelState {
   return replayDuel(duel.playerIds, duel.rounds.map(toStoredRound), now);
 }
 
-function roundResultEvent(row: RoundRow, winnerId: string | null): RoomEvent {
+function roundResultEvent(
+  row: RoundRow,
+  winnerId: string | null,
+): RealtimeEvent {
   return {
     name: DUEL_EVENTS.roundResult,
     payload: {
@@ -60,7 +63,7 @@ function roundResultEvent(row: RoundRow, winnerId: string | null): RoomEvent {
   };
 }
 
-function roundLockedEvent(round: number, playerId: string): RoomEvent {
+function roundLockedEvent(round: number, playerId: string): RealtimeEvent {
   return { name: DUEL_EVENTS.roundLocked, payload: { round, playerId } };
 }
 
@@ -70,7 +73,7 @@ function describeRoundChange(
   before: RoundRow,
   after: RoundRow,
   now: number,
-): RoomEvent[] {
+): RealtimeEvent[] {
   const newlyLocked = after.lockedIds.filter(
     (id) => !before.lockedIds.includes(id),
   );
@@ -89,9 +92,9 @@ async function settleBot(
   transaction: Transaction,
   duel: LockedDuel,
   now: number,
-): Promise<RoomEvent[]> {
+): Promise<RealtimeEvent[]> {
   if (!duel.room.isBot) return [];
-  const events: RoomEvent[] = [];
+  const events: RealtimeEvent[] = [];
 
   for (const [index, row] of duel.rounds.entries()) {
     const stored = toStoredRound(row);
@@ -116,7 +119,7 @@ async function lockDuel(
   code: string,
   userId: string,
   now: number,
-): Promise<{ duel: LockedDuel; botEvents: RoomEvent[] }> {
+): Promise<{ duel: LockedDuel; botEvents: RealtimeEvent[] }> {
   const [room] = await transaction
     .select()
     .from(rooms)
@@ -385,7 +388,7 @@ export async function advanceDuel(
 export async function settleDuelBot(
   code: string,
   userId: string,
-): Promise<RoomEvent[]> {
+): Promise<RealtimeEvent[]> {
   return db.transaction(async (transaction) => {
     const { botEvents } = await lockDuel(transaction, code, userId, Date.now());
     return botEvents;

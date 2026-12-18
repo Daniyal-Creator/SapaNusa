@@ -13,7 +13,7 @@ import { getRoleplayXp } from "@/lib/xp";
 import { db } from "./client";
 import { awardXp } from "./progress";
 import { getRoleplayCard, type RoleplayCard } from "./roleplay-cards";
-import { findPartnerName } from "./roleplay-room";
+import { findPartner } from "./roleplay-room";
 import { roleplayReports, roomPlayers, rooms } from "./schema";
 
 export type RoleplayReport = {
@@ -21,6 +21,8 @@ export type RoleplayReport = {
   card: RoleplayCard;
   languageCode: LanguageCode;
   partnerName: string;
+  /** Akun lawan untuk Menu Pemain; null untuk Mode Latihan Solo atau lawan yang sudah dihapus. */
+  partnerId: string | null;
   isSolo: boolean;
   outcome: RoleplayOutcome;
   goalsCompleted: number;
@@ -97,16 +99,19 @@ export async function getRoleplayReport(
 
   const { room, report, player } = row;
   const languageCode = languageCodeSchema.parse(room.languageCode);
+  const partner = room.isBot
+    ? undefined
+    : await findPartner(room.id, learnerId);
   const partnerName = room.isBot
     ? UI_TEXT.nusaName
-    : ((await findPartnerName(room.id, learnerId)) ??
-      UI_TEXT.report.unknownPartner);
+    : (partner?.nickname ?? UI_TEXT.report.unknownPartner);
 
   return {
     roomCode: room.code,
     card,
     languageCode,
     partnerName,
+    partnerId: partner?.id ?? null,
     isSolo: room.isBot,
     outcome: report.outcome,
     goalsCompleted: report.goalsCompleted,

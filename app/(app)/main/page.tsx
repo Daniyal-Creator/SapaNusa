@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ChevronRight, Users } from "lucide-react";
 import Link from "next/link";
 import { ArenaBanner } from "@/components/play/arena-banner";
 import { GameCard } from "@/components/play/game-card";
@@ -11,6 +12,7 @@ import {
 import { PlayHeader } from "@/components/play/play-header";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { getLearner, getUnits } from "@/lib/db/learning";
+import { FRIENDS_PATH } from "@/lib/friendship";
 import { ROUND_DURATION_MS } from "@/lib/game/duel";
 import {
   countCompletedUnits,
@@ -124,6 +126,25 @@ export default async function PlayPage({ searchParams }: PageProps<"/main">) {
       </section>
 
       <JoinRoomForm />
+
+      <Link
+        href={FRIENDS_PATH}
+        className="card flex items-center gap-3 bg-card/95 p-4 transition-colors hover:bg-highlight"
+      >
+        <Users className="size-6 shrink-0 text-primary" aria-hidden="true" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="font-heading text-lg font-extrabold text-heading">
+            {UI_TEXT.friends.playLink}
+          </span>
+          <span className="text-sm text-muted">
+            {UI_TEXT.friends.playLinkHint}
+          </span>
+        </span>
+        <ChevronRight
+          className="size-5 shrink-0 text-primary"
+          aria-hidden="true"
+        />
+      </Link>
     </main>
   );
 }

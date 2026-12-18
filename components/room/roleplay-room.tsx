@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { CardPicker } from "@/components/roleplay/card-picker";
 import { buttonClassName } from "@/components/ui/button";
 import { useLobby } from "@/hooks/use-lobby";
@@ -16,12 +16,14 @@ type RoleplayRoomProps = {
   roomCode: string;
   languageCode: LanguageCode;
   player: Omit<LobbyMember, "isReady">;
+  invite?: ReactNode;
 };
 
 export function RoleplayRoom({
   roomCode,
   languageCode,
   player,
+  invite,
 }: RoleplayRoomProps) {
   const lobby = useLobby({ roomCode, self: player });
   const [isPickingCard, setIsPickingCard] = useState(false);
@@ -43,6 +45,7 @@ export function RoleplayRoom({
       isSelfReady={lobby.isSelfReady}
       opponent={lobby.opponent}
       onToggleReady={lobby.toggleReady}
+      invite={invite}
       alternative={
         <>
           <p className="text-sm text-muted">{UI_TEXT.room.orPracticeSolo}</p>

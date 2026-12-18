@@ -20,6 +20,8 @@ type RoomLobbyProps = {
   onToggleReady: () => void;
   // Jalan keluar bila teman tidak datang: Bot Latihan atau Mode Latihan Solo.
   alternative: ReactNode;
+  /** Tombol Ajak Teman; hanya untuk pembuat Room yang masih menunggu pemain kedua. */
+  invite?: ReactNode;
 };
 
 export function RoomLobby({
@@ -30,6 +32,7 @@ export function RoomLobby({
   opponent,
   onToggleReady,
   alternative,
+  invite,
 }: RoomLobbyProps) {
   const { message, copy } = useClipboardCopy(text.copyFailed);
 
@@ -46,6 +49,7 @@ export function RoomLobby({
         </p>
         <p className="text-sm text-muted">{text.shareHint}</p>
         <div className="flex w-full flex-wrap justify-center gap-2">
+          {!opponent && invite}
           <Button
             variant="secondary"
             className="min-h-11 px-4 text-sm"
