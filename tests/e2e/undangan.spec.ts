@@ -12,6 +12,7 @@ import {
   uniqueTestEmail,
 } from "./accounts";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
+import { chooseRegency } from "./onboarding-helpers";
 import { mockSpeech } from "./service-mocks";
 
 const text = UI_TEXT.invitation;
@@ -68,9 +69,7 @@ async function signUp(guest: Page, nickname: string) {
 
 async function finishOnboarding(guest: Page) {
   await guest.getByLabel(onboarding.origin.province).selectOption("Jawa Barat");
-  await guest
-    .getByLabel(onboarding.origin.regency)
-    .selectOption("Kota Bandung");
+  await chooseRegency(guest, "Kota Bandung");
   await guest.getByRole("button", { name: onboarding.next }).click();
   await expect(guest.getByText(onboarding.stepCounter(2, 3))).toBeVisible();
   await guest.getByRole("button", { name: onboarding.next }).click();

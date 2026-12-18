@@ -4,6 +4,11 @@ export const MIN_PASSWORD_LENGTH = 8;
 const MIN_NICKNAME_LENGTH = 2;
 const MAX_NICKNAME_LENGTH = 20;
 
+// Dipakai centang syarat sandi di form Daftar, supaya batasnya sama dengan validasi server.
+export function isPasswordLongEnough(passwordLength: number): boolean {
+  return passwordLength >= MIN_PASSWORD_LENGTH;
+}
+
 const emailSchema = z.email({
   error: "Masukkan email yang valid, misalnya nama@email.com.",
 });

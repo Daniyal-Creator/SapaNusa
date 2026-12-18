@@ -9,3 +9,4 @@ export const GOOGLE_ERROR_VALUE = "google";
 export const SIGN_UP_PATH = "/daftar";
 // Demo Adu Kosakata dibuka tanpa akun supaya pengunjung bisa mencoba sebelum mendaftar.
 export const DEMO_DUEL_PATH = "/coba-adu-kosakata";
+export const PRIVACY_PATH = "/kebijakan-privasi";

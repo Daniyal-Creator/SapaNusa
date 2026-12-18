@@ -238,7 +238,11 @@ export function OnboardingWizard({
               step === FIRST_STEP ? leaveToHome() : goToStep(step - 1)
             }
           />
-          <div key={step} className={STEP_ENTER_CLASSES[stepDirection]}>
+          {/* Lapisan sendiri di atas kartu profil supaya daftar pilihan kota tidak tertimpa animasinya. */}
+          <div
+            key={step}
+            className={`relative z-10 ${STEP_ENTER_CLASSES[stepDirection]}`}
+          >
             {step === FIRST_STEP && (
               <OriginStep
                 origin={origin}

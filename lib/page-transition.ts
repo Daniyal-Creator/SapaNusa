@@ -3,6 +3,7 @@ import {
   HOME_PATH,
   LEARN_PATH,
   ONBOARDING_PATH,
+  PRIVACY_PATH,
   SIGN_IN_PATH,
   SIGN_UP_PATH,
 } from "@/lib/auth-paths";
@@ -10,13 +11,16 @@ import { UI_TEXT } from "@/lib/ui-text";
 
 const text = UI_TEXT.pageTransition;
 
-// Loading Nusa membaca baru dipasang di landing dan alur daftar (masuk, daftar, onboarding).
+// Loading Nusa membaca baru dipasang di landing, demo Adu Kosakata, Kebijakan Privasi, dan alur daftar
+// (masuk, daftar, onboarding).
 // Dashboard dan game punya loading sendiri, jadi tidak ikut.
 const LOADER_SOURCE_PATHS: readonly string[] = [
   HOME_PATH,
+  DEMO_DUEL_PATH,
   SIGN_IN_PATH,
   SIGN_UP_PATH,
   ONBOARDING_PATH,
+  PRIVACY_PATH,
 ];
 
 // Urutan penting: beranda dicek paling akhir karena "/" hanya cocok persis.
@@ -26,6 +30,7 @@ const DESTINATION_NAMES: ReadonlyArray<{ path: string; name: string }> = [
   { path: ONBOARDING_PATH, name: UI_TEXT.onboarding.pageTitle },
   { path: LEARN_PATH, name: UI_TEXT.nav.learn },
   { path: DEMO_DUEL_PATH, name: UI_TEXT.demoDuel.pageTitle },
+  { path: PRIVACY_PATH, name: UI_TEXT.privacy.pageTitle },
 ];
 
 const PRIMARY_MOUSE_BUTTON = 0;

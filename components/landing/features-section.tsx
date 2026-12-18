@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, LockKeyhole, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment } from "react";
@@ -6,6 +6,7 @@ import { Nusa } from "@/components/nusa/nusa";
 import type { NusaMood, NusaOutfit } from "@/components/nusa/rigs";
 import { MegaMendung } from "@/components/ui/ornaments";
 import { Ribbon } from "@/components/ui/ribbon";
+import { DEMO_DUEL_PATH, LEARN_PATH } from "@/lib/auth-paths";
 import { UI_TEXT } from "@/lib/ui-text";
 import { SECTION_IDS } from "./landing-header";
 import { SignUpBanner } from "./sign-up-banner";
@@ -17,19 +18,29 @@ type FeatureVisual = {
   outfit: NusaOutfit;
   mood: NusaMood;
   featured?: boolean;
+  needsAccount: boolean;
 };
 
+const ROLEPLAY_PATH = "/main/ruang-peran";
+
+// Pengunjung landing umumnya belum punya Akun, jadi Adu Kosakata diarahkan ke demo yang bisa langsung dimainkan.
 const FEATURE_VISUALS: FeatureVisual[] = [
-  { href: "/belajar", outfit: "jv", mood: "happy" },
-  { href: "/main", outfit: "jv", mood: "wave", featured: true },
-  { href: "/main/ruang-peran", outfit: "su", mood: "happy" },
+  { href: LEARN_PATH, outfit: "jv", mood: "happy", needsAccount: true },
+  {
+    href: DEMO_DUEL_PATH,
+    outfit: "jv",
+    mood: "wave",
+    featured: true,
+    needsAccount: false,
+  },
+  { href: ROLEPLAY_PATH, outfit: "su", mood: "happy", needsAccount: true },
 ];
 
 export function FeaturesSection() {
   return (
     <section
       id={SECTION_IDS.features}
-      className="relative flex min-h-svh items-center overflow-hidden border-y-2 border-border-deco bg-surface/65"
+      className="relative overflow-hidden border-y-2 border-border-deco bg-surface/65"
     >
       <MegaMendung
         aria-hidden="true"
@@ -40,7 +51,7 @@ export function FeaturesSection() {
         className="pointer-events-none absolute top-12 -right-12 w-56 -scale-x-100 opacity-45"
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-content flex-col gap-10 px-5 py-16">
+      <div className="relative z-10 mx-auto flex w-full max-w-content flex-col gap-10 px-5 py-14 md:py-20">
         <div className="flex flex-col items-center gap-2.5 text-center">
           <h2>
             <Ribbon size="large">{text.featuresHeading}</Ribbon>
@@ -114,7 +125,7 @@ export function FeaturesSection() {
                       </p>
                     </div>
 
-                    <div>
+                    <div className="flex flex-col items-start gap-2">
                       <span
                         className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-colors duration-200 ${
                           isFeatured
@@ -128,6 +139,11 @@ export function FeaturesSection() {
                           className="size-4 transition-transform duration-200 group-hover:translate-x-1.5"
                         />
                       </span>
+                      <FeatureAccessNote
+                        note={feature.accessNote}
+                        needsAccount={visual.needsAccount}
+                        isFeatured={isFeatured}
+                      />
                     </div>
                   </div>
 
@@ -149,6 +165,30 @@ export function FeaturesSection() {
   );
 }
 
+type FeatureAccessNoteProps = {
+  note: string;
+  needsAccount: boolean;
+  isFeatured: boolean;
+};
+
+function FeatureAccessNote({
+  note,
+  needsAccount,
+  isFeatured,
+}: FeatureAccessNoteProps) {
+  const Icon = needsAccount ? LockKeyhole : Sparkles;
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+        isFeatured ? "text-surface/95" : "text-muted"
+      }`}
+    >
+      <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+      {note}
+    </span>
+  );
+}
+
 const STEP_IMAGES = [
   { src: "/images/cara-kerja/step-1-signup.png", width: 262, height: 258 },
   { src: "/images/cara-kerja/step-2-map.png", width: 270, height: 254 },
@@ -160,7 +200,7 @@ export function HowItWorksSection() {
   return (
     <section
       id={SECTION_IDS.howItWorks}
-      className="relative flex min-h-svh items-center overflow-hidden bg-page"
+      className="relative overflow-hidden bg-page"
     >
       <MegaMendung
         aria-hidden="true"
@@ -171,7 +211,7 @@ export function HowItWorksSection() {
         className="pointer-events-none absolute top-16 -right-14 w-56 -scale-x-100 opacity-40"
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-content flex-col gap-10 px-5 py-16">
+      <div className="relative z-10 mx-auto flex w-full max-w-content flex-col gap-10 px-5 py-14 md:py-20">
         <div className="flex flex-col items-center gap-2 text-center">
           <h2>
             <Ribbon size="large">{text.howItWorksHeading}</Ribbon>

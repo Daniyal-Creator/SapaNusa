@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { NUSA_OUTFITS, type NusaOutfit } from "@/components/nusa/rigs";
+import { rememberDemoPlayed } from "@/lib/demo-duel-lock";
 import {
   REGIONAL_LANGUAGES,
   type RegionalLanguage,
 } from "@/lib/map/regional-languages";
+import { DemoLocked } from "./demo-locked";
 import { DemoMatch } from "./demo-match";
 import { LanguagePicker } from "./language-picker";
 
@@ -20,16 +22,17 @@ function getNusaOutfit(language: RegionalLanguage): NusaOutfit {
 
 type DemoDuelProps = {
   initialLanguage: RegionalLanguage | null;
+  /** true bila demo sudah dimainkan selama browser ini masih terbuka. */
+  hasPlayed: boolean;
 };
 
-export function DemoDuel({ initialLanguage }: DemoDuelProps) {
+export function DemoDuel({ initialLanguage, hasPlayed }: DemoDuelProps) {
   const [selectedLanguage, setSelectedLanguage] = useState(initialLanguage);
   const [isPlaying, setIsPlaying] = useState(false);
-  // Angka ini menjadi key pertandingan, jadi "Main lagi" membuat soal dan skor baru.
-  const [matchNumber, setMatchNumber] = useState(0);
 
+  // Ditandai saat mulai, bukan saat selesai, supaya memuat ulang di tengah duel tidak membuka jatah baru.
   function startMatch() {
-    setMatchNumber((number) => number + 1);
+    rememberDemoPlayed();
     setIsPlaying(true);
   }
 
@@ -37,15 +40,14 @@ export function DemoDuel({ initialLanguage }: DemoDuelProps) {
     return (
       <div className="mx-auto w-full max-w-lesson">
         <DemoMatch
-          key={matchNumber}
           language={selectedLanguage}
           nusaOutfit={getNusaOutfit(selectedLanguage)}
-          onPlayAgain={startMatch}
-          onChangeLanguage={() => setIsPlaying(false)}
         />
       </div>
     );
   }
+
+  if (hasPlayed) return <DemoLocked languageCode={selectedLanguage?.code} />;
 
   return (
     <LanguagePicker

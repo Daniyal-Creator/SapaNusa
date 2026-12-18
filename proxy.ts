@@ -5,6 +5,7 @@ import {
   GOOGLE_CALLBACK_PATH,
   HOME_PATH,
   LEARN_PATH,
+  PRIVACY_PATH,
   SIGN_IN_PATH,
   SIGN_UP_PATH,
 } from "@/lib/auth-paths";
@@ -28,6 +29,7 @@ const PUBLIC_PATHS = new Set([
   GOOGLE_CALLBACK_PATH,
   SIGN_UP_PATH,
   DEMO_DUEL_PATH,
+  PRIVACY_PATH,
   "/katalog",
 ]);
 

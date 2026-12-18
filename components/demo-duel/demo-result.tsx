@@ -1,12 +1,17 @@
 "use client";
 
+import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Nusa } from "@/components/nusa/nusa";
 import type { NusaOutfit } from "@/components/nusa/rigs";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { buttonClassName } from "@/components/ui/button";
 import { SIGN_UP_PATH } from "@/lib/auth-paths";
-import { getDemoOutcome, type DemoDuelState } from "@/lib/game/demo-duel";
+import {
+  getDemoOutcome,
+  type DemoDuelState,
+  type DemoRecapItem,
+} from "@/lib/game/demo-duel";
 import { withPreferredLanguage } from "@/lib/language-query";
 import type { RegionalLanguage } from "@/lib/map/regional-languages";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -17,19 +22,58 @@ type DemoResultProps = {
   language: RegionalLanguage;
   nusaOutfit: NusaOutfit;
   scores: DemoDuelState["scores"];
-  onPlayAgain: () => void;
-  onChangeLanguage: () => void;
+  recap: readonly DemoRecapItem[];
 };
+
+function RecapList({
+  recap,
+  languageCode,
+}: {
+  recap: readonly DemoRecapItem[];
+  languageCode: string;
+}) {
+  return (
+    <section className="card w-full px-4 py-4 text-left">
+      <h2 className="text-lg">{text.recapHeading}</h2>
+      <ul className="mt-3 flex flex-col gap-2.5">
+        {recap.map(({ prompt, meaning, isPlayerCorrect }) => (
+          <li
+            key={prompt}
+            className="flex items-start gap-3 rounded-2xl bg-surface px-3 py-2.5"
+          >
+            <span
+              aria-hidden
+              className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-page ${isPlayerCorrect ? "bg-success" : "bg-danger"}`}
+            >
+              {isPlayerCorrect ? <Check size={16} /> : <X size={16} />}
+            </span>
+            <div className="min-w-0">
+              <p lang={languageCode} className="font-bold text-heading">
+                {prompt}
+              </p>
+              <p className="text-sm text-muted">{meaning}</p>
+              <p className="sr-only">
+                {isPlayerCorrect
+                  ? text.recapMark.correct
+                  : text.recapMark.wrong}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export function DemoResult({
   language,
   nusaOutfit,
   scores,
-  onPlayAgain,
-  onChangeLanguage,
+  recap,
 }: DemoResultProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const outcome = getDemoOutcome(scores);
+  const signUpHref = withPreferredLanguage(SIGN_UP_PATH, language.code);
 
   // Layar berganti tanpa navigasi, jadi fokus dipindah ke judul hasil.
   useEffect(() => {
@@ -51,19 +95,15 @@ export function DemoResult({
       </p>
       <p className="text-muted">{text.description[outcome]}</p>
 
+      <RecapList recap={recap} languageCode={language.code} />
+
       <div className="flex w-full flex-col gap-3">
-        <Link
-          href={withPreferredLanguage(SIGN_UP_PATH, language.code)}
-          className={buttonClassName()}
-        >
+        <Link href={signUpHref} className={buttonClassName()}>
           {text.signUp}
         </Link>
-        <Button variant="secondary" onClick={onPlayAgain}>
+        <Link href={signUpHref} className={buttonClassName("secondary")}>
           {text.playAgain}
-        </Button>
-        <Button variant="secondary" onClick={onChangeLanguage}>
-          {text.changeLanguage}
-        </Button>
+        </Link>
       </div>
       <p className="text-sm text-muted">{text.notSaved}</p>
     </section>

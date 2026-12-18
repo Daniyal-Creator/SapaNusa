@@ -1,13 +1,11 @@
 import { ChevronLeft } from "lucide-react";
 import type { CSSProperties } from "react";
 import { IconButton } from "@/components/ui/button";
+import { ONBOARDING_STEP_EMOJIS } from "@/lib/onboarding-steps";
 import { UI_TEXT } from "@/lib/ui-text";
 
 const text = UI_TEXT.onboarding;
 
-// Emoji tiap perhentian, urutannya sama dengan UI_TEXT.onboarding.stepNames. Emoji dipakai
-// supaya terasa santai, bukan seperti formulir resmi.
-const STEP_EMOJIS = ["🏡", "💬", "🗺️"] as const;
 const DONE_EMOJI = "✅";
 
 type StepState = "done" | "current" | "upcoming";
@@ -91,7 +89,9 @@ export function OnboardingStepHeader({
                       state === "upcoming" ? UPCOMING_EMOJI_CLASS : undefined
                     }
                   >
-                    {state === "done" ? DONE_EMOJI : STEP_EMOJIS[index]}
+                    {state === "done"
+                      ? DONE_EMOJI
+                      : ONBOARDING_STEP_EMOJIS[index]}
                   </span>
                 </span>
                 <span

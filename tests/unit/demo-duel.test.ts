@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildDemoRecap,
   createDemoDuel,
   getDemoOutcome,
   pickBotOption,
+  planDemoBotAnswer,
   reduceDemoDuel,
   scoreDemoAnswer,
   type DemoDuelState,
@@ -16,6 +18,11 @@ const QUESTION: DemoQuestion = {
   correctOptionIndex: 1,
 };
 const QUESTIONS = [QUESTION, QUESTION];
+
+function randomFrom(...values: number[]) {
+  let nextIndex = 0;
+  return () => values[nextIndex++ % values.length];
+}
 
 function answer(
   state: DemoDuelState,
@@ -114,5 +121,60 @@ describe("pickBotOption", () => {
   it("memilih salah satu jawaban salah bila rencananya salah", () => {
     expect(pickBotOption(QUESTION, false, () => 0)).toBe(0);
     expect(pickBotOption(QUESTION, false, () => 0.99)).toBe(2);
+  });
+});
+
+describe("planDemoBotAnswer", () => {
+  it("kadang tidak menjawab sama sekali", () => {
+    expect(planDemoBotAnswer(randomFrom(0.05))).toEqual({ kind: "timeout" });
+  });
+
+  it.each([0.1, 0.4, 0.75, 0.999])(
+    "menjawab di antara detik ke-2 dan ke-8 (acak %f)",
+    (value) => {
+      const plan = planDemoBotAnswer(randomFrom(0.5, value, 0, 0));
+      expect(plan.kind).toBe("answer");
+      if (plan.kind !== "answer") return;
+      expect(plan.delayMs).toBeGreaterThanOrEqual(2_000);
+      expect(plan.delayMs).toBeLessThanOrEqual(8_000);
+    },
+  );
+
+  it("benar sekitar 65 sampai 75 persen", () => {
+    const atLowestAccuracy = (draw: number) =>
+      planDemoBotAnswer(randomFrom(0.5, 0.5, 0, draw));
+    const atHighestAccuracy = (draw: number) =>
+      planDemoBotAnswer(randomFrom(0.5, 0.5, 0.999, draw));
+
+    expect(atLowestAccuracy(0.64)).toMatchObject({ isCorrect: true });
+    expect(atLowestAccuracy(0.66)).toMatchObject({ isCorrect: false });
+    expect(atHighestAccuracy(0.74)).toMatchObject({ isCorrect: true });
+    expect(atHighestAccuracy(0.76)).toMatchObject({ isCorrect: false });
+  });
+});
+
+describe("buildDemoRecap", () => {
+  it("merekap tiap ronde dengan arti yang benar dan hasil pemain", () => {
+    const firstRound = answer(answer(createDemoDuel(), "player", 1), "nusa", 0);
+    const secondRound = reduceDemoDuel(
+      firstRound,
+      { type: "next-round" },
+      QUESTIONS,
+    );
+    const lastReveal = reduceDemoDuel(
+      secondRound,
+      { type: "timeout" },
+      QUESTIONS,
+    );
+    const finished = reduceDemoDuel(
+      lastReveal,
+      { type: "next-round" },
+      QUESTIONS,
+    );
+
+    expect(buildDemoRecap(QUESTIONS, finished.history)).toEqual([
+      { prompt: "mauliate", meaning: "terima kasih", isPlayerCorrect: true },
+      { prompt: "mauliate", meaning: "terima kasih", isPlayerCorrect: false },
+    ]);
   });
 });

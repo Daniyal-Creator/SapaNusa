@@ -32,7 +32,7 @@ export default function LandingPage() {
         <section
           id={SECTION_IDS.map}
           {...SCROLL_NUSA_HIDE_ZONE}
-          className="mx-auto flex min-h-[calc(100svh-var(--sticky-header-offset))] max-w-[96rem] flex-col justify-center gap-5 px-4 py-10 sm:px-6"
+          className="mx-auto flex max-w-[96rem] flex-col justify-center gap-5 px-4 py-14 sm:px-6 md:py-20 lg:min-h-[calc(100svh-var(--sticky-header-offset))] lg:py-10"
         >
           <h2 className="text-center">
             <Ribbon size="large">{text.mapHeading}</Ribbon>

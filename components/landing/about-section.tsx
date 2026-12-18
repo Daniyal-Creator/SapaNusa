@@ -26,7 +26,7 @@ export function AboutSection() {
   return (
     <section
       id={SECTION_IDS.about}
-      className="relative flex min-h-svh items-center overflow-hidden bg-surface"
+      className="relative overflow-hidden bg-surface"
     >
       {/* Ornamen latar Nusantara */}
       <MegaMendung
@@ -40,7 +40,7 @@ export function AboutSection() {
       <KawungPatch className="pointer-events-none absolute top-4 right-4 hidden h-48 w-80 opacity-25 [mask-image:radial-gradient(closest-side,black,transparent)] md:block" />
       <Melati className="pointer-events-none absolute bottom-12 left-[46%] hidden w-10 opacity-50 lg:block" />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-content flex-col justify-center gap-8 px-5 py-12 md:py-16">
+      <div className="relative z-10 mx-auto flex w-full max-w-content flex-col justify-center gap-8 px-5 py-14 md:py-20">
         <div className="flex items-center justify-center gap-3 sm:gap-6">
           <Keris className="hidden h-24 -rotate-90 opacity-45 sm:mx-10 sm:block" />
           <h2 className="relative text-center">
