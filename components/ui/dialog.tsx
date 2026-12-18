@@ -12,11 +12,13 @@ import {
 import { IconButton } from "@/components/ui/button";
 import { UI_TEXT } from "@/lib/ui-text";
 
-type DialogVariant = "modal" | "wide" | "sheet";
+type DialogVariant = "modal" | "wide" | "map" | "sheet";
 
 const VARIANT_CLASSES: Record<DialogVariant, string> = {
   modal: "dialog-modal m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl",
   wide: "dialog-modal m-auto w-[calc(100%-2rem)] max-w-2xl rounded-3xl",
+  // Peta Indonesia memanjang ke samping, jadi dialog peta dibuat lebar agar tidak perlu digulir.
+  map: "dialog-modal m-auto w-[calc(100%-2rem)] max-w-6xl rounded-3xl",
   sheet:
     "mx-auto mt-auto mb-0 w-full max-w-none rounded-t-3xl backdrop:bg-heading/50 open:animate-sheet-up md:max-w-xl",
 };
@@ -64,7 +66,7 @@ export function Dialog({
       aria-labelledby={titleId}
       onClose={closeOwnDialog}
       onClick={closeOnBackdropClick}
-      className={`bg-card text-heading shadow-popup ${VARIANT_CLASSES[variant]}`}
+      className={`dialog-scrollbar bg-card text-heading shadow-popup ${VARIANT_CLASSES[variant]}`}
     >
       <div className="flex flex-col gap-4 p-6">
         <div className="flex items-start justify-between gap-4">

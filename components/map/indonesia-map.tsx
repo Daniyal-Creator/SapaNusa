@@ -94,6 +94,9 @@ const SVG_SIZE_CLASSES: Record<MapView, string> = {
   indonesia: "min-h-[360px] sm:min-h-[460px] lg:min-h-[580px]",
   java: "min-h-[240px] sm:min-h-[300px] lg:min-h-[380px]",
 };
+// Di dalam dialog, peta tidak boleh lebih tinggi dari layar supaya pilihan di sampingnya tetap terlihat.
+const COMPACT_SVG_SIZE_CLASS =
+  "min-h-[260px] sm:min-h-[300px] lg:min-h-[360px]";
 
 const LANGUAGE_MODES: LanguageMode[] = ["full", "vocab"];
 const OVERVIEW_PIN_CODES = new Set([
@@ -127,6 +130,8 @@ type IndonesiaMapProps = {
   explorer?: MapExplorerTarget | null;
   /** Bagian kanan peta (0 sampai 1) yang sedang tertutup panel, agar fokus pulau bergeser ke sisanya. */
   focusInsetRight?: number;
+  /** Peta lebih pendek untuk dipasang di dalam dialog. */
+  isCompact?: boolean;
 };
 
 export function IndonesiaMap({
@@ -145,6 +150,7 @@ export function IndonesiaMap({
   overlayPanel,
   explorer = null,
   focusInsetRight = 0,
+  isCompact = false,
 }: IndonesiaMapProps) {
   const mapState = useProvinceMap();
   const zoomEnabled = enableZoom ?? view === "indonesia";
@@ -666,7 +672,7 @@ export function IndonesiaMap({
             preserveAspectRatio="xMidYMid meet"
             role="img"
             aria-label={text.label}
-            className={`block w-full select-none ${SVG_SIZE_CLASSES[view]} ${
+            className={`block w-full select-none ${isCompact ? COMPACT_SVG_SIZE_CLASS : SVG_SIZE_CLASSES[view]} ${
               !isViewportZoomed ? "min-w-160" : ""
             }`}
           >

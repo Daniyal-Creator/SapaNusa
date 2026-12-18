@@ -64,7 +64,7 @@ export function AddLanguageButton({
         open={isOpen}
         onClose={() => setIsOpen(false)}
         title={text.title}
-        variant="wide"
+        variant="map"
       >
         {isOpen && (
           <AddLanguageFlow
@@ -130,36 +130,46 @@ function AddLanguageFlow({ ownedCodes, onCancel }: AddLanguageFlowProps) {
   return (
     <>
       {languageToConfirm ? (
-        <ConfirmStep
-          language={languageToConfirm}
-          onBack={() => setLanguageToConfirm(null)}
-        />
-      ) : (
-        <div className="flex flex-col gap-4">
-          <p className="text-sm font-semibold text-muted">{text.intro}</p>
-          <IndonesiaMap
-            enableZoom
-            selectedCode={getPickedLanguageCode(pick)}
-            selectedProvinceId={zoomedProvinceId}
-            isZoomed={zoomedProvinceId !== null}
-            onSelect={(selection) => choose(toTargetPick(selection))}
-            onResetZoom={() => setZoomedProvinceId(null)}
+        <div className="mx-auto w-full max-w-xl">
+          <ConfirmStep
+            language={languageToConfirm}
+            onBack={() => setLanguageToConfirm(null)}
           />
-          <div aria-live="polite" className="flex flex-col gap-3">
-            {pick ? (
-              <PickActions
-                pick={pick}
-                ownedCodes={ownedCodes}
-                onContinue={() => continueWith(pick)}
-              />
-            ) : (
-              <p className="rounded-2xl bg-surface px-4 py-3 text-sm font-semibold text-muted">
-                {text.emptyHint}
-              </p>
-            )}
-            <Button variant="secondary" onClick={onCancel}>
-              {text.cancel}
-            </Button>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-5">
+          <div className="min-w-0">
+            <IndonesiaMap
+              isCompact
+              enableZoom
+              selectedCode={getPickedLanguageCode(pick)}
+              selectedProvinceId={zoomedProvinceId}
+              isZoomed={zoomedProvinceId !== null}
+              onSelect={(selection) => choose(toTargetPick(selection))}
+              onResetZoom={() => setZoomedProvinceId(null)}
+            />
+          </div>
+          {/* Di ponsel isinya mengalir di atas dan di bawah peta; di layar lebar menjadi satu kolom di samping peta. */}
+          <div className="contents lg:flex lg:flex-col lg:gap-4">
+            <p className="-order-1 text-sm font-semibold text-muted lg:order-none">
+              {text.intro}
+            </p>
+            <div aria-live="polite" className="flex flex-col gap-3">
+              {pick ? (
+                <PickActions
+                  pick={pick}
+                  ownedCodes={ownedCodes}
+                  onContinue={() => continueWith(pick)}
+                />
+              ) : (
+                <p className="rounded-2xl bg-surface px-4 py-3 text-sm font-semibold text-muted">
+                  {text.emptyHint}
+                </p>
+              )}
+              <Button variant="secondary" onClick={onCancel}>
+                {text.cancel}
+              </Button>
+            </div>
           </div>
         </div>
       )}
