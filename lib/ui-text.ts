@@ -876,7 +876,6 @@ export const UI_TEXT = {
       headingStart: "Ngobrol pakai bahasa",
       headingHighlight: "daerahmu",
       headingEnd: "yuk!",
-      headingEmoji: "✌️",
       intro:
         "Belajar Bahasa Jawa dan Sunda bareng Nusa, kumpulin XP, terus tantang temen di Adu Kosakata.",
       startNow: "Mulai Sekarang",
@@ -934,7 +933,7 @@ export const UI_TEXT = {
       nusaCaptionBody:
         "Maskot sekaligus temen latihanmu. Baju adatnya ganti ngikutin bahasa yang lagi kamu pelajari.",
       highlights: [
-        { value: "34", label: "Provinsi di Peta" },
+        { value: "34", label: "Wilayah di Peta" },
         { value: "20", label: "Bahasa Daerah" },
         { value: "2", label: "Bahasa Lengkap" },
       ],
@@ -962,18 +961,21 @@ export const UI_TEXT = {
         title: "Belajar Bertingkat",
         body: "Unit pendek isinya pilihan ganda, susun kata, sama soal ngomong yang dicek per kata. Tiap pelajaran nambah XP dan naikin level.",
         cta: "Mulai Belajar",
+        accessNote: "Perlu akun gratis",
       },
       {
         number: "02",
         title: "Kuis Kosakata",
         body: "Duel 1 lawan 1. Yang paling cepet jawab bener, dia yang nyerang nyawa lawan. Bisa juga lawan Bot Latihan.",
-        cta: "Mulai Duel",
+        cta: "Coba Duel Dulu",
+        accessNote: "Langsung main, tanpa akun",
       },
       {
         number: "03",
         title: "Ruang Peran",
         body: "Pilih wilayah bahasa, cari temen ngobrol, terus mainin kartu situasi 5 menit. Di akhir kamu dapet laporan koreksi pribadi.",
         cta: "Coba Ngobrol",
+        accessNote: "Perlu akun gratis",
       },
     ],
     howItWorksHeading: "Cara Mulainya",
@@ -1033,6 +1035,7 @@ export const UI_TEXT = {
       demoDuel: "Coba Adu Kosakata",
       eventLabel: "IDN International Festival 2026",
       copyright: "© 2026 SapaNusa. Hak cipta dilindungi.",
+      privacy: "Kebijakan Privasi",
     },
     footerCredit:
       "Karya untuk Web Design & Development, IDN International Festival 2026",
@@ -1081,6 +1084,7 @@ export const UI_TEXT = {
     nusaStatus: {
       thinking: "Lagi mikir…",
       answered: "Udah jawab!",
+      timeout: "Kehabisan waktu",
     },
     reveal: {
       correct: "Bener! Mantap.",
@@ -1093,15 +1097,40 @@ export const UI_TEXT = {
       title: { win: "Kamu menang!", lose: "Nusa menang!", draw: "Seri!" },
       description: {
         win: "Keren! Sekarang tantang temen beneran, yuk.",
-        lose: "Nggak apa-apa, Nusa emang jago. Coba sekali lagi?",
-        draw: "Sama kuat! Main lagi buat nentuin pemenangnya.",
+        lose: "Nggak apa-apa, Nusa emang jago. Daftar dulu, terus tantang lagi.",
+        draw: "Sama kuat! Daftar biar bisa nentuin pemenangnya.",
       },
       finalScore: (player: number, nusa: number) =>
         `Kamu ${player} : ${nusa} Nusa`,
+      recapHeading: "Kata dari duel tadi",
+      recapMark: { correct: "Kamu bener", wrong: "Belum tepat" },
       signUp: "Daftar buat duel sama temen",
       playAgain: "Main lagi",
-      changeLanguage: "Ganti bahasa",
       notSaved: "Skor demo nggak disimpen. Daftar biar XP-mu kekumpul.",
+    },
+    finale: {
+      kicker: "Hasil duel",
+      stageTitle: "Podium Adu Kosakata",
+      podiumLabel: "Podium juara",
+      crown: "JUARA",
+      placeLabel: (name: string, placement: number) =>
+        `${name}, juara ${placement}`,
+      bannerTitle: "KAMU JUARA",
+      fullTitle: (placement: number) => `KAMU JUARA ${placement}!`,
+      message: {
+        win: "Mantap, Nusa kamu kalahin!",
+        lose: "Dikit lagi nih! Ayo balas Nusa.",
+        draw: "Seri! Kalian sama-sama di puncak.",
+      },
+      next: "Lanjut",
+      rematch: "Tanding lagi",
+      rematchHint: "Daftar dulu biar bisa tanding lagi, gratis kok.",
+    },
+    locked: {
+      heading: "Jatah demo kamu udah kepakai",
+      body: "Demo Adu Kosakata cuma bisa dimainin sekali. Daftar gratis biar bisa tanding lagi sepuasnya, lawan Nusa atau temen.",
+      signUp: "Daftar gratis",
+      home: "Balik ke beranda",
     },
   },
   auth: {
@@ -1118,11 +1147,30 @@ export const UI_TEXT = {
     emailPlaceholder: "nama@email.com",
     password: "Kata sandi",
     passwordPlaceholder: "Minimal 8 karakter",
+    // Sengaja tanpa kata "Kata sandi" supaya label tombol tidak tertukar dengan label isian.
+    passwordVisibility: {
+      show: "Tampilkan sandi",
+      hide: "Sembunyikan sandi",
+    },
+    passwordRule: {
+      label: (minLength: number) => `Minimal ${minLength} karakter`,
+      met: "Syarat sudah terpenuhi.",
+      unmet: "Syarat belum terpenuhi.",
+      progress: (length: number, minLength: number) =>
+        `${Math.min(length, minLength)}/${minLength}`,
+    },
+    nextSteps: {
+      heading: (stepCount: number) =>
+        `Habis daftar, tinggal ${stepCount} langkah lagi:`,
+    },
     signInAction: "Masuk",
     signUpAction: "Daftar dan pilih bahasa",
     submitting: "Bentar ya…",
     success: "Berhasil! Lagi diarahin…",
     demoHint: "Untuk juri: akun demo ada di README.",
+    privacyConsent: "Dengan daftar, kamu setuju sama",
+    privacyLink: "Kebijakan Privasi",
+    backHome: "Kembali ke beranda",
     orDivider: "atau",
     google: {
       action: {
@@ -1153,6 +1201,54 @@ export const UI_TEXT = {
       "Email ini udah terdaftar. Langsung masuk aja, atau pakai Masuk dengan Google kalau dulu daftar lewat Google.",
     serviceError: "Layanan akun lagi gangguan. Coba lagi bentar, ya.",
   },
+  privacy: {
+    pageTitle: "Kebijakan Privasi",
+    updatedAt: "Terakhir diperbarui 17 Desember 2026",
+    intro:
+      "Singkatnya: SapaNusa cuma nyimpen data yang perlu buat kamu belajar, nggak dijual ke siapa pun, dan bisa kamu minta hapus kapan aja.",
+    sections: [
+      {
+        heading: "Data apa aja yang disimpan?",
+        items: [
+          "Akun: nama panggilan dan email. Kata sandi diurus Supabase Auth dalam bentuk terenkripsi, jadi tim SapaNusa nggak bisa melihatnya.",
+          "Kalau masuk pakai Google: nama dan email dari akun Googlemu. Kata sandi Googlemu nggak pernah sampai ke kami.",
+          "Profil belajar: asal daerah, bahasa daerah yang kamu kuasai beserta tingkatnya, bahasa yang lagi kamu pelajari, dan foto profil kalau kamu unggah.",
+          "Kemajuan: pelajaran yang selesai, XP, Hari Beruntun, peringkat, dan hasil game.",
+          "Latihan bicara: teks hasil ucapanmu di Ruang Peran dan riwayat ngobrol sama Nusa. Rekaman suaranya sendiri nggak disimpan, dan panggilan video nggak direkam.",
+        ],
+      },
+      {
+        heading: "Buat apa datanya dipakai?",
+        items: [
+          "Biar kamu bisa masuk lagi dan lanjut dari pelajaran terakhir.",
+          "Nama panggilan dan asal daerah tampil di profil, peringkat, dan ke lawan main.",
+          "Ucapanmu diubah jadi teks lalu dikoreksi supaya kamu tahu bagian mana yang perlu dilatih.",
+          "Data kamu nggak dijual dan nggak dipakai buat iklan.",
+        ],
+      },
+      {
+        heading: "Layanan yang ikut membantu",
+        items: [
+          "Supabase untuk akun dan database, serta Google kalau kamu masuk pakai Google.",
+          "Groq untuk mengubah suara jadi teks, DeepSeek lewat Netra untuk koreksi dan obrolan Nusa, dan Deepgram untuk suara Nusa.",
+          "LiveKit untuk panggilan video di Ruang Peran.",
+          "Tiap layanan cuma dapat data secukupnya untuk fiturnya.",
+        ],
+      },
+      {
+        heading: "Cookie",
+        items: [
+          "Cookie dipakai untuk menjaga kamu tetap masuk dan mengingat hal kecil, misalnya demo Adu Kosakata yang sudah kamu mainkan. Nggak ada cookie iklan.",
+        ],
+      },
+      {
+        heading: "Mau datamu dihapus?",
+        items: [
+          "Kirim permintaan ke tim SapaNusa dari email yang kamu pakai buat daftar. Akun, profil, kemajuan, dan transkrip latihanmu bakal dihapus permanen.",
+        ],
+      },
+    ],
+  },
   onboarding: {
     pageTitle: "Kenalan dulu",
     stepCounter: (step: number, total: number) =>
@@ -1172,8 +1268,12 @@ export const UI_TEXT = {
       province: "Provinsi",
       provincePlaceholder: "Pilih provinsi",
       regency: "Kabupaten atau kota",
-      regencyPlaceholder: "Pilih kabupaten atau kota",
+      regencyPlaceholder: "Ketik nama kotamu, misal Bandung",
       regencyLocked: "Pilih provinsi dulu",
+      regencyEmpty: (query: string) =>
+        `Hmm, "${query}" nggak ketemu di provinsi ini. Coba cek ejaannya, ya.`,
+      regencyResultCount: (count: number) =>
+        `${count} kabupaten atau kota cocok`,
     },
     spoken: {
       title: "Bahasa daerah apa yang sudah kamu kuasai?",

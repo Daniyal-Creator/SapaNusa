@@ -14,16 +14,13 @@ const text = UI_TEXT.landing.duelShowcase;
 const FLOATING_WORD_POSITIONS = [
   "top-14 left-12 -rotate-3",
   "top-20 right-14 rotate-3",
-  "bottom-14 left-16 rotate-2",
-  "bottom-12 right-12 -rotate-2",
+  "bottom-4 left-16 rotate-2",
+  "bottom-5 right-12 -rotate-2",
 ] as const;
 
 export function DuelShowcaseSection() {
   return (
-    <section
-      id={SECTION_IDS.duel}
-      className="relative flex min-h-svh items-center overflow-hidden"
-    >
+    <section id={SECTION_IDS.duel} className="relative overflow-hidden">
       {/* Ornamen Nusantara di tepi & sudut agar ruang kosong terasa hidup */}
       <MegaMendung
         aria-hidden="true"

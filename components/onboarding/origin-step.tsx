@@ -1,7 +1,12 @@
 import { FormField, INPUT_CLASSES } from "@/components/ui/form-field";
+import { SearchCombobox } from "@/components/ui/search-combobox";
 import { UI_TEXT } from "@/lib/ui-text";
 import { INDONESIAN_PROVINCES } from "@/lib/regions/provinces";
 import { listRegencies } from "@/lib/regions/regencies";
+import {
+  findRegencyByName,
+  searchRegencies,
+} from "@/lib/regions/regency-search";
 import type { OriginInput } from "@/lib/validators/onboarding";
 import { NextStepButton } from "./next-step-button";
 import { StepHeading } from "./step-heading";
@@ -87,23 +92,20 @@ export function OriginStep({
       </FormField>
       <FormField label={text.regency} errors={errors.regency}>
         {(controlProps) => (
-          <select
-            {...controlProps}
+          <SearchCombobox
+            controlProps={controlProps}
+            options={regencies}
             value={origin.regency}
-            disabled={!hasProvince}
-            autoComplete="address-level2"
-            onChange={(event) =>
-              onChange({ ...origin, regency: event.target.value })
+            onChange={(regency) => onChange({ ...origin, regency })}
+            search={searchRegencies}
+            findExact={findRegencyByName}
+            placeholder={
+              hasProvince ? text.regencyPlaceholder : text.regencyLocked
             }
-            className={`${INPUT_CLASSES} disabled:cursor-not-allowed disabled:bg-surface disabled:text-disabled`}
-          >
-            <option value="" disabled>
-              {hasProvince ? text.regencyPlaceholder : text.regencyLocked}
-            </option>
-            {regencies.map((regency) => (
-              <option key={regency}>{regency}</option>
-            ))}
-          </select>
+            disabled={!hasProvince}
+            emptyText={text.regencyEmpty}
+            resultCountText={text.regencyResultCount}
+          />
         )}
       </FormField>
       <NextStepButton type="submit" />

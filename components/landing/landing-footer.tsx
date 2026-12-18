@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DEMO_DUEL_PATH } from "@/lib/auth-paths";
+import { DEMO_DUEL_PATH, PRIVACY_PATH } from "@/lib/auth-paths";
 import { UI_TEXT } from "@/lib/ui-text";
 import { SECTION_IDS } from "./landing-header";
 
@@ -96,7 +96,15 @@ export function LandingFooter() {
 
         {/* Baris Bawah */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gold/25 pt-5 text-xs text-surface/80">
-          <span>{text.footer.copyright}</span>
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>{text.footer.copyright}</span>
+            <Link
+              href={PRIVACY_PATH}
+              className="font-semibold text-surface underline underline-offset-2 transition-colors hover:text-gold"
+            >
+              {text.footer.privacy}
+            </Link>
+          </span>
           <span>{text.footerCredit}</span>
         </div>
       </div>

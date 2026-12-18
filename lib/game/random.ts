@@ -14,3 +14,10 @@ export function shuffle<T>(items: readonly T[], random: RandomSource): T[] {
 
   return shuffled;
 }
+
+export type NumberRange = { min: number; max: number };
+
+/** Angka acak merata di antara min dan max. */
+export function pickInRange(range: NumberRange, random: RandomSource): number {
+  return range.min + random() * (range.max - range.min);
+}

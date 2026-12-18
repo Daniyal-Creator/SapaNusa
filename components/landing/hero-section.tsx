@@ -38,7 +38,7 @@ export function HeroSection() {
         <div className="flex flex-col items-start gap-5 md:flex-[1.15]">
           <h1 className="origin-bottom-left -rotate-2 text-[2.45rem] leading-[1.05] text-heading sm:text-5xl md:text-6xl xl:text-7xl">
             {text.headingStart}{" "}
-            {/* Koma ikut kata sorotan dan emoji ikut "yuk!", supaya tidak terpotong sendirian di HP. */}
+            {/* Koma ikut kata sorotan, supaya tidak terpotong sendirian di HP. */}
             <span className="whitespace-nowrap">
               <span className="relative inline-block text-teal">
                 {text.headingHighlight}
@@ -46,12 +46,7 @@ export function HeroSection() {
               </span>
               ,
             </span>{" "}
-            <span className="whitespace-nowrap">
-              {text.headingEnd}{" "}
-              <span aria-hidden="true" className="inline-block rotate-12">
-                {text.headingEmoji}
-              </span>
-            </span>
+            {text.headingEnd}
           </h1>
 
           <p className="max-w-md text-lg leading-relaxed text-muted">
