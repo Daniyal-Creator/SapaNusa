@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { LeaderboardPodium } from "@/components/leaderboard/leaderboard-podium";
 import { LeaderboardRow } from "@/components/leaderboard/leaderboard-row";
 import { LeaderboardScopeTabs } from "@/components/leaderboard/leaderboard-scope-tabs";
@@ -8,6 +9,7 @@ import { getLeaderboard } from "@/lib/db/leaderboard";
 import { getLearner } from "@/lib/db/learning";
 import { getPreferences } from "@/lib/db/profile";
 import { parseLeaderboardScope, splitPodium } from "@/lib/leaderboard";
+import { getPodiumRowDelayMs } from "@/lib/leaderboard-podium";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 
@@ -34,31 +36,45 @@ export default async function LeaderboardPage({
 
   return (
     <main className="flex w-full flex-1 flex-col px-4 py-4 lg:py-6 lg:pr-6 lg:pl-sidebar-offset">
-      <div className="mx-auto flex w-full max-w-content flex-col gap-5">
-        <header className="flex flex-col items-center gap-3 text-center">
-          <div>
-            <h1 className="text-3xl lg:text-4xl">{text.title}</h1>
-            <p className="text-sm text-muted">{text.subtitle}</p>
-          </div>
-          <LeaderboardScopeTabs activeScope={scope} />
-        </header>
+      <div className="mx-auto flex w-full max-w-content flex-col gap-5 sm:gap-6">
+        <LeaderboardPodium
+          key={scope}
+          podium={podium}
+          friendships={friendships}
+        />
 
-        <LeaderboardPodium podium={podium} friendships={friendships} />
+        {/* Podium tampil paling atas; judul & saringan bahasa sejajar di bawahnya. */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl lg:text-3xl">{text.title}</h1>
+          <LeaderboardScopeTabs activeScope={scope} />
+        </div>
 
         {rest.length > 0 && (
-          <ol
-            aria-label={text.listLabel}
-            className="flex flex-col overflow-hidden rounded-2xl border-2 border-border-deco shadow-card"
-          >
-            {rest.map((entry) => (
-              <li key={entry.rank}>
-                <LeaderboardRow
-                  entry={entry}
-                  friendship={friendships[entry.userId]}
-                />
-              </li>
-            ))}
-          </ol>
+          <div className="overflow-hidden rounded-3xl border-2 border-border-deco bg-card shadow-card">
+            <div aria-hidden="true" className="ornament-tumpal opacity-60" />
+            <ol
+              key={scope}
+              aria-label={text.listLabel}
+              className="flex flex-col divide-y divide-border-deco/35"
+            >
+              {rest.map((entry, index) => (
+                <li
+                  key={entry.rank}
+                  className="motion-safe:animate-podium-row-in"
+                  style={
+                    {
+                      animationDelay: `${getPodiumRowDelayMs(index)}ms`,
+                    } as CSSProperties
+                  }
+                >
+                  <LeaderboardRow
+                    entry={entry}
+                    friendship={friendships[entry.userId]}
+                  />
+                </li>
+              ))}
+            </ol>
+          </div>
         )}
 
         <ViewerStanding

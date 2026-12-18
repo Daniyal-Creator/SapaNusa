@@ -23,7 +23,10 @@ export function RoleplayCardPanel({
   const doneCount = completedGoals.filter(Boolean).length;
 
   return (
-    <section className="overflow-hidden rounded-2xl border-2 border-border-deco bg-card">
+    <section
+      data-guide-target="session-card"
+      className="overflow-hidden rounded-2xl border-2 border-border-deco bg-card"
+    >
       <button
         type="button"
         aria-expanded={isOpen}

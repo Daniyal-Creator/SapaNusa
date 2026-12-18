@@ -153,4 +153,26 @@ describe("Penjelasan in a lesson session", () => {
     expect(reading.showsExplanation).toBe(true);
     expect(run(reading, closeExplanation)).toEqual(finished);
   });
+
+  it("allows reset to skip Penjelasan after the lesson has been completed", () => {
+    const finished = run(
+      createLessonSession(1, { startsWithExplanation: true }),
+      closeExplanation,
+      correct,
+      proceed,
+    );
+
+    expect(
+      reduceLessonSession(finished, {
+        type: "reset",
+        startsWithExplanation: false,
+      }),
+    ).toMatchObject({
+      phase: "answering",
+      questionIndex: 0,
+      results: [],
+      showsExplanation: false,
+      startsWithExplanation: false,
+    });
+  });
 });

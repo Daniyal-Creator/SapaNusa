@@ -52,7 +52,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         fallback={
           <MonumentSidebar
             learner={null}
-            fallbackLanguage="jv"
+            fallbackLanguage={null}
             notificationCount={0}
           />
         }

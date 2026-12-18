@@ -7,7 +7,8 @@ import { UI_TEXT } from "@/lib/ui-text";
 const text = UI_TEXT.duel.leave;
 
 // Pertandingan terus berjalan selama dialog terbuka, seperti melawan pemain sungguhan.
-export function LeaveMatch() {
+// className menggantikan gaya tautan bawaan, misalnya untuk tombol di pojok arena desktop.
+export function LeaveMatch({ className }: { className?: string }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -15,7 +16,10 @@ export function LeaveMatch() {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="min-h-11 self-start text-sm font-bold text-muted underline underline-offset-4 hover:text-heading"
+        className={
+          className ??
+          "min-h-11 self-start text-sm font-bold text-muted underline underline-offset-4 hover:text-heading"
+        }
       >
         {text.button}
       </button>

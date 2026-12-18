@@ -1,22 +1,24 @@
 "use client";
 
-import { StatusMessage } from "@/components/shell/status-message";
-import { Button } from "@/components/ui/button";
+import { ErrorPageView } from "@/components/shell/error-page-view";
 import { UI_TEXT } from "@/lib/ui-text";
 
-type AppErrorProps = {
+export type AppErrorProps = {
   error: unknown;
   retry: () => void;
+  inAppShell?: boolean;
 };
 
-export function AppError({ retry }: AppErrorProps) {
+export function AppError({ retry, inAppShell = false }: AppErrorProps) {
   return (
-    <StatusMessage
-      mood="think"
+    <ErrorPageView
       title={UI_TEXT.error.title}
       description={UI_TEXT.error.body}
-    >
-      <Button onClick={retry}>{UI_TEXT.error.retry}</Button>
-    </StatusMessage>
+      bubbles={UI_TEXT.error.bubbles}
+      retryLabel={UI_TEXT.error.retry}
+      homeLabel={UI_TEXT.error.goHome}
+      inAppShell={inAppShell}
+      onRetry={retry}
+    />
   );
 }

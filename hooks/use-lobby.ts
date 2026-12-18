@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
-import { joinRoomChannel, type LobbyMember } from "@/lib/adapters/realtime";
+import {
+  joinRoomChannel,
+  type LobbyIdentity,
+  type LobbyMember,
+} from "@/lib/adapters/realtime";
 
 type UseLobbyOptions = {
   roomCode: string;
-  self: Omit<LobbyMember, "isReady">;
+  self: LobbyIdentity;
 };
 
 export function useLobby({ roomCode, self }: UseLobbyOptions) {
@@ -29,3 +33,5 @@ export function useLobby({ roomCode, self }: UseLobbyOptions) {
     listenForEvents: channel.listenForEvents,
   };
 }
+
+export type Lobby = ReturnType<typeof useLobby>;

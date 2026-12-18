@@ -1,8 +1,3 @@
-import type { ComponentType } from "react";
-import { GununganSilhouette } from "@/components/ui/nusantara-silhouettes";
-import { MegaMendung } from "@/components/ui/ornaments";
-import type { LanguageCode } from "@/lib/languages";
-
 // Urutan sesuai sudut kiri atas, kanan atas, kiri bawah, kanan bawah; motif dicerminkan agar simetris.
 const CORNER_PLACEMENTS = [
   "top-1.5 left-1.5",
@@ -11,26 +6,18 @@ const CORNER_PLACEMENTS = [
   "bottom-1.5 right-1.5 -scale-100",
 ] as const;
 
-// Watermark mengikuti budaya bahasa aktif: gunungan wayang untuk Jawa, mega mendung untuk Sunda.
-const BODY_WATERMARKS: Record<LanguageCode, ComponentType> = {
-  jv: GununganWatermark,
-  su: MegaMendungWatermark,
-};
-
 type MonumentBodyOrnamentProps = {
-  languageCode: LanguageCode;
+  className?: string;
 };
 
-/** Hiasan relief di badan tugu, digambar di belakang isi sidebar. */
+/** Hiasan bingkai relief di tepi badan tugu agar area tengah navigasi tetap bersih. */
 export function MonumentBodyOrnament({
-  languageCode,
+  className = "hidden lg:block",
 }: MonumentBodyOrnamentProps) {
-  const Watermark = BODY_WATERMARKS[languageCode];
-
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 hidden overflow-hidden select-none lg:block"
+      className={`pointer-events-none absolute inset-0 overflow-hidden select-none ${className}`}
     >
       <div className="ornament-kawung absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_22%,transparent_78%,black)] opacity-[0.07]" />
       <div className="ornament-tumpal absolute inset-x-0 top-0 -scale-y-100 opacity-40" />
@@ -39,7 +26,6 @@ export function MonumentBodyOrnament({
       {CORNER_PLACEMENTS.map((placement) => (
         <CornerScroll key={placement} className={`absolute ${placement}`} />
       ))}
-      <Watermark />
     </div>
   );
 }
@@ -62,25 +48,5 @@ function CornerScroll({ className }: { className: string }) {
       <circle cx="21" cy="8" r="1.6" className="fill-border-deco" />
       <circle cx="8" cy="21" r="1.6" className="fill-border-deco" />
     </svg>
-  );
-}
-
-function GununganWatermark() {
-  return (
-    <svg
-      viewBox="0 0 120 154"
-      className="absolute top-[47%] left-1/2 w-24 -translate-1/2 fill-gold/15"
-    >
-      <GununganSilhouette x={0} y={0} />
-    </svg>
-  );
-}
-
-function MegaMendungWatermark() {
-  return (
-    <>
-      <MegaMendung className="absolute top-[40%] -left-6 w-36 opacity-25" />
-      <MegaMendung className="absolute top-[52%] -right-8 w-32 -scale-x-100 opacity-20" />
-    </>
   );
 }

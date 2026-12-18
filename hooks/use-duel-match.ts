@@ -36,6 +36,8 @@ type UseDuelMatchOptions = {
   opponentId: string;
   listenForEvents: (listener: RoomEventListener) => () => void;
   isOpponentConnected: boolean;
+  // False selama tur pertama masih tampil: Ronde pertama baru diminta ke server setelah tur selesai.
+  canStart: boolean;
 };
 
 type Selection = { roundNumber: number; optionIndex: number };
@@ -47,6 +49,7 @@ export function useDuelMatch({
   opponentId,
   listenForEvents,
   isOpponentConnected,
+  canStart,
 }: UseDuelMatchOptions) {
   const [state, dispatch] = useReducer(
     reduceDuel,
@@ -139,6 +142,7 @@ export function useDuelMatch({
 
   // Kedua pemain memanggil start; server hanya membuat soal sekali dan mengembalikan Ronde yang berjalan.
   useEffect(() => {
+    if (!canStart) return;
     let retryId: ReturnType<typeof setTimeout> | undefined;
     startDuelMatch(roomCode).then(applyProgress, () => {
       retryId = setTimeout(
@@ -147,7 +151,7 @@ export function useDuelMatch({
       );
     });
     return () => clearTimeout(retryId);
-  }, [roomCode, applyProgress, startAttempt]);
+  }, [roomCode, applyProgress, startAttempt, canStart]);
 
   // Jeda setelah Ronde selesai agar Serangan sempat terlihat, lalu minta Ronde berikutnya ke server.
   useEffect(() => {

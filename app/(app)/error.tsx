@@ -1,3 +1,9 @@
 "use client";
 
-export { AppError as default } from "@/components/shell/app-error";
+import { AppError, type AppErrorProps } from "@/components/shell/app-error";
+
+export default function DashboardError(
+  props: Omit<AppErrorProps, "inAppShell">,
+) {
+  return <AppError {...props} inAppShell />;
+}

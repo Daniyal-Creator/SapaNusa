@@ -1,15 +1,22 @@
 "use client";
 
-import { Camera, Trash2 } from "lucide-react";
+import { Camera, Smile, Trash2 } from "lucide-react";
 import { useRef, useState, useTransition, type ChangeEvent } from "react";
 import {
   deleteProfilePhoto,
+  saveAvatarExpression,
   uploadProfilePhoto,
 } from "@/app/(app)/profil/actions";
 import type { NusaOutfit } from "@/components/nusa/rigs";
 import { IconButton } from "@/components/ui/button";
 import { Toast } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
+import {
+  findExpressionAvatarSrc,
+  hasExpressionAvatars,
+  type NusaExpression,
+  type ProfilePicture,
+} from "@/lib/nusa-avatar";
 import { loadImage } from "@/lib/profile-photo-image";
 import { UI_TEXT } from "@/lib/ui-text";
 import {
@@ -17,25 +24,28 @@ import {
   PROFILE_PHOTO_TYPES,
   sourcePhotoSchema,
 } from "@/lib/validators/profile-photo";
+import { ExpressionAvatarDialog } from "./expression-avatar-dialog";
 import { PhotoCropDialog } from "./photo-crop-dialog";
 import { ProfileAvatar } from "./profile-avatar";
 
 const text = UI_TEXT.profile.photo;
-const SMALL_ACTION_CLASSES = "size-10 border-2 bg-page";
+// Tanda ! karena IconButton sudah membawa size-13 dan border tebal; tombol kecil agar tidak menutupi wajah avatar.
+const SMALL_ACTION_CLASSES = "size-7! border-2! bg-page";
 
 type ProfilePhotoEditorProps = {
   outfit: NusaOutfit;
-  photoUrl: string | null;
+  picture: ProfilePicture;
   name: string;
 };
 
-/** Avatar di banner Profil dengan tombol ganti dan hapus Foto Profil. Server action memanggil revalidatePath, jadi foto baru tiba bersama jawabannya. */
+/** Avatar di banner Profil dengan tombol pilih Avatar Ekspresi, ganti, dan hapus Foto Profil. Server action memanggil revalidatePath, jadi gambar baru tiba bersama jawabannya. */
 export function ProfilePhotoEditor({
   outfit,
-  photoUrl,
+  picture,
   name,
 }: ProfilePhotoEditorProps) {
   const [cropImage, setCropImage] = useState<HTMLImageElement | null>(null);
+  const [isPickingExpression, setIsPickingExpression] = useState(false);
   const [isRemoving, startRemoving] = useTransition();
   const fileInput = useRef<HTMLInputElement>(null);
   const { message, showToast } = useToast();
@@ -73,6 +83,14 @@ export function ProfilePhotoEditor({
     return true;
   }
 
+  async function saveExpression(expression: NusaExpression) {
+    const { ok } = await saveAvatarExpression(expression);
+    if (!ok) return false;
+    setIsPickingExpression(false);
+    showToast(text.expressionSaved);
+    return true;
+  }
+
   function remove() {
     startRemoving(async () => {
       const { ok } = await deleteProfilePhoto();
@@ -80,18 +98,32 @@ export function ProfilePhotoEditor({
     });
   }
 
+  // Busana bisa diganti di halaman ini tanpa memuat ulang, jadi gambar ekspresi dihitung dari busana terkini.
+  const pictureUrl = picture.expression
+    ? findExpressionAvatarSrc(outfit, picture.expression)
+    : picture.url;
+
   return (
     <div className="relative shrink-0">
-      <ProfileAvatar outfit={outfit} photoUrl={photoUrl} name={name} />
+      <ProfileAvatar outfit={outfit} photoUrl={pictureUrl} name={name} />
       <div className="absolute -right-2 -bottom-1 flex gap-1">
-        {photoUrl && (
+        {pictureUrl && (
           <IconButton
             label={text.remove}
             className={SMALL_ACTION_CLASSES}
             onClick={remove}
             disabled={isRemoving}
           >
-            <Trash2 className="size-4" />
+            <Trash2 className="size-3.5" />
+          </IconButton>
+        )}
+        {hasExpressionAvatars(outfit) && (
+          <IconButton
+            label={text.chooseExpression}
+            className={SMALL_ACTION_CLASSES}
+            onClick={() => setIsPickingExpression(true)}
+          >
+            <Smile className="size-3.5" />
           </IconButton>
         )}
         <IconButton
@@ -99,7 +131,7 @@ export function ProfilePhotoEditor({
           className={SMALL_ACTION_CLASSES}
           onClick={() => fileInput.current?.click()}
         >
-          <Camera className="size-4" />
+          <Camera className="size-3.5" />
         </IconButton>
       </div>
       <input
@@ -112,6 +144,13 @@ export function ProfilePhotoEditor({
         onChange={chooseFile}
       />
       <PhotoCropDialog image={cropImage} onCancel={closeCrop} onSave={save} />
+      <ExpressionAvatarDialog
+        open={isPickingExpression}
+        outfit={outfit}
+        currentExpression={picture.expression}
+        onCancel={() => setIsPickingExpression(false)}
+        onSave={saveExpression}
+      />
       <Toast message={message} />
     </div>
   );

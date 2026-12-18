@@ -1,0 +1,438 @@
+/* Warna pemandangan per waktu. Lapisan yang lebih jauh memakai warna yang lebih dekat ke warna langit,
+   supaya terasa seperti tertutup kabut tipis. */
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+
+.scene[data-time] {
+  opacity: 1;
+}
+
+.scene[data-time="dawn"] {
+  --lamp-opacity: 0.4;
+  --sky-top: #e9a7a0;
+  --sky-bottom: #fde3c3;
+  --glow: #ffd9a6;
+  --celestial: #ffe3b0;
+  --cloud: #fff0e3;
+  --far: #c9a9b6;
+  --mountain: #a98f9f;
+  --mid: #9aa98d;
+  --hill: #7f9e6b;
+  --near: #5b8150;
+  --ground: #d9bf8b;
+  --ground-shade: #bfa26c;
+  --trunk: #6f4b30;
+  --leaf: #4d7a3d;
+  --leaf-dark: #3b6231;
+  --bamboo: #8fa451;
+  --water: #f5d2b6;
+  --water-shine: #fff4e4;
+  --mist: #fff1e4;
+  --stone: #b39a92;
+  --rock: #7b6a62;
+  --roof: #a35a33;
+  --thatch: #5a4030;
+  --wood: #7a4f2f;
+  --wall: #d9b98a;
+  --lamp: #8a6440;
+  --bird: #5a3c3a;
+  --stars-opacity: 0;
+}
+
+.scene[data-time="day"] {
+  --lamp-opacity: 0;
+  --sky-top: #7cc3dc;
+  --sky-bottom: #eaf5ef;
+  --glow: #fffbe0;
+  --celestial: #fff6c9;
+  --cloud: #ffffff;
+  --far: #a7c4cb;
+  --mountain: #8fb0b4;
+  --mid: #86ac88;
+  --hill: #6c9d5a;
+  --near: #4c8340;
+  --ground: #dec88f;
+  --ground-shade: #c3a96d;
+  --trunk: #6a4428;
+  --leaf: #3f7d35;
+  --leaf-dark: #2e6128;
+  --bamboo: #8eae4c;
+  --water: #c6e6ee;
+  --water-shine: #ffffff;
+  --mist: #ffffff;
+  --stone: #a49a8c;
+  --rock: #6f655b;
+  --roof: #a24f2a;
+  --thatch: #4f3a2a;
+  --wood: #6e4527;
+  --wall: #e3c693;
+  --lamp: #6b4a2f;
+  --bird: #3d3a3a;
+  --stars-opacity: 0;
+}
+
+.scene[data-time="dusk"] {
+  --lamp-opacity: 0.8;
+  --sky-top: #e06f58;
+  --sky-bottom: #fac98a;
+  --glow: #ffc178;
+  --celestial: #ffbb6c;
+  --cloud: #ffd8bf;
+  --far: #b07f8e;
+  --mountain: #8e6676;
+  --mid: #7f7b68;
+  --hill: #6a7650;
+  --near: #4a6440;
+  --ground: #c9a26b;
+  --ground-shade: #a8814f;
+  --trunk: #5b3621;
+  --leaf: #3c6232;
+  --leaf-dark: #2c4b27;
+  --bamboo: #7f8a40;
+  --water: #f3b285;
+  --water-shine: #ffe1b8;
+  --mist: #ffdcc4;
+  --stone: #9a7d78;
+  --rock: #5f4a45;
+  --roof: #8c4126;
+  --thatch: #45301f;
+  --wood: #5e3820;
+  --wall: #c99a6c;
+  --lamp: #ffcf6b;
+  --bird: #4a2a28;
+  --stars-opacity: 0.25;
+}
+
+.scene[data-time="night"] {
+  --lamp-opacity: 1;
+  --sky-top: #121a38;
+  --sky-bottom: #374470;
+  --glow: #7b86b8;
+  --celestial: #f4f0d8;
+  --cloud: #56608c;
+  --far: #2d3658;
+  --mountain: #262e4d;
+  --mid: #283b46;
+  --hill: #233935;
+  --near: #1b2e28;
+  --ground: #4a4737;
+  --ground-shade: #3a382c;
+  --trunk: #2c2119;
+  --leaf: #1f3a2b;
+  --leaf-dark: #172c21;
+  --bamboo: #2f4230;
+  --water: #56689a;
+  --water-shine: #b9c6ee;
+  --mist: #8f9cc4;
+  --stone: #3d4258;
+  --rock: #262836;
+  --roof: #3e2a22;
+  --thatch: #231a14;
+  --wood: #2e2219;
+  --wall: #4e4232;
+  --lamp: #ffd27a;
+  --bird: #1b1f33;
+  --stars-opacity: 1;
+}
+
+.skyTop {
+  stop-color: var(--sky-top);
+}
+.skyBottom {
+  stop-color: var(--sky-bottom);
+}
+.glowCenter {
+  stop-color: var(--glow);
+  stop-opacity: 0.6;
+}
+.glowEdge {
+  stop-color: var(--glow);
+  stop-opacity: 0;
+}
+.celestial {
+  fill: var(--celestial);
+}
+.cloud {
+  fill: var(--cloud);
+  opacity: 0.9;
+}
+.far {
+  fill: var(--far);
+}
+.mountain {
+  fill: var(--mountain);
+}
+.ridge {
+  fill: none;
+  stroke: var(--far);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+.mid {
+  fill: var(--mid);
+}
+.hill {
+  fill: var(--hill);
+}
+.near {
+  fill: var(--near);
+}
+.ground {
+  fill: var(--ground);
+}
+.groundShade {
+  fill: var(--ground-shade);
+  opacity: 0.55;
+}
+.trunk {
+  fill: none;
+  stroke: var(--trunk);
+  stroke-linecap: round;
+}
+.leaf {
+  fill: var(--leaf);
+}
+.leafDark {
+  fill: var(--leaf-dark);
+}
+.leafRib {
+  fill: none;
+  stroke: var(--leaf-dark);
+  stroke-width: 2;
+}
+.row {
+  fill: none;
+  stroke: var(--leaf-dark);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+.bambooStalk {
+  fill: none;
+  stroke: var(--bamboo);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.bambooNode {
+  fill: none;
+  stroke: var(--leaf-dark);
+  stroke-width: 3;
+}
+.water {
+  fill: var(--water);
+}
+.mistLayer {
+  fill: var(--mist);
+  opacity: 0.4;
+}
+.treeLine {
+  fill: var(--leaf-dark);
+  opacity: 0.55;
+}
+.stone {
+  fill: var(--stone);
+}
+.rock {
+  fill: var(--rock);
+}
+.roof {
+  fill: var(--roof);
+}
+.roofLine {
+  fill: none;
+  stroke: var(--wood);
+  stroke-width: 3;
+  opacity: 0.6;
+}
+.thatch {
+  fill: var(--thatch);
+}
+.wood {
+  fill: var(--wood);
+}
+.woodLine {
+  fill: none;
+  stroke: var(--wood);
+  stroke-width: 2;
+  opacity: 0.7;
+}
+.wall {
+  fill: var(--wall);
+}
+.lamp {
+  fill: var(--lamp);
+  opacity: var(--lamp-opacity);
+}
+.lampGlow {
+  fill: var(--lamp);
+  opacity: calc(var(--lamp-opacity) * 0.35);
+}
+.star {
+  fill: var(--celestial);
+}
+.stars {
+  opacity: var(--stars-opacity);
+}
+.bird {
+  fill: none;
+  stroke: var(--bird);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.smokePuff {
+  fill: var(--cloud);
+  opacity: 0;
+}
+.shine {
+  fill: none;
+  stroke: var(--water-shine);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.fallBand {
+  fill: var(--water);
+}
+.fall {
+  fill: none;
+  stroke: var(--water-shine);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 18 14;
+}
+
+/* Gerak: awan dan kabut bergeser, daun bergoyang dari pangkalnya, burung melintas, asap naik,
+   bintang berkelip, air berkilau, dan air terjun mengalir. */
+.drift {
+  animation: drift var(--duration) linear var(--delay) infinite;
+}
+.mistDrift {
+  animation: mist-drift var(--duration) ease-in-out infinite alternate;
+}
+.sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway var(--duration) ease-in-out var(--delay) infinite alternate;
+}
+.flock {
+  animation: fly 48s linear var(--delay) infinite;
+}
+.flap {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: flap 0.9s ease-in-out infinite alternate;
+}
+.rise {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: rise 7s ease-out var(--delay) infinite;
+}
+.twinkle {
+  animation: twinkle 3s ease-in-out var(--delay) infinite alternate;
+}
+.shimmer {
+  animation: shimmer 2.8s ease-in-out var(--delay) infinite alternate;
+}
+.flow {
+  animation: flow 0.8s linear infinite;
+}
+
+.scene[data-time="night"] .flock {
+  display: none;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-320px);
+  }
+  to {
+    transform: translateX(1920px);
+  }
+}
+@keyframes mist-drift {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(60px);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg);
+  }
+}
+@keyframes fly {
+  from {
+    transform: translateX(-200px);
+  }
+  to {
+    transform: translateX(1800px);
+  }
+}
+@keyframes flap {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.4);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0.7;
+    transform: translate(0, 0) scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: translate(40px, -150px) scale(1.8);
+  }
+}
+@keyframes twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.3;
+  }
+}
+@keyframes shimmer {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift,
+  .mistDrift,
+  .sway,
+  .flock,
+  .flap,
+  .rise,
+  .twinkle,
+  .shimmer,
+  .flow {
+    animation: none;
+  }
+  .smokePuff {
+    opacity: 0.4;
+  }
+}

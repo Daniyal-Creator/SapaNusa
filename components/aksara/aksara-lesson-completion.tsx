@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { submitAksaraLessonAttempt } from "@/app/belajar/aksara/[unitId]/[lessonId]/actions";
+import { RecapScoreTiles } from "@/components/lesson/recap-score-tiles";
 import { RecapXpCard } from "@/components/lesson/recap-xp-card";
 import { LessonSaveStatus } from "@/components/lesson/lesson-save-status";
 import { Nusa } from "@/components/nusa/nusa";
@@ -67,13 +68,22 @@ export function AksaraLessonCompletion({
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-col items-center gap-4 px-4 py-12 text-center">
-      <Nusa outfit={languageCode} mood="happy" className="w-32" />
+      <Nusa
+        outfit={languageCode}
+        mood={reward.isPassed ? "happy" : "sad"}
+        className="w-32"
+      />
       <h1 ref={titleRef} tabIndex={-1} className="text-3xl outline-none">
         {reward.isPassed
           ? text.title
           : UI_TEXT.lesson.result.unitTestFailedTitle}
       </h1>
       <p className="font-bold text-muted">{text.score(correctCount, total)}</p>
+
+      <RecapScoreTiles
+        correctCount={correctCount}
+        wrongCount={total - correctCount}
+      />
 
       {achievements.map((achievement) => (
         <AchievementHighlight

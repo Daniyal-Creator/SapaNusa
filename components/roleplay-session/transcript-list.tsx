@@ -27,6 +27,7 @@ export function TranscriptList({
   return (
     <section
       aria-labelledby={TRANSCRIPT_HEADING_ID}
+      data-guide-target="session-transcript"
       className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto"
     >
       <h2 id={TRANSCRIPT_HEADING_ID} className="sr-only">

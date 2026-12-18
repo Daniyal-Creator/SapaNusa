@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  combinePathBounds,
   computeZoomTransform,
   getPathBounds,
   parseViewBox,
+  viewBoxToBounds,
 } from "@/lib/map/map-zoom";
 
 describe("parseViewBox", () => {
@@ -73,5 +75,31 @@ describe("computeZoomTransform", () => {
 
     const projectedCenterX = zoom.tx + zoom.scale * bounds.cx;
     expect(projectedCenterX).toBeCloseTo(350, 1);
+  });
+
+  it("frames the Java island viewBox cleanly with custom fill ratio", () => {
+    const indonesia = parseViewBox("0 0 1000 368");
+    const javaBounds = viewBoxToBounds(parseViewBox("211 245 251 83"));
+    const zoom = computeZoomTransform(javaBounds, indonesia, 0.5, 0.9);
+
+    expect(zoom.scale).toBeGreaterThan(3.5);
+    expect(zoom.tx + zoom.scale * javaBounds.cx).toBeCloseTo(500, 1);
+    expect(zoom.ty + zoom.scale * javaBounds.cy).toBeCloseTo(184, 1);
+  });
+
+  it("combines multiple province bounds into one enclosing bounding box", () => {
+    const west = getPathBounds("M219 256 L256 280 Z");
+    const east = getPathBounds("M345 252 L454 319 Z");
+    expect(combinePathBounds([west, east])).toEqual({
+      minX: 219,
+      minY: 252,
+      maxX: 454,
+      maxY: 319,
+      width: 235,
+      height: 67,
+      cx: 336.5,
+      cy: 285.5,
+      area: 235 * 67,
+    });
   });
 });

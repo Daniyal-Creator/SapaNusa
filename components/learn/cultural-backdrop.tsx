@@ -7,6 +7,9 @@ import {
   TongkonanSilhouette,
 } from "@/components/ui/nusantara-silhouettes";
 import { MegaMendung } from "@/components/ui/ornaments";
+import type { CssVariables } from "@/lib/css-variables";
+import { getBackdropTone, UNIT_THEMES, type UnitTheme } from "@/lib/unit-theme";
+import { UnitSilhouette } from "./unit-silhouette";
 
 const PALM_POSITIONS = [
   { x: 220, y: 182, flip: false },
@@ -14,27 +17,98 @@ const PALM_POSITIONS = [
   { x: 1112, y: 184, flip: false },
 ] as const;
 
-export function CulturalBackdrop() {
+// Lapisan jauh bergeser lebih sedikit dari lapisan dekat, sehingga kedalaman terasa tanpa gerakan berlebihan.
+const PARALLAX_DISTANCE_PX = {
+  sky: 36,
+  motif: 64,
+  horizon: 96,
+} as const;
+
+const PARALLAX_LAYER_CLASS =
+  "translate-x-[calc(var(--journey-progress,0)*var(--parallax-distance)*-1)] transition-[translate] duration-500 ease-standard motion-reduce:translate-x-0 motion-reduce:transition-none";
+
+const THEME_FADE_CLASS =
+  "transition-opacity duration-700 ease-standard motion-reduce:transition-none";
+
+function parallaxDistance(distance: number): CssVariables {
+  return { "--parallax-distance": `${distance}px` };
+}
+
+type CulturalBackdropProps = {
+  /** Tema unit yang sedang tampil; latar berganti nuansa mengikutinya. */
+  theme: UnitTheme;
+};
+
+export function CulturalBackdrop({ theme }: CulturalBackdropProps) {
+  const tone = getBackdropTone(theme);
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden select-none"
     >
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_72%_46%_at_42%_18%,var(--color-surface)_0%,transparent_74%)] opacity-90" />
+      {UNIT_THEMES.map((toneTheme) => (
+        <ThemeGlow
+          key={toneTheme}
+          theme={toneTheme}
+          isActive={toneTheme === theme}
+        />
+      ))}
 
       <div className="ornament-kawung absolute inset-x-0 top-0 h-28 [mask-image:linear-gradient(to_bottom,black,transparent)] opacity-[0.16]" />
       <div className="ornament-kawung absolute inset-y-0 left-0 hidden w-24 [mask-image:linear-gradient(to_right,black,transparent)] opacity-[0.18] xl:block" />
       <div className="ornament-kawung absolute inset-y-0 right-0 hidden w-24 [mask-image:linear-gradient(to_left,black,transparent)] opacity-[0.18] xl:block" />
 
-      <UpperSkySilhouettes />
+      <div
+        className={`absolute inset-y-0 -right-12 left-0 ${PARALLAX_LAYER_CLASS}`}
+        style={parallaxDistance(PARALLAX_DISTANCE_PX.sky)}
+      >
+        <UpperSkySilhouettes />
+      </div>
+
+      <div
+        className={`absolute top-24 right-[6%] w-48 text-primary lg:w-64 ${PARALLAX_LAYER_CLASS}`}
+        style={parallaxDistance(PARALLAX_DISTANCE_PX.motif)}
+      >
+        {UNIT_THEMES.map((motifTheme) => (
+          <UnitSilhouette
+            key={motifTheme}
+            theme={motifTheme}
+            className={`absolute inset-x-0 top-0 ${THEME_FADE_CLASS} ${motifTheme === theme ? "opacity-[0.07]" : "opacity-0"}`}
+          />
+        ))}
+      </div>
 
       <MegaMendung className="motion-safe:animate-cloud-drift absolute top-4 -left-8 w-44 opacity-45 sm:left-4 sm:w-52" />
       <MegaMendung className="motion-safe:animate-cloud-drift-slow absolute top-14 -right-10 w-44 -scale-x-100 opacity-35 sm:right-6 sm:w-52" />
       <MegaMendung className="motion-safe:animate-cloud-drift absolute top-[38%] -left-10 w-40 opacity-30 sm:left-2" />
       <MegaMendung className="motion-safe:animate-cloud-drift-slow absolute top-[54%] -right-10 hidden w-40 -scale-x-100 opacity-25 md:block" />
 
-      <NusantaraHorizon />
+      <div
+        className={`absolute inset-y-0 left-0 -right-28 ${PARALLAX_LAYER_CLASS}`}
+        style={parallaxDistance(PARALLAX_DISTANCE_PX.horizon)}
+      >
+        <NusantaraHorizon horizonColor={tone.horizon} />
+      </div>
     </div>
+  );
+}
+
+function ThemeGlow({
+  theme,
+  isActive,
+}: {
+  theme: UnitTheme;
+  isActive: boolean;
+}) {
+  const tone = getBackdropTone(theme);
+  return (
+    <div
+      className={`absolute inset-0 ${THEME_FADE_CLASS} ${isActive ? "opacity-100" : "opacity-0"}`}
+      style={{
+        backgroundImage: `radial-gradient(ellipse 60% 42% at 70% 22%, color-mix(in srgb, ${tone.glow} 55%, transparent) 0%, transparent 72%), linear-gradient(to top, color-mix(in srgb, ${tone.haze} 60%, transparent) 0%, transparent 45%)`,
+      }}
+    />
   );
 }
 
@@ -78,7 +152,7 @@ function UpperSkySilhouettes() {
   );
 }
 
-function NusantaraHorizon() {
+function NusantaraHorizon({ horizonColor }: { horizonColor: string }) {
   return (
     <svg
       viewBox="0 0 1440 280"
@@ -90,7 +164,10 @@ function NusantaraHorizon() {
         className="fill-surface-strong/45"
       />
 
-      <g className="fill-border-deco/30">
+      <g
+        className="fill-current opacity-30 transition-[color] duration-700 ease-standard motion-reduce:transition-none"
+        style={{ color: horizonColor }}
+      >
         <RumahGadangSilhouette x={52} y={146} />
         <PinisiSilhouette x={278} y={134} />
         <CandiSilhouette x={476} y={128} />

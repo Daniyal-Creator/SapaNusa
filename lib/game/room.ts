@@ -1,4 +1,5 @@
 import type { LanguageCode } from "@/lib/languages";
+import { LANGUAGE_PARAM } from "@/lib/target-language";
 import type { GameKind } from "./game-gates";
 import { isValidRoomCode, normalizeRoomCode } from "./room-code";
 
@@ -88,6 +89,10 @@ export function findRoomPath(path: string | undefined): string | null {
 export function roleplayRoomPath(code: string, isCameraOn: boolean): string {
   const path = ROOM_PATHS.roleplay(code);
   return isCameraOn ? `${path}?${CAMERA_PARAM}=${CAMERA_ON_VALUE}` : path;
+}
+
+export function soloRoleplayPath(languageCode: LanguageCode): string {
+  return `/main/ruang-peran/solo?${LANGUAGE_PARAM}=${languageCode}`;
 }
 
 export function roleplayReportPath(code: string): string {

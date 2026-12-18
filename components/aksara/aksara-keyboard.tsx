@@ -11,9 +11,9 @@ const text = UI_TEXT.aksara.keyboard;
 const SPACE = " ";
 
 const KEY_CLASSES =
-  "flex min-h-15 flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-border-deco bg-card px-1 pt-1 pb-0.5 text-heading shadow-card transition duration-100 ease-out hover:-translate-y-0.5 hover:bg-page active:translate-y-0.5 active:bg-highlight active:shadow-none";
+  "flex min-h-15 flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-border-deco bg-card px-1 pt-1 pb-0.5 text-heading shadow-card transition duration-100 ease-out hover:-translate-y-0.5 hover:bg-page active:translate-y-0.5 active:bg-highlight active:shadow-none lg:min-h-12";
 const ACTION_KEY_CLASSES =
-  "flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-accent-brown bg-surface-strong px-4 text-sm font-bold text-primary shadow-card transition duration-100 ease-out hover:bg-highlight active:translate-y-0.5 active:shadow-none";
+  "flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-accent-brown bg-surface-strong px-4 text-sm font-bold text-primary shadow-card transition duration-100 ease-out hover:bg-highlight active:translate-y-0.5 active:shadow-none lg:min-h-10";
 
 type KeyboardLayout = "docked" | "embedded";
 
@@ -89,7 +89,7 @@ export function AksaraKeyboard({
       />
       <div aria-hidden="true" className="ornament-tumpal relative opacity-70" />
 
-      <div className="relative flex flex-col gap-3 px-3 pt-2 pb-3 sm:px-4">
+      <div className="relative flex flex-col gap-3 px-3 pt-2 pb-3 sm:px-4 lg:gap-2 lg:pb-2.5">
         <div className="flex items-center justify-between gap-2">
           <div
             role="tablist"

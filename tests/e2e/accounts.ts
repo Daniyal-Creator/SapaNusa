@@ -18,6 +18,11 @@ import {
   userLanguages,
 } from "@/lib/db/schema";
 import { ROOM_LIFETIME_MS } from "@/lib/game/room";
+import {
+  GAME_TOUR_CONTEXTS,
+  GAME_TOUR_SEEN_VALUE,
+  getGameTourStorageKey,
+} from "@/lib/game-tour";
 import { generateRoomCode } from "@/lib/game/room-code";
 import type { LanguageCode } from "@/lib/languages";
 import { getLevelProgress } from "@/lib/xp";
@@ -105,6 +110,19 @@ async function signInOnPage(page: Page, account: TestAccount) {
     .getByRole("button", { name: UI_TEXT.auth.signInAction, exact: true })
     .click();
   await expect(page).toHaveURL(/\/belajar$/);
+  await markGameToursSeen(page, account);
+}
+
+// Tur game pertama kali menutup layar; tes lain menganggap pemain sudah pernah melihatnya.
+async function markGameToursSeen(page: Page, account: TestAccount) {
+  const storageKeys = GAME_TOUR_CONTEXTS.map((context) =>
+    getGameTourStorageKey(context, account.id),
+  );
+  await page.evaluate(
+    ({ keys, value }) =>
+      keys.forEach((key) => localStorage.setItem(key, value)),
+    { keys: storageKeys, value: GAME_TOUR_SEEN_VALUE },
+  );
 }
 
 async function saveSignedInState(

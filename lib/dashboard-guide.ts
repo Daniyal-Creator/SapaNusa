@@ -4,20 +4,24 @@ export type GuideRoute = "/belajar" | "/main" | "/profil";
 
 export type GuideTargetId =
   | "language-switcher"
-  | "learning-path"
-  | "nav-play"
-  | "play-arena"
-  | "nav-profile"
-  | "profile-overview";
-
-export type GuideStepId =
-  | "intro"
-  | "language-switcher"
+  | "streak-meter"
   | "learning-path"
   | "nav-play"
   | "play-arena"
   | "nav-profile"
   | "profile-overview"
+  | "profile-achievements";
+
+export type GuideStepId =
+  | "intro"
+  | "language-switcher"
+  | "streak-meter"
+  | "learning-path"
+  | "nav-play"
+  | "play-arena"
+  | "nav-profile"
+  | "profile-overview"
+  | "profile-achievements"
   | "finale";
 
 export type GuideStepMode = "modal" | "spotlight";
@@ -61,6 +65,7 @@ export type CompanionPlacement = {
 };
 
 export const GUIDE_TARGET_ATTRIBUTE = "data-guide-target";
+export const GUIDE_TARGET_REVEAL_EVENT = "sapanusa:guide-reveal-target";
 export const GUIDE_STORAGE_KEY_PREFIX = "sapanusa:dashboard-guide:v1:";
 export const GUIDE_SPOTLIGHT_PADDING_PX = 10;
 export const GUIDE_VIEWPORT_MARGIN_PX = 16;
@@ -87,6 +92,14 @@ export const DASHBOARD_GUIDE_STEPS: readonly DashboardGuideStep[] = [
     mode: "spotlight",
     target: "language-switcher",
     mood: "talk",
+    isInteractive: false,
+  },
+  {
+    id: "streak-meter",
+    route: "/belajar",
+    mode: "spotlight",
+    target: "streak-meter",
+    mood: "happy",
     isInteractive: false,
   },
   {
@@ -128,6 +141,14 @@ export const DASHBOARD_GUIDE_STEPS: readonly DashboardGuideStep[] = [
     route: "/profil",
     mode: "spotlight",
     target: "profile-overview",
+    mood: "happy",
+    isInteractive: false,
+  },
+  {
+    id: "profile-achievements",
+    route: "/profil",
+    mode: "spotlight",
+    target: "profile-achievements",
     mood: "happy",
     isInteractive: false,
   },
@@ -375,8 +396,33 @@ function computeClampedArrowOffset(rawOffset: number, span: number): number {
   return clamp(rawOffset, minOffset, maxOffset);
 }
 
-export function getGuideStepNumber(stepIndex: number): number {
-  return Math.min(Math.max(stepIndex + 1, 1), DASHBOARD_GUIDE_STEPS.length);
+export function isRectOutsideComfortZone(
+  rect: Rect,
+  viewport: ViewportSize,
+  marginPx: number = 96,
+): boolean {
+  const right = rect.left + rect.width;
+  const bottom = rect.top + rect.height;
+  return (
+    rect.top < marginPx ||
+    bottom > viewport.height - marginPx ||
+    rect.left < marginPx ||
+    right > viewport.width - marginPx
+  );
+}
+
+export function isRectOutsideHorizontalViewport(
+  rect: Rect,
+  viewport: ViewportSize,
+): boolean {
+  return rect.left + rect.width <= 0 || rect.left >= viewport.width;
+}
+
+export function getGuideStepNumber(
+  stepIndex: number,
+  totalSteps: number = DASHBOARD_GUIDE_STEPS.length,
+): number {
+  return Math.min(Math.max(stepIndex + 1, 1), totalSteps);
 }
 
 function clamp(value: number, min: number, max: number): number {

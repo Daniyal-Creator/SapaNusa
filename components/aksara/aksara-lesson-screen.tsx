@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { LessonFooter } from "@/components/lesson/lesson-footer";
 import { LessonHeader } from "@/components/lesson/lesson-header";
 import { Button } from "@/components/ui/button";
@@ -70,24 +70,38 @@ export function AksaraLessonScreen({
 }: AksaraLessonScreenProps) {
   const { introKeys, questions, keyboardKeys } = lesson;
   const startsWithIntroCards = startsWithIntroduction && introKeys.length > 0;
+  const startsWithExplanation =
+    startsWithIntroduction && explanation !== undefined;
   const [isIntroDone, setIsIntroDone] = useState(!startsWithIntroCards);
   const [session, dispatch] = useReducer(reduceLessonSession, undefined, () =>
-    createLessonSession(questions.length, {
-      startsWithExplanation:
-        startsWithIntroduction && explanation !== undefined,
-    }),
+    createLessonSession(questions.length, { startsWithExplanation }),
   );
   const [draft, setDraft] = useState<AksaraDraft>(EMPTY_AKSARA_DRAFT);
   const keyboard = useAksaraKeyboardToggle();
+  const latestIntroConfigRef = useRef({
+    startsWithIntroCards,
+    startsWithExplanation,
+  });
 
-  // Next.js <Activity> menyimpan state halaman saat ditinggalkan; reset agar Pelajaran Aksara selalu mulai dari awal.
+  useEffect(() => {
+    latestIntroConfigRef.current = {
+      startsWithIntroCards,
+      startsWithExplanation,
+    };
+  }, [startsWithIntroCards, startsWithExplanation]);
+
+  // Next.js <Activity> menyimpan state halaman saat ditinggalkan; reset hanya saat unmount agar revalidasi setelah selesai tidak mengembalikan ke Penjelasan.
   useEffect(() => {
     return () => {
-      dispatch({ type: "reset" });
+      const latest = latestIntroConfigRef.current;
+      dispatch({
+        type: "reset",
+        startsWithExplanation: latest.startsWithExplanation,
+      });
       setDraft(EMPTY_AKSARA_DRAFT);
-      setIsIntroDone(!startsWithIntroCards);
+      setIsIntroDone(!latest.startsWithIntroCards);
     };
-  }, [startsWithIntroCards]);
+  }, []);
 
   const isFinished = session.phase === "finished";
   const openExplanation =
@@ -152,9 +166,9 @@ export function AksaraLessonScreen({
   }
 
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <main
-        className={`mx-auto flex min-h-dvh w-full max-w-lesson flex-col gap-5 px-4 pt-4 ${getBottomSpaceClasses(showsKeyboard, keyboard.isOpen)}`}
+        className={`mx-auto flex w-full max-w-lesson flex-1 flex-col px-4 pt-4 ${showsKeyboard ? "gap-4 lg:gap-3 lg:pt-3" : "gap-5"} ${getBottomSpaceClasses(showsKeyboard, keyboard.isOpen)}`}
       >
         <LessonHeader
           answered={session.results.length}
@@ -242,17 +256,17 @@ export function AksaraLessonScreen({
           onContinue={goToNextQuestion}
         />
       )}
-    </>
+    </div>
   );
 }
 
-// Ruang kosong di bawah soal agar tidak tertutup keyboard atau tombol Periksa yang menempel di bawah layar.
+// Ruang kosong di bawah soal di HP/tablet agar tidak tertutup keyboard fixed; di desktop keyboard ikut alur halaman.
 function getBottomSpaceClasses(
   showsKeyboard: boolean,
   isKeyboardOpen: boolean,
 ) {
   if (!showsKeyboard) return "pb-48";
-  return isKeyboardOpen ? "pb-[26rem]" : "pb-48 lg:pb-[24rem]";
+  return isKeyboardOpen ? "pb-[26rem] lg:pb-4" : "pb-48 lg:pb-4";
 }
 
 function getExplanationActionLabel(isFinished: boolean, isIntroDone: boolean) {

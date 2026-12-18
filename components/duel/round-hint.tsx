@@ -31,7 +31,7 @@ export function RoundHint({ status, opponentName }: RoundHintProps) {
   return (
     <p
       role="status"
-      className={`min-h-10 text-center text-sm font-bold ${STATUS_COLOR_CLASSES[status]}`}
+      className={`min-h-10 text-center text-sm font-bold lg:mx-auto lg:min-h-0 lg:w-fit lg:rounded-full lg:bg-card/90 lg:px-4 lg:py-2 lg:shadow-card ${STATUS_COLOR_CLASSES[status]}`}
     >
       {getHintText(status, opponentName)}
     </p>

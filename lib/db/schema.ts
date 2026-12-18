@@ -32,6 +32,8 @@ export const profiles = pgTable("profiles", {
   regency: text(),
   // Path objek Foto Profil di bucket privat (ADR 0006); kosong berarti avatar Nusa.
   photoPath: text(),
+  // Avatar Ekspresi Nusa pilihan Akun (lib/nusa-avatar.ts); tidak pernah terisi bersamaan dengan photoPath.
+  avatarExpression: text(),
   // Diisi fungsi database saat profil dibuat (migrasi 0015), jadi tidak pernah ditulis dari kode.
   inviteCode: text()
     .notNull()

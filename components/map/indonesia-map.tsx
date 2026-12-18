@@ -11,13 +11,19 @@ import {
   layoutCityLabels,
 } from "@/lib/map/city-label-layout";
 import {
+  combinePathBounds,
   computeZoomTransform,
   getPathBounds,
   IDENTITY_ZOOM,
+  JAVA_PROVINCE_IDS,
   parseViewBox,
   screenPxPerViewBoxUnit,
+  viewBoxToBounds,
   visibleMapRect,
 } from "@/lib/map/map-zoom";
+import type { NusaOutfit } from "@/components/nusa/rigs";
+import { type MapPoint, samplePathPoints } from "@/lib/map/explorer-route";
+import { getIslandId } from "@/lib/map/islands";
 import type { MapView } from "@/lib/map/province-map";
 import {
   findCitiesByProvince,
@@ -28,9 +34,17 @@ import {
   type RegionalLanguage,
 } from "@/lib/map/regional-languages";
 import { UI_TEXT } from "@/lib/ui-text";
+import { MapExplorer } from "./map-explorer";
 import pinGlowStyles from "./pin-glow.module.css";
 
 const text = UI_TEXT.map;
+
+/** Nusa berjalan (dan melompat antarpulau) ke provinsi ini memakai busana bahasa yang dipilih. */
+export type MapExplorerTarget = {
+  provinceId: string;
+  message: string;
+  outfit: NusaOutfit;
+};
 
 export type MapSelection =
   | { kind: "language"; language: RegionalLanguage; provinceId?: string }
@@ -49,9 +63,16 @@ const DIMMED_OPACITY = 0.18;
 const ZOOM_TRANSITION = "transform 850ms cubic-bezier(0.16, 1, 0.3, 1)";
 const OVERLAY_ZOOM_CENTER_X_RATIO = 0.35;
 const DEFAULT_ZOOM_CENTER_X_RATIO = 0.5;
+const REGION_FOCUS_FILL_RATIO = 0.9;
+
+const FOCUS_PROVINCE_IDS: Partial<Record<MapView, ReadonlySet<string>>> = {
+  java: JAVA_PROVINCE_IDS,
+};
 // Sama dengan breakpoint lg tempat panel mengambang di atas peta.
 const PANEL_OVERLAY_QUERY = "(min-width: 64rem)";
 const MAX_SEARCH_RESULTS = 6;
+// Cukup rapat untuk menemukan pantai terdekat, cukup jarang agar perbandingan antarpulau tetap ringan.
+const MAX_COAST_POINTS_PER_PROVINCE = 120;
 const LABEL_MIN_WIDTH = 114;
 const COMPACT_LABEL_MIN_WIDTH = 52;
 const COMPACT_LABEL_PADDING_X = 18;
@@ -90,6 +111,8 @@ const OVERVIEW_PIN_CODES = new Set([
 
 type IndonesiaMapProps = {
   view?: MapView;
+  /** Zoom awal ke tampilan pulau tertentu (mis. "java") sambil tetap memakai peta Indonesia penuh. */
+  focusView?: MapView | null;
   /** Bahasa yang bisa dipilih. Provinsi bahasa lain tampil sebagai segera hadir. */
   languages?: RegionalLanguage[];
   selectedCode: string | null;
@@ -102,10 +125,14 @@ type IndonesiaMapProps = {
   onResetZoom?: () => void;
   toolbar?: ReactNode;
   overlayPanel?: ReactNode;
+  explorer?: MapExplorerTarget | null;
+  /** Bagian kanan peta (0 sampai 1) yang sedang tertutup panel, agar fokus pulau bergeser ke sisanya. */
+  focusInsetRight?: number;
 };
 
 export function IndonesiaMap({
   view = "indonesia",
+  focusView = null,
   languages = REGIONAL_LANGUAGES,
   selectedCode,
   selectedProvinceId = null,
@@ -117,6 +144,8 @@ export function IndonesiaMap({
   onResetZoom,
   toolbar,
   overlayPanel,
+  explorer = null,
+  focusInsetRight = 0,
 }: IndonesiaMapProps) {
   const mapState = useProvinceMap();
   const zoomEnabled = enableZoom ?? view === "indonesia";
@@ -155,22 +184,76 @@ export function IndonesiaMap({
     );
   }, [provincesWithBounds, selectedProvinceId]);
 
-  const zoomTransform = useMemo(() => {
-    if (!zoomEnabled || !isZoomed || !activeProvince) {
-      return IDENTITY_ZOOM;
+  const explorerProvince = useMemo(
+    () =>
+      explorer
+        ? (provincesWithBounds.find(
+            (province) => province.id === explorer.provinceId,
+          ) ?? null)
+        : null,
+    [explorer, provincesWithBounds],
+  );
+
+  const coastByIsland = useMemo(() => {
+    const coasts = new Map<string, MapPoint[]>();
+    for (const province of provincesWithBounds) {
+      const islandId = getIslandId(province.id);
+      const coast = coasts.get(islandId) ?? [];
+      coast.push(
+        ...samplePathPoints(province.d, MAX_COAST_POINTS_PER_PROVINCE),
+      );
+      coasts.set(islandId, coast);
     }
-    const centerXRatio =
-      overlayPanel && isPanelOverlaid
-        ? OVERLAY_ZOOM_CENTER_X_RATIO
-        : DEFAULT_ZOOM_CENTER_X_RATIO;
-    // Bingkai zoom memakai seluruh area SVG yang terlihat, bukan hanya viewBox, agar provinsi lebih besar di HP.
-    return computeZoomTransform(
-      activeProvince.bounds,
-      visibleMapRect(viewBoxRect, svgSize, IDENTITY_ZOOM),
-      centerXRatio,
-    );
+    return coasts;
+  }, [provincesWithBounds]);
+
+  const focusProvinceIds = focusView
+    ? (FOCUS_PROVINCE_IDS[focusView] ?? null)
+    : null;
+
+  const focusViewBounds = useMemo(() => {
+    if (mapState.status !== "ready" || !focusView || focusView === view) {
+      return null;
+    }
+    if (focusProvinceIds) {
+      const focusedBounds = combinePathBounds(
+        provincesWithBounds
+          .filter((province) => focusProvinceIds.has(province.id))
+          .map((province) => province.bounds),
+      );
+      if (focusedBounds.width > 0) return focusedBounds;
+    }
+    return viewBoxToBounds(parseViewBox(mapState.map.views[focusView]));
+  }, [focusProvinceIds, focusView, mapState, provincesWithBounds, view]);
+
+  const zoomTransform = useMemo(() => {
+    const visibleRect = visibleMapRect(viewBoxRect, svgSize, IDENTITY_ZOOM);
+    if (zoomEnabled && isZoomed && activeProvince) {
+      const centerXRatio =
+        overlayPanel && isPanelOverlaid
+          ? OVERLAY_ZOOM_CENTER_X_RATIO
+          : DEFAULT_ZOOM_CENTER_X_RATIO;
+      // Bingkai zoom memakai seluruh area SVG yang terlihat, bukan hanya viewBox, agar provinsi lebih besar di HP.
+      return computeZoomTransform(
+        activeProvince.bounds,
+        visibleRect,
+        centerXRatio,
+      );
+    }
+    if (zoomEnabled && focusViewBounds) {
+      const openWidthRatio = 1 - focusInsetRight;
+      return computeZoomTransform(
+        focusViewBounds,
+        visibleRect,
+        DEFAULT_ZOOM_CENTER_X_RATIO * openWidthRatio,
+        REGION_FOCUS_FILL_RATIO * openWidthRatio,
+      );
+    }
+    return IDENTITY_ZOOM;
   }, [
     activeProvince,
+    focusInsetRight,
+    focusViewBounds,
     isPanelOverlaid,
     isZoomed,
     overlayPanel,
@@ -213,10 +296,10 @@ export function IndonesiaMap({
     () =>
       cityLabelSizing({
         screenPxPerMapUnit: screenPxPerViewBoxUnit(viewBoxRect, svgSize),
-        zoomScale: 1,
+        zoomScale: zoomTransform.scale,
         mapWidthPx: svgSize.width,
       }).mapUnitsPerLabelUnit,
-    [svgSize, viewBoxRect],
+    [svgSize, viewBoxRect, zoomTransform.scale],
   );
 
   // Label kota digambar dengan ukuran layar tetap, jadi posisinya diatur dalam satuan label agar tidak saling tumpuk.
@@ -262,6 +345,9 @@ export function IndonesiaMap({
       )
       .map((language) => {
         const primaryProvinceId = language.provinceIds[0];
+        if (focusProvinceIds && !focusProvinceIds.has(primaryProvinceId)) {
+          return null;
+        }
         const province = provincesWithBounds.find(
           (item) => item.id === primaryProvinceId,
         );
@@ -274,7 +360,13 @@ export function IndonesiaMap({
         };
       })
       .filter((item): item is NonNullable<typeof item> => item !== null);
-  }, [languages, provincesWithBounds, selectedCode, zoomEnabled]);
+  }, [
+    focusProvinceIds,
+    languages,
+    provincesWithBounds,
+    selectedCode,
+    zoomEnabled,
+  ]);
 
   const hasSoonProvinces = useMemo(
     () =>
@@ -285,6 +377,8 @@ export function IndonesiaMap({
   );
 
   const zoomActive = zoomEnabled && isZoomed && activeProvince !== null;
+  const isViewportZoomed =
+    zoomActive || (zoomEnabled && focusViewBounds !== null);
 
   const fullLanguages = useMemo(
     () => languages.filter((language) => language.mode === "full"),
@@ -563,7 +657,7 @@ export function IndonesiaMap({
 
       <div
         className={`relative overflow-hidden ${
-          !zoomActive ? "overflow-x-auto" : ""
+          !isViewportZoomed ? "overflow-x-auto" : ""
         }`}
       >
         {mapState.status === "ready" ? (
@@ -574,7 +668,7 @@ export function IndonesiaMap({
             role="img"
             aria-label={text.label}
             className={`block w-full select-none ${SVG_SIZE_CLASSES[view]} ${
-              !zoomActive ? "min-w-160" : ""
+              !isViewportZoomed ? "min-w-160" : ""
             }`}
           >
             <g
@@ -591,25 +685,33 @@ export function IndonesiaMap({
                 const isSelectedProvince = zoomActive
                   ? province.id === selectedProvinceId
                   : !!language && language.code === selectedCode;
-                const opacity = zoomActive
-                  ? isSelectedProvince
-                    ? 1
-                    : DIMMED_OPACITY
-                  : matchingProvinceIds
-                    ? matchingProvinceIds.has(province.id)
+                const isHiddenByFocus =
+                  !zoomActive &&
+                  focusProvinceIds !== null &&
+                  !focusProvinceIds.has(province.id);
+                const opacity = isHiddenByFocus
+                  ? 0
+                  : zoomActive
+                    ? isSelectedProvince
                       ? 1
                       : DIMMED_OPACITY
-                    : 1;
+                    : matchingProvinceIds
+                      ? matchingProvinceIds.has(province.id)
+                        ? 1
+                        : DIMMED_OPACITY
+                      : 1;
 
                 return (
                   <path
                     key={province.id}
                     d={province.d}
                     fillOpacity={opacity}
+                    strokeOpacity={isHiddenByFocus ? 0 : 1}
+                    pointerEvents={isHiddenByFocus ? "none" : undefined}
                     strokeWidth={language ? 1.2 : 0.7}
                     strokeLinejoin="round"
                     vectorEffect="non-scaling-stroke"
-                    className={`transition-[fill,fill-opacity] duration-300 ${
+                    className={`transition-[fill,fill-opacity,stroke-opacity] duration-300 ${
                       PROVINCE_CLASSES[language?.mode ?? "soon"]
                     } ${isSelectedProvince ? SELECTED_CLASSES : ""}`}
                     onClick={() =>
@@ -751,6 +853,21 @@ export function IndonesiaMap({
                     );
                   })}
                 </g>
+              )}
+
+              {explorer && explorerProvince && svgSize.width > 0 && (
+                <MapExplorer
+                  destinationKey={explorerProvince.id}
+                  destination={{
+                    x: explorerProvince.bounds.cx,
+                    y: explorerProvince.bounds.cy,
+                  }}
+                  destinationIsland={getIslandId(explorerProvince.id)}
+                  coastByIsland={coastByIsland}
+                  outfit={explorer.outfit}
+                  message={explorer.message}
+                  unitScale={overviewPinScale}
+                />
               )}
             </g>
           </svg>

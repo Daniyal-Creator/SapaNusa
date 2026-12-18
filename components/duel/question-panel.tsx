@@ -61,6 +61,7 @@ export function QuestionPanel({
       <div
         role="group"
         aria-label={text.options}
+        data-guide-target="duel-options"
         className="grid grid-cols-2 gap-2.5 lg:gap-4"
       >
         {question.options.map((option, optionIndex) => (

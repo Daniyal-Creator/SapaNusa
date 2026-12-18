@@ -8,9 +8,10 @@ import { AksaraKeyboard } from "./aksara-keyboard";
 
 type PopupPlacement = "docked" | "inline";
 
-// Di desktop: "docked" menempel di bawah layar, "inline" tetap di tempatnya (kartu atau modal). Di HP dan tablet keduanya menempel di bawah layar.
+// Di HP dan tablet "docked" menempel fixed di bawah seperti keyboard HP; di desktop ikut alur halaman (sticky di bawah) agar tidak pernah menutupi kolom tulis jawaban.
 const PLACEMENT_CLASSES: Record<PopupPlacement, string> = {
-  docked: "fixed inset-x-0 bottom-0 z-50",
+  docked:
+    "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-50 lg:sticky lg:bottom-0 lg:z-30 lg:mt-auto lg:w-full",
   inline: "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-50",
 };
 

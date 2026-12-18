@@ -11,6 +11,8 @@ import {
   GUIDE_ARROW_EDGE_PADDING_PX,
   GUIDE_STORAGE_KEY_PREFIX,
   GUIDE_VIEWPORT_MARGIN_PX,
+  isRectOutsideComfortZone,
+  isRectOutsideHorizontalViewport,
   shouldAdvanceOnRouteChange,
   shouldAutoStartGuide,
 } from "@/lib/dashboard-guide";
@@ -56,8 +58,8 @@ describe("dashboard guide", () => {
     ).toBe(false);
   });
 
-  it("navigates across the 8 ordered steps safely", () => {
-    expect(DASHBOARD_GUIDE_STEPS).toHaveLength(8);
+  it("navigates across the 10 ordered steps safely", () => {
+    expect(DASHBOARD_GUIDE_STEPS).toHaveLength(10);
     expect(getGuideStep(-1)).toBeNull();
     expect(getGuideStep(DASHBOARD_GUIDE_STEPS.length)).toBeNull();
     expect(getGuideStep(0)?.id).toBe("intro");
@@ -69,6 +71,7 @@ describe("dashboard guide", () => {
     expect(getPreviousGuideStepIndex(3)).toBe(2);
     expect(getGuideStepNumber(0)).toBe(1);
     expect(getGuideStepNumber(99)).toBe(DASHBOARD_GUIDE_STEPS.length);
+    expect(getGuideStepNumber(99, 4)).toBe(4);
   });
 
   it("advances interactive nav steps when reaching their destination route", () => {
@@ -155,5 +158,57 @@ describe("dashboard guide", () => {
     expect(placement.arrowOffset).toBeLessThanOrEqual(
       cardSize.height - GUIDE_ARROW_EDGE_PADDING_PX,
     );
+  });
+
+  it("detects targets outside the horizontal or vertical comfort zone", () => {
+    const viewport = { width: 1280, height: 800 };
+
+    expect(
+      isRectOutsideComfortZone(
+        { top: 300, left: 400, width: 144, height: 100 },
+        viewport,
+      ),
+    ).toBe(false);
+    expect(
+      isRectOutsideComfortZone(
+        { top: 300, left: 1360, width: 144, height: 100 },
+        viewport,
+      ),
+    ).toBe(true);
+    expect(
+      isRectOutsideComfortZone(
+        { top: 300, left: -120, width: 144, height: 100 },
+        viewport,
+      ),
+    ).toBe(true);
+    expect(
+      isRectOutsideComfortZone(
+        { top: 20, left: 400, width: 144, height: 100 },
+        viewport,
+      ),
+    ).toBe(true);
+  });
+
+  it("identifies elements completely outside the horizontal viewport", () => {
+    const viewport = { width: 1280, height: 800 };
+
+    expect(
+      isRectOutsideHorizontalViewport(
+        { top: 300, left: 1290, width: 144, height: 100 },
+        viewport,
+      ),
+    ).toBe(true);
+    expect(
+      isRectOutsideHorizontalViewport(
+        { top: 300, left: -160, width: 144, height: 100 },
+        viewport,
+      ),
+    ).toBe(true);
+    expect(
+      isRectOutsideHorizontalViewport(
+        { top: 300, left: 500, width: 144, height: 100 },
+        viewport,
+      ),
+    ).toBe(false);
   });
 });

@@ -1,4 +1,5 @@
-import { HaloRays, TumpalRow } from "@/components/ui/svg-motifs";
+import Image from "next/image";
+import { TumpalRow } from "@/components/ui/svg-motifs";
 import { UI_TEXT } from "@/lib/ui-text";
 
 const text = UI_TEXT.achievement;
@@ -6,62 +7,29 @@ const text = UI_TEXT.achievement;
 const VIEWBOX_SIZE = 200;
 const CENTER = VIEWBOX_SIZE / 2;
 
+const LEVEL_MEDAL_COUNT = 15;
+const LEVEL_MEDAL_SIZE = 256;
+
 type LevelEmblemProps = {
   level: number;
   className?: string;
 };
 
-/** Medali bersinar berisi angka Level baru. */
+/** Medali bernomor Level; Level di atas 15 memakai medali Level 15. */
 export function LevelEmblem({ level, className }: LevelEmblemProps) {
+  const medalNumber = Math.min(Math.max(level, 1), LEVEL_MEDAL_COUNT);
+
   return (
-    <svg
-      viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
+    <Image
+      src={`/images/lencana/medali-level-${medalNumber}.webp`}
+      alt=""
       aria-hidden="true"
-      className={className}
-    >
-      <HaloRays
-        centerX={CENTER}
-        centerY={CENTER}
-        innerRadius={76}
-        outerRadius={94}
-        count={16}
-        strokeWidth={6}
-        className="stroke-gold"
-      />
-      <circle
-        cx={CENTER}
-        cy={CENTER}
-        r="68"
-        strokeWidth="6"
-        className="fill-primary stroke-gold"
-      />
-      <circle
-        cx={CENTER}
-        cy={CENTER}
-        r="56"
-        fill="none"
-        strokeWidth="2"
-        strokeDasharray="2 6"
-        strokeLinecap="round"
-        className="stroke-gold-light"
-      />
-      <text
-        x={CENTER}
-        y="78"
-        textAnchor="middle"
-        className="fill-gold-light font-heading text-[18px] font-extrabold tracking-[0.2em]"
-      >
-        {text.levelEmblemLabel}
-      </text>
-      <text
-        x={CENTER}
-        y="138"
-        textAnchor="middle"
-        className="fill-page font-heading text-[64px] font-extrabold"
-      >
-        {level}
-      </text>
-    </svg>
+      width={LEVEL_MEDAL_SIZE}
+      height={LEVEL_MEDAL_SIZE}
+      // Kartu bagikan dirender di luar layar, jadi gambar harus sudah termuat sebelum diekspor.
+      loading="eager"
+      className={`aspect-square h-auto object-contain ${className ?? ""}`}
+    />
   );
 }
 

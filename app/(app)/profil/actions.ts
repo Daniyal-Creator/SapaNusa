@@ -6,10 +6,12 @@ import { signOutCurrentUser } from "@/lib/db/accounts";
 import { getLearner } from "@/lib/db/learning";
 import { updatePreferences } from "@/lib/db/profile";
 import {
+  chooseAvatarExpression,
   removeProfilePhoto,
   replaceProfilePhoto,
 } from "@/lib/db/profile-photo";
 import { LEADERBOARD_PATH } from "@/lib/leaderboard";
+import { nusaExpressionSchema } from "@/lib/nusa-avatar";
 import { PROFILE_PATH } from "@/lib/profile-tabs";
 import { preferencesPatchSchema } from "@/lib/validators/preferences";
 import {
@@ -52,6 +54,15 @@ export async function uploadProfilePhoto(
 export async function deleteProfilePhoto(): Promise<PhotoResult> {
   const learner = await getLearner();
   return runPhotoChange(() => removeProfilePhoto(learner.id));
+}
+
+export async function saveAvatarExpression(
+  expression: unknown,
+): Promise<PhotoResult> {
+  const parsed = nusaExpressionSchema.safeParse(expression);
+  if (!parsed.success) return { ok: false };
+  const learner = await getLearner();
+  return runPhotoChange(() => chooseAvatarExpression(learner.id, parsed.data));
 }
 
 export async function signOut() {

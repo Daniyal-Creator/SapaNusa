@@ -12,7 +12,7 @@ import {
 import { db } from "./client";
 import { profiles, xpEvents } from "./schema";
 
-const PLAY_HISTORY_LIMIT = 10;
+const PLAY_HISTORY_LIMIT = 30;
 
 const preferenceColumns = {
   nusaOutfit: profiles.nusaOutfit,
