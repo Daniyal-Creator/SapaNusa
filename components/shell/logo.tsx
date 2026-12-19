@@ -1,5 +1,25 @@
+import Image from "next/image";
 import Link from "next/link";
 import { UI_TEXT } from "@/lib/ui-text";
+
+const LOGO_IMAGE_PATH = "/brand/sapanusa-logo.png";
+const LOGO_IMAGE_SIZE_PX = 44;
+
+type LogoMarkProps = { className?: string };
+
+// Gambar logo tanpa teks; alt kosong karena nama aplikasi selalu tampil di sebelahnya.
+export function LogoMark({ className = "h-11 w-11" }: LogoMarkProps) {
+  return (
+    <Image
+      src={LOGO_IMAGE_PATH}
+      alt=""
+      width={LOGO_IMAGE_SIZE_PX}
+      height={LOGO_IMAGE_SIZE_PX}
+      priority
+      className={`shrink-0 ${className}`}
+    />
+  );
+}
 
 type LogoProps = { href?: string; className?: string };
 
@@ -7,16 +27,9 @@ export function Logo({ href = "/belajar", className = "" }: LogoProps) {
   return (
     <Link
       href={href}
-      className={`items-center gap-2.5 text-heading ${className}`}
+      className={`items-center gap-2 text-heading ${className}`}
     >
-      <svg viewBox="0 0 34 40" aria-hidden="true" className="h-10 w-auto">
-        <path
-          d="M17 39C8 28 2 22 2 15a15 15 0 0 1 30 0c0 7-6 13-15 24Z"
-          strokeWidth="2"
-          className="fill-primary stroke-border-deco"
-        />
-        <circle cx="17" cy="15" r="6" className="fill-gold" />
-      </svg>
+      <LogoMark />
       <span className="font-heading text-2xl font-extrabold">
         {UI_TEXT.appName}
       </span>
