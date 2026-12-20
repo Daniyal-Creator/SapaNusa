@@ -39,3 +39,16 @@ export function getTalkingMouth(
   const syllable = Math.floor(sinceSpeechMs / TALK_SYLLABLE_MS);
   return syllables[syllable % syllables.length];
 }
+
+// Ambang volume suara Nusa yang sedang diputar (0..1): di bawah ini mulut kembali ke ekspresinya.
+const AUDIBLE_VOICE_LEVEL = 0.1;
+const LOUD_VOICE_LEVEL = 0.6;
+
+/** Mulut mengikuti suara Nusa yang sedang diputar, bukan pengatur waktu suku kata. */
+export function getVoiceMouth(
+  expressionMouth: NusaMouth,
+  voiceLevel: number,
+): NusaMouth {
+  if (voiceLevel < AUDIBLE_VOICE_LEVEL) return expressionMouth;
+  return voiceLevel >= LOUD_VOICE_LEVEL ? "o" : "talk";
+}

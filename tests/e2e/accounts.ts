@@ -104,6 +104,8 @@ export async function createDemoTestAccount(): Promise<TestAccount> {
 
 async function signInOnPage(page: Page, account: TestAccount) {
   await page.goto("/masuk");
+  // Klik sebelum halaman selesai hydrate tidak memanggil server action, jadi tes tertahan di /masuk.
+  await page.waitForLoadState("networkidle");
   await page.getByLabel(UI_TEXT.auth.email).fill(account.email);
   await page.getByLabel(UI_TEXT.auth.password).fill(account.password);
   await page

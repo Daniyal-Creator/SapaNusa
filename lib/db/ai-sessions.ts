@@ -1,31 +1,26 @@
-import type { LanguageCode } from "@/lib/languages";
-import type { TutorMode } from "@/lib/tutor/modes";
-import type { TutorTurn } from "@/lib/validators/tutor";
+import type { FinishedPracticeSession } from "@/lib/validators/tutor";
 import { getAiPracticeXp } from "@/lib/xp";
 import { db } from "./client";
 import { awardXp } from "./progress";
 import { aiSessions } from "./schema";
 
-type FinishedTutorSession = {
-  languageCode: LanguageCode;
-  mode: TutorMode;
-  turns: TutorTurn[];
-};
-
-// Sesi dan XP Latihan AI disimpan bersama; XP hanya bila pelajar benar-benar berbicara.
-export async function saveTutorSession(
+// Hasil sesi dan XP Latihan Bicara disimpan bersama; XP hanya bila cukup Tugas Bicara yang selesai.
+export async function savePracticeSession(
   userId: string,
-  { languageCode, mode, turns }: FinishedTutorSession,
+  { languageCode, method, topic, completedTasks }: FinishedPracticeSession,
 ): Promise<number> {
-  const learnerTurnCount = turns.filter(
-    ({ role }) => role === "learner",
-  ).length;
-  const xp = getAiPracticeXp(learnerTurnCount);
+  const xp = getAiPracticeXp(completedTasks);
 
   await db.transaction(async (transaction) => {
     const [session] = await transaction
       .insert(aiSessions)
-      .values({ userId, languageCode, mode, turns })
+      .values({
+        userId,
+        languageCode,
+        practiceMethod: method,
+        topic,
+        completedTasks,
+      })
       .returning({ id: aiSessions.id });
     await awardXp(transaction, {
       userId,

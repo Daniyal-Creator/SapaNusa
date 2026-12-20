@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alignCorrections } from "@/lib/tutor/correction";
+import { alignCorrections, hasCorrectedVersion } from "@/lib/tutor/correction";
 
 describe("alignCorrections", () => {
   const MISTAKE = {
@@ -48,5 +48,35 @@ describe("alignCorrections", () => {
         correctedSentence: "Sugeng enjing.",
       },
     ]);
+  });
+});
+
+describe("hasCorrectedVersion", () => {
+  const MISTAKE = {
+    word: "tawa",
+    correction: "lan",
+    explanation: "Tawa artinya ketawa.",
+    type: "vocabulary",
+  } as const;
+  const LEARNER = "Lagi pingin bakso tawa soto.";
+
+  it("shows a corrected version that differs from what the learner said", () => {
+    expect(
+      hasCorrectedVersion({
+        learnerSentence: LEARNER,
+        mistakes: [MISTAKE],
+        correctedSentence: "Lagi pingin bakso lan soto.",
+      }),
+    ).toBe(true);
+  });
+
+  it("hides a 'corrected' version that only repeats the learner's sentence", () => {
+    expect(
+      hasCorrectedVersion({
+        learnerSentence: LEARNER,
+        mistakes: [MISTAKE],
+        correctedSentence: "lagi pingin bakso tawa soto",
+      }),
+    ).toBe(false);
   });
 });

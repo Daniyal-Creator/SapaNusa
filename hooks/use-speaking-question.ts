@@ -39,7 +39,7 @@ export function useSpeakingQuestion({
     setIsChecking(true);
 
     try {
-      const transcript = await transcribeAudio({
+      const { transcript } = await transcribeAudio({
         audio,
         languageCode,
         hint: fitTranscriptionHint([target]),

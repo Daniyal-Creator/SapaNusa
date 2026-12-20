@@ -59,7 +59,14 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
     let stream: MediaStream | null = null;
 
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Peredam gema dan derau membuat Whisper menangkap kata pelajar lebih tepat.
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
       record(stream);
     } catch (cause) {
       stream?.getTracks().forEach((track) => track.stop());

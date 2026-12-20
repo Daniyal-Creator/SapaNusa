@@ -1,4 +1,4 @@
-import { measureRms } from "@/lib/speech/mic-level";
+import { measureRms, VOICE_RMS } from "@/lib/speech/mic-level";
 import {
   decideChunk,
   startChunk,
@@ -7,8 +7,6 @@ import {
 } from "@/lib/speech/speech-chunks";
 
 const SAMPLE_MS = 100;
-// Di atas derau ruangan biasa, di bawah suara bicara pelan.
-const VOICE_RMS = 0.02;
 
 export type SpeechChunkHandlers = {
   onChunk: (audio: Blob) => void;

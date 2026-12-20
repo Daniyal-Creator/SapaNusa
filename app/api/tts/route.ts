@@ -21,7 +21,7 @@ const PUBLIC_SPEECH_TEXTS = new Set(
 const VISITOR_RATE_LIMIT_KEY = "visitor";
 const VISITOR_LEVEL = 1;
 
-// Teks menjadi suara Nusa (MP3) dengan suara pilihan pengguna, dan sedikit lebih lambat untuk pemula.
+// Teks menjadi aliran suara Nusa (MP3) dengan suara pilihan pengguna, dan sedikit lebih lambat untuk pemula.
 export async function POST(request: Request) {
   return respondWith(async () => {
     const body = speechRequestSchema.safeParse(

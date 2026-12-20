@@ -17,6 +17,7 @@ import {
   SETTLED_TIMING,
   type PuppetScene,
 } from "@/lib/nusa-puppet";
+import { getVoiceMouth } from "@/lib/nusa-face";
 import { getNusaRig, listOutfitRigs, type NusaOutfit } from "@/lib/nusa-outfit";
 import { getRigPartSrc, type RigPoint } from "@/lib/nusa-rig";
 import type { NusaCue, NusaPose } from "@/lib/onboarding-mascot";
@@ -31,6 +32,8 @@ export type NusaPerformance = {
   /** Lama mulut bergerak sejak reaksi dimulai; 0 bila Nusa tidak berbicara. */
   talkDurationMs: number;
   look: RigPoint;
+  /** Volume suara Nusa yang sedang diputar (0..1), dibaca tiap frame untuk menggerakkan mulut. */
+  getVoiceLevel?: () => number;
 };
 
 type PoseChange = { from: NusaPose; startedAt: number };
@@ -135,7 +138,14 @@ function useCanvasResolution(
 function usePuppetAnimation(
   getRenderer: GetRenderer,
   wardrobe: Wardrobe | null,
-  { pose, cue, reactionKey, talkDurationMs, look }: NusaPerformance,
+  {
+    pose,
+    cue,
+    reactionKey,
+    talkDurationMs,
+    look,
+    getVoiceLevel,
+  }: NusaPerformance,
   isMotionReduced: boolean,
 ) {
   const shownPose = useRef(pose);
@@ -148,6 +158,10 @@ function usePuppetAnimation(
   useEffect(() => {
     latestLook.current = look;
   }, [look]);
+  const latestGetVoiceLevel = useRef(getVoiceLevel);
+  useEffect(() => {
+    latestGetVoiceLevel.current = getVoiceLevel;
+  }, [getVoiceLevel]);
 
   useEffect(() => {
     const renderer = getRenderer();
@@ -192,6 +206,10 @@ function usePuppetAnimation(
         talkDurationMs,
         look: shownLook.current,
       });
+      const voiceLevel = latestGetVoiceLevel.current?.();
+      if (voiceLevel !== undefined) {
+        frame.mouth = getVoiceMouth(frame.mouth, voiceLevel);
+      }
       renderer.render({ rig, images, frame });
       animationFrame = requestAnimationFrame(draw);
     };

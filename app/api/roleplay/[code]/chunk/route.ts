@@ -32,7 +32,7 @@ export async function POST(
     const audio = audioFileSchema.safeParse(form?.get("audio"));
     if (!audio.success) throw new ApiError("invalid-request");
 
-    const text = await transcribeWithGroq({
+    const { transcript: text } = await transcribeWithGroq({
       audio: audio.data,
       languageCode,
       hint: cardTranscriptionHint(card),

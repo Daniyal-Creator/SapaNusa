@@ -71,10 +71,11 @@ describe("getLevelUp", () => {
 });
 
 describe("getAiPracticeXp", () => {
-  it("gives 15 XP once the learner has said something", () => {
+  it("gives 15 XP once at least three Tugas Bicara are completed", () => {
     expect(getAiPracticeXp(0)).toBe(0);
-    expect(getAiPracticeXp(1)).toBe(15);
-    expect(getAiPracticeXp(8)).toBe(15);
+    expect(getAiPracticeXp(2)).toBe(0);
+    expect(getAiPracticeXp(3)).toBe(15);
+    expect(getAiPracticeXp(5)).toBe(15);
   });
 });
 
