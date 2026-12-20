@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { readEnv } from "@/lib/env";
 import type { LanguageCode } from "@/lib/languages";
+import { isUnclearSpeech } from "./speech-clarity";
 
 // Whisper di Groq mendukung Jawa dan Sunda dan menjawab dalam waktu kurang dari satu detik (ADR 0004).
 const GROQ_TRANSCRIPTION_URL =
@@ -18,7 +19,15 @@ const FILE_EXTENSIONS: Record<string, string> = {
 };
 const FALLBACK_EXTENSION = "webm";
 
-const transcriptionResponseSchema = z.object({ text: z.string() });
+// verbose_json membawa tingkat keyakinan per segmen untuk mengenali Ucapan Kurang Jelas.
+const transcriptionResponseSchema = z.object({
+  text: z.string(),
+  segments: z
+    .array(z.object({ avg_logprob: z.number(), no_speech_prob: z.number() }))
+    .default([]),
+});
+
+export type Transcription = { transcript: string; isUnclear: boolean };
 
 export class TranscriptionError extends Error {}
 
@@ -38,12 +47,13 @@ export async function transcribeWithGroq({
   audio,
   languageCode,
   hint,
-}: TranscriptionRequest): Promise<string> {
+}: TranscriptionRequest): Promise<Transcription> {
   const form = new FormData();
   form.append("file", audio, fileNameFor(audio));
   form.append("model", TRANSCRIPTION_MODEL);
   form.append("language", WHISPER_LANGUAGE[languageCode]);
   form.append("temperature", "0");
+  form.append("response_format", "verbose_json");
   if (hint) form.append("prompt", hint);
 
   const response = await fetch(GROQ_TRANSCRIPTION_URL, {
@@ -59,5 +69,9 @@ export async function transcribeWithGroq({
   if (!parsed.success) {
     throw new TranscriptionError("Bentuk jawaban Groq tidak dikenali.");
   }
-  return parsed.data.text.trim();
+  const transcript = parsed.data.text.trim();
+  return {
+    transcript,
+    isUnclear: isUnclearSpeech(transcript, parsed.data.segments),
+  };
 }

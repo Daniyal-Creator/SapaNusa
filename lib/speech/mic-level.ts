@@ -1,3 +1,6 @@
+// Di atas derau ruangan biasa, di bawah suara bicara pelan.
+export const VOICE_RMS = 0.02;
+
 // Kekuatan suara (RMS 0..1) dari sampel analyser yang sedang terbaca.
 export function measureRms(
   analyser: AnalyserNode,

@@ -62,26 +62,71 @@ function isSimilarWord(first: string, second: string): boolean {
   );
 }
 
+type WordMatch = {
+  targetCount: number;
+  heardIndex: number;
+  heardCount: number;
+};
+
+// Whisper kadang menggabung dua kata ("Kulasampun") atau memecah satu kata, jadi keduanya ikut dicoba.
+function findMatch(
+  targetWords: string[],
+  targetIndex: number,
+  heardWords: string[],
+  fromIndex: number,
+): WordMatch | null {
+  const word = targetWords[targetIndex];
+  const nextWord = targetWords[targetIndex + 1];
+  for (let index = fromIndex; index < heardWords.length; index += 1) {
+    const heardWord = heardWords[index];
+    const nextHeardWord = heardWords[index + 1];
+    if (isSimilarWord(word, heardWord)) {
+      return { targetCount: 1, heardIndex: index, heardCount: 1 };
+    }
+    if (nextWord !== undefined && isSimilarWord(word + nextWord, heardWord)) {
+      return { targetCount: 2, heardIndex: index, heardCount: 1 };
+    }
+    if (
+      nextHeardWord !== undefined &&
+      isSimilarWord(word, heardWord + nextHeardWord)
+    ) {
+      return { targetCount: 1, heardIndex: index, heardCount: 2 };
+    }
+  }
+  return null;
+}
+
 // Kata target dicocokkan berurutan: kata yang hilang tidak menggeser kata sesudahnya, kata tambahan diabaikan.
 export function compareTranscript(
   target: string,
   transcript: string,
 ): SpeechComparison {
-  const heardWords = splitWords(transcript).map(normalizeWord);
+  const heardWords = toNormalizedWords(transcript);
+  const targetWords = splitWords(target);
+  const normalizedTargetWords = targetWords.map(normalizeWord);
+  const isCorrect = targetWords.map(() => false);
   let nextHeardIndex = 0;
 
-  const words = splitWords(target).map((word) => {
-    const normalizedWord = normalizeWord(word);
-    const matchIndex = heardWords.findIndex(
-      (heardWord, index) =>
-        index >= nextHeardIndex && isSimilarWord(normalizedWord, heardWord),
+  for (let targetIndex = 0; targetIndex < targetWords.length;) {
+    const match = findMatch(
+      normalizedTargetWords,
+      targetIndex,
+      heardWords,
+      nextHeardIndex,
     );
+    if (!match) {
+      targetIndex += 1;
+      continue;
+    }
+    isCorrect.fill(true, targetIndex, targetIndex + match.targetCount);
+    nextHeardIndex = match.heardIndex + match.heardCount;
+    targetIndex += match.targetCount;
+  }
 
-    if (matchIndex === -1) return { word, isCorrect: false };
-    nextHeardIndex = matchIndex + 1;
-    return { word, isCorrect: true };
-  });
-
+  const words = targetWords.map((word, index) => ({
+    word,
+    isCorrect: isCorrect[index],
+  }));
   const correctCount = words.filter(({ isCorrect }) => isCorrect).length;
 
   return {

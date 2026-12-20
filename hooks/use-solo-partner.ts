@@ -90,7 +90,7 @@ export function useSoloPartner({
     setIsTranscribing(true);
     setHasTranscriptionFailed(false);
     try {
-      const text = await transcribeAudio({
+      const { transcript: text } = await transcribeAudio({
         audio,
         languageCode,
         hint: cardTranscriptionHint(card),

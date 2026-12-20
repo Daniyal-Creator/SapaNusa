@@ -100,4 +100,19 @@ describe("compareTranscript", () => {
       passed: false,
     });
   });
+
+  it("accepts two words that Whisper heard as one", () => {
+    expect(correctness("Kula sampun sarapan", "Kulasampun Sarapan")).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it("accepts one word that Whisper heard as two", () => {
+    expect(correctness("Wilujeng enjing", "Wilu jeng enjing")).toEqual([
+      true,
+      true,
+    ]);
+  });
 });

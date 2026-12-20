@@ -9,6 +9,7 @@ import { TRANSCRIPT_CHUNK_EVENT } from "@/lib/game/roleplay-session-events";
 import { broadcastToRoom } from "@/lib/realtime/broadcast";
 import { compareTranscript } from "@/lib/speech/compare";
 import type { Correction } from "@/lib/tutor/correction";
+import type { TutorTurnEvent, TutorTurnOutput } from "@/lib/tutor/tutor-turn";
 
 // null berarti layanan gagal (502), seperti saat Deepgram bermasalah.
 export type TranscriptAnswer = string | null;
@@ -29,7 +30,9 @@ export async function mockTranscription(
     callCount += 1;
     return answer === null
       ? route.fulfill(SERVICE_FAILURE)
-      : route.fulfill({ json: { data: { transcript: answer } } });
+      : route.fulfill({
+          json: { data: { transcript: answer, isUnclear: false } },
+        });
   });
 }
 
@@ -104,6 +107,25 @@ export async function mockTutor(
       correctedSentence: sentence,
     };
     return route.fulfill({ json: { data: correction } });
+  });
+}
+
+// Tes tidak memanggil Netra sungguhan: /api/ai/tutor-turn menjawab giliran Nusa berurutan sebagai NDJSON,
+// giliran terakhir dipakai terus. null berarti layanan gagal (502).
+export async function mockGuide(page: Page, turns: (TutorTurnOutput | null)[]) {
+  let turnCount = 0;
+  await page.route("**/api/ai/tutor-turn", (route) => {
+    const output = turns[Math.min(turnCount, turns.length - 1)];
+    turnCount += 1;
+    if (output === null) return route.fulfill(SERVICE_FAILURE);
+    const events: TutorTurnEvent[] = [
+      ...output.lines.map((line) => ({ type: "line" as const, line })),
+      { type: "result", output },
+    ];
+    return route.fulfill({
+      contentType: "application/x-ndjson",
+      body: events.map((event) => JSON.stringify(event)).join("\n") + "\n",
+    });
   });
 }
 

@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return jsonError("invalid-request");
 
   try {
-    return jsonData({ transcript: await transcribeWithGroq(parsed.data) });
+    return jsonData(await transcribeWithGroq(parsed.data));
   } catch {
     return jsonError("service-failed");
   }

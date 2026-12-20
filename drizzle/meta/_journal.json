@@ -176,6 +176,13 @@
       "when": 1797607482901,
       "tag": "0024_active_language",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797651990060,
+      "tag": "0025_practice_sessions",
+      "breakpoints": true
     }
   ]
 }

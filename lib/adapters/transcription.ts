@@ -9,10 +9,16 @@ export type TranscriptionRequest = {
   hint?: string;
 };
 
-// Audio masuk, teks hasil dengar Whisper (Groq) keluar.
-export type Transcriber = (request: TranscriptionRequest) => Promise<string>;
+const transcriptionSchema = z.object({
+  transcript: z.string(),
+  isUnclear: z.boolean(),
+});
+export type Transcription = z.infer<typeof transcriptionSchema>;
 
-const transcriptSchema = z.object({ transcript: z.string() });
+// Audio masuk, teks hasil dengar Whisper (Groq) beserta tanda Ucapan Kurang Jelas keluar.
+export type Transcriber = (
+  request: TranscriptionRequest,
+) => Promise<Transcription>;
 
 export const transcribeAudio: Transcriber = async ({
   audio,
@@ -24,10 +30,9 @@ export const transcribeAudio: Transcriber = async ({
   form.append("lang", languageCode);
   if (hint) form.append("hint", hint);
 
-  const { transcript } = await requestApi(
+  return requestApi(
     "/api/transcribe",
     { method: "POST", body: form },
-    transcriptSchema,
+    transcriptionSchema,
   );
-  return transcript;
 };
