@@ -40,6 +40,8 @@
   --color-plum-dark: #3f1d3a;
   --color-paddy: #9aab4a;
   --color-paddy-light: #c8d27a;
+  --color-paddy-pale: #e4e7b4;
+  --color-terracotta: #b65a34;
   /* Oranye paling mencolok, khusus tombol aksi utama landing supaya mata langsung tertuju ke sana.
      Teks putih di atasnya minimal 4.5:1 (WCAG AA): cta 5.2:1, cta-hover lebih gelap 5.9:1. */
   --color-cta: #c2410c;
@@ -870,8 +872,8 @@
 
 @layer base {
   :root {
-    /* Tinggi navbar landing saat ramping (60px) ditambah sedikit napas. */
-    --sticky-header-offset: 4.5rem;
+    /* Tinggi navbar mengambang di landing (jarak atas + kapsul 60px) ditambah sedikit napas. */
+    --sticky-header-offset: 5.25rem;
   }
 
   html {

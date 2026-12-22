@@ -9,9 +9,12 @@ export type ShortGreeting = {
   phrase: string;
 };
 
-// Bahasa yang sapaannya bergantian di gelembung Nusa pada hero: dua Materi Lengkap dulu,
-// lalu beberapa daerah lain supaya pengunjung langsung melihat banyaknya bahasa.
-const HERO_GREETING_CODES = ["su", "jv", "btk", "ban", "ljp", "ace"] as const;
+// Bahasa yang punya pin di peta mini hero. Yang pertama aktif saat halaman dibuka.
+const HERO_GREETING_CODES = ["jv", "su"] as const;
+
+export type HeroLanguageCode = (typeof HERO_GREETING_CODES)[number];
+
+export type HeroGreeting = ShortGreeting & { code: HeroLanguageCode };
 
 const SENTENCE_END = /[!?.]/;
 
@@ -35,12 +38,12 @@ export function listShortGreetings(
   return languages.map(toShortGreeting);
 }
 
-/** Sapaan yang bergantian di gelembung Nusa pada hero, sesuai urutan HERO_GREETING_CODES. */
+/** Sapaan untuk pin di peta mini hero, sesuai urutan HERO_GREETING_CODES. */
 export function listHeroGreetings(
   languages: readonly RegionalLanguage[] = REGIONAL_LANGUAGES,
-): ShortGreeting[] {
+): HeroGreeting[] {
   return HERO_GREETING_CODES.flatMap((code) => {
     const language = languages.find((item) => item.code === code);
-    return language ? [toShortGreeting(language)] : [];
+    return language ? [{ ...toShortGreeting(language), code }] : [];
   });
 }

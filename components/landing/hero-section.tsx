@@ -5,10 +5,10 @@ import { MegaMendung } from "@/components/ui/ornaments";
 import { SIGN_UP_PATH } from "@/lib/auth-paths";
 import { UI_TEXT } from "@/lib/ui-text";
 import { ClickHereArrow, ScribbleUnderline } from "./hero-doodles";
-import { HeroNusa } from "./hero-nusa";
-import { HeroStickers } from "./hero-stickers";
+import { HeroExplorer } from "./hero-explorer";
+import { HeroHills } from "./hero-hills";
 import { SECTION_IDS } from "./landing-header";
-import { KawungPatch, Melati } from "./nusantara-ornaments";
+import { Melati } from "./nusantara-ornaments";
 
 const text = UI_TEXT.landing.hero;
 
@@ -21,22 +21,14 @@ const START_BUTTON_CLASSES = buttonClassName(
 export function HeroSection() {
   return (
     <section className="relative isolate overflow-hidden">
-      {/* Latar: blob warna lembut dan pola kawung samar, supaya hero tidak polos krem. */}
-      <div
-        aria-hidden="true"
-        className="absolute -top-24 -right-24 -z-10 size-[26rem] rounded-full bg-gold/25 blur-2xl md:size-[34rem]"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute -bottom-32 -left-28 -z-10 size-80 rounded-full bg-highlight/45 blur-2xl"
-      />
-      <KawungPatch className="absolute top-0 right-[8%] -z-10 hidden h-56 w-96 opacity-30 [mask-image:radial-gradient(closest-side,black,transparent)] md:block" />
+      {/* Latar di belakang teks sengaja krem polos supaya judul mudah dibaca. */}
       <MegaMendung className="absolute top-6 -left-10 -z-10 w-44 opacity-50" />
-      <Melati className="absolute bottom-8 left-[44%] hidden w-9 opacity-55 md:block" />
+      <HeroHills className="absolute inset-x-0 bottom-0 -z-10 h-16 w-full md:h-24" />
+      <Melati className="absolute bottom-3 left-[44%] hidden w-8 opacity-60 md:block" />
 
-      <div className="mx-auto flex min-h-[calc(100svh-5.25rem)] max-w-content flex-col items-center justify-center gap-10 px-5 pt-10 pb-14 md:flex-row md:gap-6">
-        <div className="flex flex-col items-start gap-5 md:flex-[1.15]">
-          <h1 className="origin-bottom-left -rotate-2 text-[2.45rem] leading-[1.05] text-heading sm:text-5xl md:text-6xl xl:text-7xl">
+      <div className="mx-auto flex min-h-[calc(100svh-var(--sticky-header-offset))] max-w-content flex-col items-center justify-center gap-8 px-5 pt-8 pb-20 md:pb-28 lg:flex-row lg:gap-8">
+        <div className="flex w-full max-w-xl flex-col items-start gap-5 lg:max-w-none lg:flex-[0.9]">
+          <h1 className="origin-bottom-left -rotate-2 text-[2.45rem] leading-[1.05] text-heading sm:text-5xl md:text-[3.25rem] lg:text-6xl xl:text-[4rem]">
             {text.headingStart}{" "}
             {/* Koma ikut kata sorotan, supaya tidak terpotong sendirian di HP. */}
             <span className="whitespace-nowrap">
@@ -77,15 +69,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Nusa keluar dari bingkainya: kepala dan gelembung sapaan melewati tepi atas bingkai. */}
-        <div className="relative w-full max-w-sm md:max-w-md md:flex-1">
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-4 top-[34%] bottom-0 rounded-[3rem] border-[3px] border-dashed border-border-deco bg-surface md:inset-x-8"
-          />
-          <HeroStickers />
-          <HeroNusa />
-        </div>
+        <HeroExplorer />
       </div>
     </section>
   );

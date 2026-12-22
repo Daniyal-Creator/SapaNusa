@@ -963,6 +963,7 @@ export const UI_TEXT = {
       features: "Bisa Apa Aja",
       howItWorks: "Cara Mulai",
     },
+    guideMenu: "Panduan",
     signIn: "Masuk",
     title: "Sapa Nusantara, mulai dari satu kata.",
     hero: {
@@ -975,10 +976,9 @@ export const UI_TEXT = {
       clickHere: "klik sini!",
       exploreMap: "atau intip peta bahasanya dulu",
       greetingLabel: (languageName: string) => `Bahasa ${languageName}`,
+      pinsLabel: "Pilih bahasa sapaan Nusa",
       stickers: {
         xp: "+20 XP",
-        level: "Level 3 · Jawa",
-        streak: "Hari Beruntun 5",
         vocabWord: "Hatur nuhun",
         vocabMeaning: "terima kasih",
       },
@@ -1186,6 +1186,20 @@ export const UI_TEXT = {
     },
     nusaPicked: (isCorrect: boolean) =>
       isCorrect ? "Jawabannya bener" : "Jawabannya salah",
+    arena: {
+      regionLabel: (languageName: string) => `Arena Bahasa ${languageName}`,
+      progressLabel: "Progres soal",
+      optionLetters: ["A", "B", "C"],
+      hitBurst: { player: "POW!", nusa: "DOR!" },
+      playerAvatar: "Avatar kamu",
+      nusaPose: {
+        mikir: "Nusa lagi mikir",
+        nyerang: "Nusa nyerang balik",
+        kena: "Nusa kena serang",
+        menang: "Nusa loncat kegirangan",
+        kalah: "Nusa lesu karena kalah",
+      },
+    },
     result: {
       title: { win: "Kamu menang!", lose: "Nusa menang!", draw: "Seri!" },
       description: {

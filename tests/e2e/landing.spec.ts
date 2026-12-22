@@ -44,6 +44,24 @@ test("dresses the panel Nusa in the chosen region's outfit", async ({
   ).toBeVisible();
 });
 
+test("hero pins switch Nusa's greeting between Jawa and Sunda", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const pins = page.getByRole("list", { name: text.hero.pinsLabel });
+  await expect(pins.getByRole("button", { name: "Jawa" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByText("Sugeng rawuh!")).toBeVisible();
+
+  await pins.getByRole("button", { name: "Sunda" }).click();
+
+  await expect(page.getByText("Wilujeng sumping!")).toBeVisible();
+  await expect(page.getByText(text.hero.greetingLabel("Sunda"))).toBeVisible();
+});
+
 test("draws the province map after loading", async ({ page }) => {
   await page.goto("/");
   await expect(
