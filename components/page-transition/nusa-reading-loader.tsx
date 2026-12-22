@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { UI_TEXT } from "@/lib/ui-text";
 import styles from "./nusa-reading-loader.module.css";
 
@@ -34,13 +35,23 @@ function NusaLayer({
 type NusaReadingLoaderProps = {
   /** Nama halaman tujuan, misalnya "Daftar" atau "Kenalan dulu". */
   destinationName: string;
+  /** Navigasi yang selesai sebelum jeda ini tidak menampilkan loading, jadi layar tidak berkedip. */
+  delayMs: number;
 };
 
 // Nusa Sunda membaca buku di atas tikar. Lapisan gambarnya disusun di kanvas yang sama,
 // jadi cukup ditumpuk; gerakan napas, kedip, dan balik halaman diatur di CSS module.
-export function NusaReadingLoader({ destinationName }: NusaReadingLoaderProps) {
+export function NusaReadingLoader({
+  destinationName,
+  delayMs,
+}: NusaReadingLoaderProps) {
   return (
-    <div role="status" aria-live="polite" className={styles.overlay}>
+    <div
+      role="status"
+      aria-live="polite"
+      style={{ "--show-delay": `${delayMs}ms` } as CSSProperties}
+      className={styles.overlay}
+    >
       <div className={styles.scene}>
         <p className={styles.bubble}>{text.message(destinationName)}</p>
         <div aria-hidden="true" className={styles.nusa}>

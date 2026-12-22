@@ -33,10 +33,18 @@ describe("listShortGreetings", () => {
 });
 
 describe("listHeroGreetings", () => {
-  it("dimulai dari Sunda lalu Jawa", () => {
+  it("dimulai dari Jawa lalu Sunda", () => {
     const [first, second] = listHeroGreetings();
-    expect(first.languageName).toBe("Sunda");
-    expect(second.phrase).toBe("Sugeng rawuh");
+    expect(first).toEqual({
+      code: "jv",
+      languageName: "Jawa",
+      phrase: "Sugeng rawuh",
+    });
+    expect(second).toEqual({
+      code: "su",
+      languageName: "Sunda",
+      phrase: "Wilujeng sumping",
+    });
   });
 
   it("melewati kode bahasa yang tidak ada di daftar", () => {

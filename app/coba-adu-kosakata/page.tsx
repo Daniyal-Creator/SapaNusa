@@ -20,7 +20,7 @@ export default function DemoDuelPage({ searchParams }: DemoDuelPageProps) {
   return (
     <div className="flex min-h-dvh flex-col">
       <LandingHeader hrefPrefix="/" />
-      <main className="mx-auto w-full max-w-content flex-1 px-4 pt-6 pb-10">
+      <main className="flex flex-1 flex-col">
         {/* Pemilih bahasa tampil dari kerangka statis; pilihan dari ?bahasa= dan tanda sudah main menyusul saat permintaan dibaca. */}
         <Suspense
           fallback={<DemoDuel initialLanguage={null} hasPlayed={false} />}

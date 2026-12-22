@@ -1,5 +1,5 @@
-import { FocusPlaceholder } from "@/components/shell/focus-placeholder";
+import { FocusLoading } from "@/components/shell/focus-loading";
 
 export default function InvitationLoading() {
-  return <FocusPlaceholder />;
+  return <FocusLoading />;
 }

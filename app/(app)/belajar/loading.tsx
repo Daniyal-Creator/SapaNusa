@@ -1,3 +1,4 @@
+import { RouteLoadingSignal } from "@/components/page-transition/route-loading-signal";
 import { SkeletonBlock } from "@/components/ui/skeleton";
 import { UI_TEXT } from "@/lib/ui-text";
 
@@ -12,6 +13,7 @@ export default function LearnLoading() {
   return (
     <div role="status" className="flex flex-col">
       <span className="sr-only">{UI_TEXT.loading}</span>
+      <RouteLoadingSignal />
       <div className="flex flex-col gap-3 border-b-2 border-border-deco bg-surface px-4 pt-4 pb-3 lg:px-8 lg:py-6">
         <div className="flex gap-1.5">
           <SkeletonBlock className="h-11 w-20 rounded-full" />

@@ -38,9 +38,11 @@ function hideLoaderOnRestoredPage(event: PageTransitionEvent) {
   if (event.persisted) hideNavigationLoader();
 }
 
-/** Nama halaman tujuan selama loading berjalan, atau null bila tidak sedang pindah halaman. */
-export function useNavigationLoader(pathname: string): string | null {
-  const { navigation, routeLoadingName } = useSyncExternalStore(
+type ActiveLoader = { destinationName: string; delayMs: number };
+
+/** Halaman tujuan dan jeda tampil selama loading berjalan, atau null bila tidak sedang pindah halaman. */
+export function useNavigationLoader(pathname: string): ActiveLoader | null {
+  const { navigation, routeLoadingName, delayMs } = useSyncExternalStore(
     subscribeToPageTransition,
     getPageTransitionSnapshot,
     getIdlePageTransitionSnapshot,
@@ -63,5 +65,6 @@ export function useNavigationLoader(pathname: string): string | null {
     return () => clearTimeout(timer);
   }, [navigation]);
 
-  return navigation?.destinationName ?? routeLoadingName;
+  const destinationName = navigation?.destinationName ?? routeLoadingName;
+  return destinationName ? { destinationName, delayMs } : null;
 }

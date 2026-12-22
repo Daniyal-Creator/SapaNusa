@@ -73,18 +73,20 @@ test("visitors play three rounds against Nusa without signing in", async ({
   await expect(
     finale.getByRole("heading", {
       name: new RegExp(
-        `^(${text.finale.fullTitle(1)}|${text.finale.fullTitle(2)})$`,
+        `^(${UI_TEXT.victoryFinale.fullTitle(1)}|${UI_TEXT.victoryFinale.fullTitle(2)})$`,
       ),
     }),
   ).toBeVisible();
   await expect(
-    finale.getByRole("list", { name: text.finale.podiumLabel }),
+    finale.getByRole("list", { name: UI_TEXT.victoryFinale.podiumLabel }),
   ).toBeVisible();
   // Demo cuma sekali main, jadi "Tanding lagi" mengarah ke halaman daftar.
   await expect(
     finale.getByRole("link", { name: text.finale.rematch }),
   ).toHaveAttribute("href", SIGN_UP_HREF);
-  await finale.getByRole("button", { name: text.finale.next }).click();
+  await finale
+    .getByRole("button", { name: UI_TEXT.victoryFinale.next })
+    .click();
 
   await expect(finale).toBeHidden();
   await expect(

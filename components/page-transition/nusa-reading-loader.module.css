@@ -1,6 +1,4 @@
 .overlay {
-  /* Navigasi yang cepat selesai sebelum jeda ini, jadi loading tidak sempat berkedip. */
-  --show-delay: 300ms;
   /* Warna titik diambil dari aset Titik_Loading milik paket loading Nusa. */
   --dot-dark: #a66013;
   --dot-mid: #d78b31;

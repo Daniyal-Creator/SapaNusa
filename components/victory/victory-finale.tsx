@@ -1,35 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
-import { Nusa } from "@/components/nusa/nusa";
-import { OutfitStill } from "@/components/nusa/outfit-still";
-import type { NusaOutfit as NusaRigOutfit } from "@/components/nusa/rigs";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Button, buttonClassName } from "@/components/ui/button";
-import { SIGN_UP_PATH } from "@/lib/auth-paths";
 import { createConfettiPieces } from "@/lib/confetti";
-import { findDemoOutfit } from "@/lib/demo-outfits";
 import type { DuelOutcome } from "@/lib/game/duel";
-import type { DemoDuelState } from "@/lib/game/demo-duel";
 import {
   getPlayerPlacement,
   getPodiumEntries,
+  type PodiumContestant,
 } from "@/lib/game/victory-banner";
-import { withPreferredLanguage } from "@/lib/language-query";
-import type { RegionalLanguage } from "@/lib/map/regional-languages";
 import { UI_TEXT } from "@/lib/ui-text";
-import { FinalePodium } from "./finale-podium";
+import { FinalePodium, type PodiumProfile } from "./finale-podium";
 import { VictoryBanner } from "./victory-banner";
 import styles from "./victory-finale.module.css";
 
-const text = UI_TEXT.demoDuel;
+const text = UI_TEXT.victoryFinale;
 
 const CONFETTI_PIECE_COUNT = 42;
 const CONFETTI_COLORS = [
@@ -39,13 +25,17 @@ const CONFETTI_COLORS = [
   "var(--color-bronze-light)",
   "var(--color-page)",
 ] as const;
-const AVATAR_SIZES = "(min-width: 48rem) 10rem, 6rem";
 
 type VictoryFinaleProps = {
-  language: RegionalLanguage;
+  /** Hasil dari sisi pemain di perangkat ini. */
   outcome: DuelOutcome;
-  scores: DemoDuelState["scores"];
-  nusaOutfit: NusaRigOutfit;
+  languageName: string;
+  contestants: Record<PodiumContestant, PodiumProfile>;
+  message: string;
+  /** Baris kecil di bawah pesan, misalnya skor akhir. */
+  detail?: string;
+  /** Ajakan utama di samping tombol Lanjut, beserta keterangannya. */
+  callToAction?: { label: string; href: string; hint: string };
   onClose: () => void;
 };
 
@@ -97,42 +87,17 @@ function Spotlights() {
   );
 }
 
-// Nusa di podium memakai baju adat bahasa yang diadu; bahasa tanpa gambar baju memakai Nusa animasi.
-function NusaAvatar({
-  language,
-  nusaOutfit,
-  isWinner,
-}: {
-  language: RegionalLanguage;
-  nusaOutfit: NusaRigOutfit;
-  isWinner: boolean;
-}): ReactNode {
-  const outfit = findDemoOutfit(language.code);
-  return (
-    <div className={styles.avatar}>
-      {outfit ? (
-        <OutfitStill outfit={outfit} sizes={AVATAR_SIZES} className="w-full" />
-      ) : (
-        <Nusa
-          outfit={nusaOutfit}
-          mood={isWinner ? "happy" : "wave"}
-          isInteractive={false}
-          className="w-full"
-        />
-      )}
-    </div>
-  );
-}
-
 /**
- * Layar penutup duel demo: panggung podium layar penuh, lalu banner juara di depannya.
+ * Layar penutup duel: panggung podium layar penuh, lalu banner juara di depannya.
  * Dialog bawaan browser memberi Esc, fokus tertahan, dan lapisan teratas.
  */
 export function VictoryFinale({
-  language,
   outcome,
-  scores,
-  nusaOutfit,
+  languageName,
+  contestants,
+  message,
+  detail,
+  callToAction,
   onClose,
 }: VictoryFinaleProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -166,33 +131,16 @@ export function VictoryFinale({
     >
       <Spotlights />
       <header className={styles.heading}>
-        <span className={styles.kicker}>{text.finale.kicker}</span>
-        <p className={styles.stageTitle}>{text.finale.stageTitle}</p>
+        <span className={styles.kicker}>{text.kicker}</span>
+        <p className={styles.stageTitle}>{text.stageTitle}</p>
       </header>
 
       <div className={styles.stage}>
         <div aria-hidden className={styles.floor} />
         <FinalePodium
           entries={getPodiumEntries(outcome)}
-          scores={scores}
-          languageName={language.name}
-          avatars={{
-            player: (
-              <span
-                aria-hidden
-                className={`${styles.avatar} ${styles.mysteryAvatar}`}
-              >
-                ?
-              </span>
-            ),
-            nusa: (
-              <NusaAvatar
-                language={language}
-                nusaOutfit={nusaOutfit}
-                isWinner={outcome === "lose"}
-              />
-            ),
-          }}
+          contestants={contestants}
+          languageName={languageName}
         />
       </div>
 
@@ -202,28 +150,28 @@ export function VictoryFinale({
 
       <footer className={styles.footer}>
         <p className={styles.message}>
-          {text.finale.message[outcome]}
-          <span className={styles.finalScore}>
-            {text.result.finalScore(scores.player, scores.nusa)}
-          </span>
+          {message}
+          {detail && <span className={styles.finalScore}>{detail}</span>}
         </p>
         <div className={styles.actions}>
-          <Link
-            href={withPreferredLanguage(SIGN_UP_PATH, language.code)}
-            onClick={closeBeforeLeaving}
-            className={buttonClassName("gold")}
-          >
-            {text.finale.rematch}
-          </Link>
+          {callToAction && (
+            <Link
+              href={callToAction.href}
+              onClick={closeBeforeLeaving}
+              className={buttonClassName("gold")}
+            >
+              {callToAction.label}
+            </Link>
+          )}
           <Button
             variant="secondary"
             autoFocus
             onClick={() => dialogRef.current?.close()}
           >
-            {text.finale.next}
+            {text.next}
           </Button>
         </div>
-        <p className={styles.hint}>{text.finale.rematchHint}</p>
+        {callToAction && <p className={styles.hint}>{callToAction.hint}</p>}
       </footer>
     </dialog>
   );

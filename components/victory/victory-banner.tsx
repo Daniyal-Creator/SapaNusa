@@ -8,7 +8,7 @@ import {
 import { UI_TEXT } from "@/lib/ui-text";
 import styles from "./victory-finale.module.css";
 
-const text = UI_TEXT.demoDuel.finale;
+const text = UI_TEXT.victoryFinale;
 
 // Lebar banner minimal 30rem dan paling lebar 92% tinggi layar, sama dengan aturan di CSS modulnya.
 const BANNER_SIZES = "max(min(100vw, 92vh), 30rem)";

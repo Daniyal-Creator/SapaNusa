@@ -19,6 +19,7 @@ import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
 import type { NusaOutfit } from "@/lib/nusa-outfit";
 import type { NusaPose } from "@/lib/onboarding-mascot";
 import { UI_TEXT } from "@/lib/ui-text";
+import { DuelFinale } from "./duel-finale";
 import { DEFEAT_SCENE_MS, FallingMascot } from "./falling-mascot";
 import { LeaveMatch } from "./leave-match";
 import { MatchResult } from "./match-result";
@@ -153,18 +154,39 @@ export function DuelMatch({
     return () => window.clearTimeout(timer);
   }, [hasDefeatScene]);
 
+  const [isFinaleOpen, setIsFinaleOpen] = useState(true);
   const ownResult = matchEnd?.results[player.id];
   if (ownResult && (!hasDefeatScene || isDefeatSceneOver)) {
+    // Layar hasil sudah siap di belakang podium, jadi fokus kembali ke judulnya saat podium ditutup.
     return (
-      <MatchResult
-        outcome={ownResult.outcome}
-        languageCode={languageCode}
-        missedWords={ownResult.missedWords}
-        opponent={
-          opponent.isBot ? null : { id: opponent.id, nickname: opponent.name }
-        }
-        onPlayAgain={() => createDuelRoom(languageCode)}
-      />
+      <>
+        <MatchResult
+          outcome={ownResult.outcome}
+          languageCode={languageCode}
+          missedWords={ownResult.missedWords}
+          opponent={
+            opponent.isBot ? null : { id: opponent.id, nickname: opponent.name }
+          }
+          onPlayAgain={() => createDuelRoom(languageCode)}
+        />
+        {isFinaleOpen && (
+          <DuelFinale
+            outcome={ownResult.outcome}
+            languageCode={languageCode}
+            player={{
+              name: text.selfName,
+              health: state.health[player.id],
+              outfit: playerOutfit,
+            }}
+            opponent={{
+              name: opponent.name,
+              health: state.health[opponent.id],
+              outfit: opponentOutfit,
+            }}
+            onClose={() => setIsFinaleOpen(false)}
+          />
+        )}
+      </>
     );
   }
   const isPreviewing = !question && tour.isHoldingStart;

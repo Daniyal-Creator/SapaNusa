@@ -38,23 +38,25 @@ export function DemoDuel({ initialLanguage, hasPlayed }: DemoDuelProps) {
 
   if (isPlaying && selectedLanguage) {
     return (
-      <div className="mx-auto w-full max-w-lesson">
-        <DemoMatch
-          language={selectedLanguage}
-          nusaOutfit={getNusaOutfit(selectedLanguage)}
-        />
-      </div>
+      <DemoMatch
+        language={selectedLanguage}
+        nusaOutfit={getNusaOutfit(selectedLanguage)}
+      />
     );
   }
 
-  if (hasPlayed) return <DemoLocked languageCode={selectedLanguage?.code} />;
-
   return (
-    <LanguagePicker
-      languages={REGIONAL_LANGUAGES}
-      selectedLanguage={selectedLanguage}
-      onSelect={setSelectedLanguage}
-      onStart={startMatch}
-    />
+    <div className="mx-auto w-full max-w-content px-4 pt-6 pb-10">
+      {hasPlayed ? (
+        <DemoLocked languageCode={selectedLanguage?.code} />
+      ) : (
+        <LanguagePicker
+          languages={REGIONAL_LANGUAGES}
+          selectedLanguage={selectedLanguage}
+          onSelect={setSelectedLanguage}
+          onStart={startMatch}
+        />
+      )}
+    </div>
   );
 }

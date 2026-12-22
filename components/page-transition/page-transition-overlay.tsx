@@ -16,7 +16,7 @@ export function PageTransitionOverlay() {
 }
 
 function PageTransitionOverlayContent() {
-  const destinationName = useNavigationLoader(usePathname());
-  if (!destinationName) return null;
-  return <NusaReadingLoader destinationName={destinationName} />;
+  const loader = useNavigationLoader(usePathname());
+  if (!loader) return null;
+  return <NusaReadingLoader {...loader} />;
 }
