@@ -15,6 +15,7 @@ import { sql } from "drizzle-orm";
 import { authUsers } from "drizzle-orm/supabase";
 import type { Correction } from "@/lib/tutor/correction";
 import { TUTOR_MODES } from "@/lib/tutor/modes";
+import { PRACTICE_METHODS } from "@/lib/tutor/practice-session";
 import type { TutorTurn } from "@/lib/validators/tutor";
 import { DEFAULT_NUSA_VOICE } from "@/lib/nusa-voice";
 import { FLUENCY_LEVELS } from "@/lib/validators/onboarding";
@@ -40,6 +41,8 @@ export const profiles = pgTable("profiles", {
     .unique()
     .default(sql`public.generate_invite_code()`),
   onboardedAt: timestamp({ withTimezone: true }),
+  // Bahasa Aktif yang terakhir dibuka; kosong berarti Bahasa Target pertama.
+  activeLanguageCode: text(),
   nusaOutfit: text().notNull().default("jv"),
   nusaVoice: text().notNull().default(DEFAULT_NUSA_VOICE),
   isCameraOffAtStart: boolean().notNull().default(true),
@@ -238,16 +241,21 @@ export const roleplayTranscripts = pgTable("roleplay_transcripts", {
 }).enableRLS();
 
 export const tutorMode = pgEnum("tutor_mode", TUTOR_MODES);
+export const practiceMethod = pgEnum("practice_method", PRACTICE_METHODS);
 
-// Riwayat Latihan Bicara dengan AI, disimpan saat pelajar mengakhiri sesi.
+// Hasil Latihan Bicara dengan AI, disimpan saat sesi selesai. Riwayat percakapan dan rekaman tidak disimpan.
 export const aiSessions = pgTable("ai_sessions", {
   id: uuid().primaryKey().defaultRandom(),
   userId: uuid()
     .notNull()
     .references(() => profiles.id, { onDelete: "cascade" }),
   languageCode: text().notNull(),
-  mode: tutorMode().notNull(),
-  turns: jsonb().$type<TutorTurn[]>().notNull(),
+  practiceMethod: practiceMethod(),
+  topic: text(),
+  completedTasks: integer().notNull().default(0),
+  // shortcut: mode dan turns dari Latihan AI lama dibiarkan nullable agar produksi yang masih memakai main tidak rusak; hapus setelah PR ini di-merge.
+  mode: tutorMode(),
+  turns: jsonb().$type<TutorTurn[]>(),
   createdAt: createdAt(),
 }).enableRLS();
 

@@ -78,6 +78,10 @@ _Avoid_: group chat, channel
 Bahasa daerah yang sedang dipelajari pengguna. Satu pengguna bisa punya lebih dari satu.
 _Avoid_: bahasa pilihan, bahasa belajar
 
+**Bahasa Aktif**:
+Satu Bahasa Target yang sedang dibuka sebuah Akun. Materi, tema daerah, dan pilihan bahasa di halaman lain mengikutinya. Pilihan ini diingat sampai Akun menggantinya, dan Bahasa Target yang baru ditambahkan langsung menjadi Bahasa Aktif.
+_Avoid_: bahasa terpilih, modul aktif, tema bahasa
+
 **Bahasa Dikuasai**:
 Bahasa daerah yang sudah dikuasai pengguna, beserta tingkat kelancarannya.
 _Avoid_: bahasa ibu (tidak selalu bahasa ibu)
@@ -89,6 +93,10 @@ _Avoid_: Mode Lengkap, full
 **Kosakata Saja**:
 Bahasa yang hanya tersedia di Adu Kosakata, tanpa materi dan audio.
 _Avoid_: Mode Kosakata, vocab only, bahasa tambahan
+
+**Segera Hadir**:
+Bahasa yang tampil di peta tetapi belum punya materi apa pun. Bisa diketuk untuk dilihat, tetapi tidak bisa dijadikan Bahasa Target.
+_Avoid_: bahasa belum lengkap, Kosakata Saja (itu bahasa yang ada di Adu Kosakata)
 
 **Tingkat Tutur**:
 Ragam bahasa menurut kesopanan lawan bicara, misalnya ngoko dan krama (Jawa), loma dan lemes (Sunda).
@@ -115,7 +123,7 @@ Soal yang dijawab dengan membaca kalimat target, lalu dinilai dari transkrip.
 _Avoid_: soal suara, soal pelafalan
 
 **Kesempatan**:
-Jumlah percobaan yang tersisa pada satu Soal Ucapan.
+Jumlah percobaan yang tersisa pada satu Soal Ucapan, atau untuk menirukan satu Contoh Benar (dua kali).
 _Avoid_: nyawa, hati
 
 **Tes Unit**:
@@ -226,11 +234,11 @@ _Avoid_: misi, goal
 Petunjuk dari sistem saat pemain diam, keluar topik, atau memakai kata kasar dalam Ruang Peran.
 
 **Catatan Koreksi**:
-Satu kesalahan yang ditemukan dari ucapan pemain selama sesi, disimpan tanpa ditampilkan.
+Satu kesalahan yang ditemukan dari ucapan pemain selama sesi. Di Ruang Peran disimpan tanpa ditampilkan. Di Latihan Bicara dengan AI, paling banyak dua yang terpenting per jawaban langsung dibahas Nusa, dan sisanya disimpan.
 _Avoid_: koreksi (untuk satu item)
 
 **Laporan Koreksi**:
-Ringkasan pribadi semua Catatan Koreksi milik seorang pemain, tampil setelah sesi Ruang Peran selesai.
+Ringkasan pribadi semua Catatan Koreksi milik seorang pemain, tampil setelah sesi Ruang Peran atau Latihan Bicara dengan AI selesai. Pada Latihan Bicara juga memuat Contoh Benar yang belum berhasil ditirukan.
 _Avoid_: rapor, hasil sesi
 
 **Penilaian Sesama**:
@@ -243,9 +251,41 @@ Ruang Peran tanpa pemain lain, dengan Nusa memerankan lawan bicara.
 ## Latihan AI
 
 **Latihan Bicara dengan AI**:
-Percakapan suara dengan Nusa yang membalas dan mengoreksi, dalam salah satu dari tiga mode: Teman Ngobrol, Guru Koreksi, atau Latihan Kartu.
-_Avoid_: chatbot, AI chat
+Sesi berlatih dengan Nusa sebagai pembimbing: Nusa memberi Tugas Bicara, mengoreksi jawaban pelajar dengan Contoh Benar, dan memuji saat jawabannya benar. Dijalani lewat salah satu Cara Latihan.
+_Avoid_: chatbot, AI chat, Teman Ngobrol / Guru Koreksi / Latihan Kartu (mode lama yang sudah dilebur)
+
+**Cara Latihan**:
+Cara pelajar menjawab Nusa dalam Latihan Bicara dengan AI: Ngobrol Suara atau Ngobrol Teks. Perilaku Nusa sama di keduanya.
+_Avoid_: mode
+
+**Ngobrol Suara**:
+Cara Latihan utama: pelajar menekan dan menahan tombol untuk bicara, lalu Nusa membalas dengan suara.
+_Avoid_: voice mode, panggilan
+
+**Ngobrol Teks**:
+Cara Latihan dengan mengetik jawaban.
+_Avoid_: mode chat
+
+**Tugas Bicara**:
+Permintaan Nusa agar pelajar membicarakan sesuatu dalam Bahasa Target, misalnya "ceritakan sarapanmu tadi pagi". Dijawab bebas, tanpa kalimat acuan. Menyebut lawan bicara bila Tingkat Tutur ikut dinilai. Satu sesi berisi lima Tugas Bicara.
+_Avoid_: soal, pertanyaan, prompt
+
+**Topik Latihan**:
+Tema yang dipilih pelajar di awal Latihan Bicara dengan AI, mengikuti tema Unit yang sudah terbuka, atau dipilihkan Nusa. Semua Tugas Bicara dalam sesi itu berada di dalam Topik Latihan ini.
+_Avoid_: topik obrolan, kartu
+
+**Contoh Benar**:
+Versi benar dari jawaban pelajar yang salah, diucapkan Nusa dalam Bahasa Target lalu ditirukan pelajar. Tiruan itu dinilai dengan mencocokkan kata-katanya dengan Contoh Benar.
+_Avoid_: koreksi, jawaban benar
+
+**Salah Ucap**:
+Kata yang terdengar sebagai kata lain, misalnya "enjing" terdengar "anjing". Hanya pada tingkat kata, tidak pada tingkat bunyi.
+_Avoid_: salah lafal, kesalahan fonem
+
+**Ucapan Kurang Jelas**:
+Ucapan yang tidak bisa ditangkap dengan yakin (terlalu pelan, berisik, atau hampir tanpa suara). Nusa meminta pelajar mengulang dan tidak menganggapnya kesalahan.
+_Avoid_: Salah Ucap
 
 **Nusa**:
-Maskot SapaNusa sekaligus persona tutor AI. Memakai baju adat sesuai Bahasa Target.
+Maskot SapaNusa sekaligus persona tutor AI. Memakai baju adat sesuai Bahasa Target. Bicara dalam Bahasa Indonesia untuk penjelasan, pujian, dan obrolan di luar materi, dan dalam Bahasa Target hanya untuk Tugas Bicara, Contoh Benar, dan materi bahasa.
 _Avoid_: AI, bot (untuk tutor)

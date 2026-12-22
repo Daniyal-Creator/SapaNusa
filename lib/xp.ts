@@ -6,6 +6,8 @@ const PERFECT_LESSON_XP_BONUS = 10;
 export const DUEL_WIN_XP_REWARD = 15;
 const DUEL_LOSS_XP_REWARD = 5;
 const AI_PRACTICE_XP_REWARD = 15;
+// Latihan Bicara memberi XP hanya bila sebagian besar dari lima Tugas Bicara benar-benar diselesaikan.
+export const MIN_AI_PRACTICE_TASKS = 3;
 export const ROLEPLAY_XP_REWARD = 25;
 
 const BASE_XP_PER_LEVEL = 100;
@@ -106,9 +108,8 @@ export function getLevelUp(currentXp: number, earnedXp: number): number | null {
   return levelAfter > levelBefore ? levelAfter : null;
 }
 
-// Sesi tanpa satu pun kalimat pelajar tidak memberi XP, agar XP tidak bisa didapat dengan membuka lalu menutup sesi.
-export function getAiPracticeXp(learnerTurnCount: number): number {
-  return learnerTurnCount > 0 ? AI_PRACTICE_XP_REWARD : 0;
+export function getAiPracticeXp(completedTasks: number): number {
+  return completedTasks >= MIN_AI_PRACTICE_TASKS ? AI_PRACTICE_XP_REWARD : 0;
 }
 
 // Sesi yang berakhir karena 3 Peringatan tidak memberi XP.

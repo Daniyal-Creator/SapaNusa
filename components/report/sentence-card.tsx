@@ -5,7 +5,11 @@ import { ListenButton } from "@/components/lesson/listen-button";
 import { useSpeechPlayback } from "@/hooks/use-speech-playback";
 import { splitMistakeParts } from "@/lib/game/roleplay-report";
 import type { LanguageCode } from "@/lib/languages";
-import type { Correction, MistakeType } from "@/lib/tutor/correction";
+import {
+  hasCorrectedVersion,
+  type Correction,
+  type MistakeType,
+} from "@/lib/tutor/correction";
 import { UI_TEXT } from "@/lib/ui-text";
 
 const text = UI_TEXT.report;
@@ -79,10 +83,12 @@ export function SentenceCard({
 
       {hasMistakes ? (
         <>
-          <p className="rounded-xl bg-success-tint px-2.5 py-2 text-sm">
-            <span className="font-bold text-success">{text.corrected}</span>{" "}
-            <span lang={languageCode}>{sentence.correctedSentence}</span>
-          </p>
+          {hasCorrectedVersion(sentence) && (
+            <p className="rounded-xl bg-success-tint px-2.5 py-2 text-sm">
+              <span className="font-bold text-success">{text.corrected}</span>{" "}
+              <span lang={languageCode}>{sentence.correctedSentence}</span>
+            </p>
+          )}
           <ul className="flex flex-col gap-2 text-sm">
             {mistakes.map((mistake) => (
               <li key={mistake.word} className="flex flex-col gap-0.5">

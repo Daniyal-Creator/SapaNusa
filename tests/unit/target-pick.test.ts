@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { REGIONAL_LANGUAGES } from "@/lib/map/regional-languages";
 import {
+  classifyTargetPick,
   findLearnableLanguage,
   findOriginLanguage,
   pickFullLanguage,
   pickLanguage,
+  toTargetPick,
 } from "@/lib/target-pick";
 
 function findLanguage(code: string) {
@@ -55,5 +57,50 @@ describe("findOriginLanguage", () => {
   it("returns null for provinces that are not on the map", () => {
     expect(findOriginLanguage("Papua Tengah", "")).toBeNull();
     expect(findOriginLanguage("Atlantis", "")).toBeNull();
+  });
+});
+
+describe("classifyTargetPick", () => {
+  it("lets a Materi Lengkap language the learner does not study yet be added", () => {
+    expect(classifyTargetPick(pickLanguage(findLanguage("su")), ["jv"])).toBe(
+      "addable",
+    );
+  });
+
+  it("marks a Bahasa Target the learner already studies", () => {
+    expect(classifyTargetPick(pickLanguage(findLanguage("jv")), ["jv"])).toBe(
+      "alreadyLearning",
+    );
+  });
+
+  it("treats languages without material and provinces without data as Segera Hadir", () => {
+    expect(classifyTargetPick(pickLanguage(findLanguage("btk")), ["jv"])).toBe(
+      "comingSoon",
+    );
+    expect(
+      classifyTargetPick(
+        { kind: "province", provinceName: "Papua Tengah", provinceId: null },
+        ["jv"],
+      ),
+    ).toBe("comingSoon");
+  });
+});
+
+describe("toTargetPick", () => {
+  it("keeps the tapped province of a language on the map", () => {
+    const sunda = findLanguage("su");
+    expect(
+      toTargetPick({ kind: "language", language: sunda, provinceId: "banten" }),
+    ).toEqual({ kind: "language", language: sunda, provinceId: "banten" });
+  });
+
+  it("turns a province without language data into a province pick", () => {
+    expect(
+      toTargetPick({ kind: "soon", provinceName: "Papua Tengah" }),
+    ).toEqual({
+      kind: "province",
+      provinceName: "Papua Tengah",
+      provinceId: null,
+    });
   });
 });

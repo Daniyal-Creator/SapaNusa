@@ -39,6 +39,8 @@ type ExpressiveNusaProps = {
   talkDurationMs?: number;
   /** Nusa melirik ke field yang sedang aktif di halaman. */
   followsFocus?: boolean;
+  /** Volume suara Nusa yang sedang diputar (0..1); bila ada, mulut mengikuti suara itu. */
+  getVoiceLevel?: () => number;
   /** Atur lebar lewat sini; tinggi mengikuti rasio panggung. */
   className?: string;
 };
@@ -54,6 +56,7 @@ export function ExpressiveNusa({
   reactionKey,
   talkDurationMs = 0,
   followsFocus = false,
+  getVoiceLevel,
   className = "",
 }: ExpressiveNusaProps) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -62,7 +65,7 @@ export function ExpressiveNusa({
   const look = useFocusGaze(stageRef, followsFocus);
   const { shownOutfit, outfitChangeCount } = useNusaPuppet(
     canvasRef,
-    { outfit, pose, cue, reactionKey, talkDurationMs, look },
+    { outfit, pose, cue, reactionKey, talkDurationMs, look, getVoiceLevel },
     isMotionReduced,
   );
   const isPuppetReady = shownOutfit !== null;

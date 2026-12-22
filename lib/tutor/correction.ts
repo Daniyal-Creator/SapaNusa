@@ -1,20 +1,21 @@
 import { z } from "zod";
+import { toNormalizedWords } from "@/lib/speech/compare";
 
 export const MISTAKE_TYPES = ["vocabulary", "grammar", "politeness"] as const;
 export type MistakeType = (typeof MISTAKE_TYPES)[number];
 
 // Bentuk keluaran generateObject di /api/ai/correct (tech-spec 2.9), divalidasi sebelum ditampilkan.
+export const mistakeSchema = z.object({
+  word: z.string(),
+  correction: z.string(),
+  explanation: z.string(),
+  // politeness = kesalahan tingkat tutur, misalnya ngoko kepada orang yang lebih tua.
+  type: z.enum(MISTAKE_TYPES),
+});
+
 export const correctionSchema = z.object({
   learnerSentence: z.string(),
-  mistakes: z.array(
-    z.object({
-      word: z.string(),
-      correction: z.string(),
-      explanation: z.string(),
-      // politeness = kesalahan tingkat tutur, misalnya ngoko kepada orang yang lebih tua.
-      type: z.enum(MISTAKE_TYPES),
-    }),
-  ),
+  mistakes: z.array(mistakeSchema),
   correctedSentence: z.string(),
 });
 
@@ -35,4 +36,15 @@ export function alignCorrections(
           correctedSentence: sentence,
         };
   });
+}
+
+// AI kadang menemukan kesalahan tanpa menulis kalimat perbaikannya; kalimat pelajar yang sama tidak layak disebut versi lebih pas.
+export function hasCorrectedVersion({
+  learnerSentence,
+  correctedSentence,
+}: Correction): boolean {
+  return (
+    toNormalizedWords(correctedSentence).join(" ") !==
+    toNormalizedWords(learnerSentence).join(" ")
+  );
 }

@@ -1,17 +1,17 @@
 "use server";
 
 import { requireCurrentUserId } from "@/lib/auth";
-import { saveTutorSession } from "@/lib/db/ai-sessions";
-import { finishedTutorSessionSchema } from "@/lib/validators/tutor";
+import { savePracticeSession } from "@/lib/db/ai-sessions";
+import { finishedPracticeSessionSchema } from "@/lib/validators/tutor";
 
-export type FinishTutorSessionOutcome =
+export type FinishPracticeSessionOutcome =
   { ok: true; xp: number } | { ok: false };
 
-export async function finishTutorSession(
+export async function finishPracticeSession(
   input: unknown,
-): Promise<FinishTutorSessionOutcome> {
-  const parsed = finishedTutorSessionSchema.safeParse(input);
+): Promise<FinishPracticeSessionOutcome> {
+  const parsed = finishedPracticeSessionSchema.safeParse(input);
   if (!parsed.success) return { ok: false };
   const userId = await requireCurrentUserId();
-  return { ok: true, xp: await saveTutorSession(userId, parsed.data) };
+  return { ok: true, xp: await savePracticeSession(userId, parsed.data) };
 }

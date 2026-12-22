@@ -56,6 +56,7 @@ export const UI_TEXT = {
   learn: {
     title: (languageName: string) => `Yuk Belajar Bahasa ${languageName}!`,
     languageSwitcher: "Pilih bahasa yang mau dipelajari",
+    addLanguage: "Tambah bahasa",
     streakTarget: (milestone: number) => `${milestone}`,
     streakAllReached: "Maks",
     streakTierNames: [
@@ -235,6 +236,65 @@ export const UI_TEXT = {
       body: (turnCount: number, correctionCount: number) =>
         `Kamu udah kirim ${turnCount} kalimat dan dapet ${correctionCount} koreksi.`,
       noTurns: "Kamu belum kirim kalimat apa pun, jadi belum dapet XP ya.",
+      again: "Latihan lagi yuk",
+    },
+  },
+  practice: {
+    pageTitle: "Latihan Bicara dengan AI",
+    back: "Balik ke Main",
+    title: "Ngobrol bareng Nusa",
+    intro:
+      "Nusa kasih Tugas Bicara, kamu jawab, Nusa bantu benerin. Santai aja, salah itu bagian dari belajar!",
+    methodLabel: "Cara Latihan",
+    methods: { voice: "Ngobrol Suara", text: "Ngobrol Teks" },
+    methodHints: {
+      voice: "Tekan dan tahan tombol, lalu ngomong.",
+      text: "Ketik jawabanmu, cocok kalau lagi nggak bisa bersuara.",
+    },
+    topicHeading: "Mau ngobrol soal apa?",
+    freeTopic: "Bebas, Nusa yang pilih",
+    taskLabel: (taskNumber: number, total: number) =>
+      `Tugas Bicara ${taskNumber} dari ${total}`,
+    status: {
+      "choosing-topic": "Pilih topik dulu, ya",
+      "waiting-for-nusa": "Bentar, Nusa lagi mikir…",
+      "awaiting-answer": "Giliran kamu jawab",
+      "awaiting-imitation": "Giliran kamu nirukan Contoh Benar",
+      closing: "Nusa lagi nutup sesi",
+      finished: "Sesi beres",
+    },
+    listening: "Nusa lagi dengerin…",
+    transcribing: "Nusa lagi nangkep ucapanmu…",
+    holdToTalk: "Tahan buat ngomong",
+    releaseToSend: "Lepas buat kirim",
+    holdLonger: "Tahan tombolnya selama kamu ngomong, ya.",
+    heard: "Nusa dengar:",
+    correctSentence: "Contoh Benar",
+    listenAgain: "Dengar lagi",
+    chancesLeft: (chances: number) => `${chances} kesempatan lagi`,
+    imitateInputLabel: "Ketik ulang Contoh Benar",
+    askRepeat: [
+      "Hmm, suaramu kurang kedengeran nih. Coba ulangi agak keras, ya.",
+      "Maaf, Nusa belum nangkep. Ulangi sekali lagi, ya.",
+      "Kayaknya ada yang kepotong. Coba ngomong lagi pelan-pelan.",
+    ],
+    focusWordsIntro: "Hampir! Fokus ke kata ini, ya:",
+    replayIntro: "Dengar sekali lagi, ya:",
+    nusaFailed: "Nusa lagi susah nyambung nih.",
+    retry: "Coba lagi",
+    switchToText: "Pindah ke Ngobrol Teks",
+    micProblemHint:
+      "Mikrofonnya belum bisa dipakai. Kamu tetap bisa lanjut dengan Ngobrol Teks, tugasnya nggak hilang kok.",
+    endSession: "Udahan dulu",
+    summary: {
+      title: "Mantap, sesi beres!",
+      body: (completed: number, total: number) =>
+        `Kamu nyelesaiin ${completed} dari ${total} Tugas Bicara.`,
+      noXp: (minimum: number) =>
+        `Selesaikan minimal ${minimum} Tugas Bicara buat dapet XP, ya.`,
+      correctHeading: "Kalimat yang udah pas",
+      missedHeading: "Masih perlu dilatih",
+      correctionsHeading: "Catatan Koreksi",
       again: "Latihan lagi yuk",
     },
   },
@@ -531,6 +591,25 @@ export const UI_TEXT = {
     achievementsHeading: "Pencapaian",
     achievementsHint: "Bagikan lencana dan Level kamu",
     addLanguage: "Tambah bahasa dari peta",
+    addLanguageDialog: {
+      title: "Tambah bahasa",
+      intro:
+        "Ketuk provinsi di peta buat dengerin sapaannya, lalu pilih bahasa yang mau kamu pelajari.",
+      emptyHint: "Belum ada daerah yang dipilih.",
+      choose: (languageName: string) => `Pilih Bahasa ${languageName}`,
+      chooseProvince: (provinceName: string) =>
+        `Pilih bahasa dari ${provinceName}`,
+      alreadyLearning: "Sudah dipelajari",
+      cancel: "Batal",
+      confirmTitle: (languageName: string) =>
+        `Mulai belajar Bahasa ${languageName}?`,
+      confirmBody: (languageName: string) =>
+        `Nusa bakal nemenin kamu dari Unit pertama Bahasa ${languageName}.`,
+      start: "Mulai belajar",
+      back: "Kembali",
+      saving: "Menyimpan…",
+      failed: "Bahasanya belum tersimpan. Coba sekali lagi, ya.",
+    },
     allLanguagesAdded:
       "Keren! Kamu udah ambil semua bahasa Materi Lengkap. Bahasa lainnya segera nyusul!",
     wardrobeHeading: "Lemari baju adat",

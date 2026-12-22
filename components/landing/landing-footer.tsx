@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoMark } from "@/components/shell/logo";
 import { DEMO_DUEL_PATH, PRIVACY_PATH } from "@/lib/auth-paths";
 import { UI_TEXT } from "@/lib/ui-text";
 import { SECTION_IDS } from "./landing-header";
@@ -26,20 +27,9 @@ export function LandingFooter() {
           <div className="flex flex-col gap-3">
             <Link
               href="/"
-              className="inline-flex w-fit items-center gap-2.5 text-page"
+              className="inline-flex w-fit items-center gap-2 text-page"
             >
-              <svg
-                viewBox="0 0 34 40"
-                aria-hidden="true"
-                className="h-9 w-auto"
-              >
-                <path
-                  d="M17 39C8 28 2 22 2 15a15 15 0 0 1 30 0c0 7-6 13-15 24Z"
-                  strokeWidth="2"
-                  className="fill-primary stroke-border-deco"
-                />
-                <circle cx="17" cy="15" r="6" className="fill-gold" />
-              </svg>
+              <LogoMark />
               <span className="font-heading text-2xl font-extrabold">
                 {UI_TEXT.appName}
               </span>

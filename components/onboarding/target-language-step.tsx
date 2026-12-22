@@ -3,10 +3,7 @@
 import { MapPin, ZoomIn } from "lucide-react";
 import { useState } from "react";
 import { ListenButton } from "@/components/lesson/listen-button";
-import {
-  IndonesiaMap,
-  type MapSelection,
-} from "@/components/map/indonesia-map";
+import { IndonesiaMap } from "@/components/map/indonesia-map";
 import { Button } from "@/components/ui/button";
 import { Ribbon } from "@/components/ui/ribbon";
 import { useSpeechPlayback } from "@/hooks/use-speech-playback";
@@ -21,6 +18,7 @@ import {
   findLearnableLanguage,
   getPickedLanguageCode,
   pickLanguage,
+  toTargetPick,
   type TargetPick,
 } from "@/lib/target-pick";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -42,16 +40,6 @@ type TargetLanguageStepProps = {
   onConfirm: (language: FullModeLanguage) => void;
   onMascotEvent: (event: MascotEvent) => void;
 };
-
-function toTargetPick(selection: MapSelection): TargetPick {
-  return selection.kind === "language"
-    ? pickLanguage(selection.language, selection.provinceId)
-    : {
-        kind: "province",
-        provinceName: selection.provinceName,
-        provinceId: selection.provinceId ?? null,
-      };
-}
 
 function describeChoice(pick: TargetPick) {
   return pick.kind === "language"

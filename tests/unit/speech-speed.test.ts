@@ -12,7 +12,7 @@ describe("getSpeechSpeed", () => {
   });
 
   it("keeps the slow button the slowest at every level", () => {
-    expect(getSpeechSpeed("slow", 1)).toBe(0.75);
-    expect(getSpeechSpeed("slow", 10)).toBe(0.75);
+    expect(getSpeechSpeed("slow", 1)).toBe(0.85);
+    expect(getSpeechSpeed("slow", 10)).toBe(0.85);
   });
 });

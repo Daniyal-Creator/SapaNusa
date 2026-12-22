@@ -104,6 +104,8 @@ export async function createDemoTestAccount(): Promise<TestAccount> {
 
 async function signInOnPage(page: Page, account: TestAccount) {
   await page.goto("/masuk");
+  // Klik sebelum halaman selesai hydrate tidak memanggil server action, jadi tes tertahan di /masuk.
+  await page.waitForLoadState("networkidle");
   await page.getByLabel(UI_TEXT.auth.email).fill(account.email);
   await page.getByLabel(UI_TEXT.auth.password).fill(account.password);
   await page
@@ -159,6 +161,29 @@ export async function markLessonsCompleted(
 // Akun tanpa Unit selesai, untuk menguji pintu masuk yang tidak memeriksa syarat Unit.
 export async function clearLessonProgress(account: TestAccount): Promise<void> {
   await db.delete(lessonProgress).where(eq(lessonProgress.userId, account.id));
+}
+
+async function resetActiveLanguage(account: TestAccount): Promise<void> {
+  await db
+    .update(profiles)
+    .set({ activeLanguageCode: null })
+    .where(eq(profiles.id, account.id));
+}
+
+// Akun demo mempelajari Jawa dan Sunda; tes tambah bahasa butuh Akun yang baru punya satu Bahasa Target.
+export async function removeTargetLanguage(
+  account: TestAccount,
+  languageCode: LanguageCode,
+): Promise<void> {
+  await db
+    .delete(userLanguages)
+    .where(
+      and(
+        eq(userLanguages.userId, account.id),
+        eq(userLanguages.languageCode, languageCode),
+        eq(userLanguages.role, "learning"),
+      ),
+    );
 }
 
 export async function setTargetLanguageXp(
@@ -302,8 +327,12 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       ),
     { scope: "worker" },
   ],
-  learnerAccount: async ({ freshAccount, workerAccount }, provide) =>
-    provide(freshAccount ? await createDemoTestAccount() : workerAccount),
+  learnerAccount: async ({ freshAccount, workerAccount }, provide) => {
+    if (freshAccount) return provide(await createDemoTestAccount());
+    // Bahasa Aktif diingat antar-kunjungan, jadi setiap tes di akun worker mulai dari Bahasa Target pertama.
+    await resetActiveLanguage(workerAccount);
+    return provide(workerAccount);
+  },
   storageState: async (
     { freshAccount, learnerAccount, workerStorageState, browser },
     provide,

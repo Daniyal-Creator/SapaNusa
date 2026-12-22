@@ -5,18 +5,16 @@ import { MonumentSidebar } from "@/components/shell/monument-sidebar";
 import { getLearner } from "@/lib/db/learning";
 import { countNotifications } from "@/lib/db/notifications";
 import { getPreferences } from "@/lib/db/profile";
+import { getActiveTargetLanguage } from "@/lib/target-language";
 
-// Data pelajar dibaca per permintaan, jadi ringkasan & monumen aktif dialirkan setelah kerangka navigasi tampil.
+// Data pelajar dibaca per permintaan, jadi ringkasan & monumen Bahasa Aktif dialirkan setelah kerangka navigasi tampil.
 async function CurrentMonumentSidebar() {
   const learner = await getLearner();
-  const [preferences, notificationCount] = await Promise.all([
-    getPreferences(learner.id),
-    countNotifications(learner.id),
-  ]);
+  const notificationCount = await countNotifications(learner.id);
   return (
     <MonumentSidebar
       learner={learner}
-      fallbackLanguage={preferences.nusaOutfit}
+      fallbackLanguage={getActiveTargetLanguage(learner, undefined).code}
       notificationCount={notificationCount}
     />
   );
