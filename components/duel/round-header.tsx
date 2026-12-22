@@ -18,7 +18,7 @@ export function RoundHeader({
   onExpire,
 }: RoundHeaderProps) {
   return (
-    <div className="grid grid-cols-[1fr_auto_1fr] items-center rounded-full bg-card/90 px-4 py-1.5 shadow-card">
+    <div className="grid grid-cols-[1fr_auto_1fr] items-center lg:rounded-full lg:bg-card/90 lg:px-4 lg:py-1.5 lg:shadow-card">
       <span className="text-sm font-extrabold text-muted">
         {text.roundCounter(roundNumber, ROUND_COUNT)}
       </span>
