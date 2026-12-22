@@ -1,5 +1,6 @@
 import { UserRound } from "lucide-react";
 import Image from "next/image";
+import { ARENA_NAME_BOARD_SIZE, ARENA_STONE } from "@/lib/game/arena-stone";
 import {
   getNusaPoseSource,
   NUSA_POSES,
@@ -12,14 +13,10 @@ import styles from "./demo-arena.module.css";
 
 const text = UI_TEXT.demoDuel;
 
-const STAGE_ART = {
-  stoneLeft: "/demo-duel/arena/alas-kiri.webp",
-  stoneRight: "/demo-duel/arena/alas-kanan.webp",
-  boardPlayer: "/demo-duel/arena/papan-kamu.webp",
-  boardNusa: "/demo-duel/arena/papan-nusa.webp",
+const NAME_BOARD_ART = {
+  player: "/demo-duel/arena/papan-kamu.webp",
+  nusa: "/demo-duel/arena/papan-nusa.webp",
 } as const;
-const STONE_SIZE = { width: 640, height: 201 } as const;
-const BOARD_SIZE = { width: 400, height: 87 } as const;
 const POSE_SIZE = { width: 520, height: 590 } as const;
 const STAGE_IMAGE_SIZES = "22rem";
 const MINI_NUSA_SIZES = "6rem";
@@ -106,18 +103,18 @@ export function PlayerStage({ roundKey, clash, className = "" }: StageProps) {
         )}
       </span>
       <Image
-        src={STAGE_ART.stoneLeft}
+        src={ARENA_STONE.left}
         alt=""
-        width={STONE_SIZE.width}
-        height={STONE_SIZE.height}
+        width={ARENA_STONE.width}
+        height={ARENA_STONE.height}
         sizes={STAGE_IMAGE_SIZES}
         className={styles.stone}
       />
       <Image
-        src={STAGE_ART.boardPlayer}
+        src={NAME_BOARD_ART.player}
         alt=""
-        width={BOARD_SIZE.width}
-        height={BOARD_SIZE.height}
+        width={ARENA_NAME_BOARD_SIZE.width}
+        height={ARENA_NAME_BOARD_SIZE.height}
         sizes={STAGE_IMAGE_SIZES}
         className={styles.nameBoard}
       />
@@ -150,18 +147,18 @@ export function NusaStage({
         {clash.isNusaHit && <ArenaHitMarker word={text.arena.hitBurst.nusa} />}
       </span>
       <Image
-        src={STAGE_ART.stoneRight}
+        src={ARENA_STONE.right}
         alt=""
-        width={STONE_SIZE.width}
-        height={STONE_SIZE.height}
+        width={ARENA_STONE.width}
+        height={ARENA_STONE.height}
         sizes={STAGE_IMAGE_SIZES}
         className={styles.stone}
       />
       <Image
-        src={STAGE_ART.boardNusa}
+        src={NAME_BOARD_ART.nusa}
         alt=""
-        width={BOARD_SIZE.width}
-        height={BOARD_SIZE.height}
+        width={ARENA_NAME_BOARD_SIZE.width}
+        height={ARENA_NAME_BOARD_SIZE.height}
         sizes={STAGE_IMAGE_SIZES}
         className={styles.nameBoard}
       />

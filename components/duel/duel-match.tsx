@@ -2,6 +2,7 @@
 
 import { Bot } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ArenaBackdrop } from "@/components/demo-duel/arena-backdrop";
 import { ExpressiveNusa } from "@/components/nusa/expressive-nusa";
 import { Nusa } from "@/components/nusa/nusa";
 import type { NusaMood } from "@/components/nusa/rigs";
@@ -14,6 +15,7 @@ import { useDuelMatch, type RoundQuestion } from "@/hooks/use-duel-match";
 import { useGameTour } from "@/hooks/use-game-tour";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import type { RoomEventListener } from "@/lib/adapters/realtime";
+import { getArenaBackdrop } from "@/lib/game/demo-arena";
 import { getRoundStatus, type RoundStatus } from "@/lib/game/duel";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
 import type { NusaOutfit } from "@/lib/nusa-outfit";
@@ -38,7 +40,7 @@ const TOUR_PREVIEW_QUESTION: RoundQuestion = {
   correctOptionIndex: null,
 };
 
-// Arena berpemandangan hanya untuk layar lebar; tampilan HP belum diubah.
+// Layar lebar memakai pemandangan lobi beserta maskot besar; layar sempit memakai ilustrasi latar yang lebih ringan.
 const WIDE_SCREEN_QUERY = "(min-width: 64rem)";
 
 // Pose maskot arena di luar momen serangan, dilihat dari sisi pemain.
@@ -182,10 +184,16 @@ export function DuelMatch({
 
   return (
     <main
-      className={`mx-auto flex min-h-dvh w-full max-w-content flex-col lg:relative lg:isolate lg:block lg:max-w-none lg:overflow-hidden ${attackerId ? "lg:motion-safe:animate-arena-shake" : ""}`}
+      className={`mx-auto isolate flex min-h-dvh w-full max-w-content flex-col lg:relative lg:block lg:max-w-none lg:overflow-hidden ${attackerId ? "lg:motion-safe:animate-arena-shake" : ""}`}
     >
       <h1 className="sr-only">{text.title}</h1>
-      {isWideScreen && <LobbyLandscape languageCode={languageCode} isBlurred />}
+      {isWideScreen ? (
+        <LobbyLandscape languageCode={languageCode} isBlurred />
+      ) : (
+        <div className="fixed inset-0 -z-10">
+          <ArenaBackdrop backdrop={getArenaBackdrop(languageCode)} />
+        </div>
+      )}
       <div className="absolute top-6 right-8 z-20 hidden items-center gap-3 lg:flex">
         <GameTourButton
           onClick={tour.replay}
@@ -221,7 +229,7 @@ export function DuelMatch({
         isHit={isSelfAttacking}
       />
       {/* Di desktop soal, pilihan jawaban, dan timer berada di tengah agak ke atas, di atas kepala maskot. */}
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-4 px-4 py-6 lg:absolute lg:inset-x-0 lg:top-[7vh] lg:z-10 lg:max-w-2xl lg:justify-start lg:px-0 lg:py-0">
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-4 px-4 py-6 lg:absolute lg:inset-x-0 lg:top-[7vh] lg:z-10 lg:max-w-xl xl:max-w-2xl lg:justify-start lg:px-0 lg:py-0">
         <GameTourButton onClick={tour.replay} className="self-end lg:hidden" />
         <RoundHeader
           roundNumber={state.roundNumber}

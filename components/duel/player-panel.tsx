@@ -3,11 +3,13 @@ import { HealthBar } from "@/components/ui/progress-bar";
 import { ATTACK_DAMAGE } from "@/lib/game/duel";
 import type { GameTourTargetId } from "@/lib/game-tour";
 import { UI_TEXT } from "@/lib/ui-text";
+import { ArenaPlatform } from "./arena-platform";
 import { Keris } from "./keris";
 
 type PlayerSide = "self" | "opponent";
 
 const SPARK_PATH = "M8 0l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z";
+const PLATFORM_SIDES = { self: "left", opponent: "right" } as const;
 // Arah percikan bintang saat keris mengenai maskot, dalam derajat.
 const SPARK_ANGLES = [0, 60, 120, 180, 240, 300];
 
@@ -15,16 +17,16 @@ const SPARK_ANGLES = [0, 60, 120, 180, 240, 300];
 // pemandangan, saling berhadapan di pojok bawah: pemain di kiri, lawan di kanan.
 const SIDE_CLASSES: Record<PlayerSide, string> = {
   opponent:
-    "order-first border-b-[3px] bg-primary text-page lg:right-[6vw] lg:text-heading",
-  self: "order-last border-t-[3px] bg-surface text-heading lg:left-[6vw]",
+    "order-first border-b-[3px] bg-primary text-page lg:right-[3vw] xl:right-[6vw] lg:text-heading",
+  self: "order-last border-t-[3px] bg-surface text-heading lg:left-[3vw] xl:left-[6vw]",
 };
 
 // Keris terbang ke arah lawan: vertikal di HP, mendatar di desktop. --keris-turn memutar keris
 // (yang aslinya menghadap ke kanan) supaya ujungnya mengarah ke sasaran.
 const ATTACK_TRAVEL_CLASSES: Record<PlayerSide, string> = {
-  self: "[--attack-y:calc(-100dvh+11rem)] [--keris-turn:-90deg] lg:[--attack-x:calc(88vw-14rem)] lg:[--attack-y:0px] lg:[--keris-turn:0deg] xl:[--attack-x:calc(88vw-16rem)]",
+  self: "[--attack-y:calc(-100dvh+11rem)] [--keris-turn:-90deg] lg:[--attack-x:calc(94vw-11rem)] lg:[--attack-y:0px] lg:[--keris-turn:0deg] xl:[--attack-x:calc(88vw-16rem)]",
   opponent:
-    "[--attack-y:calc(100dvh-11rem)] [--keris-turn:90deg] lg:[--attack-x:calc(-88vw+14rem)] lg:[--attack-y:0px] lg:[--keris-turn:180deg] xl:[--attack-x:calc(-88vw+16rem)]",
+    "[--attack-y:calc(100dvh-11rem)] [--keris-turn:90deg] lg:[--attack-x:calc(-94vw+11rem)] lg:[--attack-y:0px] lg:[--keris-turn:180deg] xl:[--attack-x:calc(-88vw+16rem)]",
 };
 
 // Maskot yang terkena terpental menjauhi penyerang.
@@ -71,9 +73,10 @@ export function PlayerPanel({
     <section
       aria-labelledby={nameId}
       data-guide-target={tourTarget}
-      className={`relative flex items-center gap-3 border-border-deco px-4 py-3.5 lg:absolute lg:bottom-[5vh] lg:z-10 lg:w-56 lg:flex-col-reverse lg:gap-3 lg:border-0 lg:bg-transparent lg:p-0 xl:w-64 ${SIDE_CLASSES[side]} ${isHit ? "max-lg:motion-safe:animate-hit" : ""}`}
+      className={`relative flex items-center gap-3 border-border-deco px-4 py-3.5 lg:absolute lg:bottom-[3vh] lg:z-10 lg:w-44 lg:flex-col-reverse lg:gap-3 lg:border-0 lg:bg-transparent lg:p-0 xl:w-64 ${SIDE_CLASSES[side]} ${isHit ? "max-lg:motion-safe:animate-hit" : ""}`}
     >
       <div className="shrink-0 lg:hidden">{avatar}</div>
+      <ArenaPlatform side={PLATFORM_SIDES[side]} name={name} />
       <div
         className={`relative hidden w-full lg:block ${KNOCKBACK_CLASSES[side]} ${isHit ? "motion-safe:animate-knockback" : ""}`}
       >
