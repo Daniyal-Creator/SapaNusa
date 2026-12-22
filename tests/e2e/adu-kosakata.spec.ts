@@ -75,6 +75,20 @@ async function answerRound(page: Page, choice: "correct" | "wrong") {
   return entry;
 }
 
+// Podium tampil di depan layar hasil sampai pemain menekan Lanjut.
+async function closeFinale(page: Page, placement: 1 | 2) {
+  const finale = page.getByRole("dialog", {
+    name: UI_TEXT.victoryFinale.fullTitle(placement),
+  });
+  await expect(
+    finale.getByRole("list", { name: UI_TEXT.victoryFinale.podiumLabel }),
+  ).toBeVisible();
+  await finale
+    .getByRole("button", { name: UI_TEXT.victoryFinale.next })
+    .click();
+  await expect(finale).toBeHidden();
+}
+
 async function expectFacingLayout(page: Page) {
   const opponent = await page
     .getByRole("region", { name: new RegExp(text.practiceBotName) })
@@ -133,6 +147,7 @@ test("plays a full match against the practice bot", async ({ page }) => {
     if (await playAgain.isVisible()) break;
   }
 
+  await closeFinale(page, 1);
   await expect(
     page.getByRole("heading", { level: 1, name: text.result.title.win }),
   ).toBeVisible();
@@ -222,6 +237,8 @@ test("plays a match between two devices decided by the server", async ({
   await expect(
     friend.getByRole("heading", { level: 1, name: text.result.title.lose }),
   ).toBeVisible();
+  await closeFinale(friend, 2);
+  await closeFinale(page, 1);
 
   await page
     .getByRole("button", {

@@ -50,8 +50,10 @@ export function getPlayerPlacement(outcome: DuelOutcome): Placement {
   return outcome === "lose" ? 2 : 1;
 }
 
+export type PodiumContestant = "player" | "opponent";
+
 export type PodiumEntry = {
-  contestant: "player" | "nusa";
+  contestant: PodiumContestant;
   placement: Placement;
 };
 
@@ -60,11 +62,11 @@ export function getPodiumEntries(outcome: DuelOutcome): readonly PodiumEntry[] {
   if (outcome === "draw") {
     return [
       { contestant: "player", placement: 1 },
-      { contestant: "nusa", placement: 1 },
+      { contestant: "opponent", placement: 1 },
     ];
   }
-  const winner = outcome === "win" ? "player" : "nusa";
-  const runnerUp = outcome === "win" ? "nusa" : "player";
+  const winner = outcome === "win" ? "player" : "opponent";
+  const runnerUp = outcome === "win" ? "opponent" : "player";
   return [
     { contestant: winner, placement: 1 },
     { contestant: runnerUp, placement: 2 },

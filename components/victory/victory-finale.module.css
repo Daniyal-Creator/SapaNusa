@@ -187,7 +187,12 @@
   letter-spacing: 0.2em;
 }
 
+/* Nama pemain bisa panjang; dipotong selebar balok supaya dua peserta tidak bertabrakan. */
 .name {
+  overflow: hidden;
+  max-width: var(--block-width);
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: clamp(0.875rem, 2vw, 1.25rem);
   font-weight: 700;
 }

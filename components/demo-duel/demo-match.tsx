@@ -31,9 +31,9 @@ import {
   RoundProgress,
 } from "./arena-parts";
 import { MiniNusa, NusaStage, PlayerStage } from "./arena-stage";
+import { DemoFinale } from "./demo-finale";
 import { DemoResult } from "./demo-result";
 import { MysteryAvatar, ScoreCard } from "./demo-scoreboard";
-import { VictoryFinale } from "./victory-finale";
 
 const text = UI_TEXT.demoDuel;
 
@@ -208,7 +208,7 @@ export function DemoMatch({ language, nusaOutfit }: DemoMatchProps) {
       </div>
 
       {isFinished && (
-        <VictoryFinale
+        <DemoFinale
           language={language}
           outcome={getDemoOutcome(state.scores)}
           scores={state.scores}

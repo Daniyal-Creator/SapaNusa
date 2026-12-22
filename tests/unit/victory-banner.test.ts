@@ -17,10 +17,10 @@ describe("getPodiumEntries", () => {
   it("menaikkan juara 1 lebih dulu, lalu juara 2", () => {
     expect(getPodiumEntries("win")).toEqual([
       { contestant: "player", placement: 1 },
-      { contestant: "nusa", placement: 2 },
+      { contestant: "opponent", placement: 2 },
     ]);
     expect(getPodiumEntries("lose")).toEqual([
-      { contestant: "nusa", placement: 1 },
+      { contestant: "opponent", placement: 1 },
       { contestant: "player", placement: 2 },
     ]);
   });

@@ -21,6 +21,17 @@ export const UI_TEXT = {
       next: "berikutnya",
     },
   },
+  victoryFinale: {
+    kicker: "Hasil duel",
+    stageTitle: "Podium Adu Kosakata",
+    podiumLabel: "Podium juara",
+    crown: "JUARA",
+    placeLabel: (name: string, placement: number) =>
+      `${name}, juara ${placement}`,
+    bannerTitle: "KAMU JUARA",
+    fullTitle: (placement: number) => `KAMU JUARA ${placement}!`,
+    next: "Lanjut",
+  },
   nav: {
     label: "Navigasi utama",
     learn: "Belajar",
@@ -856,6 +867,15 @@ export const UI_TEXT = {
       },
       winCheer: { jv: "Mantap tenan!", su: "Mantap pisan!" },
     },
+    finale: {
+      message: {
+        win: (opponentName: string) => `Mantap, ${opponentName} kamu kalahin!`,
+        lose: (opponentName: string) =>
+          `Dikit lagi nih! Ayo balas ${opponentName}.`,
+        draw: () => "Seri! Kalian sama-sama di puncak.",
+      },
+      remainingHealth: (health: number) => `Nyawa ${health}`,
+    },
     leave: {
       button: "Keluar dari duel",
       title: "Yakin mau keluar dari duel?",
@@ -1295,20 +1315,11 @@ export const UI_TEXT = {
       notSaved: "Skor demo nggak disimpen. Daftar biar XP-mu kekumpul.",
     },
     finale: {
-      kicker: "Hasil duel",
-      stageTitle: "Podium Adu Kosakata",
-      podiumLabel: "Podium juara",
-      crown: "JUARA",
-      placeLabel: (name: string, placement: number) =>
-        `${name}, juara ${placement}`,
-      bannerTitle: "KAMU JUARA",
-      fullTitle: (placement: number) => `KAMU JUARA ${placement}!`,
       message: {
         win: "Mantap, Nusa kamu kalahin!",
         lose: "Dikit lagi nih! Ayo balas Nusa.",
         draw: "Seri! Kalian sama-sama di puncak.",
       },
-      next: "Lanjut",
       rematch: "Tanding lagi",
       rematchHint: "Daftar dulu biar bisa tanding lagi, gratis kok.",
     },

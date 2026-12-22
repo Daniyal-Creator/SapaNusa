@@ -1,23 +1,23 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { DemoContestant, DemoDuelState } from "@/lib/game/demo-duel";
-import type { PodiumEntry } from "@/lib/game/victory-banner";
+import type { PodiumContestant, PodiumEntry } from "@/lib/game/victory-banner";
 import { UI_TEXT } from "@/lib/ui-text";
 import styles from "./victory-finale.module.css";
 
-const text = UI_TEXT.demoDuel;
+const text = UI_TEXT.victoryFinale;
+
+export type PodiumProfile = {
+  name: string;
+  /** Angka di bawah nama, misalnya skor demo atau sisa Nyawa. */
+  score: string;
+  avatar: ReactNode;
+};
 
 type FinalePodiumProps = {
   /** Urutan naik: entri pertama naik lebih dulu. */
   entries: readonly PodiumEntry[];
-  scores: DemoDuelState["scores"];
-  avatars: Record<DemoContestant, ReactNode>;
+  contestants: Record<PodiumContestant, PodiumProfile>;
   /** Nama bahasa yang diadu, ditulis di balok juara 1. */
   languageName: string;
-};
-
-const CONTESTANT_NAMES: Record<DemoContestant, string> = {
-  player: text.playerName,
-  nusa: text.nusaName,
 };
 
 // Seperti podium F1, juara 2 berdiri di kiri juara 1.
@@ -29,31 +29,30 @@ function orderForDisplay(entries: readonly PodiumEntry[]) {
 
 export function FinalePodium({
   entries,
-  scores,
-  avatars,
+  contestants,
   languageName,
 }: FinalePodiumProps) {
   return (
-    <ol aria-label={text.finale.podiumLabel} className={styles.podiumRow}>
+    <ol aria-label={text.podiumLabel} className={styles.podiumRow}>
       {orderForDisplay(entries).map(({ contestant, placement, riseOrder }) => {
-        const name = CONTESTANT_NAMES[contestant];
+        const { name, score, avatar } = contestants[contestant];
         const isFirst = placement === 1;
         return (
           <li
             key={contestant}
-            aria-label={text.finale.placeLabel(name, placement)}
+            aria-label={text.placeLabel(name, placement)}
             className={styles.step}
             style={{ "--rise-order": riseOrder } as CSSProperties}
           >
             <div className={styles.contestant}>
               {isFirst && (
                 <span aria-hidden className={styles.crown}>
-                  {text.finale.crown}
+                  {text.crown}
                 </span>
               )}
               <span className={styles.name}>{name}</span>
-              <span className={styles.score}>{scores[contestant]}</span>
-              {avatars[contestant]}
+              <span className={styles.score}>{score}</span>
+              {avatar}
             </div>
             <div
               aria-hidden
