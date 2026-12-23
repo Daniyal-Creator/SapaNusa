@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { requireCurrentUserId } from "@/lib/auth";
 import type { GameKind } from "@/lib/game/game-gates";
 import {
@@ -155,5 +155,65 @@ export async function switchRoomToPracticeBot(code: string): Promise<boolean> {
       .set({ isBot: true })
       .where(and(eq(rooms.id, found.row.id), eq(rooms.status, "waiting")));
     return true;
+  });
+}
+
+// Ruang Tunggu Ruang Peran yang masih bisa diatur pembuatnya: belum dimulai dan kartu belum dipilih.
+async function readHostedWaitingRoleplayRoom(
+  transaction: Transaction,
+  code: string,
+  userId: string,
+) {
+  const found = await readRoom(transaction, code, { lockForUpdate: true });
+  const isEditable =
+    found?.row.game === "roleplay" &&
+    found.row.status === "waiting" &&
+    found.row.cardId === null &&
+    found.row.hostId === userId;
+  return isEditable ? found : undefined;
+}
+
+/** Pembuat Room mengganti bahasa Ruang Tunggu Ruang Peran-nya; teman yang sudah masuk ikut berganti. */
+export async function changeWaitingRoomLanguage(
+  code: string,
+  languageCode: LanguageCode,
+): Promise<boolean> {
+  const userId = await requireCurrentUserId();
+  return db.transaction(async (transaction) => {
+    const found = await readHostedWaitingRoleplayRoom(
+      transaction,
+      code,
+      userId,
+    );
+    if (!found) return false;
+    await transaction
+      .update(rooms)
+      .set({ languageCode })
+      .where(eq(rooms.id, found.row.id));
+    return true;
+  });
+}
+
+/** Mengeluarkan teman dari Ruang Tunggu saat pembuat Room pindah ke mode Solo atau Matchmaking. */
+export async function removeWaitingRoomGuests(code: string): Promise<string[]> {
+  const userId = await requireCurrentUserId();
+  return db.transaction(async (transaction) => {
+    const found = await readHostedWaitingRoleplayRoom(
+      transaction,
+      code,
+      userId,
+    );
+    if (!found) return [];
+    const guestIds = found.room.playerIds.filter((id) => id !== userId);
+    if (guestIds.length === 0) return [];
+    await transaction
+      .delete(roomPlayers)
+      .where(
+        and(
+          eq(roomPlayers.roomId, found.row.id),
+          ne(roomPlayers.userId, userId),
+        ),
+      );
+    return guestIds;
   });
 }

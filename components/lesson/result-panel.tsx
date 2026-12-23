@@ -29,9 +29,12 @@ type FooterBarProps = {
 };
 
 // Panel bawah selebar konten: di HP bertumpuk, di desktop pesan di kiri dan tombol di kanan.
-export function FooterBar({ className, children }: FooterBarProps) {
+function FooterBar({ className, children }: FooterBarProps) {
   return (
-    <div className={`fixed inset-x-0 bottom-0 z-30 ${className}`}>
+    <div
+      data-result-bar
+      className={`fixed inset-x-0 bottom-0 z-30 ${className}`}
+    >
       <div className="mx-auto flex w-full max-w-content flex-col gap-3 px-4 py-4 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:py-5">
         {children}
       </div>

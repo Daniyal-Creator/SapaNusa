@@ -1,15 +1,9 @@
 import type { LanguageCode } from "@/lib/languages";
-import { findOutfitForProvince, type NusaOutfit } from "@/lib/nusa-outfit";
+import type { NusaOutfit } from "@/lib/nusa-outfit";
 import type { NusaPose } from "@/lib/onboarding-mascot";
 
-// Pemain yang provinsinya belum punya busana mendapat salah satu Nusa ini, tetap sama tiap kali masuk.
-const FALLBACK_OUTFITS = [
-  "sunda",
-  "jawa",
-] as const satisfies readonly NusaOutfit[];
-
-// Bot memakai busana daerah asal bahasa yang dimainkan, seolah pemain dari daerah itu yang bergabung.
-const BOT_OUTFITS: Record<LanguageCode, NusaOutfit> = {
+// Semua maskot di Room (pemain, teman, dan bot) memakai busana daerah asal bahasa yang dipelajari dan dimainkan.
+const LANGUAGE_OUTFITS: Record<LanguageCode, NusaOutfit> = {
   jv: "jawa",
   su: "sunda",
 };
@@ -26,22 +20,8 @@ export type MascotSignals = {
   partnerId: string | null;
 };
 
-function sumCharCodes(text: string): number {
-  return [...text].reduce((sum, char) => sum + char.charCodeAt(0), 0);
-}
-
-export function pickPlayerOutfit(
-  province: string,
-  playerId: string,
-): NusaOutfit {
-  return (
-    findOutfitForProvince(province) ??
-    FALLBACK_OUTFITS[sumCharCodes(playerId) % FALLBACK_OUTFITS.length]
-  );
-}
-
-export function getBotOutfit(languageCode: LanguageCode): NusaOutfit {
-  return BOT_OUTFITS[languageCode];
+export function getLanguageOutfit(languageCode: LanguageCode): NusaOutfit {
+  return LANGUAGE_OUTFITS[languageCode];
 }
 
 export function areSameSignals(

@@ -26,7 +26,7 @@ export function MultipleChoiceView({
       >
         <p
           lang={showsRegionalPrompt ? languageCode : undefined}
-          className="font-heading text-3xl leading-tight font-extrabold"
+          className="font-heading text-3xl leading-tight font-extrabold lg:text-5xl"
         >
           {question.prompt}
         </p>

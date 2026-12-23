@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState } from "react";
+import { LessonBackdrop } from "@/components/lesson/lesson-backdrop";
 import { LessonFooter } from "@/components/lesson/lesson-footer";
 import { LessonHeader } from "@/components/lesson/lesson-header";
+import { LessonPanel } from "@/components/lesson/lesson-panel";
+import { LESSON_COLUMN_CLASSES } from "@/components/lesson/lesson-stage";
+import { OpenExplanationButton } from "@/components/lesson/open-explanation-button";
 import { Button } from "@/components/ui/button";
 import { useAksaraKeyboardToggle } from "@/hooks/use-aksara-keyboard-toggle";
 import {
@@ -166,50 +170,62 @@ export function AksaraLessonScreen({
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="relative isolate flex min-h-dvh flex-col overflow-x-clip">
+      <LessonBackdrop languageCode={languageCode} />
       <main
-        className={`mx-auto flex w-full max-w-lesson flex-1 flex-col px-4 pt-4 ${showsKeyboard ? "gap-4 lg:gap-3 lg:pt-3" : "gap-5"} ${getBottomSpaceClasses(showsKeyboard, keyboard.isOpen)}`}
+        className={`${LESSON_COLUMN_CLASSES} flex flex-1 flex-col gap-3 px-3 pt-3 lg:justify-center ${getBottomSpaceClasses(showsKeyboard, keyboard.isOpen)}`}
       >
         <LessonHeader
+          questionNumber={session.questionIndex + 1}
           answered={session.results.length}
           correctCount={getCorrectCount(session)}
           total={questions.length}
           backHref={backHref}
         />
-        {/* Pelajaran baru baru saja menampilkan Penjelasan, jadi tautan ini hanya untuk Pelajaran yang diulang. */}
-        {openExplanation && !session.startsWithExplanation && (
-          <button
-            type="button"
-            onClick={openExplanation}
-            className="inline-flex min-h-11 items-center self-start font-bold text-primary underline"
-          >
-            {explanationText.open}
-          </button>
-        )}
-        {isIntroDone ? (
-          <>
-            <AksaraQuestionHeading
-              question={question}
-              number={session.questionIndex + 1}
-              total={questions.length}
-            />
-            <AksaraQuestionView
-              key={question.id}
-              question={question}
+        <LessonPanel isOpenOnDesktop={isIntroDone}>
+          {/* Pelajaran baru baru saja menampilkan Penjelasan, jadi tautan ini hanya untuk Pelajaran yang diulang. */}
+          {openExplanation && !session.startsWithExplanation && (
+            <OpenExplanationButton onOpen={openExplanation} />
+          )}
+          {isIntroDone ? (
+            <>
+              <AksaraQuestionHeading
+                question={question}
+                number={session.questionIndex + 1}
+                total={questions.length}
+              />
+              <AksaraQuestionView
+                key={question.id}
+                question={question}
+                languageCode={languageCode}
+                draft={draft}
+                onDraftChange={setDraft}
+                feedback={feedback}
+                keyboard={keyboard}
+              />
+            </>
+          ) : (
+            <AksaraIntro
               languageCode={languageCode}
-              draft={draft}
-              onDraftChange={setDraft}
-              feedback={feedback}
-              keyboard={keyboard}
+              keys={introKeys}
+              onFinish={() => setIsIntroDone(true)}
             />
-          </>
-        ) : (
-          <AksaraIntro
-            languageCode={languageCode}
-            keys={introKeys}
-            onFinish={() => setIsIntroDone(true)}
-          />
-        )}
+          )}
+          {isIntroDone && !showsKeyboard && (
+            <LessonFooter
+              feedback={
+                feedback && {
+                  ...feedback,
+                  correctAnswer: describeAksaraAnswer(question),
+                }
+              }
+              canCheck={canCheck}
+              isLastQuestion={session.questionIndex === questions.length - 1}
+              onCheck={checkDraft}
+              onContinue={goToNextQuestion}
+            />
+          )}
+        </LessonPanel>
       </main>
 
       {showsKeyboard && (
@@ -242,20 +258,6 @@ export function AksaraLessonScreen({
           }
         />
       )}
-      {isIntroDone && !showsKeyboard && (
-        <LessonFooter
-          feedback={
-            feedback && {
-              ...feedback,
-              correctAnswer: describeAksaraAnswer(question),
-            }
-          }
-          canCheck={canCheck}
-          isLastQuestion={session.questionIndex === questions.length - 1}
-          onCheck={checkDraft}
-          onContinue={goToNextQuestion}
-        />
-      )}
     </div>
   );
 }
@@ -265,7 +267,8 @@ function getBottomSpaceClasses(
   showsKeyboard: boolean,
   isKeyboardOpen: boolean,
 ) {
-  if (!showsKeyboard) return "pb-48";
+  if (!showsKeyboard)
+    return "pb-3 max-lg:has-data-result-bar:pb-48 lg:pb-28 compact-desktop:pb-3";
   return isKeyboardOpen ? "pb-[26rem] lg:pb-4" : "pb-48 lg:pb-4";
 }
 

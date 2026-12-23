@@ -1,35 +1,13 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getLearner, getUnits } from "@/lib/db/learning";
+import { getLearner } from "@/lib/db/learning";
 import { getRoleplayCard } from "@/lib/db/roleplay-cards";
 import { completeCorrections } from "@/lib/ai/correct";
-import type { LanguageCode } from "@/lib/languages";
 import { correctionSchema } from "@/lib/tutor/correction";
 import { saveRoleplayReport } from "@/lib/db/roleplay-reports";
 import { createRoom } from "@/lib/db/rooms";
-import { countCompletedUnits, isGameUnlocked } from "@/lib/game/game-gates";
-import { roleplayReportPath, roleplayRoomPath } from "@/lib/game/room";
-import { languageCodeSchema } from "@/lib/languages";
-
-// Room Ruang Peran dibuka lewat Kode Room; kartu dipilih bersama setelah teman masuk.
-export async function createRoleplayRoom(
-  languageCode: LanguageCode,
-  isCameraOn: boolean,
-) {
-  const parsedCode = languageCodeSchema.parse(languageCode);
-  const learner = await getLearner();
-  const completedUnits = countCompletedUnits(await getUnits(parsedCode));
-  if (!isGameUnlocked("roleplay", completedUnits)) redirect("/main");
-
-  const room = await createRoom({
-    game: "roleplay",
-    languageCode: parsedCode,
-    hostId: learner.id,
-  });
-  redirect(roleplayRoomPath(room.code, isCameraOn === true));
-}
+import { roleplayReportPath } from "@/lib/game/room";
 
 const MAX_SAVED_LINES = 100;
 const MAX_LINE_CHARACTERS = 500;

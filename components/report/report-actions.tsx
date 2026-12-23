@@ -4,11 +4,12 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { saveReportToProfile } from "@/app/main/ruang-peran/[code]/laporan/actions";
+import { GateButton } from "@/components/gate-transition/gate-button";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { Toast } from "@/components/ui/toast";
+import { useGateNavigation } from "@/hooks/use-gate-navigation";
 import { useToast } from "@/hooks/use-toast";
 import type { LanguageCode } from "@/lib/languages";
-import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 
 const text = UI_TEXT.report;
@@ -27,6 +28,7 @@ export function ReportActions({
   const [isSaved, setIsSaved] = useState(isSavedInitially);
   const [isPending, startTransition] = useTransition();
   const { message, showToast } = useToast();
+  const gate = useGateNavigation(languageCode);
 
   function save() {
     startTransition(async () => {
@@ -38,12 +40,15 @@ export function ReportActions({
 
   return (
     <div className="flex gap-2.5">
-      <Link
-        href={`/main/ruang-peran?${LANGUAGE_PARAM}=${languageCode}`}
-        className={buttonClassName("secondary", "flex-1 px-3 text-sm")}
+      {/* Cari partner lagi membuka Ruang Tunggu Ruang Peran baru lewat Gerbang Nusantara. */}
+      <GateButton
+        variant="secondary"
+        className="flex-1 px-3! text-sm"
+        isBusy={gate.isBusy}
+        onClick={gate.enterNewRoleplayRoom}
       >
         {text.searchAgain}
-      </Link>
+      </GateButton>
       {isSaved ? (
         <Link
           href="/profil"

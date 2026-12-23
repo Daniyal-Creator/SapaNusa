@@ -1,0 +1,98 @@
+/* Animasi Ruang Tunggu Ruang Peran: tombol mode berganti seperti toggle di game, panel kiri berganti
+   sesuai mode, dan kursi partner acak berdenyut seperti radar selama pencarian. */
+
+.modeValue {
+  animation: mode-flip 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes mode-flip {
+  0% {
+    opacity: 0;
+    transform: translateY(60%) rotateX(80deg) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.modeDot {
+  transition:
+    width 240ms ease,
+    background-color 240ms ease;
+}
+
+.panelSwap {
+  animation: panel-swap 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes panel-swap {
+  0% {
+    opacity: 0;
+    transform: translateX(-1.5rem) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.radar {
+  position: absolute;
+  inset: 18% 10% 8%;
+  border-radius: 9999px;
+  border: 3px solid var(--color-gold);
+  opacity: 0;
+  animation: radar 1.8s ease-out infinite;
+}
+
+.radar:nth-child(2) {
+  animation-delay: 0.6s;
+}
+
+.radar:nth-child(3) {
+  animation-delay: 1.2s;
+}
+
+@keyframes radar {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+.questionBob {
+  animation: question-bob 1.4s ease-in-out infinite;
+}
+
+@keyframes question-bob {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-12%) rotate(6deg);
+  }
+}
+
+.languageCard {
+  animation: panel-swap 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--card-order, 0) * 40ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modeValue,
+  .panelSwap,
+  .languageCard,
+  .questionBob {
+    animation: none;
+  }
+
+  .radar {
+    display: none;
+  }
+}

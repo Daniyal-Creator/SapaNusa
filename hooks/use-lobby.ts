@@ -17,6 +17,12 @@ export function useLobby({ roomCode, self }: UseLobbyOptions) {
 
   useEffect(() => channel.subscribe(setMembers), [channel]);
 
+  // Busana dan Level berubah saat pembuat Room mengganti bahasa Ruang Peran.
+  const { id, name, level, outfit } = self;
+  useEffect(() => {
+    channel.setIdentity({ id, name, level, outfit });
+  }, [channel, id, name, level, outfit]);
+
   function toggleReady() {
     channel.setReady(!isSelfReady);
     setIsSelfReady(!isSelfReady);
@@ -25,8 +31,15 @@ export function useLobby({ roomCode, self }: UseLobbyOptions) {
   // Adu Kosakata hanya untuk dua pemain, jadi cukup pemain lain pertama.
   const opponent = members[0] ?? null;
 
+  function cancelReady() {
+    if (!isSelfReady) return;
+    channel.setReady(false);
+    setIsSelfReady(false);
+  }
+
   return {
     opponent,
+    cancelReady,
     isSelfReady,
     isEveryoneReady: isSelfReady && !!opponent?.isReady,
     toggleReady,

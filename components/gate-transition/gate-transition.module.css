@@ -1,0 +1,451 @@
+.overlay {
+  --gate-gold: rgb(253 177 44 / 0.6);
+  /* Palet waktu siang; pagi, senja, dan malam ada di bawah (data-time). Warna langit sama dengan
+     pemandangan Ruang Tunggu (components/room/scenery/scenery.module.css). */
+  --time-tint: #fff3d6;
+  --time-tint-strength: 0.1;
+  --time-dim: rgb(75 32 2 / 0.4);
+  --sky-top: #7cc3dc;
+  --sky-bottom: #eaf5ef;
+  --celestial: #fff6c9;
+  --celestial-glow: #fffbe0;
+  --cloud: #ffffff;
+  --cloud-opacity: 0.95;
+  --hill: #6c9d5a;
+  --near: #4c8340;
+  --stars-opacity: 0;
+  /* Letak matahari atau bulan di daun kiri: tinggi saat siang, rendah saat pagi dan senja. */
+  --celestial-top: 9%;
+
+  position: fixed;
+  inset: 0;
+  /* Di atas loading halaman (z-60) dan tombol Ruang Tunggu, sekaligus menahan klik selama gerbang bergerak. */
+  z-index: 70;
+}
+
+.stage,
+.veil,
+.dim {
+  position: absolute;
+  inset: 0;
+}
+
+.stage {
+  overflow: hidden;
+}
+
+.dim {
+  background: var(--time-dim);
+  opacity: 0;
+}
+
+/* Tiap daun gerbang menempel ke dinding candi bata krem, jadi celah berundak di gambar gerbang
+   tetap tertutup dan pergantian halaman tidak terlihat sama sekali. */
+.door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* Lebih 1px supaya tidak ada garis tipis di tengah saat kedua daun bertemu. */
+  width: calc(50% + 1px);
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 2.5rem,
+      rgb(237 175 83 / 0.28) 2.5rem calc(2.5rem + 2px)
+    ),
+    linear-gradient(
+      to bottom,
+      var(--color-surface),
+      var(--color-surface-strong) 70%,
+      var(--color-highlight)
+    );
+  will-change: transform;
+}
+
+.leftDoor {
+  left: 0;
+  transform: translateX(-100%);
+}
+
+.rightDoor {
+  right: 0;
+  transform: translateX(100%);
+}
+
+/* Langit waktu pemain di belakang gerbang, menggantikan dinding krem pelan-pelan saat gerbang menutup. */
+.sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom) 70%);
+  opacity: 0;
+  --fade-to: 1;
+}
+
+/* Bukit di kaki gerbang, warnanya sama dengan bukit di pemandangan. */
+.sky::after {
+  content: "";
+  position: absolute;
+  inset: auto -20% 0;
+  height: 22%;
+  background:
+    radial-gradient(ellipse 45% 70% at 25% 100%, var(--near) 98%, transparent),
+    radial-gradient(ellipse 55% 90% at 70% 100%, var(--hill) 98%, transparent);
+}
+
+.stars {
+  position: absolute;
+  inset: 0 0 45%;
+  background-image:
+    radial-gradient(circle at 12% 18%, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 38% 9%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 63% 27%, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 82% 12%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 24% 42%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 71% 51%, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 48% 63%, #fff 0 1px, transparent 2px);
+  opacity: var(--stars-opacity);
+  animation: twinkle 2.4s ease-in-out infinite alternate;
+}
+
+/* Matahari (atau bulan sabit saat malam) di daun kiri, dengan pendar lembut. */
+.celestial {
+  position: absolute;
+  top: var(--celestial-top);
+  left: 14%;
+  width: clamp(3.5rem, 9vw, 7rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--celestial);
+  box-shadow: 0 0 2.5rem 1rem var(--celestial-glow);
+}
+
+.overlay[data-time="night"] .celestial {
+  background: transparent;
+  box-shadow:
+    inset -1.1rem 0.5rem 0 0 var(--celestial),
+    0 0 2rem 0.25rem rgb(244 240 216 / 0.25);
+}
+
+/* Awan lembut di kedua daun, bergeser pelan selama gerbang tertutup. */
+.cloud {
+  position: absolute;
+  width: clamp(6rem, 16vw, 12rem);
+  aspect-ratio: 5 / 2;
+  background:
+    radial-gradient(ellipse 26% 42% at 50% 46%, var(--cloud) 97%, transparent),
+    radial-gradient(ellipse 22% 34% at 27% 62%, var(--cloud) 97%, transparent),
+    radial-gradient(ellipse 20% 30% at 74% 64%, var(--cloud) 97%, transparent);
+  opacity: var(--cloud-opacity);
+  animation: cloud-drift 6s ease-in-out infinite alternate;
+}
+
+.leftDoor .cloud {
+  top: calc(var(--celestial-top) + 12%);
+  left: 4%;
+}
+
+.rightDoor .cloud {
+  top: 14%;
+  right: 6%;
+  animation-direction: alternate-reverse;
+}
+
+/* Gambar gerbang setinggi layar dan menempel ke sisi tengah; di HP sisi luarnya yang berundak terpotong. */
+.gateArt {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  filter: drop-shadow(0 0 1.25rem rgb(75 32 2 / 0.25));
+}
+
+.leftDoor .gateArt {
+  background-image: var(--gate-left-art);
+  background-position: right bottom;
+}
+
+.rightDoor .gateArt {
+  background-image: var(--gate-right-art);
+  background-position: left bottom;
+}
+
+/* Lapisan warna waktu di atas gerbang, dicampur multiply supaya gambar gerbang tetap terlihat
+   tetapi ikut redup kebiruan saat malam atau jingga saat senja. */
+.timeTint {
+  position: absolute;
+  inset: 0;
+  background: var(--time-tint);
+  mix-blend-mode: multiply;
+  mask-repeat: no-repeat;
+  mask-size: auto 100%;
+  opacity: 0;
+  --fade-to: var(--time-tint-strength);
+}
+
+/* Hanya gambar gerbang yang diwarnai; langit di belakangnya sudah berwarna sendiri. */
+.leftDoor .timeTint {
+  mask-image: var(--gate-left-art);
+  mask-position: right bottom;
+}
+
+.rightDoor .timeTint {
+  mask-image: var(--gate-right-art);
+  mask-position: left bottom;
+}
+
+/* Cahaya keemasan lembut di tepi gerbang yang menghadap celah saat gerbang terbuka. */
+.edgeGlow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(2.5rem, 7vw, 6rem);
+  opacity: 0;
+}
+
+.leftDoor .edgeGlow {
+  right: 0;
+  background: linear-gradient(to left, var(--gate-gold), transparent);
+}
+
+.rightDoor .edgeGlow {
+  left: 0;
+  background: linear-gradient(to right, var(--gate-gold), transparent);
+}
+
+/* Nusa yang melompat dari celah gerbang; posisi dan frame-nya digerakkan oleh gate-jumper.tsx. */
+.jumper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-repeat: no-repeat;
+  background-size: 800% 100%;
+  opacity: 0;
+  will-change: transform;
+}
+
+.veil {
+  background: var(--color-page);
+  opacity: 0;
+}
+
+/* Palet waktu mengikuti pemandangan Ruang Tunggu (components/room/scenery/scenery.module.css). */
+.overlay[data-time="dawn"] {
+  --time-tint: #e9a7a0;
+  --time-tint-strength: 0.3;
+  --time-dim: rgb(120 70 80 / 0.4);
+  --sky-top: #e9a7a0;
+  --sky-bottom: #fde3c3;
+  --celestial: #ffe3b0;
+  --celestial-glow: #ffd9a6;
+  --cloud: #fff0e3;
+  --hill: #7f9e6b;
+  --near: #5b8150;
+  --celestial-top: 52%;
+}
+
+.overlay[data-time="dusk"] {
+  --time-tint: #e06f58;
+  --time-tint-strength: 0.35;
+  --time-dim: rgb(130 50 30 / 0.45);
+  --sky-top: #e06f58;
+  --sky-bottom: #fac98a;
+  --celestial: #ffbb6c;
+  --celestial-glow: #ffc178;
+  --cloud: #ffd8bf;
+  --hill: #6a7650;
+  --near: #4a6440;
+  --stars-opacity: 0.3;
+  --celestial-top: 48%;
+}
+
+.overlay[data-time="night"] {
+  --time-tint: #374470;
+  --time-tint-strength: 0.55;
+  --time-dim: rgb(18 26 56 / 0.6);
+  --sky-top: #121a38;
+  --sky-bottom: #374470;
+  --celestial: #f4f0d8;
+  --cloud: #56608c;
+  --cloud-opacity: 0.7;
+  --hill: #233935;
+  --near: #1b2e28;
+  --stars-opacity: 1;
+}
+
+/* 1. Gerbang menutup sambil halaman Main meredup. */
+.overlay[data-phase="closing"] .dim {
+  animation: fade-in var(--gate-close-ms) ease-in-out both;
+}
+
+.overlay[data-phase="closing"] .leftDoor {
+  animation: close-from-left var(--gate-close-ms) ease-in-out both;
+}
+
+.overlay[data-phase="closing"] .rightDoor {
+  animation: close-from-right var(--gate-close-ms) ease-in-out both;
+}
+
+/* Warna waktu mulai merambat di pertengahan gerbang menutup, lalu tertahan sampai gerbang terbuka. */
+.overlay[data-phase="closing"] .sky,
+.overlay[data-phase="closing"] .timeTint {
+  animation: tint-in var(--gate-close-ms) ease-in-out both;
+}
+
+.overlay[data-phase="closed"] :is(.sky, .timeTint),
+.overlay[data-phase="opening"][data-outcome="enter"][data-destination="lobby"]
+  :is(.sky, .timeTint) {
+  opacity: var(--fade-to);
+}
+
+/* Kembali ke halaman Main (krem): warna waktu memudar lagi selama gerbang terbuka. */
+.overlay[data-phase="opening"][data-outcome="return"] :is(.sky, .timeTint),
+.overlay[data-phase="opening"][data-destination="arena"] :is(.sky, .timeTint) {
+  animation: tint-out var(--gate-open-ms) ease-in-out var(--gate-open-delay-ms)
+    both;
+}
+
+/* 2. Gerbang tertahan rapat selama Room dibuat dan halaman tujuan disiapkan. */
+.overlay[data-phase="closed"] .dim,
+.overlay[data-phase="closed"] .veil {
+  opacity: 1;
+}
+
+.overlay[data-phase="closed"] .door {
+  transform: none;
+}
+
+/* 3. Gerbang terbuka ke Ruang Tunggu (atau kembali ke halaman Main bila gagal). */
+.overlay[data-phase="opening"] .dim {
+  animation: fade-out var(--gate-open-ms) ease-in-out var(--gate-open-delay-ms)
+    both;
+}
+
+.overlay[data-phase="opening"] .leftDoor {
+  animation: open-to-left var(--gate-open-ms) ease-in-out
+    var(--gate-open-delay-ms) both;
+}
+
+.overlay[data-phase="opening"] .rightDoor {
+  animation: open-to-right var(--gate-open-ms) ease-in-out
+    var(--gate-open-delay-ms) both;
+}
+
+.overlay[data-phase="opening"][data-outcome="enter"] .edgeGlow {
+  animation: edge-glow var(--gate-open-ms) ease-in-out var(--gate-open-delay-ms)
+    both;
+}
+
+/* Reduced motion: layar hanya memudar ke warna halaman lalu memudar lagi, tanpa gerbang bergeser. */
+.overlay[data-phase="closing"] .veil {
+  animation: fade-in var(--gate-close-ms) ease-in-out both;
+}
+
+.overlay[data-phase="opening"] .veil {
+  animation: fade-out var(--gate-open-ms) ease-in-out var(--gate-open-delay-ms)
+    both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes close-from-left {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes close-from-right {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes open-to-left {
+  from {
+    transform: none;
+  }
+
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes open-to-right {
+  from {
+    transform: none;
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes tint-in {
+  0%,
+  35% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: var(--fade-to);
+  }
+}
+
+@keyframes tint-out {
+  from {
+    opacity: var(--fade-to);
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes twinkle {
+  to {
+    filter: brightness(0.6);
+  }
+}
+
+@keyframes cloud-drift {
+  to {
+    translate: 1.5rem 0;
+  }
+}
+
+@keyframes edge-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  35% {
+    opacity: 1;
+  }
+}

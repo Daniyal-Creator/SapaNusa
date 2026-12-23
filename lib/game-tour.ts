@@ -4,7 +4,6 @@ export const GAME_TOUR_CONTEXTS = [
   "duel-lobby",
   "duel-match",
   "roleplay-lobby",
-  "roleplay-setup",
   "roleplay-cards",
   "roleplay-session",
 ] as const;
@@ -36,11 +35,10 @@ export type GameTourStepId =
   | "duel-opponent-health"
   | "duel-timer"
   | "duel-options"
-  | "roleplay-room-code"
-  | "roleplay-practice-solo"
-  | "roleplay-ready"
   | "roleplay-language"
   | "roleplay-mode"
+  | "roleplay-room-code"
+  | "roleplay-ready"
   | "roleplay-card-list"
   | "roleplay-card-confirm"
   | "session-card"
@@ -81,17 +79,10 @@ export const GAME_TOUR_STEPS: Record<GameTourContext, readonly GameTourStep[]> =
       { id: "duel-options", target: "duel-options", mood: "happy" },
     ],
     "roleplay-lobby": [
-      { id: "roleplay-room-code", target: "room-code", mood: "wave" },
-      {
-        id: "roleplay-practice-solo",
-        target: "room-alternative",
-        mood: "happy",
-      },
-      { id: "roleplay-ready", target: "room-ready", mood: "talk" },
-    ],
-    "roleplay-setup": [
       { id: "roleplay-language", target: "roleplay-language", mood: "wave" },
-      { id: "roleplay-mode", target: "roleplay-mode", mood: "talk" },
+      { id: "roleplay-mode", target: "roleplay-mode", mood: "happy" },
+      { id: "roleplay-room-code", target: "room-code", mood: "talk" },
+      { id: "roleplay-ready", target: "room-ready", mood: "talk" },
     ],
     "roleplay-cards": [
       { id: "roleplay-card-list", target: "roleplay-card-list", mood: "talk" },

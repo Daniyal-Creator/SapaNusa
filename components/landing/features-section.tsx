@@ -21,7 +21,8 @@ type FeatureVisual = {
   needsAccount: boolean;
 };
 
-const ROLEPLAY_PATH = "/main/ruang-peran";
+// Ruang Peran dimulai dari kartunya di halaman Main (tombol Cari Partner membuka Ruang Tunggu).
+const ROLEPLAY_PATH = "/main";
 
 // Pengunjung landing umumnya belum punya Akun, jadi Adu Kosakata diarahkan ke demo yang bisa langsung dimainkan.
 const FEATURE_VISUALS: FeatureVisual[] = [

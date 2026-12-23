@@ -11,49 +11,56 @@ import {
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
 import { AchievementEmblem } from "./achievement-emblem";
-import { ShareCardBackdrop } from "./share-card-backdrop";
+import { ShareCardNameplate } from "./share-card-nameplate";
+import { ShareCardScene } from "./share-card-scene";
 
 const text = UI_TEXT.achievement;
 
+// Judul yang panjang (nama unit) memakai huruf lebih kecil agar tidak mendorong medali dan Nusa.
+const LONG_TITLE_LENGTH = 18;
+
 type CardLayout = {
-  padding: string;
+  header: string;
   wordmark: string;
   languageChip: string;
+  heading: string;
+  eyebrow: string;
+  title: string;
+  longTitle: string;
   spotlight: string;
   emblem: string;
   nusa: string;
-  eyebrow: string;
-  title: string;
-  byline: string;
-  footer: string;
+  nameplate: string;
 };
 
 // Kartu digambar di ukuran piksel aslinya agar PNG hasil unduhan tajam; pratinjau memperkecilnya dengan transform.
-// Margin negatif pada Nusa membuatnya berdiri di bawah sinar lambang, sehingga lambang tetap jadi pusat perhatian.
+// Story menumpuk medali di atas Nusa; persegi menjajarkan keduanya karena tingginya terbatas.
 const CARD_LAYOUTS: Record<ShareCardFormat, CardLayout> = {
   story: {
-    padding: "px-[96px] pt-[88px] pb-[200px]",
-    wordmark: "text-[72px]",
-    languageChip: "px-[36px] py-[14px] text-[36px]",
-    spotlight: "size-[620px]",
-    emblem: "w-[420px]",
-    nusa: "-mt-[120px] w-[440px]",
-    eyebrow: "mt-[20px] px-[52px] py-[16px] text-[44px]",
-    title: "mt-[20px] text-[112px]",
-    byline: "mt-[20px] text-[48px]",
-    footer: "text-[38px]",
+    header: "top-[104px] px-[72px]",
+    wordmark: "text-[76px]",
+    languageChip: "px-[40px] py-[14px] text-[38px]",
+    heading: "top-[240px] h-[310px] px-[72px]",
+    eyebrow: "px-[44px] py-[10px] text-[42px]",
+    title: "mt-[16px] max-w-[800px] text-[132px]",
+    longTitle: "mt-[24px] text-[92px]",
+    spotlight: "top-[530px] left-[245px] size-[590px]",
+    emblem: "w-[380px]",
+    nusa: "top-[972px] left-[362px] w-[356px]",
+    nameplate: "bottom-[104px]",
   },
   square: {
-    padding: "px-[80px] pt-[48px] pb-[110px]",
-    wordmark: "text-[52px]",
-    languageChip: "px-[28px] py-[10px] text-[28px]",
-    spotlight: "size-[340px]",
-    emblem: "w-[240px]",
-    nusa: "-mt-[88px] w-[245px]",
-    eyebrow: "mt-[6px] px-[40px] py-[10px] text-[30px]",
-    title: "mt-[10px] text-[74px]",
-    byline: "mt-[6px] text-[32px]",
-    footer: "text-[28px]",
+    header: "top-[92px] px-[56px]",
+    wordmark: "text-[54px]",
+    languageChip: "px-[30px] py-[10px] text-[28px]",
+    heading: "top-[176px] h-[180px] px-[56px]",
+    eyebrow: "px-[32px] py-[6px] text-[28px]",
+    title: "mt-[14px] text-[96px]",
+    longTitle: "mt-[14px] text-[58px]",
+    spotlight: "top-[336px] left-[524px] size-[440px]",
+    emblem: "w-[300px]",
+    nusa: "top-[376px] left-[210px] w-[288px]",
+    nameplate: "bottom-[84px]",
   },
 };
 
@@ -65,6 +72,7 @@ type AchievementShareCardProps = {
   ref?: Ref<HTMLDivElement>;
 };
 
+/** Kartu gambar pencapaian: Nusa bersorak di alam daerahnya, medali bersinar, dan papan nama peraihnya. */
 export function AchievementShareCard({
   achievement,
   learnerName,
@@ -74,99 +82,96 @@ export function AchievementShareCard({
 }: AchievementShareCardProps) {
   const layout = CARD_LAYOUTS[format];
   const languageName = LANGUAGE_NAMES[languageCode];
-  const copy = getAchievementCopy(achievement, languageName);
+  const { eyebrow, cardTitle } = getAchievementCopy(achievement, languageName);
+  const titleClassName =
+    cardTitle.length > LONG_TITLE_LENGTH ? layout.longTitle : layout.title;
 
   return (
     <div
       ref={ref}
       style={SHARE_CARD_SIZES[format]}
-      className={`relative flex flex-col items-center overflow-hidden bg-primary text-center text-page ${layout.padding}`}
+      className="relative overflow-hidden bg-page text-center text-heading"
     >
-      <ShareCardBackdrop />
+      <ShareCardScene languageCode={languageCode} format={format} />
 
-      <header className="relative flex w-full items-center justify-between">
+      <header
+        className={`absolute inset-x-0 flex items-center justify-between ${layout.header}`}
+      >
         <p
-          className={`font-heading font-extrabold text-gold ${layout.wordmark}`}
+          className={`font-heading leading-none font-extrabold text-primary ${layout.wordmark}`}
         >
           {UI_TEXT.appName}
         </p>
         <p
-          className={`rounded-full border-[3px] border-gold/60 bg-page/10 font-bold ${layout.languageChip}`}
+          className={`rounded-full bg-ribbon font-bold text-page ${layout.languageChip}`}
         >
           {text.languageChip(languageName)}
         </p>
       </header>
 
-      <div className="relative flex flex-1 flex-col items-center justify-center">
-        <AchievementStage
-          achievement={achievement}
-          languageCode={languageCode}
-          layout={layout}
-        />
-        <p
-          className={`rounded-full bg-gold font-heading font-extrabold tracking-wider text-heading uppercase ${layout.eyebrow}`}
-        >
-          {copy.eyebrow}
-        </p>
-        <h1
-          className={`leading-none text-balance text-gold-light ${layout.title}`}
-        >
-          {copy.cardTitle}
-        </h1>
-        <p className={`font-bold ${layout.byline}`}>
-          {text.cardByline(learnerName)}
-        </p>
-      </div>
+      <AchievementSpotlight achievement={achievement} layout={layout} />
 
-      <p className={`relative font-bold text-surface ${layout.footer}`}>
-        {text.cardFooter}
-      </p>
-    </div>
-  );
-}
-
-type AchievementStageProps = {
-  achievement: Achievement;
-  languageCode: LanguageCode;
-  layout: CardLayout;
-};
-
-/** Lambang pencapaian dibuat besar di tengah sinar halo, dengan Nusa berdiri tepat di bawahnya. */
-function AchievementStage({
-  achievement,
-  languageCode,
-  layout,
-}: AchievementStageProps) {
-  return (
-    <div className="relative flex flex-col items-center">
       <div
-        className={`relative flex items-center justify-center ${layout.spotlight}`}
+        className={`absolute inset-x-0 flex flex-col items-center justify-center ${layout.heading}`}
       >
-        <span className="absolute inset-[4%] rounded-full bg-gold/15" />
-        <span className="absolute inset-[16%] rounded-full bg-gold/25" />
-        <svg viewBox="0 0 200 200" className="absolute inset-0 size-full">
-          <HaloRays
-            centerX={100}
-            centerY={100}
-            innerRadius={72}
-            outerRadius={99}
-            count={28}
-            strokeWidth={3}
-            className="stroke-gold/60"
-          />
-        </svg>
-        <MegaMendung className="absolute top-[6%] -left-[14%] w-[34%] opacity-60" />
-        <MegaMendung className="absolute top-[14%] -right-[12%] w-[28%] -scale-x-100 opacity-50" />
-        <AchievementEmblem
-          achievement={achievement}
-          className={`relative z-10 drop-shadow-2xl ${layout.emblem}`}
-        />
+        <p
+          className={`rounded-full bg-gold font-heading font-extrabold ${layout.eyebrow}`}
+        >
+          {eyebrow}
+        </p>
+        <h1 className={`leading-[0.92] text-balance ${titleClassName}`}>
+          {cardTitle}
+        </h1>
       </div>
+
       <Nusa
         outfit={languageCode}
         mood="happy"
         isInteractive={false}
-        className={`relative z-20 ${layout.nusa}`}
+        className={`absolute! ${layout.nusa}`}
+      />
+
+      <ShareCardNameplate
+        learnerName={learnerName}
+        format={format}
+        className={layout.nameplate}
+      />
+    </div>
+  );
+}
+
+type AchievementSpotlightProps = {
+  achievement: Achievement;
+  layout: CardLayout;
+};
+
+/** Medali pencapaian di tengah cahaya dan sinar halo, diapit awan mega mendung. */
+function AchievementSpotlight({
+  achievement,
+  layout,
+}: AchievementSpotlightProps) {
+  return (
+    <div
+      className={`absolute flex items-center justify-center ${layout.spotlight}`}
+    >
+      <span className="absolute inset-0 rounded-full bg-radial from-card from-40% to-transparent to-70%" />
+      <svg viewBox="0 0 200 200" className="absolute inset-0 size-full">
+        <HaloRays
+          centerX={100}
+          centerY={100}
+          innerRadius={74}
+          outerRadius={96}
+          count={24}
+          strokeWidth={3}
+          className="stroke-gold"
+        />
+      </svg>
+      <MegaMendung className="absolute top-[4%] -left-[22%] w-[32%]" />
+      <MegaMendung className="absolute top-[10%] -right-[24%] w-[28%] -scale-x-100" />
+      <AchievementEmblem
+        achievement={achievement}
+        isLarge
+        className={`relative drop-shadow-xl ${layout.emblem}`}
       />
     </div>
   );

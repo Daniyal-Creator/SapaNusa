@@ -92,7 +92,7 @@ function AchievementRoadmapContent({
       <div
         id={panelId}
         role={targetLanguages.length > 1 ? "tabpanel" : undefined}
-        className="flex max-h-[60vh] flex-col gap-5 overflow-y-auto pr-1"
+        className="scrollbar-minimal flex max-h-[60vh] flex-col gap-5 overflow-y-auto pr-2"
       >
         <RoadmapGroup
           heading={text.badgesHeading}

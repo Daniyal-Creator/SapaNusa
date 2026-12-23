@@ -5,7 +5,7 @@ import { DuelMatch, type DuelPlayer } from "@/components/duel/duel-match";
 import { playAgainstPracticeBot } from "@/app/main/adu-kosakata/[code]/actions";
 import { useLobby } from "@/hooks/use-lobby";
 import { BOT_PLAYER_ID } from "@/lib/game/bot";
-import { getBotOutfit } from "@/lib/game/lobby-mascot";
+import { getLanguageOutfit } from "@/lib/game/lobby-mascot";
 import { ROOM_PATHS } from "@/lib/game/room";
 import type { LanguageCode } from "@/lib/languages";
 import type { NusaOutfit } from "@/lib/nusa-outfit";
@@ -55,7 +55,7 @@ export function DuelRoom({
           name: UI_TEXT.duel.practiceBotName,
           level: player.level,
           isBot: true,
-          outfit: getBotOutfit(languageCode),
+          outfit: getLanguageOutfit(languageCode),
         }),
     );
   }
@@ -89,6 +89,7 @@ export function DuelRoom({
       isHost={isHost}
       invite={invite}
       onStartWithBot={playAgainstBot}
+      backHref="/main"
     />
   );
 }

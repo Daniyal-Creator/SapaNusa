@@ -430,6 +430,64 @@
     0 0.12em 0.3em rgb(0 0 0 / 0.35);
 }
 
+/* Pita perayaan duel memakai latar panggung dan sorotan lampu seperti di GitHub; seluruh layar
+   bisa diklik untuk langsung melihat hasil, dan pita menutup sendiri. */
+.celebration {
+  --banner-delay: 150ms;
+
+  cursor: pointer;
+  transition: opacity 400ms ease;
+}
+
+.celebration .bannerArea {
+  inset-block-start: 45%;
+}
+
+/* Pita dimiringkan sedikit supaya tidak terasa kaku; perpanjangan pita dilebarkan agar ujungnya tidak terlihat. */
+.celebration .banner,
+.celebration .ribbonExtension {
+  rotate: -4deg;
+}
+
+.celebration .ribbonExtension {
+  inset-inline: -10%;
+}
+
+.celebrationLeaving {
+  opacity: 0;
+}
+
+/* Maskot hidup di sisi kiri pita, sedikit keluar dari atas dan bawahnya seperti gambar Nusa bawaan aset. */
+.layerMascot {
+  position: absolute;
+  left: 13%;
+  bottom: 4%;
+  width: 19%;
+}
+
+/* Tulisan duel lebih panjang dari "KAMU JUARA", jadi kotaknya memakai sisa pita di kanan maskot. */
+.bannerTitleWide {
+  position: absolute;
+  left: 37%;
+  width: 52%;
+  top: 34%;
+  height: 28%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--color-page);
+  font-family: var(--font-heading);
+  font-size: 4.6cqw;
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow:
+    0 0.06em 0 var(--color-heading),
+    0 0.12em 0.3em rgb(0 0 0 / 0.35);
+}
+
 .footer {
   position: relative;
   display: flex;
@@ -520,7 +578,8 @@
     animation-delay: var(--banner-delay);
   }
 
-  .layerNusa {
+  .layerNusa,
+  .layerMascot {
     animation: pop-in 420ms cubic-bezier(0.2, 0.7, 0.3, 1.3) both;
     animation-delay: calc(var(--banner-delay) + 500ms);
   }
@@ -538,6 +597,7 @@
   }
 
   .bannerTitle,
+  .bannerTitleWide,
   .footer {
     animation: fade-up 450ms ease both;
     animation-delay: calc(var(--banner-delay) + 600ms);

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { HaloRays } from "@/components/ui/svg-motifs";
 import type { RegionalEmblem as RegionalEmblemKind } from "@/lib/regional-culture";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -5,11 +6,11 @@ import { UI_TEXT } from "@/lib/ui-text";
 const MEDALLION_CENTER = 48;
 const RAY_COUNT = 24;
 
-// Warna dasar medali mengikuti kain khas daerah: sogan cokelat Jawa, biru-hijau mega mendung Sunda.
-const MEDALLION_FILL_CLASSES: Record<RegionalEmblemKind, string> = {
-  gunungan: "fill-primary",
-  kujang: "fill-teal-dark",
+// Lambang Jawa berupa ilustrasi medali tokoh wayang kulit; lambang lain digambar sebagai SVG.
+const EMBLEM_IMAGE_SOURCES: Partial<Record<RegionalEmblemKind, string>> = {
+  wayang: "/images/lambang/wayang-jawa.webp",
 };
+const EMBLEM_IMAGE_SIZE = 256;
 
 type RegionalEmblemProps = {
   emblem: RegionalEmblemKind;
@@ -19,6 +20,20 @@ type RegionalEmblemProps = {
 /** Medali bundar berisi lambang daerah Bahasa Target, pengganti kompas pada banner Belajar. */
 export function RegionalEmblem({ emblem, className }: RegionalEmblemProps) {
   const label = UI_TEXT.learn.regionalEmblem[emblem];
+  const imageSource = EMBLEM_IMAGE_SOURCES[emblem];
+
+  if (imageSource) {
+    return (
+      <Image
+        src={imageSource}
+        alt={label}
+        title={label}
+        width={EMBLEM_IMAGE_SIZE}
+        height={EMBLEM_IMAGE_SIZE}
+        className={`object-contain ${className ?? ""}`}
+      />
+    );
+  }
 
   return (
     <svg
@@ -49,30 +64,10 @@ export function RegionalEmblem({ emblem, className }: RegionalEmblemProps) {
         cy={MEDALLION_CENTER}
         r="33"
         strokeWidth="3"
-        className={`stroke-gold ${MEDALLION_FILL_CLASSES[emblem]}`}
+        className="fill-teal-dark stroke-gold"
       />
-      {emblem === "gunungan" ? <GununganMark /> : <KujangMark />}
+      <KujangMark />
     </svg>
-  );
-}
-
-// Gunungan wayang: kayon berbentuk gunung dengan pohon hayat di tengahnya.
-function GununganMark() {
-  return (
-    <g>
-      <path
-        d="M48 20C38 30 31 44 29 70h38C65 44 58 30 48 20Z"
-        className="fill-gold"
-      />
-      <path
-        d="M48 34v30M48 44l-7-6M48 44l7-6M48 54l-9-6M48 54l9-6"
-        fill="none"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        className="stroke-primary"
-      />
-      <path d="M41 70v-6h14v6" className="fill-primary" />
-    </g>
   );
 }
 

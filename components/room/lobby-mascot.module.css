@@ -1,0 +1,151 @@
+/* Teman atau bot berjalan masuk dari tepi kanan layar sambil melangkah naik-turun, lalu berhenti di tempatnya. */
+.walkIn {
+  animation: walk-in var(--walk-duration) cubic-bezier(0.25, 0.6, 0.4, 1) both;
+}
+
+.walkStep {
+  animation: walk-step calc(var(--walk-duration) / var(--step-count))
+    ease-in-out var(--step-count) alternate;
+}
+
+/* Saat keluar, asap menutupi maskot, maskot menghilang di baliknya, lalu asap terbelah ke kiri dan kanan. */
+.leaving {
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+.vanish {
+  animation: vanish var(--leave-duration) linear both;
+}
+
+.smokeHalf {
+  position: absolute;
+  inset: -5% auto 0;
+  width: 80%;
+}
+
+/* Tiap belahan asap terdiri dari beberapa gumpalan bulat yang saling tumpuk menutupi badan maskot. */
+.puff {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--color-card);
+  box-shadow: inset 0 -0.5rem 0 var(--color-surface);
+}
+
+.puff:nth-child(1) {
+  top: 0;
+  left: 15%;
+  width: 70%;
+  aspect-ratio: 1;
+}
+
+.puff:nth-child(2) {
+  top: 28%;
+  left: 0;
+  width: 80%;
+  aspect-ratio: 1;
+}
+
+.puff:nth-child(3) {
+  top: 50%;
+  left: 20%;
+  width: 75%;
+  aspect-ratio: 1;
+}
+
+.puff:nth-child(4) {
+  bottom: 0;
+  left: 5%;
+  width: 70%;
+  aspect-ratio: 1.6;
+}
+
+.smokeLeft {
+  left: 0;
+  animation: smoke-split-left var(--leave-duration) ease-out both;
+}
+
+.smokeRight {
+  right: 0;
+  animation: smoke-split-right var(--leave-duration) ease-out both;
+}
+
+@keyframes walk-in {
+  from {
+    transform: translateX(60vw);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes walk-step {
+  from {
+    transform: translateY(0) rotate(-2deg);
+  }
+  to {
+    transform: translateY(-6%) rotate(2deg);
+  }
+}
+
+@keyframes vanish {
+  0%,
+  28% {
+    opacity: 1;
+  }
+  32%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes smoke-split-left {
+  0% {
+    opacity: 0;
+    transform: translateX(12%) scale(0.3);
+  }
+  25% {
+    opacity: 1;
+    transform: translateX(12%) scale(1.25);
+  }
+  55% {
+    opacity: 1;
+    transform: translateX(10%) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-75%) scale(1.3);
+  }
+}
+
+@keyframes smoke-split-right {
+  0% {
+    opacity: 0;
+    transform: translateX(-12%) scale(0.3);
+  }
+  25% {
+    opacity: 1;
+    transform: translateX(-12%) scale(1.25);
+  }
+  55% {
+    opacity: 1;
+    transform: translateX(-10%) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(75%) scale(1.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walkIn,
+  .walkStep {
+    animation: none;
+  }
+
+  .leaving {
+    display: none;
+  }
+}

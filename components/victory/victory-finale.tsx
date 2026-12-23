@@ -39,7 +39,7 @@ type VictoryFinaleProps = {
   onClose: () => void;
 };
 
-function Confetti() {
+export function Confetti() {
   const [pieces] = useState(() =>
     createConfettiPieces(
       CONFETTI_PIECE_COUNT,
@@ -68,7 +68,7 @@ function Confetti() {
   );
 }
 
-function Spotlights() {
+export function Spotlights() {
   return (
     <>
       <div

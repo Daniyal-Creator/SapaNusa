@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { getQuestionXp } from "@/lib/lesson/question-xp";
 import { UI_TEXT } from "@/lib/ui-text";
-import { FooterBar, ResultPanel } from "./result-panel";
+import { ResultPanel } from "./result-panel";
 
 const text = UI_TEXT.lesson;
 
@@ -22,30 +22,35 @@ export function LessonFooter({
 }: LessonFooterProps) {
   if (feedback === null) {
     return (
-      <FooterBar className="border-t-2 border-border-deco bg-page">
+      // Menempel di tepi bawah layar bila soalnya lebih panjang dari layar HP.
+      <div className="sticky bottom-0 z-10 -mx-4 -mb-4 rounded-b-3xl bg-page px-4 pt-2 pb-4 text-center lg:static lg:m-0 lg:bg-transparent lg:p-0">
         <Button
-          className="w-full lg:ml-auto lg:w-auto lg:px-12"
+          className="w-full lg:w-auto lg:min-w-80 lg:text-lg"
           disabled={!canCheck}
           onClick={onCheck}
         >
           {text.check}
         </Button>
-      </FooterBar>
+      </div>
     );
   }
 
   return (
-    <ResultPanel
-      tone={feedback.isCorrect ? "correct" : "wrong"}
-      title={feedback.isCorrect ? text.feedback.correct : text.feedback.wrong}
-      description={
-        feedback.isCorrect
-          ? undefined
-          : text.feedback.correctAnswer(feedback.correctAnswer)
-      }
-      xpEarned={getQuestionXp(feedback.isCorrect)}
-      actionLabel={isLastQuestion ? text.seeResult : text.continue}
-      onAction={onContinue}
-    />
+    <>
+      {/* Menjaga tinggi panel di desktop, supaya soal tidak bergeser saat tombol diganti hasil. */}
+      <div aria-hidden="true" className="hidden h-13 lg:block" />
+      <ResultPanel
+        tone={feedback.isCorrect ? "correct" : "wrong"}
+        title={feedback.isCorrect ? text.feedback.correct : text.feedback.wrong}
+        description={
+          feedback.isCorrect
+            ? undefined
+            : text.feedback.correctAnswer(feedback.correctAnswer)
+        }
+        xpEarned={getQuestionXp(feedback.isCorrect)}
+        actionLabel={isLastQuestion ? text.seeResult : text.continue}
+        onAction={onContinue}
+      />
+    </>
   );
 }

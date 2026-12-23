@@ -77,12 +77,6 @@ const JUMP_TRAVEL_TIMING = {
   transitionDuration: `${PATH_JUMP_DURATION_MS * (JUMP_TRAVEL_END_RATIO - JUMP_TRAVEL_START_RATIO)}ms`,
 };
 
-// Sudut hadap halus (derajat) agar landmark budaya tampak menoleh ke arah jalur dan pijakan di dekatnya.
-const LANDMARK_PERSPECTIVE_TURN_DEG = 16;
-// Di jalan mendatar muka Gapura sedikit diputar menghadap jalan yang datang dari kiri, berporos di ambang pintunya.
-const GATE_PERSPECTIVE_CLASS =
-  "origin-bottom lg:[transform:perspective(520px)_rotateY(28deg)]";
-
 // Setiap elemen jalur punya dua posisi: tegak di layar sempit dan mendatar mulai `lg`.
 const RESPONSIVE_POSITION_CLASS =
   "left-(--compact-left) top-(--compact-top) lg:left-(--wide-left) lg:top-(--wide-top)";
@@ -366,35 +360,23 @@ export function LearningPath({
               unit.lessons,
             );
             const isDistantLandmark = wideLandmark.y < HORIZONTAL_BASELINE_Y;
-            const landmarkTurn =
-              wideLandmark.x < widePoints[index].x
-                ? `${LANDMARK_PERSPECTIVE_TURN_DEG}deg`
-                : `${-LANDMARK_PERSPECTIVE_TURN_DEG}deg`;
             return (
               <div
                 key={`landmark-${lesson.id}`}
-                className={`absolute z-10 w-20 -translate-x-1/2 origin-bottom sm:w-24 ${RESPONSIVE_POSITION_CLASS} ${RESPONSIVE_DEPTH_CLASS} ${isDistantLandmark ? "lg:opacity-85" : ""}`}
-                style={
+                className={`absolute z-10 w-20 -translate-x-1/2 origin-bottom sm:w-24 lg:w-28 ${RESPONSIVE_POSITION_CLASS} ${RESPONSIVE_DEPTH_CLASS} ${isDistantLandmark ? "lg:opacity-85" : ""}`}
+                style={responsivePosition(
                   {
-                    ...responsivePosition(
-                      {
-                        offsetX: getLandmarkOffsetX(index, unit.lessons),
-                        top: points[index].y - LANDMARK_OFFSET_Y,
-                      },
-                      wideLandmark,
-                      wideLandmark.y,
-                    ),
-                    "--landmark-turn": landmarkTurn,
-                  } as CssVariables
-                }
+                    offsetX: getLandmarkOffsetX(index, unit.lessons),
+                    top: points[index].y - LANDMARK_OFFSET_Y,
+                  },
+                  wideLandmark,
+                )}
               >
-                <div className="lg:[transform:perspective(520px)_rotateY(var(--landmark-turn))]">
-                  <StepLandmark
-                    languageCode={languageCode}
-                    stepIndex={index}
-                    status={lesson.status}
-                  />
-                </div>
+                <StepLandmark
+                  languageCode={languageCode}
+                  stepIndex={index}
+                  status={lesson.status}
+                />
               </div>
             );
           })}
@@ -409,13 +391,11 @@ export function LearningPath({
                 wideGatePosition.y + HORIZONTAL_GATE_OFFSET_Y,
               )}
             >
-              <div className={GATE_PERSPECTIVE_CLASS}>
-                <UnitGate
-                  languageCode={languageCode}
-                  status={unit.lessons[unitTestIndex].status}
-                  phase={motion.gatePhase}
-                />
-              </div>
+              <UnitGate
+                languageCode={languageCode}
+                status={unit.lessons[unitTestIndex].status}
+                phase={motion.gatePhase}
+              />
             </div>
           )}
 

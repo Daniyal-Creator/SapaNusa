@@ -32,6 +32,12 @@ export const UI_TEXT = {
     fullTitle: (placement: number) => `KAMU JUARA ${placement}!`,
     next: "Lanjut",
   },
+  gateTransition: {
+    entering: "Gerbang arena terbuka, kamu masuk ke Ruang Tunggu.",
+    returning: "Room gagal dibuat, kamu kembali ke halaman Main.",
+    createFailed: "Room gagal dibuat. Coba klik Buat Room lagi, ya.",
+    timeout: "Room kelamaan disiapin. Coba klik Buat Room lagi, ya.",
+  },
   nav: {
     label: "Navigasi utama",
     learn: "Belajar",
@@ -91,7 +97,7 @@ export const UI_TEXT = {
     streakMeterLabel: (days: number, milestone: number) =>
       `Hari Beruntun ${days} dari target ${milestone} hari`,
     regionalEmblem: {
-      gunungan: "Lambang Gunungan wayang Jawa",
+      wayang: "Lambang tokoh wayang kulit Jawa",
       kujang: "Lambang Kujang Sunda",
     },
     languageLevel: (languageName: string, level: number) =>
@@ -310,27 +316,7 @@ export const UI_TEXT = {
     },
   },
   matchmaking: {
-    pageTitle: "Cari partner ngobrol",
-    back: "Balik ke Main",
-    mapHeading: {
-      idle: "Pilih wilayah bahasa",
-      searching: "Lagi cari partner",
-      found: "Ketemu!",
-    },
-    mapIntro:
-      "Pilih bahasa yang mau kamu latih bareng pemain lain. Peta cuma nandain bahasa yang lagi kamu pelajari.",
-    searchingIntro: (languageName: string, min: number, max: number) =>
-      `Lagi nunggu pemain Bahasa ${languageName} Level ${min}–${max}.`,
-    explorer: {
-      arrived: (languageName: string) => `Ini Bahasa ${languageName}!`,
-      soon: (provinceName: string) => `${provinceName}: segera hadir`,
-    },
     setup: {
-      title: "Siap ngobrol bareng?",
-      intro: "Partnernya dicariin dari bahasa dan Level yang seimbang.",
-      languageLabel: "Wilayah bahasa",
-      levelRange: (level: number, min: number, max: number) =>
-        `Level kamu ${level} · lagi cari partner Level ${min}–${max}`,
       locked: (requiredUnits: number, languageName: string) =>
         `Beresin ${requiredUnits} Unit Bahasa ${languageName} dulu buat buka Ruang Peran, ya.`,
       micTest: "Cek mikrofon",
@@ -342,7 +328,6 @@ export const UI_TEXT = {
       cameraHint: "Mati dari awal, santai aja bisa dinyalain kapan pun.",
       search: "Cari Partner Ngobrol",
       createRoom: "Buat Room buat teman",
-      orJoin: "Atau gabung pakai kode dari teman",
     },
     search: {
       title: "Lagi cari partner ngobrol…",
@@ -517,8 +502,6 @@ export const UI_TEXT = {
     globalHint: "Kartu Ajakan dari semua bahasa SapaNusa.",
     boardEmpty:
       "Belum ada Kartu Ajakan. Tekan Buat Ajakan buat cari lawan main!",
-    playLink: "Teman & Papan Ajakan",
-    playLinkHint: "Ajak Teman atau cari lawan di Grup Bahasa",
   },
   invitation: {
     pageTitle: "Undangan ke SapaNusa",
@@ -758,6 +741,7 @@ export const UI_TEXT = {
   room: {
     pageTitle: (code: string) => `Room ${code}`,
     heading: "Ruang Tunggu",
+    back: "Kembali",
     codeLabel: "Kode Room",
     shareHint: "Kirim kode atau link ini ke temanmu biar langsung gabung!",
     stepsHeading: "Cara mulai main bareng",
@@ -788,6 +772,58 @@ export const UI_TEXT = {
     practiceSolo: "Mode Latihan Solo",
     notFoundTitle: "Room nggak ketemu",
     backToPlay: "Balik ke Main",
+  },
+  roleplayLobby: {
+    languageLabel: "Bahasa",
+    modeLabel: "Mode",
+    languageDialogTitle: "Pilih bahasa",
+    languageDialogIntro:
+      "Ruang Peran bisa dimainkan di bahasa yang Unit-nya udah cukup. Bahasa lain nyusul, ya!",
+    languageLevel: (level: number) => `Level ${level}`,
+    languageLocked: (requiredUnits: number) =>
+      `Beresin ${requiredUnits} Unit dulu`,
+    languageNotLearning: "Belum kamu pelajari",
+    languageSoon: "Segera hadir",
+    languageSelected: "Dipilih",
+    languageChangeFailed: "Bahasanya gagal diganti. Coba lagi, ya.",
+    modes: {
+      matchmaking: "Matchmaking",
+      solo: "Solo",
+      friend: "Sama Teman",
+    },
+    modeHint: "Ketuk buat ganti mode",
+    hostOnly: "Cuma pembuat Room yang bisa ganti bahasa dan mode.",
+    botName: "Nusa AI",
+    matchmakingPanel: {
+      title: "Partner acak",
+      body: "Partner ngobrol dicariin dari pemain lain dengan bahasa dan Level yang seimbang.",
+      range: (languageName: string, level: number, min: number, max: number) =>
+        `Bahasa ${languageName} · Level kamu ${level} · cari Level ${min}–${max}`,
+    },
+    soloPanel: {
+      title: "Latihan solo",
+      body: "Ngobrol santai bareng Nusa AI. Setelah siap, kamu pilih sendiri Kartu Roleplay-nya.",
+    },
+    searchSeat: "Partner acak",
+    searchingSeat: "Lagi nyari…",
+    foundSeat: "Ketemu!",
+    startSearch: "Cari partner!",
+    cancelSearch: "Batal cari",
+    searching: (elapsed: string, min: number, max: number) =>
+      `Nyari partner Level ${min}–${max} · ${elapsed}`,
+    found: (name: string) => `${name} ketemu! Lagi masuk Room…`,
+    startingSolo: "Nusa AI siap! Yuk pilih kartunya…",
+    guestRemovedTitle: "Kamu keluar dari Room",
+    guestRemovedBody:
+      "Pembuat Room ganti mode main, jadi Room ini nggak nunggu teman lagi.",
+    device: "Cek mikrofon & kamera",
+    soloCards: {
+      title: "Pilih Kartu Roleplay",
+      intro: "Pilih situasi yang mau kamu latih bareng Nusa AI.",
+      start: "Mulai ngobrol!",
+      back: "Balik ke Ruang Tunggu",
+      empty: "Belum ada kartu buat Level kamu.",
+    },
   },
   playInvite: {
     invite: "Ajak Teman",
@@ -887,6 +923,25 @@ export const UI_TEXT = {
     noMissedWords: "Nggak ada kata yang salah. Jago banget!",
     playAgain: "Main lagi yuk",
     backToArena: "Balik ke Arena",
+    celebration: {
+      title: {
+        win: "Yeay, kamu menang!",
+        lose: "Jangan nyerah, ya!",
+        draw: "Seri, sama kuatnya!",
+      },
+    },
+    share: {
+      button: "Bagikan",
+      dialogTitle: "Bagikan hasil pertandingan",
+      eyebrow: "Adu Kosakata",
+      cardTitle: {
+        win: "Menang!",
+        lose: "Kalah, tapi pantang nyerah!",
+        draw: "Seri!",
+      },
+      matchup: (playerName: string, opponentName: string) =>
+        `${playerName} vs ${opponentName}`,
+    },
   },
   lesson: {
     pageTitle: "Pelajaran",
@@ -1762,21 +1817,17 @@ export const UI_TEXT = {
         title: "Ajak teman pakai Kode Room",
         body: "Kasih tahu Kode Room ini ke temanmu. Ketuk tombol + di samping maskotmu buat menyalin kode atau tautannya, biar kalian ngobrol di Room yang sama.",
       },
-      "roleplay-practice-solo": {
-        title: "Atau ajak bot ngobrol",
-        body: "Teman belum datang? Tambah bot ke ruang tunggu. Begitu kamu siap, aku yang jadi lawan bicaramu. Kalau temanmu keburu datang, dia otomatis gantikan bot.",
-      },
       "roleplay-ready": {
         title: "Tekan siap kalau sudah oke",
-        body: "Setelah kalian berdua siap, kalian pilih Kartu Roleplay bareng lalu mulai ngobrol.",
+        body: "Di Matchmaking, tombol ini mulai nyari partner. Di Solo, kamu langsung pilih kartu buat ngobrol sama Nusa AI. Di Sama Teman, setelah kalian berdua siap, kalian pilih Kartu Roleplay bareng.",
       },
       "roleplay-language": {
-        title: "Bahasa Target kamu",
-        body: "Ruang Peran pakai Bahasa Target ini. Mau ganti? Ketuk penanda bahasa lain di peta.",
+        title: "Pilih bahasanya",
+        body: "Ketuk tombol Bahasa buat lihat semua bahasa. Yang masih terkunci bakal kebuka setelah Unit-nya beres.",
       },
       "roleplay-mode": {
-        title: "Cari teman atau latihan solo",
-        body: "Cari teman yang Level-nya mirip, bikin Room buat ajak teman sendiri, atau pilih Mode Latihan Solo bareng Nusa.",
+        title: "Mau main bareng siapa?",
+        body: "Ketuk tombol Mode buat ganti-ganti: Matchmaking nyariin partner acak, Solo ngobrol sama Nusa AI, Sama Teman buat ajak temanmu pakai Kode Room.",
       },
       "roleplay-card-list": {
         title: "Pilih Kartu Roleplay",
@@ -1884,7 +1935,7 @@ export const UI_TEXT = {
     linkPending:
       "Link bagikan lagi disiapin. Sementara ini unduh gambarnya dulu, ya!",
     languageChip: (languageName: string) => `Bahasa ${languageName}`,
-    cardByline: (learnerName: string) => `Diraih oleh ${learnerName}`,
+    cardBylineLabel: "Diraih oleh",
     cardFooter: "Yuk belajar bahasa daerah bareng Nusa di SapaNusa!",
     unitEmblemLabel: (unitOrder: number) => `UNIT ${unitOrder}`,
     nextBadge: (xpNeeded: number, badgeName: string) =>

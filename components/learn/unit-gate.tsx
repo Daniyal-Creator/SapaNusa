@@ -1,13 +1,59 @@
 import type { LanguageCode } from "@/lib/languages";
 import type { LessonStatus } from "@/lib/learning-path";
+import { IsoBlock, IsoFace, type Tone } from "./landmarks/isometric";
+import { GoldFinial, Niche } from "./landmarks/landmark-details";
+import styles from "./landmarks/landmarks.module.css";
+import { CrossedHorns } from "./landmarks/sunda-landmarks";
 import type { GatePhase } from "./path-geometry";
 
+const GATE_WIDTH = 84;
+const GATE_DEPTH = 18;
+const PILLAR_WIDTH = 20;
+const PILLAR_HEIGHT = 40;
+const LINTEL_HEIGHT = 6;
+const ROOF_Z = PILLAR_HEIGHT + LINTEL_HEIGHT;
+const OPENING_WIDTH = GATE_WIDTH - PILLAR_WIDTH * 2;
+const FAR_PILLAR_U = GATE_WIDTH - PILLAR_WIDTH;
+const DOOR_V = 6;
+const DOOR_WIDTH = OPENING_WIDTH / 2;
+const OPENING_CENTER = `${DOOR_WIDTH}px ${-PILLAR_HEIGHT / 2}px`;
+
 const GATE_DOOR_OPEN_TRANSFORM = "scaleX(0.22)";
-const LEFT_HINGE_ORIGIN = "52px 72px";
-const RIGHT_HINGE_ORIGIN = "96px 72px";
+// Sudut depan gapura di dalam viewBox, dipilih agar ambang pintunya jatuh tepat di atas jalan. Gambarnya
+// dicerminkan supaya lubang gapura searah dengan jalan yang menurun ke kanan.
+const GATE_PLACEMENT = "translate(41 108) scale(-1 1)";
+
+// Karena dicerminkan, `left` menjadi muka gapura yang agak teduh dan `right` menjadi sisi yang terkena cahaya.
+const GATE_TONES = {
+  brick: {
+    top: "fill-gold-light",
+    left: "fill-map-mid",
+    right: "fill-border-deco",
+  },
+  stone: {
+    top: "fill-surface-strong",
+    left: "fill-border-deco",
+    right: "fill-gold-light",
+  },
+  wood: {
+    top: "fill-bronze",
+    left: "fill-primary",
+    right: "fill-accent-brown",
+  },
+  wall: {
+    top: "fill-card",
+    left: "fill-surface",
+    right: "fill-card",
+  },
+  gold: {
+    top: "fill-gold-light",
+    left: "fill-gold",
+    right: "fill-gold-light",
+  },
+} as const satisfies Record<string, Tone>;
 
 const GATE_PHASE_CLASSES: Record<GatePhase, string> = {
-  closed: "opacity-75 saturate-[0.55]",
+  closed: `opacity-75 saturate-[0.55] ${styles.still}`,
   opening: "opacity-100 drop-shadow-[0_8px_18px_rgb(253_177_44/0.48)]",
   open: "opacity-100 drop-shadow-[0_6px_14px_rgb(253_177_44/0.32)]",
 };
@@ -18,6 +64,11 @@ const GATE_COMPLETED_CLASS =
 const GATE_NAMES: Record<LanguageCode, string> = {
   jv: "Gapura Tes Unit Jawa",
   su: "Gapura Tes Unit Sunda",
+};
+
+const PILLAR_TONES: Record<LanguageCode, Tone> = {
+  jv: GATE_TONES.brick,
+  su: GATE_TONES.wall,
 };
 
 type UnitGateProps = {
@@ -39,33 +90,32 @@ export function UnitGate({
   const visualClass = isCompleted
     ? GATE_COMPLETED_CLASS
     : GATE_PHASE_CLASSES[effectivePhase];
+  const pillarTone = PILLAR_TONES[languageCode];
 
   return (
     <div
       title={GATE_NAMES[languageCode]}
       aria-hidden="true"
-      className={`transition-[opacity,filter] duration-500 ease-standard ${visualClass} ${className}`}
+      className={`transition-[opacity,filter] duration-500 ease-standard ${styles.scene} ${visualClass} ${className}`}
     >
       <svg viewBox="0 0 148 104" className="h-auto w-full overflow-visible">
-        <ellipse
-          cx="74"
-          cy="93"
-          rx="58"
-          ry="7"
-          className="fill-surface-strong/85"
-        />
-
-        {languageCode === "jv" ? (
-          <JavaGateArt
+        <g transform={GATE_PLACEMENT}>
+          <GatePillar u={FAR_PILLAR_U} tone={pillarTone} />
+          <GateArchway
             phase={effectivePhase}
             isCompleted={status === "completed"}
           />
-        ) : (
-          <SundaGateArt
-            phase={effectivePhase}
-            isCompleted={status === "completed"}
+          <GatePillar u={0} tone={pillarTone} />
+          <IsoBlock
+            z={PILLAR_HEIGHT}
+            width={GATE_WIDTH}
+            depth={GATE_DEPTH}
+            height={LINTEL_HEIGHT}
+            tone={GATE_TONES.stone}
           />
-        )}
+          <GateEmblem />
+          {languageCode === "jv" ? <JavaGateRoof /> : <SundaGateRoof />}
+        </g>
 
         {(effectivePhase === "opening" || isCompleted) && (
           <GateSparkles isOpening={effectivePhase === "opening"} />
@@ -75,219 +125,258 @@ export function UnitGate({
   );
 }
 
-type GateArtProps = {
-  phase: GatePhase;
-  isCompleted: boolean;
-};
-
 function GateSparkles({ isOpening }: { isOpening: boolean }) {
   return (
     <g
       style={{ transformOrigin: "74px 44px" }}
       className={`fill-gold ${isOpening ? "motion-safe:animate-gate-sparkle" : ""}`}
     >
-      <path d="M18 28 L20 22 L22 28 L28 30 L22 32 L20 38 L18 32 L12 30 Z" />
-      <path d="M126 24 L128 19 L130 24 L135 26 L130 28 L128 33 L126 28 L121 26 Z" />
+      <path
+        d="M20 28L22 22L24 28L30 30L24 32L22 38L20 32L14 30Z"
+        className={styles.twinkle}
+      />
+      <path
+        d="M138 10L140 5L142 10L147 12L142 14L140 19L138 14L133 12Z"
+        className={styles.twinkle}
+      />
       {isOpening && (
         <>
-          <path d="M74 2 L75.5 -3 L77 2 L82 3.5 L77 5 L75.5 10 L74 5 L69 3.5 Z" />
-          <circle cx="38" cy="14" r="2.5" className="fill-gold-light" />
-          <circle cx="110" cy="14" r="2.5" className="fill-gold-light" />
+          <path d="M74 -8L75.5 -13L77 -8L82 -6.5L77 -5L75.5 0L74 -5L69 -6.5Z" />
+          <circle cx="38" cy="6" r="2.5" className="fill-gold-light" />
+          <circle cx="112" cy="14" r="2.5" className="fill-gold-light" />
         </>
       )}
     </g>
   );
 }
 
-function GateHalo({ phase, isCompleted }: GateArtProps) {
-  if (phase === "closed" || isCompleted) return null;
-
+/** Tiang gapura bertingkat: kaki batu, badan dengan ceruk, dan pelipit di bawah balok. */
+function GatePillar({ u, tone }: { u: number; tone: Tone }) {
   return (
-    <circle
-      cx="74"
-      cy="56"
-      r="42"
-      stroke="none"
-      style={{ transformOrigin: "74px 56px" }}
-      className={`fill-gold-light/40 ${phase === "opening" ? "motion-safe:animate-gate-glow" : ""}`}
-    />
+    <>
+      <IsoBlock
+        u={u - 2}
+        v={-2}
+        width={PILLAR_WIDTH + 4}
+        depth={GATE_DEPTH + 4}
+        height={5}
+        insetU={0.6}
+        insetV={0.6}
+        tone={GATE_TONES.wood}
+      />
+      <IsoBlock
+        u={u}
+        z={5}
+        width={PILLAR_WIDTH}
+        depth={GATE_DEPTH}
+        height={PILLAR_HEIGHT - 9}
+        tone={tone}
+        courses={3}
+      />
+      <Niche
+        side="left"
+        at={{ u: u + PILLAR_WIDTH / 2 + 3.5, v: 0, z: 11 }}
+        width={7}
+        height={14}
+      />
+      <IsoBlock
+        u={u - 1}
+        v={-1}
+        z={PILLAR_HEIGHT - 4}
+        width={PILLAR_WIDTH + 2}
+        depth={GATE_DEPTH + 2}
+        height={4}
+        tone={GATE_TONES.stone}
+      />
+    </>
   );
 }
 
-function GateDoorLeaf({
-  pathData,
-  hingeOrigin,
-  phase,
-}: {
-  pathData: string;
-  hingeOrigin: string;
+type GateArchwayProps = {
   phase: GatePhase;
-}) {
-  const isOpening = phase === "opening";
-  const style =
-    phase === "open"
-      ? { transformOrigin: hingeOrigin, transform: GATE_DOOR_OPEN_TRANSFORM }
-      : { transformOrigin: hingeOrigin };
+  isCompleted: boolean;
+};
 
-  return (
-    <path
-      d={pathData}
-      style={style}
-      className={`${phase === "closed" ? "fill-primary" : "fill-accent-brown"} stroke-heading ${isOpening ? "motion-safe:animate-gate-door-open" : ""}`}
-    />
-  );
-}
-
-function GateArchway({ phase, isCompleted }: GateArtProps) {
+/** Lubang gapura digambar pada bidang yang searah muka tiang, jadi daun pintu dan cahayanya ikut miring. */
+function GateArchway({ phase, isCompleted }: GateArchwayProps) {
   const isOpening = phase === "opening";
 
   return (
-    <g>
+    <IsoFace side="left" origin={{ u: FAR_PILLAR_U, v: DOOR_V, z: 0 }}>
       {phase !== "closed" && (
-        <path
-          d="M52 90 V54 Q74 42 96 54 V90 Z"
-          stroke="none"
-          style={{ transformOrigin: "74px 70px" }}
+        <rect
+          y={-PILLAR_HEIGHT}
+          width={OPENING_WIDTH}
+          height={PILLAR_HEIGHT}
+          style={{ transformOrigin: OPENING_CENTER }}
           className={`${isCompleted ? "fill-highlight/45" : "fill-gold-light/75"} ${isOpening ? "motion-safe:animate-gate-glow" : ""}`}
         />
       )}
-
-      <GateDoorLeaf
-        pathData="M52 90 V54 Q63 48 74 48 V90 Z"
-        hingeOrigin={LEFT_HINGE_ORIGIN}
-        phase={phase}
-      />
-      <GateDoorLeaf
-        pathData="M96 90 V54 Q85 48 74 48 V90 Z"
-        hingeOrigin={RIGHT_HINGE_ORIGIN}
-        phase={phase}
-      />
-
+      <GateDoorLeaf x={0} hingeX={0} phase={phase} />
+      <GateDoorLeaf x={DOOR_WIDTH} hingeX={OPENING_WIDTH} phase={phase} />
       {phase !== "open" && (
         <g
-          style={{ transformOrigin: "74px 68px" }}
+          style={{ transformOrigin: OPENING_CENTER }}
           className={isOpening ? "motion-safe:animate-gate-lock-unlock" : ""}
         >
-          <line
-            x1="54"
-            y1="68"
-            x2="94"
-            y2="68"
+          <path
+            d={`M4 ${-PILLAR_HEIGHT / 2}H${OPENING_WIDTH - 4}`}
             strokeWidth="2.5"
             className="stroke-border-deco"
           />
-          <circle cx="74" cy="68" r="5" className="fill-gold stroke-heading" />
+          <circle
+            cx={DOOR_WIDTH}
+            cy={-PILLAR_HEIGHT / 2}
+            r="5"
+            strokeWidth="1.5"
+            className="fill-gold stroke-heading"
+          />
         </g>
       )}
+    </IsoFace>
+  );
+}
+
+type GateDoorLeafProps = { x: number; hingeX: number; phase: GatePhase };
+
+function GateDoorLeaf({ x, hingeX, phase }: GateDoorLeafProps) {
+  const transformOrigin = `${hingeX}px 0px`;
+  const style =
+    phase === "open"
+      ? { transformOrigin, transform: GATE_DOOR_OPEN_TRANSFORM }
+      : { transformOrigin };
+
+  return (
+    <g
+      style={style}
+      className={
+        phase === "opening" ? "motion-safe:animate-gate-door-open" : ""
+      }
+    >
+      <rect
+        x={x}
+        y={-PILLAR_HEIGHT}
+        width={DOOR_WIDTH}
+        height={PILLAR_HEIGHT}
+        strokeWidth="1.3"
+        className={`stroke-heading ${phase === "closed" ? "fill-primary" : "fill-accent-brown"}`}
+      />
+      <rect
+        x={x + 4}
+        y={4 - PILLAR_HEIGHT}
+        width={DOOR_WIDTH - 8}
+        height={PILLAR_HEIGHT - 8}
+        fill="none"
+        strokeWidth="1"
+        className="stroke-border-deco"
+      />
     </g>
   );
 }
 
-function JavaGateArt({ phase, isCompleted }: GateArtProps) {
+/** Papan emas di tengah balok gapura. */
+function GateEmblem() {
   return (
-    <g strokeWidth="2" strokeLinejoin="round" className="stroke-heading">
-      <GateHalo phase={phase} isCompleted={isCompleted} />
-      <GateArchway phase={phase} isCompleted={isCompleted} />
-
+    <IsoFace
+      side="left"
+      origin={{ u: GATE_WIDTH / 2 + 9, v: 0, z: PILLAR_HEIGHT - 8 }}
+    >
       <rect
-        x="26"
-        y="54"
-        width="26"
-        height="36"
+        y="-10"
+        width="18"
+        height="10"
         rx="2"
-        className="fill-map-mid"
+        strokeWidth="1.2"
+        className="fill-gold stroke-heading"
       />
-      <rect
-        x="96"
-        y="54"
-        width="26"
-        height="36"
-        rx="2"
-        className="fill-map-mid"
-      />
-      <rect
-        x="20"
-        y="84"
-        width="34"
-        height="8"
-        rx="2"
-        className="fill-accent-brown"
-      />
-      <rect
-        x="94"
-        y="84"
-        width="34"
-        height="8"
-        rx="2"
-        className="fill-accent-brown"
-      />
-
-      <path d="M20 54 L34 42 H114 L128 54 Z" className="fill-border-deco" />
-      <path d="M34 42 L46 30 H102 L114 42 Z" className="fill-accent-brown" />
-      <path d="M48 30 L58 18 H90 L100 30 Z" className="fill-primary" />
-      <path d="M64 18 L74 6 L84 18 Z" className="fill-gold" />
-      <rect x="64" y="34" width="20" height="8" rx="2" className="fill-gold" />
-    </g>
+      <path d="M9 -8L13 -5L9 -2L5 -5Z" className="fill-primary" />
+    </IsoFace>
   );
 }
 
-function SundaGateArt({ phase, isCompleted }: GateArtProps) {
+const GATE_CENTER = { u: GATE_WIDTH / 2, v: GATE_DEPTH / 2 };
+
+function JavaGateRoof() {
   return (
-    <g strokeWidth="2" strokeLinejoin="round" className="stroke-heading">
-      <GateHalo phase={phase} isCompleted={isCompleted} />
-      <GateArchway phase={phase} isCompleted={isCompleted} />
+    <>
+      <IsoBlock
+        u={-5}
+        v={-5}
+        z={ROOF_Z}
+        width={GATE_WIDTH + 10}
+        depth={GATE_DEPTH + 10}
+        height={9}
+        insetU={13}
+        insetV={7}
+        tone={GATE_TONES.wood}
+        courses={3}
+      />
+      <IsoBlock
+        u={14}
+        v={2}
+        z={ROOF_Z + 9}
+        width={GATE_WIDTH - 28}
+        depth={GATE_DEPTH - 4}
+        height={4}
+        tone={GATE_TONES.stone}
+      />
+      <IsoBlock
+        u={11}
+        v={-1}
+        z={ROOF_Z + 13}
+        width={GATE_WIDTH - 22}
+        depth={GATE_DEPTH + 2}
+        height={12}
+        insetU={16}
+        insetV={8.5}
+        tone={GATE_TONES.wood}
+        courses={3}
+      />
+      <IsoBlock
+        u={27}
+        v={7}
+        z={ROOF_Z + 25}
+        width={30}
+        depth={4}
+        height={2.5}
+        tone={GATE_TONES.gold}
+      />
+      <GoldFinial at={{ ...GATE_CENTER, z: ROOF_Z + 28 }} />
+    </>
+  );
+}
 
-      <rect
-        x="28"
-        y="50"
-        width="24"
-        height="40"
-        rx="2"
-        className="fill-surface"
+function SundaGateRoof() {
+  const ridgeZ = ROOF_Z + 21;
+  return (
+    <>
+      <IsoBlock
+        u={-5}
+        v={-9}
+        z={ROOF_Z}
+        width={GATE_WIDTH + 10}
+        depth={GATE_DEPTH + 18}
+        height={5}
+        insetU={2}
+        insetV={9}
+        tone={GATE_TONES.wood}
+        courses={2}
       />
-      <rect
-        x="96"
-        y="50"
-        width="24"
-        height="40"
-        rx="2"
-        className="fill-surface"
+      <CrossedHorns at={{ u: GATE_WIDTH - 1, v: GATE_CENTER.v, z: ridgeZ }} />
+      <IsoBlock
+        u={-3}
+        v={0}
+        z={ROOF_Z + 5}
+        width={GATE_WIDTH + 6}
+        depth={GATE_DEPTH}
+        height={16}
+        insetU={4}
+        insetV={8.5}
+        tone={GATE_TONES.wood}
+        courses={4}
       />
-      <rect
-        x="22"
-        y="84"
-        width="32"
-        height="8"
-        rx="2"
-        className="fill-primary"
-      />
-      <rect
-        x="94"
-        y="84"
-        width="32"
-        height="8"
-        rx="2"
-        className="fill-primary"
-      />
-
-      <path
-        d="M16 56 C10 56 10 46 20 46 C22 40 32 40 34 48 H28"
-        className="fill-highlight stroke-border-deco"
-      />
-      <path
-        d="M132 56 C138 56 138 46 128 46 C126 40 116 40 114 48 H120"
-        className="fill-highlight stroke-border-deco"
-      />
-
-      <path
-        d="M14 52 L42 36 L74 22 L106 36 L134 52 L102 48 L74 36 L46 48 Z"
-        className="fill-accent-brown"
-      />
-      <path d="M40 40 L74 22 L108 40 Z" className="fill-primary" />
-      <path
-        d="M74 6 C68 12 68 18 74 24 C80 18 80 12 74 6 Z"
-        className="fill-gold"
-      />
-    </g>
+      <CrossedHorns at={{ u: 1, v: GATE_CENTER.v, z: ridgeZ }} />
+      <GoldFinial at={{ ...GATE_CENTER, z: ridgeZ }} />
+    </>
   );
 }

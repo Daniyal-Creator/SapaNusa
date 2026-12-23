@@ -8,6 +8,11 @@ type DownloadStatus = "idle" | "saving" | "failed";
 // Rasio piksel 1 agar ukuran file sama persis dengan ukuran kartu, bukan dikali kepadatan layar perangkat.
 const EXPORT_PIXEL_RATIO = 1;
 
+// Tanpa header ini next/image mengirim JPEG, sehingga latar transparan medali menjadi kotak hitam di hasil unduhan.
+const IMAGE_REQUEST: RequestInit = {
+  headers: { Accept: "image/webp,image/png,*/*" },
+};
+
 function saveBlobAsFile(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -34,6 +39,7 @@ export function useShareImageDownload() {
         ...size,
         pixelRatio: EXPORT_PIXEL_RATIO,
         cacheBust: true,
+        fetchRequestInit: IMAGE_REQUEST,
       });
       if (blob) saveBlobAsFile(blob, fileName);
       setStatus(blob ? "idle" : "failed");

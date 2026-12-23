@@ -8,7 +8,7 @@ import {
   test,
 } from "./accounts";
 import { VOCABULARY } from "@/lib/db/fixtures";
-import { ATTACK_DAMAGE, ROUND_COUNT } from "@/lib/game/duel";
+import { ATTACK_DAMAGE, ROUND_COUNT, type DuelOutcome } from "@/lib/game/duel";
 import { MAX_HEALTH } from "@/lib/game/health";
 import { DISCONNECT_FORFEIT_MS } from "@/hooks/use-duel-match";
 import { getGameTourStorageKey } from "@/lib/game-tour";
@@ -29,6 +29,15 @@ test.beforeEach(({ learnerAccount }) =>
 
 // Ronde di mana pemain terkunci baru selesai saat Bot Latihan menjawab atau waktu habis.
 const LOCKED_ROUND_TIMEOUT_MS = 15_000;
+
+// Layar perayaan podium menutup sendiri setelah beberapa detik; tes langsung melewatinya dengan klik.
+async function skipCelebration(page: Page, outcome: DuelOutcome) {
+  const celebration = page.getByRole("dialog", {
+    name: text.celebration.title[outcome],
+  });
+  await celebration.click();
+  await expect(celebration).toBeHidden();
+}
 
 function findEntry(promptWord: string) {
   const entry = VOCABULARY[LANGUAGE_CODE].find(
@@ -75,20 +84,6 @@ async function answerRound(page: Page, choice: "correct" | "wrong") {
   return entry;
 }
 
-// Podium tampil di depan layar hasil sampai pemain menekan Lanjut.
-async function closeFinale(page: Page, placement: 1 | 2) {
-  const finale = page.getByRole("dialog", {
-    name: UI_TEXT.victoryFinale.fullTitle(placement),
-  });
-  await expect(
-    finale.getByRole("list", { name: UI_TEXT.victoryFinale.podiumLabel }),
-  ).toBeVisible();
-  await finale
-    .getByRole("button", { name: UI_TEXT.victoryFinale.next })
-    .click();
-  await expect(finale).toBeHidden();
-}
-
 async function expectFacingLayout(page: Page) {
   const opponent = await page
     .getByRole("region", { name: new RegExp(text.practiceBotName) })
@@ -114,6 +109,9 @@ test("plays a full match against the practice bot", async ({ page }) => {
   test.setTimeout(MATCH_TIMEOUT_MS);
   await startBotMatch(page);
   const playAgain = page.getByRole("button", { name: text.playAgain });
+  const celebration = page.getByRole("dialog", {
+    name: text.celebration.title.win,
+  });
 
   await expect(
     page.getByRole("navigation", { name: UI_TEXT.nav.label }),
@@ -142,14 +140,14 @@ test("plays a full match against the practice bot", async ({ page }) => {
       ).toHaveAttribute("aria-valuenow", String(MAX_HEALTH - ATTACK_DAMAGE));
     }
     await expect(
-      page.getByText(text.roundCounter(round + 1, ROUND_COUNT)).or(playAgain),
+      page.getByText(text.roundCounter(round + 1, ROUND_COUNT)).or(celebration),
     ).toBeVisible();
-    if (await playAgain.isVisible()) break;
+    if (await celebration.isVisible()) break;
   }
 
-  await closeFinale(page, 1);
+  await skipCelebration(page, "win");
   await expect(
-    page.getByRole("heading", { level: 1, name: text.result.title.win }),
+    page.getByRole("heading", { level: 2, name: text.result.title.win }),
   ).toBeVisible();
   // Halaman Main sebelumnya bisa masih tersimpan tersembunyi dengan kartu XP yang sama.
   await expect(
@@ -163,8 +161,8 @@ test("plays a full match against the practice bot", async ({ page }) => {
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: text.backToArena }),
-  ).toHaveAttribute("href", "/main");
+    page.getByRole("button", { name: text.backToArena }),
+  ).toBeVisible();
 
   // Main lagi membuat Room baru, sehingga lawannya bisa teman atau Bot Latihan lagi.
   const finishedRoomUrl = page.url();
@@ -218,9 +216,8 @@ test("plays a match between two devices decided by the server", async ({
     text.roundStatus.lost("Arya", ATTACK_DAMAGE),
   );
 
-  const finalTitle = page.getByRole("heading", {
-    level: 1,
-    name: text.result.title.win,
+  const finalTitle = page.getByRole("dialog", {
+    name: text.celebration.title.win,
   });
   for (let round = 2; round <= ROUND_COUNT; round += 1) {
     await expect(
@@ -233,12 +230,14 @@ test("plays a match between two devices decided by the server", async ({
     if (await finalTitle.isVisible()) break;
   }
 
-  await expect(finalTitle).toBeVisible();
+  await skipCelebration(page, "win");
+  await skipCelebration(friend, "lose");
   await expect(
-    friend.getByRole("heading", { level: 1, name: text.result.title.lose }),
+    page.getByRole("heading", { level: 2, name: text.result.title.win }),
   ).toBeVisible();
-  await closeFinale(friend, 2);
-  await closeFinale(page, 1);
+  await expect(
+    friend.getByRole("heading", { level: 2, name: text.result.title.lose }),
+  ).toBeVisible();
 
   await page
     .getByRole("button", {
@@ -278,7 +277,7 @@ test("gives the win to the player who stays when the other leaves", async ({
 
   await friend.context().close();
   await expect(
-    page.getByRole("heading", { level: 1, name: text.result.title.win }),
+    page.getByRole("dialog", { name: text.celebration.title.win }),
   ).toBeVisible({ timeout: DISCONNECT_FORFEIT_MS + LOCKED_ROUND_TIMEOUT_MS });
 });
 

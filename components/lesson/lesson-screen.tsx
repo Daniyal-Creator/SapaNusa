@@ -19,10 +19,14 @@ import {
 import { UI_TEXT } from "@/lib/ui-text";
 import type { LessonExplanation as LessonExplanationContent } from "@/lib/validators/lesson-explanation";
 import type { Question } from "@/lib/validators/question";
+import { LessonBackdrop } from "./lesson-backdrop";
 import { LessonCompletion } from "./lesson-completion";
 import { LessonExplanation } from "./lesson-explanation";
 import { LessonFooter } from "./lesson-footer";
 import { LessonHeader } from "./lesson-header";
+import { LessonPanel } from "./lesson-panel";
+import { LESSON_COLUMN_CLASSES } from "./lesson-stage";
+import { OpenExplanationButton } from "./open-explanation-button";
 import { QuestionHeading } from "./question-heading";
 import { QuestionView } from "./question-view";
 import { SpeakView } from "./speak-view";
@@ -137,62 +141,62 @@ export function LessonScreen({
   }
 
   return (
-    <>
-      <main className="mx-auto flex min-h-dvh w-full max-w-lesson flex-col gap-5 px-4 pt-4 pb-48">
+    <div className="relative isolate flex min-h-dvh flex-col overflow-x-clip">
+      <LessonBackdrop languageCode={languageCode} />
+      <main
+        className={`${LESSON_COLUMN_CLASSES} flex flex-1 flex-col gap-3 px-3 pt-3 lg:justify-center pb-3 max-lg:has-data-result-bar:pb-48 lg:pb-28 compact-desktop:pb-3`}
+      >
         <LessonHeader
+          questionNumber={session.questionIndex + 1}
           answered={session.results.length}
           correctCount={getCorrectCount(session)}
           total={questions.length}
           backHref={backHref}
         />
-        {/* Pelajaran baru baru saja menampilkan Penjelasan, jadi tautan ini hanya untuk Pelajaran yang diulang. */}
-        {openExplanation && !startsWithExplanation && (
-          <button
-            type="button"
-            onClick={openExplanation}
-            className="inline-flex min-h-11 items-center self-start font-bold text-primary underline"
-          >
-            {explanationText.open}
-          </button>
-        )}
-        <QuestionHeading
-          question={question}
-          languageCode={languageCode}
-          number={session.questionIndex + 1}
-          total={questions.length}
-        />
-        {question.type === "speak" ? (
-          <SpeakView
-            key={question.id}
+        <LessonPanel isOpenOnDesktop>
+          {/* Pelajaran baru baru saja menampilkan Penjelasan, jadi tautan ini hanya untuk Pelajaran yang diulang. */}
+          {openExplanation && !startsWithExplanation && (
+            <OpenExplanationButton onOpen={openExplanation} />
+          )}
+          <QuestionHeading
             question={question}
             languageCode={languageCode}
-            onFinish={finishSpeaking}
+            number={session.questionIndex + 1}
+            total={questions.length}
           />
-        ) : (
-          <QuestionView
-            key={question.id}
-            question={question}
-            languageCode={languageCode}
-            draft={draft}
-            onDraftChange={setDraft}
-            feedback={feedback}
-          />
-        )}
+          {question.type === "speak" ? (
+            <SpeakView
+              key={question.id}
+              question={question}
+              languageCode={languageCode}
+              onFinish={finishSpeaking}
+            />
+          ) : (
+            <QuestionView
+              key={question.id}
+              question={question}
+              languageCode={languageCode}
+              draft={draft}
+              onDraftChange={setDraft}
+              feedback={feedback}
+            />
+          )}
+          {question.type !== "speak" && (
+            <LessonFooter
+              feedback={
+                feedback && {
+                  ...feedback,
+                  correctAnswer: describeCorrectAnswer(question),
+                }
+              }
+              canCheck={answer !== null}
+              isLastQuestion={session.questionIndex === questions.length - 1}
+              onCheck={checkDraft}
+              onContinue={goToNextQuestion}
+            />
+          )}
+        </LessonPanel>
       </main>
-      {question.type !== "speak" && (
-        <LessonFooter
-          feedback={
-            feedback && {
-              ...feedback,
-              correctAnswer: describeCorrectAnswer(question),
-            }
-          }
-          canCheck={answer !== null}
-          isLastQuestion={session.questionIndex === questions.length - 1}
-          onCheck={checkDraft}
-          onContinue={goToNextQuestion}
-        />
-      )}
-    </>
+    </div>
   );
 }

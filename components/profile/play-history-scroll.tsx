@@ -12,6 +12,15 @@ import { Keris } from "@/components/duel/keris";
 import { NusaFace } from "@/components/nusa/nusa-face";
 import type { NusaFaceMood, NusaOutfit } from "@/components/nusa/rigs";
 import { buttonClassName } from "@/components/ui/button";
+import {
+  PAPER_EDGE_SHADOW_CLASSES,
+  PaperCorners,
+  PaperCurls,
+  PaperOrnament,
+  PaperWaves,
+  ScrollRoll,
+  UNROLLED_PAPER_WIDTH_CLASSES,
+} from "@/components/ui/paper-scroll";
 import { getPage } from "@/lib/pagination";
 import type {
   PlayHistoryEntry,
@@ -72,22 +81,23 @@ export function PlayHistoryScroll({ history, outfit }: PlayHistoryScrollProps) {
             : "after:absolute after:inset-x-0 after:top-0 after:h-32 short-desktop:after:h-24"
         }`}
       >
-        <ScrollRoll />
+        <ScrollRoll castShadow="down" />
       </button>
 
       <div
         id={paperId}
         inert={!isOpen}
-        className={`-my-2 mx-7 grid short-desktop:-my-1.5 short-desktop:mx-6 transition-[grid-template-rows] duration-700 ease-(--ease-standard) ${
+        className={`-my-2 grid short-desktop:-my-1.5 ${UNROLLED_PAPER_WIDTH_CLASSES} transition-[grid-template-rows] duration-700 ease-(--ease-standard) ${
           isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
         }`}
       >
-        <div className="min-h-0 overflow-hidden">
+        <div className="relative min-h-0 overflow-hidden">
           <div
-            className={`relative border-x-2 border-bronze-light bg-linear-to-r from-surface-strong via-card to-surface-strong px-5 pt-5 pb-3 shadow-[inset_0_0_28px_rgb(196_127_69/0.3)] transition-opacity duration-300 short-desktop:px-4 short-desktop:pt-2.5 short-desktop:pb-1 ${
+            className={`relative isolate border-x-2 border-bronze-light bg-linear-to-r from-surface-strong via-card to-surface-strong px-5 pt-5 pb-5 ${PAPER_EDGE_SHADOW_CLASSES} transition-opacity duration-300 short-desktop:px-4 short-desktop:pt-2.5 short-desktop:pb-2 ${
               isOpen ? "opacity-100 delay-300" : "opacity-0"
             }`}
           >
+            <PaperWaves />
             <PaperCorners />
             <PaperOrnament />
             {history.length === 0 ? (
@@ -112,6 +122,7 @@ export function PlayHistoryScroll({ history, outfit }: PlayHistoryScrollProps) {
               </>
             )}
           </div>
+          <PaperCurls />
         </div>
       </div>
 
@@ -119,98 +130,10 @@ export function PlayHistoryScroll({ history, outfit }: PlayHistoryScrollProps) {
       <div
         className={`pointer-events-none relative ${isOpen ? "z-10" : "z-30"}`}
       >
-        <ScrollRoll />
+        <ScrollRoll castShadow="up" />
         <ClosedScrollPull count={history.length} isHidden={isOpen} />
       </div>
     </div>
-  );
-}
-
-// Kertas yang tergulung pada batang, dengan tutup kayu berukir di kedua ujungnya.
-function ScrollRoll() {
-  return (
-    <span className="relative block h-10 short-desktop:h-6">
-      <span className="absolute inset-y-0 inset-x-5 overflow-hidden rounded-full border-2 border-bronze bg-linear-to-b from-page via-surface-strong to-bronze-light short-desktop:inset-x-4">
-        <span className="absolute inset-x-6 top-1.5 h-1 rounded-full bg-page/80 short-desktop:top-1 short-desktop:h-0.5" />
-        <span className="absolute inset-y-1 left-3 w-px bg-bronze/50" />
-        <span className="absolute inset-y-1 left-5 w-px bg-bronze/30" />
-        <span className="absolute inset-y-1 right-3 w-px bg-bronze/50" />
-        <span className="absolute inset-y-1 right-5 w-px bg-bronze/30" />
-        <RollBandPattern />
-      </span>
-      <RollEndCap className="left-0" />
-      <RollEndCap className="right-0 -scale-x-100" />
-    </span>
-  );
-}
-
-// Deretan belah ketupat emas di tengah gulungan, seperti hiasan pada gambar acuan.
-function RollBandPattern() {
-  return (
-    <svg
-      viewBox="0 0 120 12"
-      aria-hidden="true"
-      className="absolute top-1/2 left-1/2 h-3 w-30 -translate-x-1/2 -translate-y-1/2 short-desktop:h-2 short-desktop:w-20"
-    >
-      <path d="M0 6H120" className="stroke-gold/70" strokeWidth="1" />
-      {[20, 40, 60, 80, 100].map((centerX) => (
-        <path
-          key={centerX}
-          d={`M${centerX} 0l6 6-6 6-6-6Z`}
-          className="fill-gold stroke-accent-brown"
-          strokeWidth="0.8"
-        />
-      ))}
-    </svg>
-  );
-}
-
-// Tutup kayu menghadap kiri; ujung kanan memakai gambar yang sama dicerminkan.
-function RollEndCap({ className }: { className: string }) {
-  return (
-    <svg
-      viewBox="0 0 28 48"
-      aria-hidden="true"
-      preserveAspectRatio="none"
-      className={`absolute inset-y-[-4px] h-[calc(100%+8px)] w-7 short-desktop:w-5 ${className}`}
-    >
-      <rect
-        x="0"
-        y="15"
-        width="8"
-        height="18"
-        rx="3"
-        className="fill-bronze-dark"
-      />
-      <rect
-        x="6"
-        y="2"
-        width="12"
-        height="44"
-        rx="5"
-        className="fill-accent-brown stroke-bronze-dark"
-        strokeWidth="1.5"
-      />
-      <rect
-        x="8"
-        y="5"
-        width="3"
-        height="38"
-        rx="1.5"
-        className="fill-bronze-light/60"
-      />
-      <rect x="13" y="2" width="1.6" height="44" className="fill-gold" />
-      <rect
-        x="18"
-        y="8"
-        width="10"
-        height="32"
-        rx="2"
-        className="fill-bronze stroke-bronze-dark"
-        strokeWidth="1.5"
-      />
-      <rect x="21.5" y="8" width="1.6" height="32" className="fill-gold" />
-    </svg>
   );
 }
 
@@ -266,67 +189,6 @@ function ClosedScrollPull({ count, isHidden }: ClosedScrollPullProps) {
       </span>
     </span>
   );
-}
-
-function PaperOrnament() {
-  return (
-    <svg
-      viewBox="0 0 220 16"
-      aria-hidden="true"
-      className="mx-auto mb-1 h-4 w-3/5 short-desktop:hidden"
-    >
-      <path
-        d="M8 8H84M136 8H212"
-        className="stroke-border-deco"
-        strokeWidth="1.2"
-      />
-      <path
-        d="M84 8c6-6 12-6 14 0M136 8c-6-6-12-6-14 0M84 8c6 6 12 6 14 0M136 8c-6 6-12 6-14 0"
-        fill="none"
-        className="stroke-bronze"
-        strokeWidth="1.4"
-      />
-      <path
-        d="M110 1l7 7-7 7-7-7Z"
-        className="fill-gold stroke-accent-brown"
-        strokeWidth="1"
-      />
-      <circle cx="110" cy="8" r="1.8" className="fill-accent-brown" />
-    </svg>
-  );
-}
-
-const CORNER_POSITIONS = [
-  "top-1.5 left-1.5",
-  "top-1.5 right-1.5 -scale-x-100",
-  "bottom-1.5 left-1.5 -scale-y-100",
-  "right-1.5 bottom-1.5 -scale-100",
-];
-
-// Ukiran sulur di keempat sudut kertas.
-function PaperCorners() {
-  return CORNER_POSITIONS.map((position) => (
-    <svg
-      key={position}
-      viewBox="0 0 32 32"
-      aria-hidden="true"
-      fill="none"
-      className={`pointer-events-none absolute size-8 stroke-bronze short-desktop:size-5 ${position}`}
-      strokeWidth="1.6"
-      strokeLinecap="round"
-    >
-      <path d="M2 30V8a6 6 0 0 1 6-6h22" />
-      <path d="M6 22c0-8 4-14 14-14" className="stroke-border-deco" />
-      <path d="M8 8c4 0 6 2 6 5s-3 4-5 3-2-4 1-4" />
-      <circle
-        cx="8"
-        cy="8"
-        r="1.6"
-        className="fill-gold stroke-accent-brown"
-        strokeWidth="0.8"
-      />
-    </svg>
-  ));
 }
 
 type HistoryRowProps = {

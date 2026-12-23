@@ -18,7 +18,8 @@ import { AksaraText, aksaraTextProps } from "./aksara-text";
 import { AksaraWritingSheet } from "./aksara-writing-sheet";
 
 const text = UI_TEXT.aksara.lesson;
-const AKSARA_OPTION_CLASSES = "text-3xl font-semibold";
+// Tanda seru diperlukan karena ukuran teks bawaan AnswerOption selalu menang atas ukuran ini.
+const AKSARA_OPTION_CLASSES = "text-3xl! font-semibold";
 
 type AksaraViewProps<TQuestion> = {
   question: TQuestion;

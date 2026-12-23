@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 export type OptionState =
   "idle" | "selected" | "correct" | "wrong" | "revealed";
 
@@ -12,12 +14,16 @@ export const OPTION_STATE_CLASSES: Record<OptionState, string> = {
 export const INTERACTIVE_OPTION_CLASSES =
   "cursor-pointer hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none";
 
+const MARKED_CLASSES = "flex items-center gap-2.5 text-left lg:gap-4";
+
 type AnswerOptionProps = {
   text: string;
   lang?: string;
   state: OptionState;
   isInteractive: boolean;
   onSelect: () => void;
+  /** Penanda di depan teks, misalnya huruf pilihan. Teks menjadi rata kiri bila ada. */
+  marker?: ReactNode;
   className?: string;
 };
 
@@ -28,6 +34,7 @@ export function AnswerOption({
   state,
   isInteractive,
   onSelect,
+  marker,
   className = "",
 }: AnswerOptionProps) {
   return (
@@ -37,9 +44,10 @@ export function AnswerOption({
       aria-disabled={!isInteractive}
       aria-pressed={state === "selected" ? true : undefined}
       onClick={onSelect}
-      className={`min-h-16 rounded-2xl border-2 px-3 text-xl font-extrabold wrap-break-word transition duration-100 ease-out ${OPTION_STATE_CLASSES[state]} ${isInteractive ? INTERACTIVE_OPTION_CLASSES : "cursor-default"} ${className}`}
+      className={`${marker ? MARKED_CLASSES : ""} min-h-16 rounded-2xl border-2 px-3 text-xl font-extrabold wrap-break-word transition duration-100 ease-out ${OPTION_STATE_CLASSES[state]} ${isInteractive ? INTERACTIVE_OPTION_CLASSES : "cursor-default"} ${className}`}
     >
-      {text}
+      {marker}
+      {marker ? <span className="min-w-0">{text}</span> : text}
     </button>
   );
 }

@@ -5,6 +5,7 @@ import {
   Noto_Sans_Sundanese,
   Plus_Jakarta_Sans,
 } from "next/font/google";
+import { GateTransitionOverlay } from "@/components/gate-transition/gate-transition-overlay";
 import { PageTransitionOverlay } from "@/components/page-transition/page-transition-overlay";
 import { ScrollNusa } from "@/components/shell/scroll-nusa";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <ScrollNusa />
         <PageTransitionOverlay />
+        <GateTransitionOverlay />
       </body>
     </html>
   );
