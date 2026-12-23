@@ -15,7 +15,7 @@ export function ArrangeView({
   return (
     <>
       <QuestionBubble languageCode={languageCode} feedback={feedback}>
-        <p className="text-xl font-bold">{question.prompt}</p>
+        <p className="text-xl font-bold lg:text-3xl">{question.prompt}</p>
       </QuestionBubble>
       <ArrangeBoard
         pieces={question.payload.pieces}

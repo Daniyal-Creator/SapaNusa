@@ -54,7 +54,7 @@ export function ArrangeBoard({
         role="group"
         aria-label={text.answerArea}
         aria-live="polite"
-        className="flex min-h-20 flex-wrap content-start gap-2 rounded-2xl border-2 border-dashed border-border-deco p-3"
+        className="flex min-h-20 flex-wrap content-start gap-2 rounded-2xl border-2 border-dashed border-border-deco bg-card p-3 lg:min-h-24"
       >
         {placed.length === 0 ? (
           <p className="self-center text-sm text-muted">{text.answerHint}</p>

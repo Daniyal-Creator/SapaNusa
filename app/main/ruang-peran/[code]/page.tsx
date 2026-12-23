@@ -10,7 +10,9 @@ import { getPreferences } from "@/lib/db/profile";
 import { getRoleplayCard } from "@/lib/db/roleplay-cards";
 import { findRoomPartnerName } from "@/lib/db/roleplay-room";
 import { enterRoom } from "@/lib/db/rooms";
-import { pickPlayerOutfit } from "@/lib/game/lobby-mascot";
+import { getLanguageOutfit } from "@/lib/game/lobby-mascot";
+import { MATCHED_PARAM, MATCHED_VALUE } from "@/lib/game/roleplay-lobby";
+import { getRoleplayLanguageOptions } from "@/lib/game/roleplay-language-options";
 import { CAMERA_ON_VALUE, CAMERA_PARAM, ROOM_PATHS } from "@/lib/game/room";
 import { announceRoomTaken } from "@/lib/realtime/play-invite-broadcasts";
 import { getLanguageLevel } from "@/lib/target-language";
@@ -53,22 +55,31 @@ export default async function RoleplayRoomPage({
     id: learner.id,
     name: learner.nickname,
     level: getLanguageLevel(learner, room.languageCode),
-    outfit: pickPlayerOutfit(learner.province, learner.id),
+    outfit: getLanguageOutfit(room.languageCode),
   };
   const card = room.cardId ? await getRoleplayCard(room.cardId) : undefined;
+  const query = await searchParams;
+  const cameraParam = query[CAMERA_PARAM];
+  const isCameraOn =
+    cameraParam === undefined
+      ? !(await getPreferences(learner.id)).isCameraOffAtStart
+      : cameraParam === CAMERA_ON_VALUE;
+
   if (!card) {
     return (
       <RoleplayRoom
         roomCode={room.code}
         languageCode={room.languageCode}
+        languages={await getRoleplayLanguageOptions(learner)}
         player={self}
         invite={<RoomInvite room={room} learnerId={learner.id} />}
         isHost={room.hostId === learner.id}
+        isCameraOnAtStart={isCameraOn}
+        isMatched={query[MATCHED_PARAM] === MATCHED_VALUE}
       />
     );
   }
 
-  const cameraParam = (await searchParams)[CAMERA_PARAM];
   return (
     <PairSession
       roomCode={room.code}
@@ -78,11 +89,7 @@ export default async function RoleplayRoomPage({
       partnerName={
         (await findRoomPartnerName(room.code)) ?? UI_TEXT.report.unknownPartner
       }
-      initialCameraOn={
-        cameraParam === undefined
-          ? !(await getPreferences(learner.id)).isCameraOffAtStart
-          : cameraParam === CAMERA_ON_VALUE
-      }
+      initialCameraOn={isCameraOn}
     />
   );
 }

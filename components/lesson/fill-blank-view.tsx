@@ -24,7 +24,7 @@ type BlankSlotProps = {
 function BlankSlot({ word, feedback }: BlankSlotProps) {
   return (
     <span
-      className={`inline-flex h-9 min-w-20 items-end justify-center border-b-4 px-1 ${getBlankColorClass(feedback)}`}
+      className={`inline-flex h-9 min-w-20 lg:h-12 lg:min-w-28 items-end justify-center border-b-4 px-1 ${getBlankColorClass(feedback)}`}
     >
       {word ?? <span className="sr-only">{UI_TEXT.lesson.blank}</span>}
     </span>
@@ -48,7 +48,7 @@ export function FillBlankView({
         <p className="text-sm font-bold text-muted">{question.prompt}</p>
         <p
           lang={languageCode}
-          className="flex flex-wrap items-end gap-x-2 gap-y-1 font-heading text-2xl leading-tight font-extrabold"
+          className="flex flex-wrap items-end gap-x-2 gap-y-1 font-heading text-2xl leading-tight font-extrabold lg:text-4xl"
         >
           {before && <span>{before}</span>}
           <BlankSlot word={chosenWord} feedback={feedback} />

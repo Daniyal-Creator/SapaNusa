@@ -1,3 +1,4 @@
+import { QuestionTitle } from "@/components/lesson/question-title";
 import type { AksaraQuestion } from "@/lib/aksara/types";
 import { UI_TEXT } from "@/lib/ui-text";
 
@@ -29,14 +30,9 @@ export function AksaraQuestionHeading({
   total,
 }: AksaraQuestionHeadingProps) {
   return (
-    <header className="flex flex-col gap-1.5">
-      <p className="text-xs font-extrabold tracking-wider text-primary-active uppercase">
-        {text.typeLabel[question.type]} ·{" "}
-        {lessonText.questionNumber(number, total)}
-      </p>
-      <h1 className="text-2xl leading-tight lg:text-3xl">
-        {getInstruction(question)}
-      </h1>
-    </header>
+    <QuestionTitle
+      eyebrow={`${text.typeLabel[question.type]} · ${lessonText.questionNumber(number, total)}`}
+      instruction={getInstruction(question)}
+    />
   );
 }

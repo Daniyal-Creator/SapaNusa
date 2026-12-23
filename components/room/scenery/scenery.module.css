@@ -14,6 +14,23 @@
 }
 
 .scene[data-time="dawn"] {
+  --sky-mid: #f6c3b0;
+  --cloud-shade: #e8b9b0;
+  --light: #ffd9b0;
+  --light-opacity: 0.35;
+  --shade: #5d3d63;
+  --shade-opacity: 0.22;
+  --face-left: var(--light);
+  --face-left-opacity: var(--light-opacity);
+  --face-right: var(--shade);
+  --face-right-opacity: var(--shade-opacity);
+  --haze-opacity: 0.55;
+  --ray-opacity: 0.2;
+  --flower: #e4574a;
+  --flower-alt: #f2c14e;
+  --gold: #d9a13b;
+  --firefly: #fff2a8;
+  --vignette-opacity: 0.18;
   --lamp-opacity: 0.4;
   --sky-top: #e9a7a0;
   --sky-bottom: #fde3c3;
@@ -46,6 +63,23 @@
 }
 
 .scene[data-time="day"] {
+  --sky-mid: #b4dde6;
+  --cloud-shade: #d5e6ee;
+  --light: #fffbe6;
+  --light-opacity: 0.3;
+  --shade: #1f3d4d;
+  --shade-opacity: 0.18;
+  --face-left: var(--shade);
+  --face-left-opacity: var(--shade-opacity);
+  --face-right: var(--light);
+  --face-right-opacity: var(--light-opacity);
+  --haze-opacity: 0.5;
+  --ray-opacity: 0.12;
+  --flower: #e0453a;
+  --flower-alt: #f5c84a;
+  --gold: #d9a13b;
+  --firefly: #fff2a8;
+  --vignette-opacity: 0.12;
   --lamp-opacity: 0;
   --sky-top: #7cc3dc;
   --sky-bottom: #eaf5ef;
@@ -78,6 +112,23 @@
 }
 
 .scene[data-time="dusk"] {
+  --sky-mid: #f29a6c;
+  --cloud-shade: #e9a189;
+  --light: #ffbf73;
+  --light-opacity: 0.32;
+  --shade: #4a2340;
+  --shade-opacity: 0.25;
+  --face-left: var(--shade);
+  --face-left-opacity: var(--shade-opacity);
+  --face-right: var(--light);
+  --face-right-opacity: var(--light-opacity);
+  --haze-opacity: 0.5;
+  --ray-opacity: 0.22;
+  --flower: #c9443a;
+  --flower-alt: #e9a83f;
+  --gold: #e7a43c;
+  --firefly: #ffe9a0;
+  --vignette-opacity: 0.22;
   --lamp-opacity: 0.8;
   --sky-top: #e06f58;
   --sky-bottom: #fac98a;
@@ -110,6 +161,23 @@
 }
 
 .scene[data-time="night"] {
+  --sky-mid: #222c52;
+  --cloud-shade: #3a4370;
+  --light: #a9b8ea;
+  --light-opacity: 0.16;
+  --shade: #05081a;
+  --shade-opacity: 0.35;
+  --face-left: var(--shade);
+  --face-left-opacity: var(--shade-opacity);
+  --face-right: var(--light);
+  --face-right-opacity: var(--light-opacity);
+  --haze-opacity: 0.35;
+  --ray-opacity: 0;
+  --flower: #5c2f3a;
+  --flower-alt: #6b5a36;
+  --gold: #8a7040;
+  --firefly: #f6ff9c;
+  --vignette-opacity: 0.35;
   --lamp-opacity: 1;
   --sky-top: #121a38;
   --sky-bottom: #374470;
@@ -144,6 +212,9 @@
 .skyTop {
   stop-color: var(--sky-top);
 }
+.skyMid {
+  stop-color: var(--sky-mid);
+}
 .skyBottom {
   stop-color: var(--sky-bottom);
 }
@@ -157,6 +228,10 @@
 }
 .celestial {
   fill: var(--celestial);
+}
+.sunHalo {
+  fill: var(--celestial);
+  opacity: 0.25;
 }
 .cloud {
   fill: var(--cloud);
@@ -308,6 +383,196 @@
   stroke-dasharray: 18 14;
 }
 
+/* Kedalaman: sisi yang terkena cahaya dan yang membelakanginya, kabut udara di kaki tiap lapisan,
+   dan sudut layar yang sedikit gelap supaya mata tertuju ke tengah. */
+.lit {
+  fill: var(--light);
+  opacity: var(--light-opacity);
+}
+.litSoft {
+  fill: var(--light);
+  opacity: calc(var(--light-opacity) * 0.5);
+}
+.shade {
+  fill: var(--shade);
+  opacity: var(--shade-opacity);
+}
+.faceLeft {
+  fill: var(--face-left);
+  opacity: var(--face-left-opacity);
+}
+.faceRight {
+  fill: var(--face-right);
+  opacity: var(--face-right-opacity);
+}
+.litEdge {
+  fill: none;
+  stroke: var(--light);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: calc(var(--light-opacity) * 2);
+}
+.hazeTop {
+  stop-color: var(--mist);
+  stop-opacity: 0;
+}
+.hazeBottom {
+  stop-color: var(--mist);
+  stop-opacity: var(--haze-opacity);
+}
+.vignetteCenter {
+  stop-color: var(--shade);
+  stop-opacity: 0;
+}
+.vignetteEdge {
+  stop-color: var(--shade);
+  stop-opacity: var(--vignette-opacity);
+}
+.rayStop {
+  stop-color: var(--glow);
+  stop-opacity: var(--ray-opacity);
+}
+.rayEnd {
+  stop-color: var(--glow);
+  stop-opacity: 0;
+}
+.farther {
+  fill: color-mix(in srgb, var(--far) 55%, var(--sky-bottom));
+}
+.mountainBack {
+  fill: color-mix(in srgb, var(--mountain) 60%, var(--far));
+}
+.forest {
+  fill: color-mix(in srgb, var(--leaf-dark) 45%, var(--mountain));
+}
+.treeLineFill {
+  fill: color-mix(in srgb, var(--leaf-dark) 65%, var(--mid));
+}
+.cloudShade {
+  fill: var(--cloud-shade);
+}
+.moonCrater {
+  fill: var(--sky-mid);
+  opacity: 0.18;
+}
+.coconut {
+  fill: var(--wood);
+}
+.frondRib {
+  fill: none;
+  stroke: var(--leaf-dark);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.leaflets {
+  fill: none;
+  stroke: var(--leaf);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.leafletsDark {
+  fill: none;
+  stroke: var(--leaf-dark);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.trunkRings {
+  fill: none;
+  stroke: var(--wood);
+  stroke-linecap: butt;
+  stroke-dasharray: 3 11;
+  opacity: 0.8;
+}
+.bambooShine {
+  fill: none;
+  stroke: var(--light);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: calc(var(--light-opacity) * 1.6);
+}
+.leafTear {
+  fill: none;
+  stroke: var(--leaf-dark);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.groundTop {
+  stop-color: color-mix(in srgb, var(--ground) 80%, var(--light));
+}
+.groundBottom {
+  stop-color: var(--ground-shade);
+}
+.flower {
+  fill: var(--flower);
+}
+.flowerAlt {
+  fill: var(--flower-alt);
+}
+.ornament {
+  fill: var(--gold);
+}
+.seedlings {
+  fill: none;
+  stroke: var(--leaf);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.teaRow {
+  fill: none;
+  stroke: var(--leaf);
+  stroke-width: 15;
+  stroke-linecap: round;
+  stroke-dasharray: 6 17;
+}
+.teaGap {
+  fill: none;
+  stroke: var(--leaf-dark);
+  stroke-width: 18;
+  stroke-linecap: round;
+}
+.footpath {
+  fill: none;
+  stroke: var(--ground);
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.groundPath {
+  fill: color-mix(in srgb, var(--ground) 70%, var(--light));
+}
+.pebble {
+  fill: var(--ground-shade);
+}
+.weave {
+  fill: none;
+  stroke: var(--wood);
+  stroke-width: 1.5;
+  opacity: 0.35;
+}
+.thatchStrands {
+  fill: none;
+  stroke: color-mix(in srgb, var(--thatch) 70%, var(--shade));
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.foam {
+  fill: var(--water-shine);
+  opacity: 0.85;
+}
+.firefly {
+  fill: var(--firefly);
+}
+.fireflyGlow {
+  fill: var(--firefly);
+  opacity: 0.25;
+}
+.caping {
+  fill: var(--wall);
+}
+.cloth {
+  fill: var(--flower);
+}
+
 /* Gerak: awan dan kabut bergeser, daun bergoyang dari pangkalnya, burung melintas, asap naik,
    bintang berkelip, air berkilau, dan air terjun mengalir. */
 .drift {
@@ -343,8 +608,28 @@
 .flow {
   animation: flow 0.8s linear infinite;
 }
+.spin {
+  transform-box: view-box;
+  animation: spin 180s linear infinite;
+}
+.pulse {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: pulse 1.6s ease-in-out var(--delay) infinite alternate;
+}
+.hover {
+  animation: hover var(--duration) ease-in-out var(--delay) infinite alternate;
+}
+.blink {
+  animation: blink 2.4s ease-in-out var(--delay) infinite alternate;
+}
 
 .scene[data-time="night"] .flock {
+  display: none;
+}
+
+/* Kunang-kunang hanya muncul selepas senja. */
+.scene:not([data-time="night"]):not([data-time="dusk"]) .fireflies {
   display: none;
 }
 
@@ -420,6 +705,36 @@
   }
 }
 
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulse {
+  from {
+    transform: scale(0.85);
+  }
+  to {
+    transform: scale(1.15);
+  }
+}
+@keyframes hover {
+  from {
+    transform: translate(-14px, 8px);
+  }
+  to {
+    transform: translate(14px, -10px);
+  }
+}
+@keyframes blink {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .drift,
   .mistDrift,
@@ -429,7 +744,11 @@
   .rise,
   .twinkle,
   .shimmer,
-  .flow {
+  .flow,
+  .spin,
+  .pulse,
+  .hover,
+  .blink {
     animation: none;
   }
   .smokePuff {

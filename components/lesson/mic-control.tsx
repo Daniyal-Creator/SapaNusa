@@ -64,7 +64,10 @@ export function MicControl({ phase, onToggle, ref }: MicControlProps) {
           ))}
         </div>
       )}
-      <p role="status" className="min-h-5 text-sm font-bold text-muted">
+      <p
+        role="status"
+        className="rounded-full bg-card px-4 py-1.5 text-sm font-bold text-muted empty:invisible"
+      >
         {HINTS[phase]}
       </p>
     </div>

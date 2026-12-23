@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import {
   getVictoryBannerLayers,
   type BannerLayerRole,
@@ -24,13 +24,31 @@ const RIBBON_CLASSES: Record<Placement, string> = {
   2: styles.ribbonSecond,
 };
 
+// Lapisan bergambar Nusa dan lencana nomor juara; diganti maskot hidup saat banner dipakai di duel.
+const MASCOT_LAYER_ROLES: readonly BannerLayerRole[] = [
+  "nusa",
+  "badge",
+  "number",
+];
+
 type VictoryBannerProps = {
   placement: Placement;
   titleId: string;
+  /** Tulisan di pita; bawaannya "KAMU JUARA" untuk demo. */
+  title?: string;
+  /** Maskot yang menggantikan gambar Nusa dan lencana bawaan, misalnya Nusa berbusana bahasa yang dimainkan. */
+  mascot?: ReactNode;
 };
 
-export function VictoryBanner({ placement, titleId }: VictoryBannerProps) {
-  const layers = getVictoryBannerLayers(placement);
+export function VictoryBanner({
+  placement,
+  titleId,
+  title,
+  mascot,
+}: VictoryBannerProps) {
+  const layers = getVictoryBannerLayers(placement).filter(
+    ({ role }) => !mascot || !MASCOT_LAYER_ROLES.includes(role),
+  );
   return (
     <div className={styles.bannerArea}>
       <div
@@ -55,14 +73,21 @@ export function VictoryBanner({ placement, titleId }: VictoryBannerProps) {
             />
           );
         })}
-        {/* Angka juara sudah tampil di lencana, jadi tulisan cukup "KAMU JUARA"; nama lengkapnya untuk pembaca layar. */}
-        <h2
-          id={titleId}
-          aria-label={text.fullTitle(placement)}
-          className={styles.bannerTitle}
-        >
-          {text.bannerTitle}
-        </h2>
+        {mascot && <div className={styles.layerMascot}>{mascot}</div>}
+        {title ? (
+          <h2 id={titleId} className={styles.bannerTitleWide}>
+            {title}
+          </h2>
+        ) : (
+          // Angka juara sudah tampil di lencana, jadi tulisan cukup "KAMU JUARA"; nama lengkapnya untuk pembaca layar.
+          <h2
+            id={titleId}
+            aria-label={text.fullTitle(placement)}
+            className={styles.bannerTitle}
+          >
+            {text.bannerTitle}
+          </h2>
+        )}
       </div>
     </div>
   );

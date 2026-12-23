@@ -2,6 +2,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { LESSON_COLUMN_CLASSES } from "@/components/lesson/lesson-stage";
 import { ALWAYS_VISIBLE_KEYBOARD_QUERY } from "@/hooks/use-aksara-keyboard-toggle";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { AksaraKeyboard } from "./aksara-keyboard";
@@ -52,7 +53,7 @@ export function AksaraKeyboardPopup({
       )}
       <div className={PLACEMENT_CLASSES[placement]}>
         <div
-          className={`flex flex-col ${placement === "docked" ? "mx-auto w-full max-w-lesson" : ""}`}
+          className={`flex flex-col ${placement === "docked" ? LESSON_COLUMN_CLASSES : ""}`}
         >
           <div
             className={

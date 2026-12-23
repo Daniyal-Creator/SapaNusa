@@ -23,6 +23,8 @@ export type RoomChannel = {
   /** Mengabarkan pemain lain di Room, tanpa diri sendiri. Mengembalikan fungsi berhenti berlangganan. */
   subscribe: (listener: LobbyListener) => () => void;
   setReady: (isReady: boolean) => void;
+  /** Bahasa Room berganti di Ruang Tunggu Ruang Peran, jadi busana dan Level pemain ikut diperbarui. */
+  setIdentity: (identity: LobbyIdentity) => void;
   /** Event game dari server (round:start, match:end, dan seterusnya). Mengembalikan fungsi berhenti mendengar. */
   listenForEvents: (listener: RoomEventListener) => () => void;
 };
@@ -45,7 +47,10 @@ export function joinRoomChannel(
   roomCode: string,
   self: LobbyIdentity,
 ): RoomChannel {
+  // Presence baru boleh dikirim setelah channel tersambung; sebelum itu cukup disimpan,
+  // lalu dikirim sekaligus saat status SUBSCRIBED.
   let channel: RealtimeChannel | null = null;
+  let isJoined = false;
   let presence: LobbyMember = { ...self, isReady: false };
   const eventListeners = new Set<RoomEventListener>();
 
@@ -64,17 +69,24 @@ export function joinRoomChannel(
       );
       void supabase.realtime.setAuth().then(() =>
         lobby.subscribe((status) => {
-          if (status === "SUBSCRIBED") void lobby.track(presence);
+          if (status !== "SUBSCRIBED" || channel !== lobby) return;
+          isJoined = true;
+          void lobby.track(presence);
         }),
       );
       return () => {
         channel = null;
+        isJoined = false;
         void supabase.removeChannel(lobby);
       };
     },
     setReady(isReady) {
       presence = { ...presence, isReady };
-      void channel?.track(presence);
+      if (isJoined) void channel?.track(presence);
+    },
+    setIdentity(identity) {
+      presence = { ...identity, isReady: presence.isReady };
+      if (isJoined) void channel?.track(presence);
     },
     listenForEvents(listener) {
       eventListeners.add(listener);

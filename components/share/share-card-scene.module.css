@@ -1,0 +1,68 @@
+/* Warna pagi keemasan untuk pemandangan di kartu bagikan. Langitnya mulai dari warna latar halaman,
+   supaya menyatu dengan bagian atas kartu yang tidak tertutup pemandangan. */
+.scene {
+  --sky-top: var(--color-page);
+  --sky-bottom: var(--color-highlight);
+  --sky-mid: #fce8c0;
+  --cloud-shade: #f8dfb4;
+  --light: #ffe9bd;
+  --light-opacity: 0.35;
+  --shade: var(--color-bronze-dark);
+  --shade-opacity: 0.16;
+  --face-left: var(--light);
+  --face-left-opacity: var(--light-opacity);
+  --face-right: var(--shade);
+  --face-right-opacity: var(--shade-opacity);
+  --haze-opacity: 0.5;
+  --ray-opacity: 0.35;
+  --flower: #d9573a;
+  --flower-alt: var(--color-gold);
+  --gold: var(--color-gold);
+  --firefly: var(--color-card);
+  /* Sudut gelap dimatikan supaya sambungan ke latar kartu tidak terlihat. */
+  --vignette-opacity: 0;
+  --glow: var(--color-card);
+  --celestial: var(--color-card);
+  --cloud: var(--color-card);
+  --far: #edc99a;
+  --mountain: #c99f7c;
+  --mid: #b9b878;
+  --hill: #93a552;
+  --near: #66803a;
+  --ground: #ecca86;
+  --ground-shade: #cfa45c;
+  --trunk: #70431f;
+  --leaf: #587a35;
+  --leaf-dark: #435f2a;
+  --bamboo: #97a344;
+  --water: #fbe6b8;
+  --water-shine: var(--color-card);
+  --mist: var(--color-page);
+  --stone: #a98465;
+  --rock: #7d6350;
+  --roof: #a34f22;
+  --thatch: #55371f;
+  --wood: #6b3f1f;
+  --wall: #e2bd84;
+  --lamp: var(--color-gold);
+  --lamp-opacity: 0.6;
+  --bird: var(--color-accent-brown);
+  --stars-opacity: 0;
+}
+
+/* Gambar yang diunduh harus sama dengan pratinjaunya, jadi semua gerak pemandangan dibekukan. */
+svg.scene * {
+  animation-play-state: paused;
+}
+
+.bush {
+  fill: var(--near);
+}
+
+.bushShade {
+  fill: var(--leaf-dark);
+}
+
+.groundFill {
+  background: linear-gradient(#ecca86, var(--color-gold-light));
+}

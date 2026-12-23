@@ -65,23 +65,36 @@ export function XpBar({ current, needed, label }: XpBarProps) {
 }
 
 type LessonProgressBarProps = {
+  /** Nomor soal yang sedang tampil; ruasnya ikut terisi. */
+  questionNumber: number;
   answered: number;
   total: number;
   label: string;
 };
 
+/** Progres Pelajaran dengan satu ruas untuk tiap soal. */
 export function LessonProgressBar({
+  questionNumber,
   answered,
   total,
   label,
 }: LessonProgressBarProps) {
   return (
-    <ProgressBar
-      value={answered}
-      max={total}
-      label={label}
-      fillClassName={GOLD_FILL_CLASSES}
-    />
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={answered}
+      aria-valuemin={0}
+      aria-valuemax={total}
+      className="flex gap-1 lg:gap-1.5"
+    >
+      {Array.from({ length: total }, (_, index) => (
+        <span
+          key={index}
+          className={`h-3 flex-1 rounded-full transition-colors duration-500 lg:h-4 ${index < questionNumber ? "bg-gold" : "bg-surface-strong"}`}
+        />
+      ))}
+    </div>
   );
 }
 

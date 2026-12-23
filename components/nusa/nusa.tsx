@@ -272,7 +272,8 @@ function MusicNote({ shape, fillClassName }: MusicNoteProps) {
 
   return (
     <g
-      className={`${fillClassName} stroke-page`}
+      data-upright
+      className={`${fillClassName} origin-center stroke-page transform-fill`}
       strokeWidth={NOTE_OUTLINE_WIDTH}
       strokeLinejoin="round"
       paintOrder="stroke"
@@ -504,10 +505,12 @@ function QuestionMark({ className }: { className: string }) {
       strokeLinejoin="round"
       className={className}
     >
-      <path d={QUESTION_MARK_PATH} strokeWidth="9" className="stroke-page" />
-      <circle cx="20" cy="33" r="5" className="fill-page" />
-      <path d={QUESTION_MARK_PATH} strokeWidth="4.5" stroke="currentColor" />
-      <circle cx="20" cy="33" r="2.8" fill="currentColor" />
+      <g data-upright className="origin-center transform-fill">
+        <path d={QUESTION_MARK_PATH} strokeWidth="9" className="stroke-page" />
+        <circle cx="20" cy="33" r="5" className="fill-page" />
+        <path d={QUESTION_MARK_PATH} strokeWidth="4.5" stroke="currentColor" />
+        <circle cx="20" cy="33" r="2.8" fill="currentColor" />
+      </g>
     </svg>
   );
 }

@@ -100,7 +100,7 @@ function MonumentSidebarFrame({
 }: MonumentSidebarFrameProps) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-border-deco bg-page lg:pointer-events-none lg:inset-y-0 lg:right-auto lg:left-3 lg:flex lg:w-[188px] lg:items-end lg:border-t-0 lg:bg-transparent">
-      <div className="relative w-full lg:pointer-events-auto lg:flex lg:h-[min(43rem,calc(100dvh-2.25rem))] lg:flex-col lg:drop-shadow-[0_14px_24px_rgb(75_32_2/0.22)]">
+      <div className="relative w-full lg:pointer-events-auto lg:flex lg:h-[min(max(43rem,85dvh),calc(100dvh-2.25rem))] lg:flex-col lg:drop-shadow-[0_14px_24px_rgb(75_32_2/0.22)]">
         <div className="hidden shrink-0 lg:block">
           <MonumentCrown monument={monument} className="-mb-0.5 w-full" />
         </div>

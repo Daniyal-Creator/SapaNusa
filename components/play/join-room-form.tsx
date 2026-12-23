@@ -1,28 +1,45 @@
 "use client";
 
 import { CircleHelp, Ticket } from "lucide-react";
-import { useActionState, useState } from "react";
-import { joinRoom, type JoinRoomState } from "@/app/(app)/main/actions";
+import { useState, useTransition, type FormEvent } from "react";
+import { findRoomToJoin } from "@/app/(app)/main/actions";
 import { RoomCodeGuideDialog } from "@/components/play/room-code-guide-dialog";
 import { Button } from "@/components/ui/button";
 import { FormField, INPUT_CLASSES } from "@/components/ui/form-field";
+import { useEnterRoomThroughGate } from "@/hooks/use-gate-navigation";
 import { ROOM_CODE_LENGTH } from "@/lib/game/room-code";
 import { UI_TEXT } from "@/lib/ui-text";
 
 const text = UI_TEXT.play.join;
-const INITIAL_STATE: JoinRoomState = { error: null, code: "" };
 
 export function JoinRoomForm() {
-  const [state, formAction, isPending] = useActionState(
-    joinRoom,
-    INITIAL_STATE,
-  );
+  const gate = useEnterRoomThroughGate();
+  const [error, setError] = useState<string | null>(null);
+  const [isSearching, startSearch] = useTransition();
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const isBusy = isSearching || gate.isBusy;
+
+  // Kode dicek dulu sebelum gerbang menutup: kode yang salah cukup diberi pesan di form,
+  // tanpa gerbang menutup lalu terbuka lagi.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isBusy) return;
+    const code = String(new FormData(event.currentTarget).get("code") ?? "");
+    startSearch(async () => {
+      const result = await findRoomToJoin(code);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setError(null);
+      gate.enterRoom(result.path, result.languageCode);
+    });
+  }
 
   return (
     <>
       <form
-        action={formAction}
+        onSubmit={handleSubmit}
         noValidate
         className="flex flex-col gap-4 rounded-3xl border-[3px] border-border-deco bg-card p-4 shadow-card md:flex-row md:items-center md:justify-between md:px-5"
       >
@@ -42,14 +59,13 @@ export function JoinRoomForm() {
           <FormField
             label={text.inputLabel}
             isLabelHidden
-            errors={state.error ? [state.error] : undefined}
+            errors={error ? [error] : undefined}
           >
             {(controlProps) => (
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <input
                   {...controlProps}
                   name="code"
-                  defaultValue={state.code}
                   maxLength={ROOM_CODE_LENGTH}
                   autoComplete="off"
                   autoCapitalize="characters"
@@ -59,10 +75,10 @@ export function JoinRoomForm() {
                 />
                 <Button
                   type="submit"
-                  disabled={isPending}
-                  className="min-h-12 shrink-0 px-6"
+                  disabled={isBusy}
+                  className="min-h-12 shrink-0 cursor-pointer px-6"
                 >
-                  {isPending ? text.submitting : text.action}
+                  {isBusy ? text.submitting : text.action}
                 </Button>
                 <button
                   type="button"

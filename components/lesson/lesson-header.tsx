@@ -10,6 +10,7 @@ import { UI_TEXT } from "@/lib/ui-text";
 const text = UI_TEXT.lesson;
 
 type LessonHeaderProps = {
+  questionNumber: number;
   answered: number;
   correctCount: number;
   total: number;
@@ -17,6 +18,7 @@ type LessonHeaderProps = {
 };
 
 export function LessonHeader({
+  questionNumber,
   answered,
   correctCount,
   total,
@@ -25,12 +27,17 @@ export function LessonHeader({
   const [isLeaving, setIsLeaving] = useState(false);
 
   return (
-    <div className="flex items-center gap-3">
-      <IconButton label={text.exit} onClick={() => setIsLeaving(true)}>
+    <div className="flex items-center gap-3 rounded-full border-2 border-border-deco bg-page py-1.5 pr-3 pl-1.5 lg:gap-5 lg:pr-4">
+      <IconButton
+        label={text.exit}
+        className="size-11!"
+        onClick={() => setIsLeaving(true)}
+      >
         <X />
       </IconButton>
       <div className="flex-1">
         <LessonProgressBar
+          questionNumber={questionNumber}
           answered={answered}
           total={total}
           label={text.progress}

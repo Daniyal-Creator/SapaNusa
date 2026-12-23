@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
+import { GROUNDED_NUSA_CLASSES } from "@/components/lesson/lesson-stage";
 import { Nusa } from "@/components/nusa/nusa";
 import { Button, IconButton } from "@/components/ui/button";
 import type { AksaraKey } from "@/lib/aksara/types";
@@ -37,7 +38,11 @@ export function AksaraIntro({
       </p>
 
       <div className="flex w-full items-end justify-center gap-2">
-        <Nusa outfit={languageCode} mood="talk" className="w-24 shrink-0" />
+        <Nusa
+          outfit={languageCode}
+          mood="talk"
+          className={`w-24 shrink-0 ${GROUNDED_NUSA_CLASSES}`}
+        />
         <article className="card relative flex w-full max-w-xs flex-col items-center gap-2 overflow-hidden px-6 pt-6 pb-5">
           <div
             aria-hidden="true"

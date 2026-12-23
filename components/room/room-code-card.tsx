@@ -6,14 +6,19 @@ const text = UI_TEXT.room;
 type RoomCodeCardProps = {
   roomCode: string;
   invite?: ReactNode;
+  className?: string;
 };
 
 // Kode Room selalu terlihat di sini; menyalin kode dan link dilakukan lewat pop up undangan.
-export function RoomCodeCard({ roomCode, invite }: RoomCodeCardProps) {
+export function RoomCodeCard({
+  roomCode,
+  invite,
+  className = "",
+}: RoomCodeCardProps) {
   return (
     <section
       data-guide-target="room-code"
-      className="card flex flex-col items-center gap-3 self-start p-5 text-center"
+      className={`card flex flex-col items-center gap-3 self-start p-5 text-center ${className}`}
     >
       <h2 className="text-sm font-bold text-muted">{text.codeLabel}</h2>
       <p className="font-heading text-5xl font-extrabold tracking-[0.2em]">

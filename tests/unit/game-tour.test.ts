@@ -62,10 +62,10 @@ describe("game tour steps", () => {
 
   it("drops steps whose target is not on screen", () => {
     expect(
-      getGameTourSteps("roleplay-setup", ["roleplay-mode"]).map(({ id }) => id),
-    ).toEqual(["roleplay-language"]);
-    expect(getGameTourSteps("roleplay-setup")).toHaveLength(
-      GAME_TOUR_STEPS["roleplay-setup"].length,
+      getGameTourSteps("roleplay-lobby", ["room-code"]).map(({ id }) => id),
+    ).toEqual(["roleplay-language", "roleplay-mode", "roleplay-ready"]);
+    expect(getGameTourSteps("roleplay-lobby")).toHaveLength(
+      GAME_TOUR_STEPS["roleplay-lobby"].length,
     );
   });
 });
@@ -121,7 +121,7 @@ describe("game tour start rules", () => {
     expect(isGameTourBlocking("duel-match", true)).toBe(false);
     expect(isGameTourBlocking("roleplay-session", true)).toBe(false);
     expect(isGameTourBlocking("duel-lobby", true)).toBe(true);
-    expect(isGameTourBlocking("roleplay-setup", true)).toBe(true);
+    expect(isGameTourBlocking("roleplay-lobby", true)).toBe(true);
   });
 });
 

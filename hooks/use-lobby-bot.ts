@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useState } from "react";
 import { BOT_PLAYER_ID } from "@/lib/game/bot";
-import { getBotOutfit } from "@/lib/game/lobby-mascot";
+import { getLanguageOutfit } from "@/lib/game/lobby-mascot";
 import type { LanguageCode } from "@/lib/languages";
 import type { NusaOutfit } from "@/lib/nusa-outfit";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -22,6 +22,9 @@ type UseLobbyBotOptions = {
   languageCode: LanguageCode;
   hasFriend: boolean;
   isSelfReady: boolean;
+  /** Bot selalu ada selama tidak ada teman, misalnya Mode Solo Ruang Peran. */
+  isFixed?: boolean;
+  name?: string;
   onStartWithBot: () => void;
 };
 
@@ -30,12 +33,15 @@ export function useLobbyBot({
   languageCode,
   hasFriend,
   isSelfReady,
+  isFixed = false,
+  name = UI_TEXT.duel.practiceBotName,
   onStartWithBot,
 }: UseLobbyBotOptions) {
-  const [hasBot, setHasBot] = useState(false);
+  const [hasAddedBot, setHasBot] = useState(false);
+  const hasBot = (hasAddedBot || isFixed) && !hasFriend;
 
   // Teman yang masuk langsung menggantikan posisi bot.
-  if (hasBot && hasFriend) setHasBot(false);
+  if (hasAddedBot && hasFriend) setHasBot(false);
 
   const startWithBot = useEffectEvent(onStartWithBot);
   useEffect(() => {
@@ -47,8 +53,8 @@ export function useLobbyBot({
   const bot: LobbySeat | null = hasBot
     ? {
         id: BOT_PLAYER_ID,
-        name: UI_TEXT.duel.practiceBotName,
-        outfit: getBotOutfit(languageCode),
+        name,
+        outfit: getLanguageOutfit(languageCode),
         isReady: true,
       }
     : null;

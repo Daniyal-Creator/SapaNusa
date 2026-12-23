@@ -3,6 +3,9 @@
 /* Layar laptop pendek (misalnya 1366x768): gulungan riwayat main memakai baris satu garis agar Laporan Koreksi tetap terlihat. */
 @custom-variant short-desktop (@media (min-width: 64rem) and (max-height: 55.99rem));
 
+/* Layar laptop yang sangat pendek (misalnya 1366x768 dikurangi bilah browser): halaman soal dipadatkan agar tombol Cek jawaban tidak menutupi pilihan. */
+@custom-variant compact-desktop (@media (min-width: 64rem) and (max-height: 44rem));
+
 /* Breakpoint memakai bawaan Tailwind karena sudah sesuai spec: md 768, lg 1024, xl 1280. */
 @theme {
   --color-page: #fef7e7;
@@ -61,6 +64,8 @@
   /* Monumen sidebar (12px dari tepi + 188px lebar) ditambah 24px jarak ke konten. */
   --spacing-sidebar-offset: 224px;
   --container-lesson: 45rem;
+  /* Halaman soal: Nusa di kiri (22rem) dan kolom soal di kanan (48rem). */
+  --container-question: 70rem;
 
   --animate-sheet-up: sheet-up 0.3s var(--ease-standard);
   --animate-node-pulse: node-pulse 1.6s ease-in-out infinite;
@@ -83,6 +88,8 @@
   --animate-ring: ring 1.2s ease-out infinite;
   --animate-bar: bar 0.7s ease-in-out infinite;
   --animate-unroll: unroll 0.9s 0.15s var(--ease-standard) both;
+  --animate-scroll-drop: scroll-drop 0.35s var(--ease-standard) both;
+  --animate-scroll-open: scroll-open 0.8s 0.35s var(--ease-standard) both;
   --animate-rise: rise 0.45s 0.5s var(--ease-standard) both;
   --animate-speech-pop: rise 0.25s var(--ease-standard) both;
   --animate-step-in-forward: step-in-forward 0.32s var(--ease-standard) both;
@@ -93,6 +100,7 @@
   --animate-pedestal-pulse: pedestal-pulse 2.2s ease-in-out infinite;
   --animate-nusa-hop: nusa-hop 0.55s cubic-bezier(0.32, 0.72, 0.24, 1) both;
   --animate-nusa-float: nusa-float 4s ease-in-out infinite;
+  --animate-lantern-drift: lantern-drift 5s ease-in-out infinite;
   --animate-success-pop: success-pop 0.5s var(--ease-standard) both;
   --animate-countdown: countdown 1s linear both;
   --animate-gate-lock-unlock: gate-lock-unlock 0.42s var(--ease-standard)
@@ -131,6 +139,23 @@
   @keyframes unroll {
     from {
       clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  /* Gulungan hasil Adu Kosakata turun dalam keadaan tergulung, lalu kertasnya terbentang ke bawah. */
+  @keyframes scroll-drop {
+    from {
+      opacity: 0;
+      translate: 0 -2rem;
+    }
+  }
+
+  @keyframes scroll-open {
+    from {
+      grid-template-rows: 0fr;
+    }
+    to {
+      grid-template-rows: 1fr;
     }
   }
 
@@ -501,6 +526,17 @@
     }
     50% {
       transform: translateY(-10px) rotate(-1.5deg);
+    }
+  }
+
+  /* Lentera terbang di kartu Latihan Bicara AI naik-turun dan bergoyang pelan seperti terbawa angin. */
+  @keyframes lantern-drift {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-3deg);
+    }
+    50% {
+      transform: translateY(-5px) rotate(3deg);
     }
   }
 
@@ -1025,5 +1061,60 @@ html {
 
   html.hide-native-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* Isi Ruang Tunggu yang dimasuki lewat Gerbang Nusantara (components/gate-transition): disembunyikan di balik
+   gerbang, lalu muncul bertahap dengan fade-in dan slide-up setelah gerbang keluar layar. Maskot pemain
+   (.gate-landing) langsung muncul tanpa animasi, menggantikan Nusa yang baru mendarat di tempatnya. */
+[data-gate-entrance="waiting"] :is(.gate-entrance-item, .gate-landing) {
+  opacity: 0;
+}
+
+[data-gate-entrance="entering"] .gate-entrance-item {
+  animation: gate-entrance-rise 0.45s ease-in-out
+    calc(var(--entrance-order, 0) * 0.09s) both;
+}
+
+@keyframes gate-entrance-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Scrollbar minimalis untuk daftar di dalam pop up (Pilih Bahasa, Semua Pencapaian):
+   tipis, tanpa panah dan jalur, hanya pegangan bulat kecil berwarna lembut. */
+.scrollbar-minimal::-webkit-scrollbar {
+  width: 4px;
+}
+
+.scrollbar-minimal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-minimal::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-border-deco) 80%, transparent);
+}
+
+.scrollbar-minimal::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}
+
+.scrollbar-minimal::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* Firefox tidak mengenal ::-webkit-scrollbar, jadi memakai properti standar. */
+@supports not selector(::-webkit-scrollbar) {
+  .scrollbar-minimal {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-deco) transparent;
   }
 }

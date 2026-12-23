@@ -33,7 +33,7 @@ export function SentenceWords({
   return (
     <p
       lang={languageCode}
-      className="flex flex-wrap gap-x-2 gap-y-1 text-2xl leading-snug font-extrabold"
+      className="flex flex-wrap gap-x-2 gap-y-1 text-2xl leading-snug font-extrabold lg:text-3xl"
     >
       {items.map(({ word, isCorrect }, index) => (
         <span

@@ -6,7 +6,7 @@ import { StatusMessage } from "@/components/shell/status-message";
 import { buttonClassName } from "@/components/ui/button";
 import { getLearner, requireOnboardedRoomPlayer } from "@/lib/db/learning";
 import { enterRoom } from "@/lib/db/rooms";
-import { pickPlayerOutfit } from "@/lib/game/lobby-mascot";
+import { getLanguageOutfit } from "@/lib/game/lobby-mascot";
 import { ROOM_PATHS } from "@/lib/game/room";
 import { announceRoomTaken } from "@/lib/realtime/play-invite-broadcasts";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -65,7 +65,7 @@ export default async function DuelRoomPage({
         isBot: false,
       }}
       invite={<RoomInvite room={room} learnerId={learner.id} />}
-      outfit={pickPlayerOutfit(learner.province, learner.id)}
+      outfit={getLanguageOutfit(room.languageCode)}
       isHost={room.hostId === learner.id}
     />
   );

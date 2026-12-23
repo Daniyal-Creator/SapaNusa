@@ -5,6 +5,7 @@ import { getLayerSrc, type NusaMood } from "@/components/nusa/rigs";
 import { useInactivity } from "@/hooks/use-inactivity";
 import { BORED_AFTER_MS, getWaitingMood } from "@/lib/lesson/bored-mood";
 import type { LanguageCode } from "@/lib/languages";
+import { GROUNDED_NUSA_CLASSES } from "./lesson-stage";
 import type { QuestionFeedback } from "./question-view-props";
 
 function getFeedbackMood(
@@ -42,21 +43,34 @@ export function QuestionBubble({
   const waitingMood = getWaitingMood(reactionMood, isPlayerInactive);
 
   return (
-    <div className="flex items-end gap-1.5">
+    // Di layar lebar balon menempel ke judul di atasnya, menutup jarak antarisi panel.
+    <div className="flex items-end gap-4 lg:-mt-4">
+      <div className="relative mb-6 flex min-w-0 flex-1 flex-col items-start justify-center gap-2 rounded-2xl border-2 border-border-deco bg-card p-4 shadow-card lg:mb-0 lg:gap-3 lg:rounded-t-none lg:rounded-b-3xl lg:border-t-0 lg:px-8 lg:pt-3 lg:pb-5 compact-desktop:pb-3">
+        {children}
+        <BubbleTail />
+      </div>
       <Nusa
         outfit={languageCode}
         mood={waitingMood}
-        className={`w-26 shrink-0 transition-transform duration-300 ease-standard lg:w-32 ${
-          waitingMood === "bored" ? "-translate-x-2.5 lg:-translate-x-3" : ""
-        }`}
+        className={`w-24 shrink-0 ${GROUNDED_NUSA_CLASSES}`}
       />
-      <div className="relative mb-6 flex min-w-0 flex-1 flex-col items-start gap-2 rounded-2xl border-2 border-border-deco bg-card p-4 shadow-card">
-        <span
-          aria-hidden
-          className="absolute bottom-4 -left-2.5 size-4 rotate-45 border-b-2 border-l-2 border-border-deco bg-card"
-        />
-        {children}
-      </div>
     </div>
+  );
+}
+
+// Ekor balon yang menunjuk ke Nusa; pangkalnya menutupi garis tepi balon supaya terlihat menyatu.
+function BubbleTail() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 30 32"
+      className="absolute bottom-6 left-full -ml-0.5 w-5 overflow-visible lg:right-full lg:bottom-8 lg:left-auto lg:-mr-0.5 lg:ml-0 lg:w-9 lg:-scale-x-100"
+    >
+      <path
+        d="M0 1C5 10 14 15 28 17C16 24 8 27 0 28"
+        strokeWidth="2"
+        className="fill-card stroke-border-deco"
+      />
+    </svg>
   );
 }

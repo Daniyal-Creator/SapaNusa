@@ -15,16 +15,33 @@ const REACTION_DURATION_MS = 2400;
 
 type ReactionState = { pose: NusaPose; count: number };
 
-const JOIN_REACTION: ReactionState = {
-  pose: LOBBY_JOIN_POSE,
-  count: 0,
-};
-
-// Maskot ruang tunggu melambai saat masuk, lalu bereaksi pada status siap dan pemain baru,
-// dan kembali berdiri santai (idle) setelah tiap reaksi.
-export function useLobbyMascotPose(signals: MascotSignals) {
+// Maskot ruang tunggu melambai saat masuk (kecuali greetsOnJoin dimatikan), lalu bereaksi pada status
+// siap dan pemain baru, dan kembali berdiri santai (idle) setelah tiap reaksi. joinGreetingDelayMs
+// menunda lambaian pertama, misalnya sampai maskot selesai berjalan masuk.
+export function useLobbyMascotPose(
+  signals: MascotSignals,
+  greetsOnJoin = true,
+  joinGreetingDelayMs = 0,
+) {
+  const greetsImmediately = greetsOnJoin && joinGreetingDelayMs === 0;
   const [previousSignals, setPreviousSignals] = useState(signals);
-  const [reaction, setReaction] = useState<ReactionState>(JOIN_REACTION);
+  const [reaction, setReaction] = useState<ReactionState>(() => ({
+    pose: greetsImmediately ? LOBBY_JOIN_POSE : LOBBY_REST_POSE,
+    count: 0,
+  }));
+
+  useEffect(() => {
+    if (!greetsOnJoin || joinGreetingDelayMs === 0) return;
+    const timer = window.setTimeout(
+      () =>
+        setReaction(({ count }) => ({
+          pose: LOBBY_JOIN_POSE,
+          count: count + 1,
+        })),
+      joinGreetingDelayMs,
+    );
+    return () => window.clearTimeout(timer);
+  }, [greetsOnJoin, joinGreetingDelayMs]);
 
   if (!areSameSignals(previousSignals, signals)) {
     setPreviousSignals(signals);

@@ -7,6 +7,7 @@ import { getLearner } from "@/lib/db/learning";
 import { getRoleplayCards } from "@/lib/db/roleplay-cards";
 import { REQUIRED_COMPLETED_UNITS } from "@/lib/game/game-gates";
 import { getRoleplayAccess } from "@/lib/game/roleplay-access";
+import { SOLO_CARD_PARAM } from "@/lib/game/room";
 import { LANGUAGE_NAMES } from "@/lib/languages";
 import { getActiveTargetLanguage, LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -14,8 +15,6 @@ import { UI_TEXT } from "@/lib/ui-text";
 export const metadata: Metadata = {
   title: UI_TEXT.roleplay.soloTitle,
 };
-
-const CARD_PARAM = "kartu";
 
 export default async function SoloRoleplayPage({
   searchParams,
@@ -47,7 +46,8 @@ export default async function SoloRoleplayPage({
 
   const cards = await getRoleplayCards(languageCode, access.level);
   // Tanpa kartu pilihan, Nusa memakai kartu teratas untuk Level pemain.
-  const card = cards.find(({ id }) => id === query[CARD_PARAM]) ?? cards[0];
+  const card =
+    cards.find(({ id }) => id === query[SOLO_CARD_PARAM]) ?? cards[0];
 
   return (
     <SoloSession

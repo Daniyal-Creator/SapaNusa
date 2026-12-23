@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { ChevronRight, Users } from "lucide-react";
 import Link from "next/link";
 import { ActiveLanguageMemory } from "@/components/learn/active-language-memory";
+import { GateArrival } from "@/components/gate-transition/gate-arrival";
 import { ArenaBanner } from "@/components/play/arena-banner";
+import { CreateDuelRoomButton } from "@/components/play/create-duel-room-button";
+import { CreateRoleplayRoomButton } from "@/components/play/create-roleplay-room-button";
 import { GameCard } from "@/components/play/game-card";
 import { JoinRoomForm } from "@/components/play/join-room-form";
 import {
@@ -11,9 +13,8 @@ import {
   MarketIllustration,
 } from "@/components/play/mode-illustrations";
 import { PlayHeader } from "@/components/play/play-header";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { buttonClassName } from "@/components/ui/button";
 import { getLearner, getUnits } from "@/lib/db/learning";
-import { FRIENDS_PATH } from "@/lib/friendship";
 import { ROUND_DURATION_MS } from "@/lib/game/duel";
 import {
   countCompletedUnits,
@@ -25,7 +26,6 @@ import { LANGUAGE_NAMES } from "@/lib/languages";
 import { getActiveTargetLanguage, LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
 import { DUEL_WIN_XP_REWARD, ROLEPLAY_XP_REWARD } from "@/lib/xp";
-import { createDuelRoom } from "./actions";
 
 const text = UI_TEXT.play;
 const MS_PER_SECOND = 1000;
@@ -63,6 +63,8 @@ export default async function PlayPage({ searchParams }: PageProps<"/main">) {
         streakDays={learner.streakDays}
       />
 
+      {/* "Balik ke Arena" dari hasil Adu Kosakata membuka gerbang ke halaman ini. */}
+      <GateArrival />
       <ArenaBanner />
 
       <section className="flex flex-col gap-3">
@@ -85,13 +87,7 @@ export default async function PlayPage({ searchParams }: PageProps<"/main">) {
             xpBadge={text.xpReward(DUEL_WIN_XP_REWARD)}
             lockedMessage={lockedMessage("duel")}
             illustration={<DuelIllustration />}
-            action={
-              <form action={createDuelRoom.bind(null, language.code)}>
-                <Button type="submit" variant="gold" className="w-full">
-                  {text.duel.action}
-                </Button>
-              </form>
-            }
+            action={<CreateDuelRoomButton languageCode={language.code} />}
           />
           <GameCard
             accent="teal"
@@ -101,14 +97,7 @@ export default async function PlayPage({ searchParams }: PageProps<"/main">) {
             xpBadge={text.xpReward(ROLEPLAY_XP_REWARD)}
             lockedMessage={lockedMessage("roleplay")}
             illustration={<MarketIllustration />}
-            action={
-              <Link
-                href={`/main/ruang-peran?${languageQuery}`}
-                className={buttonClassName("teal", "w-full")}
-              >
-                {text.roleplay.action}
-              </Link>
-            }
+            action={<CreateRoleplayRoomButton languageCode={language.code} />}
           />
           <GameCard
             accent="plum"
@@ -130,25 +119,6 @@ export default async function PlayPage({ searchParams }: PageProps<"/main">) {
       </section>
 
       <JoinRoomForm />
-
-      <Link
-        href={FRIENDS_PATH}
-        className="card flex items-center gap-3 bg-card/95 p-4 transition-colors hover:bg-highlight"
-      >
-        <Users className="size-6 shrink-0 text-primary" aria-hidden="true" />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="font-heading text-lg font-extrabold text-heading">
-            {UI_TEXT.friends.playLink}
-          </span>
-          <span className="text-sm text-muted">
-            {UI_TEXT.friends.playLinkHint}
-          </span>
-        </span>
-        <ChevronRight
-          className="size-5 shrink-0 text-primary"
-          aria-hidden="true"
-        />
-      </Link>
     </main>
   );
 }

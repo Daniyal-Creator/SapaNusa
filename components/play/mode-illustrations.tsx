@@ -4,11 +4,13 @@ import { HaloRays } from "@/components/ui/svg-motifs";
 import type { NusaOutfit } from "@/components/nusa/rigs";
 
 const SPEECH_DOT_OFFSETS = [-9, 0, 9];
-const LANTERN_POSITIONS = [
-  { x: 22, drop: 20 },
-  { x: 62, drop: 32 },
-  { x: 178, drop: 30 },
-  { x: 218, drop: 18 },
+// Lentera terbang (lampion kertas yang dilepas ke langit) tersebar di ketinggian berbeda supaya terasa sedang naik.
+const SKY_LANTERNS = [
+  { x: 30, y: 42, scale: 1.6, delay: "0s" },
+  { x: 82, y: 22, scale: 1.1, delay: "-1.6s" },
+  { x: 122, y: 12, scale: 0.7, delay: "-3.1s" },
+  { x: 166, y: 24, scale: 1.15, delay: "-2.4s" },
+  { x: 214, y: 38, scale: 1.5, delay: "-0.8s" },
 ];
 const STAR_POSITIONS = [
   { x: 20, y: 70 },
@@ -151,14 +153,8 @@ export function LanternNightIllustration({
             <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" />
           ))}
         </g>
-        <path
-          d="M0 6 Q120 40 240 6"
-          fill="none"
-          strokeWidth="1.5"
-          className="stroke-gold-light/70"
-        />
-        {LANTERN_POSITIONS.map(({ x, drop }) => (
-          <Lantern key={x} x={x} drop={drop} />
+        {SKY_LANTERNS.map((lantern) => (
+          <SkyLantern key={lantern.x} {...lantern} />
         ))}
         <SpeechBubble x={150} y={72} className="fill-card" mirrored />
       </svg>
@@ -167,40 +163,45 @@ export function LanternNightIllustration({
   );
 }
 
-type LanternProps = {
+type SkyLanternProps = {
   x: number;
-  drop: number;
+  y: number;
+  scale: number;
+  delay: string;
 };
 
-function Lantern({ x, drop }: LanternProps) {
+function SkyLantern({ x, y, scale, delay }: SkyLanternProps) {
   return (
-    <g transform={`translate(${x} ${drop})`}>
-      <circle cx="0" cy="12" r="16" className="fill-gold/25" />
-      <rect
-        x="-1"
-        y="-14"
-        width="2"
-        height="12"
-        className="fill-gold-light/70"
-      />
-      <rect
-        x="-9"
-        y="0"
-        width="18"
-        height="24"
-        rx="8"
-        className="fill-danger"
-      />
-      <rect x="-6" y="-2" width="12" height="4" rx="1" className="fill-gold" />
-      <rect x="-6" y="22" width="12" height="4" rx="1" className="fill-gold" />
-      <rect
-        x="-3"
-        y="4"
-        width="6"
-        height="16"
-        rx="3"
-        className="fill-gold-light/60"
-      />
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <g
+        className="motion-safe:animate-lantern-drift [transform-box:fill-box] [transform-origin:center]"
+        style={{ animationDelay: delay }}
+      >
+        <circle cx="0" cy="4" r="20" className="fill-gold/20" />
+        <path
+          d="M-11 -12 Q0 -18 11 -12 L8 13 Q0 15 -8 13 Z"
+          className="fill-gold-light"
+        />
+        <path
+          d="M-6 -11 Q0 -14 6 -11 L4 11 Q0 12 -4 11 Z"
+          className="fill-page/70"
+        />
+        <path
+          d="M-4 -14 L-3 13 M4 -14 L3 13"
+          strokeWidth="0.8"
+          className="stroke-gold/60"
+        />
+        <rect
+          x="-8"
+          y="12"
+          width="16"
+          height="2"
+          rx="1"
+          className="fill-bronze"
+        />
+        <path d="M0 21 Q-3 18 0 14 Q3 18 0 21 Z" className="fill-cta" />
+        <circle cx="0" cy="18.5" r="1.2" className="fill-page" />
+      </g>
     </g>
   );
 }

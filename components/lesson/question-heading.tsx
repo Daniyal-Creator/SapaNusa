@@ -1,6 +1,7 @@
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
 import type { Question } from "@/lib/validators/question";
+import { QuestionTitle } from "./question-title";
 
 const text = UI_TEXT.lesson;
 
@@ -35,13 +36,9 @@ export function QuestionHeading({
   total,
 }: QuestionHeadingProps) {
   return (
-    <header className="flex flex-col gap-1.5">
-      <p className="text-xs font-extrabold tracking-wider text-primary-active uppercase">
-        {text.typeLabel[question.type]} · {text.questionNumber(number, total)}
-      </p>
-      <h1 className="text-2xl leading-tight lg:text-3xl">
-        {getInstruction(question, languageCode)}
-      </h1>
-    </header>
+    <QuestionTitle
+      eyebrow={`${text.typeLabel[question.type]} · ${text.questionNumber(number, total)}`}
+      instruction={getInstruction(question, languageCode)}
+    />
   );
 }
