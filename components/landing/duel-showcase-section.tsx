@@ -55,8 +55,8 @@ export function DuelShowcaseSection() {
           <Ribbon size="large">{text.heading}</Ribbon>
         </h2>
 
-        <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.25fr] lg:gap-12">
-          <div className="flex flex-col gap-4">
+        <div className="grid items-center gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
+          <div className="flex flex-col gap-4 lg:order-last">
             <h3 className="text-3xl leading-tight text-heading md:text-4xl">
               {text.title}
             </h3>
