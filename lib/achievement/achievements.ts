@@ -1,3 +1,4 @@
+import type { Unit } from "@/lib/db/learning";
 import { getLevelProgress, getLevelUp, type LessonReward } from "@/lib/xp";
 import {
   getBadgeTier,
@@ -82,4 +83,19 @@ export function getAchievementKey(achievement: Achievement): string {
     case "unitTest":
       return `tes-unit-${achievement.unitOrder}`;
   }
+}
+
+export type PassedUnitTest = UnitTestSummary & {
+  unitId: string;
+};
+
+/** Tes Unit yang sudah lulus; Tes Unit selalu pelajaran terakhir dalam unitnya. */
+export function getPassedUnitTests(units: Unit[]): PassedUnitTest[] {
+  return units
+    .filter((unit) => unit.lessons.at(-1)?.isCompleted)
+    .map((unit) => ({
+      unitId: unit.id,
+      unitOrder: unit.order,
+      unitTitle: unit.title,
+    }));
 }

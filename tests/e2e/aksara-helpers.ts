@@ -99,7 +99,7 @@ async function typeOnKeyboard(
   answer: string,
 ) {
   const writingArea = page.getByRole("button", {
-    name: aksaraText.board.tapToWrite,
+    name: aksaraText.writingSheet.tapToWrite,
   });
   if (await writingArea.isVisible()) await writingArea.click();
 

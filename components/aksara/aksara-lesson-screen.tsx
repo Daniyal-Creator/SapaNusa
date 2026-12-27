@@ -9,6 +9,7 @@ import { LESSON_COLUMN_CLASSES } from "@/components/lesson/lesson-stage";
 import { OpenExplanationButton } from "@/components/lesson/open-explanation-button";
 import { Button } from "@/components/ui/button";
 import { useAksaraKeyboardToggle } from "@/hooks/use-aksara-keyboard-toggle";
+import { usePreloadSavingScene } from "@/hooks/use-saving-puppet";
 import {
   checkAksaraAnswer,
   describeAksaraAnswer,
@@ -52,7 +53,6 @@ type AksaraLessonScreenProps = {
   learnerName: string;
   unitTest: UnitTestSummary | null;
   backHref: string;
-  boardHref: string;
 };
 
 export function AksaraLessonScreen({
@@ -70,7 +70,6 @@ export function AksaraLessonScreen({
   learnerName,
   unitTest,
   backHref,
-  boardHref,
 }: AksaraLessonScreenProps) {
   const { introKeys, questions, keyboardKeys } = lesson;
   const startsWithIntroCards = startsWithIntroduction && introKeys.length > 0;
@@ -81,6 +80,7 @@ export function AksaraLessonScreen({
     createLessonSession(questions.length, { startsWithExplanation }),
   );
   const [draft, setDraft] = useState<AksaraDraft>(EMPTY_AKSARA_DRAFT);
+  usePreloadSavingScene("aksara", languageCode);
   const keyboard = useAksaraKeyboardToggle();
   const latestIntroConfigRef = useRef({
     startsWithIntroCards,
@@ -140,7 +140,6 @@ export function AksaraLessonScreen({
             learnerName={learnerName}
             unitTest={unitTest}
             backHref={backHref}
-            boardHref={boardHref}
             onOpenExplanation={openExplanation}
           />
         </div>
@@ -230,7 +229,6 @@ export function AksaraLessonScreen({
 
       {showsKeyboard && (
         <AksaraKeyboardPopup
-          placement="docked"
           isOpen={keyboard.isOpen}
           onClose={keyboard.close}
           languageCode={languageCode}
@@ -238,7 +236,6 @@ export function AksaraLessonScreen({
           groups={keyboardGroups}
           keys={keyboardKeys}
           totalKeyCount={totalKeyCount}
-          showsLatinHints={false}
           onType={(insert) =>
             setDraft({ ...draft, typed: [...draft.typed, insert] })
           }

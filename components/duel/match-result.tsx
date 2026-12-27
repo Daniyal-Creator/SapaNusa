@@ -24,6 +24,7 @@ import type { VocabularyEntry } from "@/lib/db/vocabulary";
 import type { DuelOutcome } from "@/lib/game/duel";
 import { DUEL_SHARE_URL, getDuelShareFileName } from "@/lib/game/duel-share";
 import type { LanguageCode } from "@/lib/languages";
+import type { NusaOutfit } from "@/lib/nusa-outfit";
 import type { PlayerIdentity } from "@/lib/player";
 import { buildLanguageHref } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -40,6 +41,8 @@ type MatchResultProps = {
   missedWords: VocabularyEntry[];
   playerName: string;
   opponentName: string;
+  /** Busana maskot pemain di arena, dipakai juga di kartu bagikan. */
+  playerOutfit: NusaOutfit;
   /** Lawan manusia yang bisa dijadikan Teman; null untuk Bot Latihan. */
   opponent: PlayerIdentity | null;
 };
@@ -52,6 +55,7 @@ export function MatchResult({
   missedWords,
   playerName,
   opponentName,
+  playerOutfit,
   opponent,
 }: MatchResultProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -189,6 +193,7 @@ export function MatchResult({
             languageCode={languageCode}
             playerName={playerName}
             opponentName={opponentName}
+            playerOutfit={playerOutfit}
             format={format}
           />
         )}

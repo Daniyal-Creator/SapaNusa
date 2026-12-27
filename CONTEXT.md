@@ -41,7 +41,7 @@ Ajakan dari satu Akun ke Akun lain untuk menjadi Teman, yang bisa diterima atau 
 _Avoid_: friend request, follow
 
 **Menu Pemain**:
-Pilihan tindakan terhadap Akun lain (Kunjungi Profil, Tambah Teman) yang dibuka dari nama Akun itu di Papan Peringkat, di ruang chat, atau di layar hasil game.
+Pilihan tindakan terhadap Akun lain (Kunjungi Profil, Tambah Teman) yang dibuka dari nama Akun itu di ruang chat atau di layar hasil game. Di Papan Peringkat kedua tindakan ini langsung tampil sebagai tombol, tanpa Menu Pemain.
 _Avoid_: menu klik kanan, inspect
 
 **Profil Publik**:
@@ -153,10 +153,6 @@ _Avoid_: koleksi (sebagai data tersendiri)
 **Keyboard Aksara**:
 Papan tombol di layar untuk mengetik aksara. Di dalam Soal tidak menampilkan huruf Latin.
 _Avoid_: IME, papan ketik virtual
-
-**Papan Tulis Aksara**:
-Tempat coretan bebas untuk berlatih menulis tangan aksara, tanpa penilaian dan tanpa disimpan.
-_Avoid_: kanvas
 
 ## Kemajuan
 

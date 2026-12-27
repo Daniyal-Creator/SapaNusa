@@ -7,6 +7,7 @@ import {
   useState,
   type RefObject,
 } from "react";
+import { createHeldKerisDrawer } from "@/components/nusa/held-keris";
 import {
   createNusaPuppetRenderer,
   type NusaPuppetRenderer,
@@ -18,8 +19,14 @@ import {
   type PuppetScene,
 } from "@/lib/nusa-puppet";
 import { getVoiceMouth } from "@/lib/nusa-face";
-import { getNusaRig, listOutfitRigs, type NusaOutfit } from "@/lib/nusa-outfit";
-import { getRigPartSrc, type RigPoint } from "@/lib/nusa-rig";
+import { applyKerisSlash } from "@/lib/nusa-keris-slash";
+import {
+  getNusaRig,
+  isArticulatedOutfit,
+  listOutfitRigs,
+  type NusaOutfit,
+} from "@/lib/nusa-outfit";
+import { getRigPartSrc, type NusaRig, type RigPoint } from "@/lib/nusa-rig";
 import type { NusaCue, NusaPose } from "@/lib/onboarding-mascot";
 
 /** Apa yang sedang diperankan Nusa: busana, pose, isyarat kepala, lama berbicara, dan arah pandang. */
@@ -34,7 +41,31 @@ export type NusaPerformance = {
   look: RigPoint;
   /** Volume suara Nusa yang sedang diputar (0..1), dibaca tiap frame untuk menggerakkan mulut. */
   getVoiceLevel?: () => number;
+  /** Keris di tangan Nusa; hanya busana bersendi yang lengannya bisa diayunkan. */
+  keris?: KerisState;
 };
+
+/** "sheathed": ruang gambar sudah diperluas tetapi keris belum tampak; "swinging": satu tebasan. */
+export type KerisState = "sheathed" | "swinging";
+
+// Panggung diperluas setengah lebar dan tinggi ke tiap sisi, sama dengan perluasan canvas di CSS,
+// supaya lengan dan keris yang terayun keluar dari panggung tetap tergambar.
+const ROOMY_STAGE_MARGIN = 0.5;
+
+function getRoomyRig(rig: NusaRig): NusaRig {
+  const { x, y, width, height } = rig.stage;
+  const marginX = width * ROOMY_STAGE_MARGIN;
+  const marginY = height * ROOMY_STAGE_MARGIN;
+  return {
+    ...rig,
+    stage: {
+      x: x - marginX,
+      y: y - marginY,
+      width: width + marginX * 2,
+      height: height + marginY * 2,
+    },
+  };
+}
 
 type PoseChange = { from: NusaPose; startedAt: number };
 
@@ -115,7 +146,7 @@ function useWardrobe(outfit: NusaOutfit, getRenderer: GetRenderer) {
   return state;
 }
 
-function useCanvasResolution(
+export function useCanvasResolution(
   canvasRef: RefObject<HTMLCanvasElement | null>,
   getRenderer: GetRenderer,
 ) {
@@ -145,6 +176,7 @@ function usePuppetAnimation(
     talkDurationMs,
     look,
     getVoiceLevel,
+    keris,
   }: NusaPerformance,
   isMotionReduced: boolean,
 ) {
@@ -167,7 +199,8 @@ function usePuppetAnimation(
     const renderer = getRenderer();
     if (!renderer || !wardrobe) return;
     const { outfit, images } = wardrobe;
-    const rig = getNusaRig(outfit, pose);
+    const outfitRig = getNusaRig(outfit, pose);
+    const rig = keris ? getRoomyRig(outfitRig) : outfitRig;
     const now = performance.now();
     const isNewPose = shownPose.current !== pose;
     const isNewReaction = shownReactionKey.current !== reactionKey;
@@ -190,6 +223,8 @@ function usePuppetAnimation(
     }
 
     const startedAt = reactionStartedAt.current;
+    const slashStartedAt = now;
+    const isSlashing = keris === "swinging" && isArticulatedOutfit(outfit);
     const scene: PuppetScene = {
       outfit,
       pose,
@@ -210,7 +245,18 @@ function usePuppetAnimation(
       if (voiceLevel !== undefined) {
         frame.mouth = getVoiceMouth(frame.mouth, voiceLevel);
       }
-      renderer.render({ rig, images, frame });
+      if (!isSlashing) {
+        renderer.render({ rig, images, frame });
+      } else {
+        const sinceSlashMs = clockMs - slashStartedAt;
+        applyKerisSlash(frame.joints, sinceSlashMs);
+        renderer.render({
+          rig,
+          images,
+          frame,
+          afterDraw: createHeldKerisDrawer(rig, images, sinceSlashMs),
+        });
+      }
       animationFrame = requestAnimationFrame(draw);
     };
     animationFrame = requestAnimationFrame(draw);
@@ -222,6 +268,7 @@ function usePuppetAnimation(
     cue,
     reactionKey,
     talkDurationMs,
+    keris,
     isMotionReduced,
   ]);
 }
@@ -249,7 +296,7 @@ async function fetchOutfitImages(outfit: NusaOutfit): Promise<PartImages> {
   return new Map(entries);
 }
 
-async function loadImage(src: string): Promise<HTMLImageElement> {
+export async function loadImage(src: string): Promise<HTMLImageElement> {
   const image = new Image();
   image.src = src;
   await image.decode();

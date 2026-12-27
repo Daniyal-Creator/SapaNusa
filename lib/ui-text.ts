@@ -74,6 +74,20 @@ export const UI_TEXT = {
     title: (languageName: string) => `Yuk Belajar Bahasa ${languageName}!`,
     languageSwitcher: "Pilih bahasa yang mau dipelajari",
     addLanguage: "Tambah bahasa",
+    switchNotice: {
+      title: {
+        language: "Bahasa berhasil diganti!",
+        mode: "Mode berhasil diganti!",
+      },
+      languageBody: (languageName: string) =>
+        `Sekarang kamu belajar Bahasa ${languageName}`,
+      modeBody: {
+        kosakata: (languageName: string) =>
+          `Sekarang kamu di mode Kosakata ${languageName}`,
+        aksara: (languageName: string) =>
+          `Sekarang kamu di mode Aksara ${languageName}`,
+      },
+    },
     streakTarget: (milestone: number) => `${milestone}`,
     streakAllReached: "Maks",
     streakTierNames: [
@@ -110,6 +124,7 @@ export const UI_TEXT = {
     unitCompleted: "Beres!",
     unitLocked: (previousOrder: number) =>
       `Kebuka kalau Tes Unit ${previousOrder} udah beres`,
+    openUnit: (order: number) => `Buka Unit ${order}`,
     unitsHeading: "Daftar Unit",
     previousUnit: "Unit sebelumnya",
     nextUnit: "Unit berikutnya",
@@ -154,8 +169,8 @@ export const UI_TEXT = {
       detail: "5 menit · Kamera mati saat mulai",
       action: "Cari Partner",
     },
-    locked: (requiredUnits: number, languageName: string) =>
-      `Beresin ${requiredUnits} Unit Bahasa ${languageName} dulu biar kebuka, ya!`,
+    locked: (requiredLessons: number, languageName: string) =>
+      `Beresin ${requiredLessons} pelajaran Bahasa ${languageName} dulu biar kebuka, ya!`,
     aiPractice: {
       title: "Latihan Bicara AI",
       body: "Ngobrol dan dapat koreksi dari Nusa.",
@@ -269,9 +284,17 @@ export const UI_TEXT = {
       text: "Ketik jawabanmu, cocok kalau lagi nggak bisa bersuara.",
     },
     topicHeading: "Mau ngobrol soal apa?",
+    topicLabel: (topicNumber: number) => `Topik ${topicNumber}`,
+    topicHints: {
+      greeting: "Sapa, kenalan, dan tanya kabar.",
+      family: "Cerita soal orang-orang di rumah.",
+      food: "Bahas makanan dan minuman favoritmu.",
+      pattern: "Pakai kosakata dari unit ini.",
+    },
     freeTopic: "Bebas, Nusa yang pilih",
-    taskLabel: (taskNumber: number, total: number) =>
-      `Tugas Bicara ${taskNumber} dari ${total}`,
+    freeTopicLabel: "Kejutan",
+    freeTopicHint: "Nusa pilihkan topik sehari-hari yang pas buat level kamu.",
+    startTopic: "Mulai ngobrol",
     status: {
       "choosing-topic": "Pilih topik dulu, ya",
       "waiting-for-nusa": "Bentar, Nusa lagi mikir…",
@@ -303,6 +326,16 @@ export const UI_TEXT = {
     micProblemHint:
       "Mikrofonnya belum bisa dipakai. Kamu tetap bisa lanjut dengan Ngobrol Teks, tugasnya nggak hilang kok.",
     endSession: "Udahan dulu",
+    story: {
+      label: "Cerita",
+      sceneLabel: (sceneNumber: number, total: number) =>
+        `Adegan ${sceneNumber}/${total}`,
+      nusaAs: (role: string) => `Nusa sebagai ${role}`,
+      you: "Kamu",
+      history: "Riwayat obrolan",
+      openHistory: "Lihat riwayat obrolan",
+      farewell: (place: string) => `Perpisahan · ${place}`,
+    },
     summary: {
       title: "Mantap, sesi beres!",
       body: (completed: number, total: number) =>
@@ -317,8 +350,8 @@ export const UI_TEXT = {
   },
   matchmaking: {
     setup: {
-      locked: (requiredUnits: number, languageName: string) =>
-        `Beresin ${requiredUnits} Unit Bahasa ${languageName} dulu buat buka Ruang Peran, ya.`,
+      locked: (requiredLessons: number, languageName: string) =>
+        `Beresin ${requiredLessons} pelajaran Bahasa ${languageName} dulu buat buka Ruang Peran, ya.`,
       micTest: "Cek mikrofon",
       micTestStart: "Tes mikrofon dulu",
       micTestStop: "Udah cukup",
@@ -339,7 +372,7 @@ export const UI_TEXT = {
       body: "Mau perluas pencarian ke pemain dengan selisih Level sampai 5? Partnernya bisa sedikit lebih jago atau lebih pemula.",
       keepWaiting: "Tunggu dulu",
       agree: "Boleh, gas!",
-      solo: "Coba Mode Latihan Solo",
+      solo: "Latihan Bicara AI aja",
     },
     found: {
       title: "Asyik, partner ketemu!",
@@ -390,6 +423,8 @@ export const UI_TEXT = {
       examplesHeading: "Contoh kalimat",
     },
     transcriptHeading: "Transkrip",
+    history: "Riwayat obrolan",
+    stageLabel: "Panggung percakapan",
     connected: (partnerName: string) =>
       `Udah nyambung sama ${partnerName} · transkrip otomatis`,
     soloConnected: "Nusa lagi jadi lawan ngobrolmu",
@@ -447,12 +482,14 @@ export const UI_TEXT = {
     scopes: { all: "Semua", jv: "Jawa", su: "Sunda" },
     podiumLabel: "Tiga teratas",
     listLabel: "Peringkat 4 sampai 10",
+    scrollMore: "Gulir untuk Peringkat 4 dst.",
     rank: (rank: number) => `Peringkat ${rank}`,
     cheerMascot: (name: string, rank: number) =>
       `Soraki Nusa milik ${name} di peringkat ${rank}`,
     you: "Kamu",
     emptySlot: "Belum ada",
     noBadge: "Belum ada",
+    xp: (xp: number) => `${xp} XP`,
     viewerHeading: "Posisi kamu",
     firstXpPrompt: "Kumpulkan XP pertamamu untuk masuk Papan Peringkat",
     startLearning: "Mulai belajar",
@@ -462,6 +499,7 @@ export const UI_TEXT = {
   player: {
     menuLabel: (name: string) => `Pilihan untuk ${name}`,
     visitProfile: "Kunjungi Profil",
+    visitProfileOf: (name: string) => `Kunjungi Profil ${name}`,
     languagesHeading: "Bahasa yang dipelajari",
     noLanguages: "Belum memilih Bahasa Target.",
     notFoundTitle: "Profil nggak ketemu",
@@ -469,6 +507,14 @@ export const UI_TEXT = {
       "Akun ini mungkin sudah dihapus atau link-nya salah ketik.",
     backToLeaderboard: "Ke Papan Peringkat",
     opponentLabel: "Lawanmu",
+    achievementsHeading: "Pencapaian",
+    noBadgeYet: "Belum punya lencana",
+    unitTestsHeading: (count: number) => `Medali Tes Unit (${count})`,
+    unitTestLabel: (unitOrder: number, unitTitle: string) =>
+      `Tes Unit ${unitOrder}: ${unitTitle}`,
+    noUnitTests: (name: string) => `${name} belum lulus Tes Unit.`,
+    noFriends: (name: string) => `${name} belum punya teman.`,
+    showFewerFriends: "Tampilkan lebih sedikit",
   },
   friends: {
     pageTitle: "Teman",
@@ -479,13 +525,14 @@ export const UI_TEXT = {
     accept: "Terima",
     reject: "Tolak",
     isFriend: "Sudah Berteman",
+    quickLabel: (label: string, name: string) => `${label}: ${name}`,
     remove: "Hapus Teman",
     actionFailed: "Gagal, coba lagi sebentar lagi, ya.",
     incomingHeading: "Permintaan masuk",
     outgoingHeading: "Permintaan terkirim",
     friendsHeading: (count: number) => `Teman (${count})`,
     empty:
-      "Belum punya Teman. Buka Papan Peringkat, ketuk nama pemain, lalu pilih Tambah Teman.",
+      "Belum punya Teman. Buka Papan Peringkat, lalu tekan Tambah Teman di samping nama pemain.",
     openLeaderboard: "Buka Papan Peringkat",
     openBoards: "Buka Papan Ajakan",
     invitesHeading: "Ajakan Main",
@@ -506,18 +553,22 @@ export const UI_TEXT = {
   invitation: {
     pageTitle: "Undangan ke SapaNusa",
     heading: (name: string) => `${name} ngajak kamu belajar bahasa daerah!`,
-    intro:
-      "SapaNusa tempat belajar bahasa daerah lewat pelajaran singkat, ngobrol sama Nusa, dan duel kosakata bareng teman.",
+    greeting: "Hai, teman!",
+    message:
+      "Ayo belajar bahasa daerah bareng aku di SapaNusa. Kita bisa belajar kosakata baru, ngobrol sama Nusa, dan bermain bersama!",
+    closing: "Salam,",
+    opening: "Nusa lagi buka surat undanganmu…",
+    skipAnimation: "Lewati animasi",
     learningLabel: "Lagi belajar",
     badgeLabel: "Lencana",
     signUp: "Daftar sekarang",
-    hasAccount: "Udah punya akun?",
+    hasAccount: "Sudah punya akun?",
     signIn: "Masuk",
     tryDemo: "Coba duel kosakata dulu",
     back: "Ke beranda",
-    notFoundTitle: "Undangan nggak ketemu",
+    notFoundTitle: "Lho, suratnya kosong!",
     notFoundDescription:
-      "Link undangannya mungkin salah ketik. Kamu tetap bisa kenalan sama SapaNusa dari beranda.",
+      "Nusa sudah coba mencarinya, tapi sepertinya undanganmu tidak ditemukan. Coba minta link baru dari temanmu, ya!",
     sectionTitle: "Ajak Teman",
     sectionHint: "Belajar bareng lebih seru",
     copyLink: "Salin link",
@@ -529,6 +580,13 @@ export const UI_TEXT = {
     friendsEmpty:
       "Belum ada teman yang gabung. Kirim link-mu ke grup kelas, yuk!",
     friendCount: (count: number) => `${count} teman gabung lewat ajakanmu`,
+    shareDialogTitle: "Bagikan profilmu",
+    card: {
+      learningHeading: "Lagi belajar",
+      language: (languageName: string) => `Bahasa ${languageName}`,
+      level: (level: number) => `Level ${level}`,
+      noBadge: "Belum ada lencana",
+    },
   },
   profile: {
     tabsLabel: "Bagian profil",
@@ -621,12 +679,11 @@ export const UI_TEXT = {
     },
     chooseVoice: "Pilih suara",
     historyHeading: "Riwayat main",
+    friendsEmpty: "Belum punya teman. Tambah teman dari Papan Peringkat, yuk!",
+    seeAllFriends: (count: number) => `Lihat semua ${count} teman`,
     historyEmpty:
       "Belum ada riwayat main nih. Cobain Adu Kosakata atau Ruang Peran dulu, nanti muncul di sini!",
     historyAction: "Yuk ke halaman Main",
-    historyOpen: (count: number) =>
-      `Buka gulungan riwayat main (${count} riwayat)`,
-    historyClose: "Gulung lagi riwayat main",
     historyRange: (first: number, last: number, total: number) =>
       `${first}–${last} dari ${total} riwayat`,
     historyPagination: "Halaman riwayat main",
@@ -688,6 +745,7 @@ export const UI_TEXT = {
       politeness: "Tingkat tutur",
     },
     sentencesHeading: "Kalimatmu barusan",
+    seeSentences: "Lihat koreksi kalimatmu",
     noSentences: "Belum ada kalimat yang kerekam di sesi ini.",
     sentenceStatus: {
       correct: "Pas!",
@@ -778,10 +836,10 @@ export const UI_TEXT = {
     modeLabel: "Mode",
     languageDialogTitle: "Pilih bahasa",
     languageDialogIntro:
-      "Ruang Peran bisa dimainkan di bahasa yang Unit-nya udah cukup. Bahasa lain nyusul, ya!",
+      "Ruang Peran bisa dimainkan di bahasa yang pelajarannya udah cukup. Bahasa lain nyusul, ya!",
     languageLevel: (level: number) => `Level ${level}`,
-    languageLocked: (requiredUnits: number) =>
-      `Beresin ${requiredUnits} Unit dulu`,
+    languageLocked: (requiredLessons: number) =>
+      `Beresin ${requiredLessons} pelajaran dulu`,
     languageNotLearning: "Belum kamu pelajari",
     languageSoon: "Segera hadir",
     languageSelected: "Dipilih",
@@ -802,7 +860,7 @@ export const UI_TEXT = {
     },
     soloPanel: {
       title: "Latihan solo",
-      body: "Ngobrol santai bareng Nusa AI. Setelah siap, kamu pilih sendiri Kartu Roleplay-nya.",
+      body: "Ngobrol santai bareng Nusa AI. Setelah siap, kamu langsung pindah ke Latihan Bicara AI.",
     },
     searchSeat: "Partner acak",
     searchingSeat: "Lagi nyari…",
@@ -812,18 +870,11 @@ export const UI_TEXT = {
     searching: (elapsed: string, min: number, max: number) =>
       `Nyari partner Level ${min}–${max} · ${elapsed}`,
     found: (name: string) => `${name} ketemu! Lagi masuk Room…`,
-    startingSolo: "Nusa AI siap! Yuk pilih kartunya…",
+    startingSolo: "Nusa AI siap! Lagi buka Latihan Bicara AI…",
     guestRemovedTitle: "Kamu keluar dari Room",
     guestRemovedBody:
       "Pembuat Room ganti mode main, jadi Room ini nggak nunggu teman lagi.",
     device: "Cek mikrofon & kamera",
-    soloCards: {
-      title: "Pilih Kartu Roleplay",
-      intro: "Pilih situasi yang mau kamu latih bareng Nusa AI.",
-      start: "Mulai ngobrol!",
-      back: "Balik ke Ruang Tunggu",
-      empty: "Belum ada kartu buat Level kamu.",
-    },
   },
   playInvite: {
     invite: "Ajak Teman",
@@ -933,14 +984,18 @@ export const UI_TEXT = {
     share: {
       button: "Bagikan",
       dialogTitle: "Bagikan hasil pertandingan",
-      eyebrow: "Adu Kosakata",
-      cardTitle: {
-        win: "Menang!",
-        lose: "Kalah, tapi pantang nyerah!",
-        draw: "Seri!",
+      cardHeadline: {
+        win: "Menang melawan",
+        lose: "Kalah dari",
+        draw: "Seri dengan",
       },
-      matchup: (playerName: string, opponentName: string) =>
-        `${playerName} vs ${opponentName}`,
+      mascotsAlt: {
+        win: (playerName: string) => `Nusa milik ${playerName} berpose keren`,
+        lose: (playerName: string) =>
+          `Nusa milik ${playerName} tersungkur di tanah`,
+        draw: (playerName: string) =>
+          `Dua Nusa berbusana ${playerName} saling merangkul`,
+      },
     },
   },
   lesson: {
@@ -1027,7 +1082,9 @@ export const UI_TEXT = {
     listenFailed: "Suaranya lagi nggak bisa diputar. Coba lagi, ya!",
     options: "Pilihan jawaban",
     answerArea: "Jawabanmu",
-    answerHint: "Ketuk kata di bawah buat nyusun kalimatnya.",
+    answerHint: "Jawabanmu bakal muncul di sini.",
+    arrangeHint:
+      "Klik potongan katanya satu per satu, nggak perlu digeser. Klik lagi buat batalin.",
     pieces: "Pilihan kata",
     blank: "kosong",
     check: "Cek jawaban",
@@ -1054,7 +1111,7 @@ export const UI_TEXT = {
       total: "Total",
       effortSummary: (wrongCount: number, effortXp: number) =>
         `Udah termasuk +${effortXp} XP poin usaha dari ${wrongCount} soal yang masih perlu diulang.`,
-      back: "Lanjut belajar",
+      back: "Kembali ke halaman Belajar",
       saving: "Lagi nyimpen hasil…",
       savingBody: "Sebentar ya, Nusa lagi nyatet XP kamu.",
       saveFailedTitle: "Hasil belum kesimpen nih",
@@ -1458,6 +1515,17 @@ export const UI_TEXT = {
     updatedAt: "Terakhir diperbarui 17 Desember 2026",
     intro:
       "Singkatnya: SapaNusa cuma nyimpen data yang perlu buat kamu belajar, nggak dijual ke siapa pun, dan bisa kamu minta hapus kapan aja.",
+    narrator: {
+      sectionCounter: (section: number, total: number) =>
+        `${section} dari ${total}`,
+      next: "Lanjutkan",
+      back: "Bagian sebelumnya",
+      pause: "Jeda penjelasan",
+      resume: "Lanjutkan penjelasan",
+      restart: "Ulangi",
+      readAll: "Baca semua sekaligus",
+      backToNusa: "Kembali ke penjelasan Nusa",
+    },
     sections: [
       {
         heading: "Data apa aja yang disimpan?",
@@ -1819,7 +1887,7 @@ export const UI_TEXT = {
       },
       "roleplay-ready": {
         title: "Tekan siap kalau sudah oke",
-        body: "Di Matchmaking, tombol ini mulai nyari partner. Di Solo, kamu langsung pilih kartu buat ngobrol sama Nusa AI. Di Sama Teman, setelah kalian berdua siap, kalian pilih Kartu Roleplay bareng.",
+        body: "Di Matchmaking, tombol ini mulai nyari partner. Di Solo, kamu langsung pindah ke Latihan Bicara AI bareng Nusa. Di Sama Teman, setelah kalian berdua siap, kalian pilih Kartu Roleplay bareng.",
       },
       "roleplay-language": {
         title: "Pilih bahasanya",
@@ -1842,8 +1910,8 @@ export const UI_TEXT = {
         body: "Lihat situasi dan Tujuan di sini. Tujuan tercentang otomatis waktu frasa kuncinya kamu ucapkan.",
       },
       "session-transcript": {
-        title: "Transkrip percakapan",
-        body: "Semua yang kalian ucapkan muncul di sini, jadi gampang dicek lagi.",
+        title: "Panggung percakapan",
+        body: "Ucapan terakhir kalian muncul di gelembung ini. Obrolan lengkapnya ada di Riwayat obrolan di atas.",
       },
       "session-controls": {
         title: "Mikrofon & kamera",
@@ -1922,10 +1990,13 @@ export const UI_TEXT = {
     dialogTitle: "Bagikan pencapaianmu",
     formatLabel: "Ukuran gambar",
     formats: {
+      landscape: "Landscape 1,91:1",
       story: "Story 9:16",
       square: "Persegi 1:1",
     },
-    previewLabel: "Pratinjau gambar yang bakal dibagikan",
+    previewZoomLabel: "Lihat gambar yang bakal dibagikan lebih besar",
+    previewZoomHint: "Klik gambarnya buat lihat lebih besar",
+    viewerTitle: "Pratinjau gambar",
     download: "Unduh PNG",
     downloading: "Lagi bikin gambarnya…",
     downloadFailed: "Gambarnya gagal dibuat. Coba unduh sekali lagi, ya.",
@@ -1934,6 +2005,10 @@ export const UI_TEXT = {
     copyFailed: "Gagal nyalin link. Coba lagi, ya.",
     linkPending:
       "Link bagikan lagi disiapin. Sementara ini unduh gambarnya dulu, ya!",
+    shareWithLink: "Bagikan gambar + link",
+    shareRetry: "Gambarnya udah siap. Tekan Bagikan sekali lagi, ya!",
+    shareFailed:
+      "Menu bagikan gagal dibuka. Unduh gambarnya lalu salin link-nya, ya.",
     languageChip: (languageName: string) => `Bahasa ${languageName}`,
     cardBylineLabel: "Diraih oleh",
     cardFooter: "Yuk belajar bahasa daerah bareng Nusa di SapaNusa!",
@@ -1974,8 +2049,6 @@ export const UI_TEXT = {
     unitTest: {
       eyebrow: "Lulus Tes Unit!",
       title: (unitOrder: number) => `Tes Unit ${unitOrder} lulus!`,
-      cardTitle: (unitOrder: number, unitTitle: string) =>
-        `Unit ${unitOrder} · ${unitTitle}`,
       body: (unitTitle: string) =>
         `Materi ${unitTitle} udah kamu kuasai. Mantap!`,
     },
@@ -2015,21 +2088,10 @@ export const UI_TEXT = {
       keyLabel: (latin: string, name?: string) =>
         name ? `${name}, ${latin}` : latin,
     },
-    board: {
-      cardTitle: "Papan Tulis Aksara",
-      cardBody:
-        "Latihan nulis bebas pakai aksara yang udah kamu kumpulin dari pelajaran.",
-      heading: (scriptName: string) => `Papan Tulis ${scriptName}`,
+    writingSheet: {
       hint: "Ketuk untuk mulai nulis…",
       writingArea: "Tulisanmu",
       tapToWrite: "Ketuk untuk menulis pakai keyboard aksara",
-      clear: "Hapus semua",
-      copy: "Salin",
-      copied: "Tulisan aksara tersalin!",
-      copyFailed: "Gagal menyalin. Coba salin manual, ya.",
-      emptyCollection:
-        "Belum ada aksara yang terkumpul. Beresin pelajaran pertama dulu, yuk!",
-      expand: "Perbesar papan tulis",
     },
     explanation: {
       examples: "Contoh",
@@ -2067,7 +2129,6 @@ export const UI_TEXT = {
         `Benar ${correct} dari ${total} soal`,
       newCollection: "Aksara baru masuk koleksimu",
       backToPath: "Kembali ke jalur",
-      openBoard: "Coba di papan tulis",
     },
   },
 } as const;

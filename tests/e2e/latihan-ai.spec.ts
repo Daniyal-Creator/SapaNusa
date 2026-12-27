@@ -74,9 +74,9 @@ const CLOSING: TutorTurnOutput = {
   ],
 };
 
-// Pertanyaan yang sama juga ada di gelembung Nusa, jadi yang diperiksa kartu soal di atas.
+// Pertanyaan Nusa tampil di balon ucapannya di atas kepala Nusa.
 function taskCard(page: Page, task: string) {
-  return page.locator("header").getByText(task);
+  return page.locator('[aria-live="polite"]').getByText(task, { exact: true });
 }
 
 async function startSession(page: Page, method: "voice" | "text") {
@@ -124,7 +124,7 @@ test("Ngobrol Teks: a wrong answer is fixed by imitating the Contoh Benar", asyn
 
   await typeAnswer(page, text.imitateInputLabel, CORRECT_SENTENCE);
   await expect(taskCard(page, SECOND_TASK)).toBeVisible();
-  await expect(page.getByText(text.taskLabel(2, 5))).toBeVisible();
+  await expect(page.getByText(text.story.sceneLabel(2, 5))).toBeVisible();
 
   await page.getByRole("button", { name: text.endSession }).click();
   await expect(

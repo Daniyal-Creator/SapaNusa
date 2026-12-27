@@ -3,6 +3,10 @@ import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
 import { POLITENESS_PAIRS } from "@/lib/tutor/politeness-pairs";
 import { MIN_ANSWER_WORDS } from "@/lib/tutor/tutor-turn";
 import type { TaskOutcome, TutorTurnKind } from "@/lib/tutor/practice-session";
+import {
+  getPracticeStory,
+  type PracticeStoryId,
+} from "@/lib/tutor/practice-story";
 import type { TutorMode } from "@/lib/tutor/modes";
 
 // Balasan pendek agar cepat muncul, hemat token, dan hemat kredit suara Deepgram.
@@ -58,6 +62,8 @@ type GuideContext = {
   task: string | null;
   turn: TutorTurnKind;
   previousOutcome?: TaskOutcome;
+  storyId?: PracticeStoryId;
+  sceneIndex?: number;
 };
 
 const PREVIOUS_OUTCOME_LINES: Record<TaskOutcome, string> = {
@@ -71,17 +77,37 @@ function describeNewTask(language: string): string {
   return `Beri satu Tugas Bicara baru di dalam topik ini: satu kalimat pertanyaan atau ajakan dalam Bahasa ${language} yang bisa dijawab dalam satu atau dua kalimat, sebagai kalimat terakhir di lines. Di kolom task, salin kalimat Tugas Bicara itu persis sama; kalimat itu tampil di layar. Bila Tingkat Tutur ikut dilatih, sebut lawan bicaranya (misalnya simbah, guru, atau teman sekelas).`;
 }
 
-function describeTurn(
-  { turn, task, previousOutcome, languageCode }: GuideContext,
-  language: string,
-): string[] {
+// Mode Cerita: Nusa memerankan tokoh di adegan yang sedang tampil di layar, dan Tugas Bicara jadi aksi pelajar di adegan itu.
+function describeStory({
+  storyId,
+  sceneIndex = 0,
+  turn,
+}: GuideContext): string[] {
+  if (!storyId) return [];
+  const story = getPracticeStory(storyId);
+  const scene = story.scenes[sceneIndex] ?? story.scenes[0];
+  const isNewScene = turn === "opening" || turn === "next-task";
+  return [
+    `MODE CERITA: Latihan ini dimainkan sebagai cerita "${story.title}". ${story.premise} Pelajar adalah tokoh utama yang mengalami langsung ceritanya, bukan penonton.`,
+    `Adegan ${sceneIndex + 1} dari ${story.scenes.length}: ${scene.title}. ${scene.narration}`,
+    `Di adegan ini kamu memerankan ${scene.role}. Bicaralah sebagai tokoh itu langsung kepada pelajar, seolah kalian benar-benar berada di sana, tetap dengan watak Nusa yang hangat. Jangan menyebut dirimu tutor, jangan menyebut kata "latihan", "sesi", atau "tugas".`,
+    isNewScene
+      ? `Mulai dengan satu kalimat narasi pendek dalam Bahasa Indonesia yang menggambarkan suasana adegan (suara, aroma, atau gerak di sekitar), lalu Tugas Bicara berupa ucapan ${scene.role} yang mengajak pelajar ${scene.actionIdea}.`
+      : `Tetap di dalam adegan: tanggapi jawaban pelajar sebagai ${scene.role}. Pujian dan koreksi tetap boleh, tapi sampaikan seperti tokoh yang ramah.`,
+  ];
+}
+
+function describeTurn(context: GuideContext, language: string): string[] {
+  const { turn, task, previousOutcome, languageCode } = context;
   const outcome = previousOutcome
     ? [PREVIOUS_OUTCOME_LINES[previousOutcome]]
     : [];
   switch (turn) {
     case "opening":
       return [
-        "Buka sesi: sapa pelajar dengan namanya dalam Bahasa Indonesia, dengan kalimat yang berbeda setiap sesi, lalu sebut topiknya.",
+        context.storyId
+          ? "Buka cerita: sapa pelajar dengan namanya sebagai tokohmu dalam Bahasa Indonesia, dengan kalimat yang berbeda setiap kali."
+          : "Buka sesi: sapa pelajar dengan namanya dalam Bahasa Indonesia, dengan kalimat yang berbeda setiap sesi, lalu sebut topiknya.",
         describeNewTask(language),
       ];
     case "next-task":
@@ -89,7 +115,9 @@ function describeTurn(
     case "closing":
       return [
         ...outcome,
-        "Tutup sesi dengan hangat: rangkum singkat usaha pelajar dan ajak berlatih lagi. Jangan beri tugas baru; isi task dengan null.",
+        context.storyId
+          ? "Tutup cerita dengan hangat: satu kalimat narasi penutup adegan, rangkum singkat usaha pelajar, dan ajak bermain cerita lagi. Jangan beri tugas baru; isi task dengan null."
+          : "Tutup sesi dengan hangat: rangkum singkat usaha pelajar dan ajak berlatih lagi. Jangan beri tugas baru; isi task dengan null.",
       ];
     case "answer":
       return [
@@ -129,6 +157,7 @@ export function buildGuideInstructions(context: GuideContext): string {
     turn === "answer"
       ? ""
       : "Isi review dengan string kosong, verdict dengan null, mistakes dan focusWords dengan daftar kosong, dan correctSentence dengan null.",
+    ...describeStory(context),
     ...describeTurn(context, language),
     // Diletakkan paling akhir karena model kecil paling patuh pada aturan terakhir yang dibacanya.
     `ATURAN BAHASA WAJIB: sapaan, pujian, penjelasan, semangat, dan obrolan selalu dalam Bahasa Indonesia sehari-hari yang santai, dengan language "indonesian". Bahasa ${language} hanya untuk kalimat Tugas Bicara, Contoh Benar, dan contoh kata, dengan language "regional". Jangan pernah memuji atau menjelaskan dalam Bahasa ${language}.`,

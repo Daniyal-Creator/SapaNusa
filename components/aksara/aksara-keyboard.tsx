@@ -15,50 +15,26 @@ const KEY_CLASSES =
 const ACTION_KEY_CLASSES =
   "flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-accent-brown bg-surface-strong px-4 text-sm font-bold text-primary shadow-card transition duration-100 ease-out hover:bg-highlight active:translate-y-0.5 active:shadow-none lg:min-h-10";
 
-type KeyboardLayout = "docked" | "embedded";
-
-// "docked" menempel di bawah layar seperti keyboard HP. "embedded" ada di dalam kartu atau modal di desktop
-// dan menyesuaikan lebarnya; di HP dan tablet ia muncul dari bawah layar, jadi bentuknya sama dengan "docked".
-const LAYOUT_CLASSES: Record<
-  KeyboardLayout,
-  { frame: string; grid: string; counter: string }
-> = {
-  docked: {
-    frame: "rounded-t-3xl border-b-0",
-    grid: "max-h-44 grid-cols-5 sm:max-h-52 sm:grid-cols-7",
-    counter: "hidden sm:inline-flex",
-  },
-  embedded: {
-    frame: "@container rounded-t-3xl border-b-0 lg:rounded-2xl lg:border-b-2",
-    grid: "max-h-44 grid-cols-5 sm:grid-cols-7 lg:max-h-40 lg:grid-cols-5 lg:@md:max-h-52 lg:@md:grid-cols-7",
-    counter: "hidden sm:inline-flex lg:hidden lg:@md:inline-flex",
-  },
-};
-
 type AksaraKeyboardProps = {
-  layout?: KeyboardLayout;
   languageCode: LanguageCode;
   scriptName: string;
   groups: AksaraKeyGroup[];
   /** Hanya aksara yang sudah terkumpul; aksara lain sengaja tidak ditampilkan. */
   keys: AksaraKey[];
   totalKeyCount: number;
-  /** Bacaan latin di bawah aksara; dimatikan saat soal agar pengguna benar-benar mengenali aksaranya. */
-  showsLatinHints: boolean;
   onType: (insert: string) => void;
   onBackspace: () => void;
   /** Menutup keyboard di HP dan tablet; di desktop keyboard selalu terlihat. */
   onDone?: () => void;
 };
 
+/** Keyboard aksara tanpa bacaan latin, agar pengguna benar-benar mengenali aksaranya. */
 export function AksaraKeyboard({
-  layout = "docked",
   languageCode,
   scriptName,
   groups,
   keys,
   totalKeyCount,
-  showsLatinHints,
   onType,
   onBackspace,
   onDone,
@@ -76,12 +52,11 @@ export function AksaraKeyboard({
   const groupLabels = UI_TEXT.aksara.groupLabels[languageCode];
   const fontProps = aksaraTextProps(languageCode);
   const panelId = useId();
-  const layoutClasses = LAYOUT_CLASSES[layout];
 
   return (
     <section
       aria-label={text.label(scriptName)}
-      className={`relative overflow-hidden border-2 border-border-deco bg-surface ${layoutClasses.frame}`}
+      className="relative overflow-hidden rounded-t-3xl border-2 border-b-0 border-border-deco bg-surface"
     >
       <div
         aria-hidden="true"
@@ -110,9 +85,7 @@ export function AksaraKeyboard({
               </button>
             ))}
           </div>
-          <p
-            className={`${layoutClasses.counter} shrink-0 items-center gap-1 rounded-full bg-highlight px-2.5 py-1 text-[11px] font-extrabold text-primary`}
-          >
+          <p className="hidden shrink-0 items-center gap-1 rounded-full bg-highlight px-2.5 py-1 text-[11px] font-extrabold text-primary sm:inline-flex">
             <Sparkles className="size-3.5" aria-hidden="true" />
             {text.collected(keys.length, totalKeyCount)}
           </p>
@@ -130,7 +103,7 @@ export function AksaraKeyboard({
         <div
           id={panelId}
           role="tabpanel"
-          className={`grid gap-2 overflow-y-auto p-0.5 ${layoutClasses.grid}`}
+          className="grid max-h-44 grid-cols-5 gap-2 overflow-y-auto p-0.5 sm:max-h-52 sm:grid-cols-7"
         >
           {keys
             .filter((key) => key.group === activeGroup)
@@ -148,11 +121,6 @@ export function AksaraKeyboard({
                 >
                   {key.display}
                 </span>
-                {showsLatinHints && (
-                  <span className="text-[11px] font-bold text-muted">
-                    {key.latin}
-                  </span>
-                )}
               </button>
             ))}
         </div>

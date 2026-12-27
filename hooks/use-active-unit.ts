@@ -10,6 +10,8 @@ import {
 import {
   clampUnitIndex,
   findNearestIndex,
+  getPanelScrollLeft,
+  getScrollPaddingLeft,
   getScrollProgress,
   getUnitProgress,
   resolveActiveUnitIndex,
@@ -84,7 +86,9 @@ export function useActiveUnit({
       if (event.matches) {
         const scroller = scrollerRef.current;
         const panel = panelRefs.current[current];
-        if (scroller && panel) scroller.scrollLeft = panel.offsetLeft;
+        if (scroller && panel) {
+          scroller.scrollLeft = getPanelScrollLeft(scroller, panel);
+        }
       } else {
         setCompactSelection(current);
       }
@@ -116,11 +120,8 @@ export function useActiveUnit({
       );
       if (panels.length === 0) return;
       const scrollerRect = scroller.getBoundingClientRect();
-      const safeStart = Number.parseFloat(
-        getComputedStyle(scroller).scrollPaddingLeft,
-      );
-      const target =
-        (scrollerRect.left + (safeStart || 0) + scrollerRect.right) / 2;
+      const safeStart = getScrollPaddingLeft(scroller);
+      const target = (scrollerRect.left + safeStart + scrollerRect.right) / 2;
       const centers = panels.map((panel) => {
         const rect = panel.getBoundingClientRect();
         return rect.left + rect.width / 2;
@@ -158,12 +159,8 @@ export function useActiveUnit({
     const scroller = scrollerRef.current;
     const panel = panelRefs.current[targetIndex];
     if (!scroller || !panel) return;
-    const targetLeft =
-      scroller.scrollLeft +
-      (panel.getBoundingClientRect().left -
-        scroller.getBoundingClientRect().left);
     scroller.scrollTo({
-      left: Math.max(0, targetLeft),
+      left: getPanelScrollLeft(scroller, panel),
       behavior: prefersReducedMotion() ? "instant" : "smooth",
     });
   }

@@ -1,0 +1,97 @@
+/* Tombol ringkas bergaya game: warna rata dengan tepi bawah tebal yang tertekan saat diklik. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: 2px solid var(--edge);
+  border-radius: 0.75rem;
+  background: var(--fill);
+  box-shadow: 0 3px 0 var(--edge);
+  color: var(--label);
+  font-weight: 700;
+  line-height: 1;
+  transition:
+    transform 100ms ease-out,
+    box-shadow 100ms ease-out,
+    background-color 100ms ease-out;
+}
+
+.pressable {
+  cursor: pointer;
+}
+
+.pressable:hover {
+  background: var(--fill-hover);
+}
+
+.pressable:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--edge);
+}
+
+.pressable:focus-visible {
+  outline: 2px solid var(--color-heading);
+  outline-offset: 2px;
+}
+
+.pressable:disabled {
+  cursor: progress;
+  opacity: 0.7;
+  transform: none;
+}
+
+.profile {
+  --fill: var(--color-card);
+  --fill-hover: var(--color-highlight);
+  --edge: var(--color-accent-brown);
+  --label: var(--color-primary);
+}
+
+.add {
+  --fill: var(--color-gold);
+  --fill-hover: var(--color-gold-light);
+  --edge: var(--color-primary-active);
+  --label: var(--color-heading);
+}
+
+.accept {
+  --fill: var(--color-cta);
+  --fill-hover: var(--color-cta-hover);
+  --edge: var(--color-cta-dark);
+  --label: white;
+}
+
+.pending {
+  --fill: var(--color-surface);
+  --edge: var(--color-border-deco);
+  --label: var(--color-muted);
+}
+
+.friends {
+  --fill: var(--color-highlight);
+  --edge: var(--color-border-deco);
+  --label: var(--color-primary);
+}
+
+/* Pantulan kecil saat keadaan tombol berubah, misalnya setelah Tambah Teman ditekan. */
+@media (prefers-reduced-motion: no-preference) {
+  .changed {
+    animation: state-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+@keyframes state-pop {
+  from {
+    opacity: 0.4;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.coin {
+  border-radius: 999px;
+}

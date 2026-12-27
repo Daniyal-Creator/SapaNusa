@@ -12,7 +12,17 @@ const PHOTO_SIZES = {
   large: "size-24 border-[3px] lg:size-32",
   medium: "size-20 border-[3px] sm:size-24",
   podium: "size-13 border-[3px] sm:size-18",
+  "podium-runner-up": "size-11 border-[3px] sm:size-14",
+  // Varian Podium Papan Peringkat yang mengecil di laptop pendek agar Peringkat 4 tetap terlihat.
+  "podium-stage":
+    "size-13 border-[3px] sm:size-18 short-desktop:size-14 compact-desktop:size-12",
+  "podium-runner-up-stage":
+    "size-11 border-[3px] sm:size-14 short-desktop:size-12 compact-desktop:size-10",
   small: "size-10 border-2",
+  // Ukuran piksel asli kartu bagikan profil (1080 px lebar).
+  "share-story": "size-[320px] border-[12px]",
+  "share-square": "size-[200px] border-[10px]",
+  "share-landscape": "size-[150px] border-[7px]",
 } as const;
 
 type ProfileAvatarProps = {

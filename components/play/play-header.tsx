@@ -1,4 +1,4 @@
-import { LanguageSwitcher } from "@/components/learn/language-switcher";
+import { LanguageMenu } from "@/components/learn/language-menu";
 import { StreakBadge } from "@/components/learn/streak-badge";
 import { XpBar } from "@/components/ui/progress-bar";
 import { Ribbon } from "@/components/ui/ribbon";
@@ -36,7 +36,7 @@ export function PlayHeader({
         className="hidden h-0.5 min-w-8 flex-1 rounded-full bg-border-deco/60 md:block"
       />
       <div className="flex flex-wrap items-center gap-2">
-        <LanguageSwitcher
+        <LanguageMenu
           languageCodes={languageCodes}
           activeCode={activeLanguageCode}
           basePath="/main"

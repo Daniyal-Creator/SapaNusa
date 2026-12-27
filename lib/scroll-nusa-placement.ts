@@ -8,8 +8,12 @@ const FOCUS_ROUTES = [
   /^\/latihan-ai\/?$/,
 ];
 
-// Halaman yang sudah punya Nusa sendiri (pemandu onboarding), supaya tidak muncul dua Nusa sekaligus.
-const OWN_MASCOT_ROUTES = [/^\/onboarding\/?$/];
+// Halaman yang sudah punya Nusa sendiri (pemandu onboarding, penjelas Kebijakan Privasi, pengantar undangan), supaya tidak muncul dua Nusa sekaligus.
+const OWN_MASCOT_ROUTES = [
+  /^\/onboarding\/?$/,
+  /^\/kebijakan-privasi\/?$/,
+  /^\/undangan\/[^/]+\/?$/,
+];
 const HIDDEN_ROUTES = [...FOCUS_ROUTES, ...OWN_MASCOT_ROUTES];
 
 // Halaman yang punya bar tetap di bawah layar sebelum lebar desktop (navigasi dashboard, tombol laporan).

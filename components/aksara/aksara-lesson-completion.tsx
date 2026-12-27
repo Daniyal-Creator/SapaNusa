@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { submitAksaraLessonAttempt } from "@/app/belajar/aksara/[unitId]/[lessonId]/actions";
 import { RecapScoreTiles } from "@/components/lesson/recap-score-tiles";
 import { RecapXpCard } from "@/components/lesson/recap-xp-card";
@@ -10,6 +10,7 @@ import { Nusa } from "@/components/nusa/nusa";
 import { AchievementHighlight } from "@/components/share/achievement-highlight";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { useLessonAttempt } from "@/hooks/use-lesson-attempt";
+import { useSavingStatus } from "@/hooks/use-saving-status";
 import {
   getAchievementKey,
   getLessonAchievements,
@@ -33,7 +34,6 @@ type AksaraLessonCompletionProps = {
   learnerName: string;
   unitTest: UnitTestSummary | null;
   backHref: string;
-  boardHref: string;
   onOpenExplanation?: () => void;
 };
 
@@ -48,23 +48,42 @@ export function AksaraLessonCompletion({
   learnerName,
   unitTest,
   backHref,
-  boardHref,
   onOpenExplanation,
 }: AksaraLessonCompletionProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
+  // Memuat ulang halaman setelah tersimpan membawa XP yang sudah bertambah; rekap menghitung dari XP sebelumnya.
+  const [xpBeforeLesson] = useState(currentXp);
   const { reward, isFirstCompletion, isFailed, retry } = useLessonAttempt(
     () => submitAksaraLessonAttempt({ unitId, lessonId, correctCount }),
     { unitId, lessonId },
   );
 
+  const { status, canShowResult } = useSavingStatus({
+    isSaved: reward !== null,
+    isFailed,
+  });
+
   // Layar berganti tanpa navigasi, jadi pindahkan fokus ke judul hasil.
   useEffect(() => {
     titleRef.current?.focus();
-  }, [reward]);
+  }, [canShowResult]);
 
-  if (!reward) return <LessonSaveStatus isFailed={isFailed} onRetry={retry} />;
+  if (!reward || !canShowResult) {
+    return (
+      <LessonSaveStatus
+        activity="aksara"
+        status={status}
+        languageCode={languageCode}
+        onRetry={retry}
+      />
+    );
+  }
 
-  const achievements = getLessonAchievements({ currentXp, reward, unitTest });
+  const achievements = getLessonAchievements({
+    currentXp: xpBeforeLesson,
+    reward,
+    unitTest,
+  });
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-col items-center gap-4 px-4 py-12 text-center">
@@ -96,7 +115,7 @@ export function AksaraLessonCompletion({
 
       <RecapXpCard
         reward={reward}
-        currentXp={currentXp}
+        currentXp={xpBeforeLesson}
         languageCode={languageCode}
         wrongCount={total - correctCount}
       />
@@ -125,9 +144,6 @@ export function AksaraLessonCompletion({
       <div className="flex w-full flex-col gap-3 pt-2">
         <Link href={backHref} className={buttonClassName()}>
           {text.backToPath}
-        </Link>
-        <Link href={boardHref} className={buttonClassName("secondary")}>
-          {text.openBoard}
         </Link>
         {onOpenExplanation && (
           <Button variant="secondary" onClick={onOpenExplanation}>

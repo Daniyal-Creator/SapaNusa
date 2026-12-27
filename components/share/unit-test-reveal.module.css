@@ -1,0 +1,45 @@
+/* Medali melompat masuk, mendarat sedikit memantul, lalu mengambang pelan. */
+.medal {
+  animation:
+    medal-land 0.8s cubic-bezier(0.22, 1.15, 0.36, 1) backwards,
+    medal-float 3.6s 0.8s ease-in-out infinite;
+}
+
+.rays {
+  animation:
+    rays-in 0.6s 0.35s ease-out backwards,
+    rays-turn 28s linear infinite;
+}
+
+@keyframes medal-land {
+  from {
+    opacity: 0;
+    transform: translateY(-48px) scale(0.4) rotate(-24deg);
+  }
+}
+
+@keyframes medal-float {
+  50% {
+    transform: translateY(-5px) rotate(1.5deg);
+  }
+}
+
+@keyframes rays-in {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+@keyframes rays-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .medal,
+  .rays {
+    animation: none;
+  }
+}

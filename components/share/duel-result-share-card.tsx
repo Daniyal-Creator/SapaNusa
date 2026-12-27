@@ -1,72 +1,76 @@
+"use client";
+
 import type { Ref } from "react";
-import { Keris } from "@/components/duel/keris";
-import { Nusa } from "@/components/nusa/nusa";
-import type { NusaMood } from "@/components/nusa/rigs";
-import { MegaMendung } from "@/components/ui/ornaments";
-import { HaloRays } from "@/components/ui/svg-motifs";
+import { useDuelMascotArt } from "@/hooks/use-duel-mascot-art";
 import {
   SHARE_CARD_SIZES,
   type ShareCardFormat,
 } from "@/lib/achievement/share-card";
+import type {
+  DuelMascotArt,
+  MascotAnchor,
+  MascotRole,
+} from "@/lib/duel-share-art";
 import type { DuelOutcome } from "@/lib/game/duel";
-import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
+import type { LanguageCode } from "@/lib/languages";
+import type { NusaOutfit } from "@/lib/nusa-outfit";
 import { UI_TEXT } from "@/lib/ui-text";
-import { getDuelXpReward } from "@/lib/xp";
-import { ShareCardBackdrop } from "./share-card-backdrop";
+import { ShareCardScene } from "./share-card-scene";
 
 const text = UI_TEXT.duel.share;
 
-// Ekspresi Nusa di kartu sama dengan suasana hasilnya, seperti maskot di arena.
-const OUTCOME_MOODS: Record<DuelOutcome, NusaMood> = {
-  win: "happy",
-  lose: "sad",
-  draw: "idle",
-};
+// Nama panggilan paling panjang 20 huruf; di atas batas ini hurufnya dikecilkan agar tetap satu baris.
+const LONG_NAME_LENGTH = 12;
 
 type CardLayout = {
-  padding: string;
-  wordmark: string;
-  languageChip: string;
-  spotlight: string;
-  keris: string;
-  eyebrowRow: string;
-  nusa: string;
-  eyebrow: string;
-  title: string;
-  matchup: string;
-  xp: string;
-  footer: string;
+  /** Garis tanah tempat kedua maskot berpijak. */
+  groundY: number;
+  /** Kotak terbesar untuk gambar maskot; gambarnya diperkecil sampai muat, rata bawah di garis tanah. */
+  mascotsBox: { width: number; height: number };
+  /** Maskot sedikit turun dari garis tanah supaya kakinya menapak di rumput, bukan di garis cakrawala. */
+  footSink: number;
+  heading: string;
+  headline: string;
+  opponentName: string;
+  longOpponentName: string;
+  nameTag: string;
+  nameTagGap: number;
 };
 
 // Ukuran piksel asli agar PNG tajam; pratinjau di dialog memperkecilnya dengan transform.
 const CARD_LAYOUTS: Record<ShareCardFormat, CardLayout> = {
+  landscape: {
+    groundY: 530,
+    mascotsBox: { width: 600, height: 270 },
+    footSink: 30,
+    heading: "top-[60px] gap-[10px]",
+    headline: "text-[38px]",
+    opponentName: "px-[30px] py-[9px] text-[48px]",
+    longOpponentName: "px-[26px] py-[11px] text-[36px]",
+    nameTag: "px-[16px] py-[5px] text-[18px]",
+    nameTagGap: 9,
+  },
   story: {
-    padding: "px-[96px] pt-[88px] pb-[200px]",
-    wordmark: "text-[72px]",
-    languageChip: "px-[36px] py-[14px] text-[36px]",
-    spotlight: "size-[640px]",
-    keris: "w-[200px]",
-    eyebrowRow: "mt-[24px] gap-[20px]",
-    nusa: "w-[420px]",
-    eyebrow: "px-[52px] py-[16px] text-[44px]",
-    title: "mt-[24px] text-[120px]",
-    matchup: "mt-[24px] text-[52px]",
-    xp: "mt-[32px] px-[56px] py-[18px] text-[60px]",
-    footer: "text-[38px]",
+    groundY: 1580,
+    mascotsBox: { width: 900, height: 800 },
+    footSink: 70,
+    heading: "top-[300px] gap-[28px]",
+    headline: "text-[84px]",
+    opponentName: "px-[64px] py-[22px] text-[112px]",
+    longOpponentName: "px-[56px] py-[26px] text-[76px]",
+    nameTag: "px-[30px] py-[10px] text-[38px]",
+    nameTagGap: 22,
   },
   square: {
-    padding: "px-[80px] pt-[48px] pb-[110px]",
-    wordmark: "text-[52px]",
-    languageChip: "px-[28px] py-[10px] text-[28px]",
-    spotlight: "size-[360px]",
-    keris: "w-[140px]",
-    eyebrowRow: "mt-[8px] gap-[14px]",
-    nusa: "w-[230px]",
-    eyebrow: "px-[40px] py-[10px] text-[30px]",
-    title: "mt-[10px] text-[76px]",
-    matchup: "mt-[8px] text-[34px]",
-    xp: "mt-[14px] px-[40px] py-[10px] text-[40px]",
-    footer: "text-[28px]",
+    groundY: 860,
+    mascotsBox: { width: 760, height: 520 },
+    footSink: 40,
+    heading: "top-[96px] gap-[16px]",
+    headline: "text-[60px]",
+    opponentName: "px-[48px] py-[14px] text-[76px]",
+    longOpponentName: "px-[40px] py-[18px] text-[56px]",
+    nameTag: "px-[24px] py-[8px] text-[28px]",
+    nameTagGap: 14,
   },
 };
 
@@ -75,96 +79,150 @@ type DuelResultShareCardProps = {
   languageCode: LanguageCode;
   playerName: string;
   opponentName: string;
+  /** Busana maskot pemain, sama seperti di arena. */
+  playerOutfit: NusaOutfit;
   format: ShareCardFormat;
   ref?: Ref<HTMLDivElement>;
 };
 
-/** Kartu gambar hasil Adu Kosakata: Nusa dengan ekspresi sesuai hasil, label berapit keris, lawan, dan XP. */
+/**
+ * Kartu gambar hasil Adu Kosakata dengan latar daerah bahasanya: maskot pemain berpose keren saat
+ * menang, tersungkur saat kalah, atau dua maskot saling merangkul saat seri; lawannya disebut di atas.
+ */
 export function DuelResultShareCard({
   outcome,
   languageCode,
   playerName,
   opponentName,
+  playerOutfit,
   format,
   ref,
 }: DuelResultShareCardProps) {
   const layout = CARD_LAYOUTS[format];
+  const mascotArt = useDuelMascotArt(outcome, playerOutfit);
+  const opponentNameClassName =
+    opponentName.length > LONG_NAME_LENGTH
+      ? layout.longOpponentName
+      : layout.opponentName;
 
   return (
     <div
       ref={ref}
       style={SHARE_CARD_SIZES[format]}
-      className={`relative flex flex-col items-center overflow-hidden bg-primary text-center text-page ${layout.padding}`}
+      className="relative overflow-hidden bg-page text-center text-heading"
     >
-      <ShareCardBackdrop />
+      <ShareCardScene
+        languageCode={languageCode}
+        format={format}
+        groundY={layout.groundY}
+      />
 
-      <header className="relative flex w-full items-center justify-between">
-        <p
-          className={`font-heading font-extrabold text-gold ${layout.wordmark}`}
-        >
-          {UI_TEXT.appName}
-        </p>
-        <p
-          className={`rounded-full border-[3px] border-gold/60 bg-page/10 font-bold ${layout.languageChip}`}
-        >
-          {UI_TEXT.achievement.languageChip(LANGUAGE_NAMES[languageCode])}
-        </p>
-      </header>
-
-      <div className="relative flex flex-1 flex-col items-center justify-center">
-        <div
-          className={`relative flex items-center justify-center ${layout.spotlight}`}
-        >
-          <span className="absolute inset-[4%] rounded-full bg-gold/15" />
-          <span className="absolute inset-[16%] rounded-full bg-gold/25" />
-          <svg viewBox="0 0 200 200" className="absolute inset-0 size-full">
-            <HaloRays
-              centerX={100}
-              centerY={100}
-              innerRadius={72}
-              outerRadius={99}
-              count={28}
-              strokeWidth={3}
-              className="stroke-gold/60"
-            />
-          </svg>
-          <MegaMendung className="absolute top-[6%] -left-[14%] w-[34%] opacity-60" />
-          <MegaMendung className="absolute top-[14%] -right-[12%] w-[28%] -scale-x-100 opacity-50" />
-          <Nusa
-            outfit={languageCode}
-            mood={OUTCOME_MOODS[outcome]}
-            isInteractive={false}
-            className={`relative z-10 ${layout.nusa}`}
-          />
-        </div>
-        {/* Dua keris mengapit label permainan, menunjuk ke luar seperti lambang Adu Kosakata di arena. */}
-        <div className={`flex items-center ${layout.eyebrowRow}`}>
-          <Keris className={`-scale-x-100 drop-shadow-lg ${layout.keris}`} />
-          <p
-            className={`rounded-full bg-gold font-heading font-extrabold tracking-wider text-heading uppercase ${layout.eyebrow}`}
-          >
-            {text.eyebrow}
-          </p>
-          <Keris className={`drop-shadow-lg ${layout.keris}`} />
-        </div>
-        <h1
-          className={`leading-none text-balance text-gold-light ${layout.title}`}
-        >
-          {text.cardTitle[outcome]}
+      <div
+        className={`absolute inset-x-0 flex flex-col items-center ${layout.heading}`}
+      >
+        <h1 className={`leading-none text-primary ${layout.headline}`}>
+          {text.cardHeadline[outcome]}
         </h1>
-        <p className={`font-bold ${layout.matchup}`}>
-          {text.matchup(playerName, opponentName)}
-        </p>
         <p
-          className={`rounded-full border-[4px] border-gold bg-page/10 font-heading font-extrabold text-gold ${layout.xp}`}
+          className={`rounded-full border-[6px] border-gold bg-ribbon font-heading leading-none font-extrabold whitespace-nowrap text-gold-light shadow-[0_10px_0_rgb(60_30_10/0.25)] ${opponentNameClassName}`}
         >
-          {UI_TEXT.xpReward(getDuelXpReward(outcome))}
+          {opponentName}
         </p>
       </div>
 
-      <p className={`relative font-bold text-surface ${layout.footer}`}>
-        {UI_TEXT.achievement.cardFooter}
-      </p>
+      {mascotArt && (
+        <DuelMascots
+          art={mascotArt}
+          layout={layout}
+          names={{ player: playerName, opponent: opponentName }}
+          alt={text.mascotsAlt[outcome](playerName)}
+        />
+      )}
+    </div>
+  );
+}
+
+type DuelMascotsProps = {
+  art: DuelMascotArt;
+  layout: CardLayout;
+  names: Record<MascotRole, string>;
+  alt: string;
+};
+
+type NameTag = {
+  role: MascotRole;
+  anchor: MascotAnchor;
+  left: number;
+  shift: string;
+};
+
+/**
+ * Satu papan nama di tengah atas maskot. Dua maskot yang merangkul kepalanya berdempetan, jadi papan
+ * namanya digeser keluar dari titik tengah keduanya agar tidak bertumpuk.
+ */
+function placeNameTags(
+  anchors: DuelMascotArt["anchors"],
+  width: number,
+  gap: number,
+): NameTag[] {
+  const { player, opponent } = anchors;
+  if (player && opponent) {
+    const middleX = ((player.centerX + opponent.centerX) / 2) * width;
+    return [
+      {
+        role: "player",
+        anchor: player,
+        left: middleX - gap / 2,
+        shift: "-translate-x-full",
+      },
+      {
+        role: "opponent",
+        anchor: opponent,
+        left: middleX + gap / 2,
+        shift: "",
+      },
+    ];
+  }
+  if (!player) return [];
+  return [
+    {
+      role: "player",
+      anchor: player,
+      left: player.centerX * width,
+      shift: "-translate-x-1/2",
+    },
+  ];
+}
+
+/** Gambar maskot berpijak di tanah, dengan papan nama kecil di atas kepalanya. */
+function DuelMascots({ art, layout, names, alt }: DuelMascotsProps) {
+  const { mascotsBox, groundY, footSink, nameTag, nameTagGap } = layout;
+  const scale = Math.min(
+    mascotsBox.width / art.width,
+    mascotsBox.height / art.height,
+  );
+  const width = art.width * scale;
+  const height = art.height * scale;
+
+  return (
+    <div
+      className="absolute left-1/2 -translate-x-1/2"
+      style={{ width, height, top: groundY + footSink - height }}
+    >
+      {/* Gambar statis atau data URL hasil canvas; next/image mengubahnya ke JPEG tanpa latar transparan. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={art.src} alt={alt} className="size-full" />
+      {placeNameTags(art.anchors, width, nameTagGap).map(
+        ({ role, anchor, left, shift }) => (
+          <p
+            key={role}
+            className={`absolute -translate-y-full rounded-full border-[4px] border-ribbon bg-card font-bold whitespace-nowrap ${shift} ${nameTag}`}
+            style={{ left, top: anchor.top * height - nameTagGap }}
+          >
+            {names[role]}
+          </p>
+        ),
+      )}
     </div>
   );
 }

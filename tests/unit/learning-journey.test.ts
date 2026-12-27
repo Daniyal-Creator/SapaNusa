@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   clampUnitIndex,
   findNearestIndex,
+  findNewlyUnlockedUnitId,
   getPreviousUnitId,
   getScrollProgress,
   getUnitProgress,
@@ -81,6 +82,43 @@ describe("resolveNusaUnitId", () => {
     expect(
       resolveNusaUnitId({ units: [], chosenUnitId: null, pendingUnitId: null }),
     ).toBeNull();
+  });
+});
+
+describe("findNewlyUnlockedUnitId", () => {
+  const lesson = {
+    id: "jv-unit-2-lesson-1",
+    order: 1,
+    title: "Dasar",
+    description: "",
+    xpReward: 10,
+    isCompleted: false,
+    isUnitTest: false,
+    status: "current" as const,
+  };
+  const path = [
+    units[0],
+    { ...units[1], lessons: [lesson] },
+    createUnit(3, "locked"),
+  ];
+  const passedUnitTest = {
+    unitId: "jv-unit-1",
+    lessonId: "jv-unit-1-test",
+    isFirstCompletion: true,
+  };
+
+  it("menemukan unit yang terbuka setelah Tes Unit pertama kali lulus", () => {
+    expect(findNewlyUnlockedUnitId(path, passedUnitTest)).toBe("jv-unit-2");
+  });
+
+  it("tidak membuka unit saat Tes Unit hanya diulang atau tidak ada pelajaran baru", () => {
+    expect(
+      findNewlyUnlockedUnitId(path, {
+        ...passedUnitTest,
+        isFirstCompletion: false,
+      }),
+    ).toBeNull();
+    expect(findNewlyUnlockedUnitId(path, null)).toBeNull();
   });
 });
 

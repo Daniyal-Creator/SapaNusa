@@ -14,12 +14,12 @@ export default function LearnLoading() {
     <div role="status" className="flex flex-col">
       <span className="sr-only">{UI_TEXT.loading}</span>
       <RouteLoadingSignal />
-      <div className="flex flex-col gap-3 border-b-2 border-border-deco bg-surface px-4 pt-4 pb-3 lg:px-8 lg:py-6">
-        <div className="flex gap-1.5">
-          <SkeletonBlock className="h-11 w-20 rounded-full" />
-          <SkeletonBlock className="h-11 w-20 rounded-full" />
+      <div className="flex flex-col gap-3 border-b-2 border-border-deco bg-surface px-4 py-2.5 lg:px-8 lg:py-6">
+        <div className="flex items-center gap-2">
+          <SkeletonBlock className="mr-auto h-10 w-32 rounded-full" />
+          <SkeletonBlock className="h-10 w-16 rounded-full" />
+          <SkeletonBlock className="h-10 w-20 rounded-full" />
         </div>
-        <SkeletonBlock className="h-3.5 w-full rounded-full lg:hidden" />
       </div>
       <div className="flex flex-col items-center gap-12 py-10">
         <SkeletonBlock className="h-8 w-56" />

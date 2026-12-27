@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Unit } from "@/lib/db/learning";
-import { countCompletedUnits, isGameUnlocked } from "@/lib/game/game-gates";
+import { countCompletedLessons, isGameUnlocked } from "@/lib/game/game-gates";
 
 function buildUnit(order: number, completedFlags: boolean[]): Unit {
   return {
@@ -20,24 +20,24 @@ function buildUnit(order: number, completedFlags: boolean[]): Unit {
 }
 
 describe("isGameUnlocked", () => {
-  it("opens Adu Kosakata after one completed unit", () => {
-    expect(isGameUnlocked("duel", 0)).toBe(false);
-    expect(isGameUnlocked("duel", 1)).toBe(true);
+  it("opens Adu Kosakata after two completed lessons", () => {
+    expect(isGameUnlocked("duel", 1)).toBe(false);
+    expect(isGameUnlocked("duel", 2)).toBe(true);
   });
 
-  it("opens Ruang Peran after two completed units", () => {
-    expect(isGameUnlocked("roleplay", 1)).toBe(false);
-    expect(isGameUnlocked("roleplay", 2)).toBe(true);
+  it("opens Ruang Peran after three completed lessons", () => {
+    expect(isGameUnlocked("roleplay", 2)).toBe(false);
+    expect(isGameUnlocked("roleplay", 3)).toBe(true);
   });
 });
 
-describe("countCompletedUnits", () => {
-  it("counts only units whose lessons are all done", () => {
+describe("countCompletedLessons", () => {
+  it("counts completed lessons across all units", () => {
     const units = [
       buildUnit(1, [true, true, true]),
       buildUnit(2, [true, false, true]),
       buildUnit(3, [true, true]),
     ];
-    expect(countCompletedUnits(units)).toBe(2);
+    expect(countCompletedLessons(units)).toBe(7);
   });
 });

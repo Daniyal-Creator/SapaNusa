@@ -1,32 +1,19 @@
-import { StatusMessage } from "@/components/shell/status-message";
-import { Button } from "@/components/ui/button";
+import { SavingMessage } from "@/components/nusa/saving/saving-message";
+import type { LanguageCode } from "@/lib/languages";
+import type {
+  SavingActivity,
+  SavingStatus,
+} from "@/lib/saving-scene/scene-script";
 import { UI_TEXT } from "@/lib/ui-text";
 
-const text = UI_TEXT.lesson.result;
-
 type LessonSaveStatusProps = {
-  isFailed: boolean;
+  activity: SavingActivity;
+  status: SavingStatus;
+  languageCode: LanguageCode;
   onRetry: () => void;
 };
 
 /** Layar saat hasil Pelajaran sedang disimpan atau gagal disimpan. */
-export function LessonSaveStatus({ isFailed, onRetry }: LessonSaveStatusProps) {
-  if (isFailed) {
-    return (
-      <StatusMessage
-        mood="think"
-        title={text.saveFailedTitle}
-        description={text.saveFailedBody}
-      >
-        <Button onClick={onRetry}>{text.retry}</Button>
-      </StatusMessage>
-    );
-  }
-  return (
-    <StatusMessage
-      mood="think"
-      title={text.saving}
-      description={text.savingBody}
-    />
-  );
+export function LessonSaveStatus(props: LessonSaveStatusProps) {
+  return <SavingMessage text={UI_TEXT.lesson.result} {...props} />;
 }

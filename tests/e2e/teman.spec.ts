@@ -63,14 +63,13 @@ test.beforeAll(async () => {
   });
 });
 
-test("opens a public profile from the Menu Pemain on the leaderboard", async ({
+test("opens a public profile straight from the leaderboard", async ({
   page,
 }) => {
   await page.goto("/peringkat");
   await page
-    .getByRole("button", { name: playerText.menuLabel(rival.nickname) })
+    .getByRole("link", { name: playerText.visitProfileOf(rival.nickname) })
     .click();
-  await page.getByRole("link", { name: playerText.visitProfile }).click();
 
   await expect(page).toHaveURL(new RegExp(`/profil/${rival.id}$`));
   // Next menyimpan Papan Peringkat yang tersembunyi, jadi pemeriksaan dibatasi pada halaman yang tampil.
@@ -80,6 +79,25 @@ test("opens a public profile from the Menu Pemain on the leaderboard", async ({
   ).toBeVisible();
   await expect(profile.getByText("Kota Malang")).toBeVisible();
   await expect(profile.getByText(rival.email)).toHaveCount(0);
+});
+
+test("lists Teman on the own profile and opens their profile", async ({
+  page,
+  learnerAccount,
+}) => {
+  const friend = await createRankedAccount({
+    nickname: uniqueNickname("Sahabat"),
+    xp: { su: 10 },
+  });
+  await makeFriends(learnerAccount.id, friend.id);
+
+  await page.goto("/profil");
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: playerText.visitProfileOf(friend.nickname) })
+    .first()
+    .click();
+  await expect(page).toHaveURL(new RegExp(`/profil/${friend.id}$`));
 });
 
 test("shows a friendly message for an unknown profile", async ({ page }) => {
@@ -99,10 +117,15 @@ test("sends, accepts, and removes a Teman", async ({
 
   await page.goto("/peringkat");
   await page
-    .getByRole("button", { name: playerText.menuLabel(friend.nickname) })
+    .getByRole("button", {
+      name: friendsText.quickLabel(friendsText.add, friend.nickname),
+    })
     .click();
-  await page.getByRole("button", { name: friendsText.add }).click();
-  await expect(page.getByText(friendsText.requestSent)).toBeVisible();
+  await expect(
+    page.getByRole("img", {
+      name: friendsText.quickLabel(friendsText.requestSent, friend.nickname),
+    }),
+  ).toBeVisible();
 
   // Kabar datang lewat channel Akun, tanpa memuat ulang halaman.
   await expect(

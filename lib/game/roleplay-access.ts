@@ -1,12 +1,12 @@
 import { getLearner, getUnits, type Learner } from "@/lib/db/learning";
 import type { LanguageCode } from "@/lib/languages";
 import { getLevelProgress } from "@/lib/xp";
-import { countCompletedUnits, isGameUnlocked } from "./game-gates";
+import { countCompletedLessons, isGameUnlocked } from "./game-gates";
 
 export type RoleplayAccess =
   { isUnlocked: true; learner: Learner; level: number } | { isUnlocked: false };
 
-// Alamat sesi bisa diketik langsung, jadi syarat Unit diperiksa lagi sebelum sesi dibuka.
+// Alamat sesi bisa diketik langsung, jadi syarat Pelajaran diperiksa lagi sebelum sesi dibuka.
 export async function getRoleplayAccess(
   languageCode: LanguageCode,
 ): Promise<RoleplayAccess> {
@@ -14,8 +14,8 @@ export async function getRoleplayAccess(
   const targetLanguage = learner.targetLanguages.find(
     ({ code }) => code === languageCode,
   );
-  const completedUnits = countCompletedUnits(await getUnits(languageCode));
-  if (!targetLanguage || !isGameUnlocked("roleplay", completedUnits)) {
+  const completedLessons = countCompletedLessons(await getUnits(languageCode));
+  if (!targetLanguage || !isGameUnlocked("roleplay", completedLessons)) {
     return { isUnlocked: false };
   }
   return {

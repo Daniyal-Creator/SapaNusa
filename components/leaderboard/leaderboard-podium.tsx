@@ -1,8 +1,8 @@
-"use client";
-
 import { Crown, UserRound } from "lucide-react";
-import Image from "next/image";
-import { type CSSProperties, useState } from "react";
+import Link from "next/link";
+import type { CSSProperties } from "react";
+import { QuickFriendButton } from "@/components/player/quick-friend-button";
+import { gameButtonClassName } from "@/components/ui/game-button";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import type { LeaderboardEntry } from "@/lib/db/leaderboard";
 import type { FriendshipState } from "@/lib/friendship";
@@ -11,9 +11,10 @@ import {
   PODIUM_NUSA_LAND_OFFSET_MS,
   type PodiumRank,
 } from "@/lib/leaderboard-podium";
+import { publicProfilePath } from "@/lib/player";
+import { PROFILE_PATH } from "@/lib/profile-tabs";
 import { UI_TEXT } from "@/lib/ui-text";
 import { LeaderboardBadge } from "./leaderboard-badge";
-import { LeaderboardName } from "./leaderboard-name";
 import { PodiumNusa } from "./podium-nusa";
 import {
   ChampionConfetti,
@@ -42,8 +43,10 @@ const PODIUM_SLOTS: readonly PodiumSlotConfig[] = [
   {
     rank: 1,
     orderClass: "order-2 z-10",
-    nusaWidthClass: "w-26 sm:w-40 md:w-46",
-    blockMinHeightClass: "min-h-60 sm:min-h-74",
+    nusaWidthClass:
+      "w-26 sm:w-40 md:w-46 short-desktop:w-34 compact-desktop:w-26",
+    blockMinHeightClass:
+      "min-h-80 sm:min-h-96 short-desktop:min-h-72 compact-desktop:min-h-62",
     capClass:
       "border-map-mid/80 bg-gradient-to-b from-page via-gold-light to-gold",
     faceClass:
@@ -57,8 +60,10 @@ const PODIUM_SLOTS: readonly PodiumSlotConfig[] = [
   {
     rank: 2,
     orderClass: "order-1",
-    nusaWidthClass: "w-20 sm:w-32 md:w-36",
-    blockMinHeightClass: "min-h-48 sm:min-h-58",
+    nusaWidthClass:
+      "w-20 sm:w-32 md:w-36 short-desktop:w-28 compact-desktop:w-22",
+    blockMinHeightClass:
+      "min-h-69 sm:min-h-80 short-desktop:min-h-60 compact-desktop:min-h-54",
     capClass:
       "border-silver bg-gradient-to-b from-card via-silver-light to-silver/80",
     faceClass:
@@ -72,8 +77,10 @@ const PODIUM_SLOTS: readonly PodiumSlotConfig[] = [
   {
     rank: 3,
     orderClass: "order-3",
-    nusaWidthClass: "w-20 sm:w-30 md:w-34",
-    blockMinHeightClass: "min-h-42 sm:min-h-48",
+    nusaWidthClass:
+      "w-20 sm:w-30 md:w-34 short-desktop:w-26 compact-desktop:w-20",
+    blockMinHeightClass:
+      "min-h-57 sm:min-h-64 short-desktop:min-h-50 compact-desktop:min-h-46",
     capClass:
       "border-bronze bg-gradient-to-b from-surface via-bronze-light to-bronze/80",
     faceClass:
@@ -97,7 +104,7 @@ export function LeaderboardPodium({
   friendships,
 }: LeaderboardPodiumProps) {
   return (
-    <div className="relative overflow-hidden rounded-3xl border-2 border-border-deco/80 bg-surface/55 px-2 pt-8 pb-5 shadow-card sm:px-6 sm:pt-10 sm:pb-6">
+    <div className="relative overflow-hidden rounded-3xl border-2 border-border-deco/80 bg-surface/55 px-2 pt-8 pb-5 shadow-card sm:px-6 sm:pt-10 sm:pb-6 short-desktop:pt-5 short-desktop:pb-4 compact-desktop:pt-3 compact-desktop:pb-3">
       <StageHorizonBackdrop />
 
       <div className="relative z-10">
@@ -127,7 +134,7 @@ export function LeaderboardPodium({
                   )}
                   {entry ? (
                     <div
-                      className="motion-safe:animate-podium-nusa-land"
+                      className="origin-bottom motion-safe:animate-podium-nusa-land"
                       style={
                         {
                           animationDelay: `${nusaDelayMs}ms`,
@@ -167,7 +174,7 @@ export function LeaderboardPodium({
                   />
 
                   {/* Medali nomor peringkat + isi kartu pemain */}
-                  <div className="relative flex flex-1 flex-col items-center justify-between gap-1.5 px-1.5 pt-2.5 pb-3 sm:gap-2 sm:px-3 sm:pt-3.5 sm:pb-4">
+                  <div className="relative flex flex-1 flex-col items-center justify-between gap-1.5 px-1.5 pt-2.5 pb-3 sm:gap-2 sm:px-3 sm:pt-3.5 sm:pb-4 short-desktop:gap-1 short-desktop:pt-2 short-desktop:pb-2.5">
                     <div className="flex flex-wrap items-center justify-center gap-1">
                       <span
                         aria-hidden="true"
@@ -225,64 +232,79 @@ function PodiumPlaque({
   return (
     <div className="flex w-full min-w-0 flex-1 flex-col items-center justify-between gap-1.5">
       <div className="flex w-full min-w-0 flex-col items-center gap-0.5">
-        <div className="flex max-w-full items-center justify-center gap-1">
-          {!isChampion && entry.photoUrl && (
-            <PodiumPhotoBadge photoUrl={entry.photoUrl} name={entry.nickname} />
-          )}
-          <div className="min-w-0 truncate font-heading text-xs font-extrabold text-heading sm:text-base">
-            <LeaderboardName
-              entry={entry}
+        <div className="flex max-w-full items-center justify-center gap-1.5">
+          <span className="line-clamp-2 font-heading text-xs leading-tight break-words font-extrabold text-heading sm:line-clamp-1 sm:text-base">
+            {entry.nickname}
+          </span>
+          {!entry.isViewer && (
+            // Kunci ikut keadaan dari server agar tombol tidak basi setelah pertemanan diubah di halaman lain.
+            <QuickFriendButton
+              key={`${entry.userId}:${friendship}`}
+              player={{ id: entry.userId, nickname: entry.nickname }}
               friendship={friendship}
-              className="justify-center"
+              size="coin"
             />
-          </div>
+          )}
         </div>
         <p className="w-full truncate text-[0.6875rem] text-muted sm:text-xs">
           {entry.region}
         </p>
       </div>
 
-      {isChampion && (
-        <div className="my-0.5 rounded-full bg-page/75 p-0.5 shadow-xs">
-          <ProfileAvatar
-            outfit={entry.nusaOutfit}
-            photoUrl={entry.photoUrl}
-            name={entry.nickname}
-            size="podium"
-          />
-        </div>
-      )}
+      <PodiumProfileLink entry={entry} isChampion={isChampion} />
 
-      <div className="flex flex-col items-center gap-1.5">
-        <LeaderboardBadge topLanguageXp={entry.topLanguageXp} />
+      {/* Peringkat 2 dan 3 menyejajarkan Lencana dan XP agar baloknya tetap lebih pendek dari Juara 1. */}
+      <div
+        className={`flex items-center ${isChampion ? "flex-col gap-1.5 short-desktop:flex-row short-desktop:gap-3" : "gap-1 sm:gap-3"}`}
+      >
+        <LeaderboardBadge
+          topLanguageXp={entry.topLanguageXp}
+          isCompact={!isChampion}
+        />
         <XpTag xp={entry.xp} className={xpClass} />
       </div>
     </div>
   );
 }
 
-/** Lencana foto profil mungil di papan podium jika juara mengunggah foto sendiri. */
-function PodiumPhotoBadge({
-  photoUrl,
-  name,
+/** Foto Profil yang membuka halaman profil pemain; milik sendiri membuka Profil sendiri. */
+function PodiumProfileLink({
+  entry,
+  isChampion,
 }: {
-  photoUrl: string;
-  name: string;
+  entry: LeaderboardEntry;
+  isChampion: boolean;
 }) {
-  const [hasError, setHasError] = useState(false);
-  if (hasError) return null;
-
   return (
-    <span className="relative block size-5 shrink-0 overflow-hidden rounded-full border-2 border-page bg-surface shadow-xs sm:size-6">
-      <Image
-        src={photoUrl}
-        alt={name}
-        fill
-        unoptimized
-        className="object-cover"
-        onError={() => setHasError(true)}
+    <Link
+      href={entry.isViewer ? PROFILE_PATH : publicProfilePath(entry.userId)}
+      aria-label={UI_TEXT.player.visitProfileOf(entry.nickname)}
+      title={UI_TEXT.player.visitProfile}
+      className="group relative inline-flex rounded-full bg-page/75 p-0.5 shadow-xs transition duration-150 ease-out hover:-translate-y-0.5 hover:scale-105 hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95"
+    >
+      <ProfileAvatar
+        outfit={entry.nusaOutfit}
+        photoUrl={entry.photoUrl}
+        name={entry.nickname}
+        size={isChampion ? "podium-stage" : "podium-runner-up-stage"}
       />
-    </span>
+      {/* Lencana kecil penanda foto bisa diketuk untuk membuka profil. */}
+      <span
+        aria-hidden="true"
+        className="absolute -right-1 -bottom-1 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-12"
+      >
+        <span
+          className={gameButtonClassName({
+            tone: "profile",
+            sizeClassName: "size-5 sm:size-6",
+            isPressable: false,
+            isCoin: true,
+          })}
+        >
+          <UserRound className="size-3" />
+        </span>
+      </span>
+    </Link>
   );
 }
 

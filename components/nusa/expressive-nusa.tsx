@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useFocusGaze } from "@/hooks/use-focus-gaze";
-import { useNusaPuppet } from "@/hooks/use-nusa-puppet";
+import { useNusaPuppet, type KerisState } from "@/hooks/use-nusa-puppet";
 import {
   DEFAULT_OUTFIT,
   getOutfitStillSrc,
@@ -41,6 +41,11 @@ type ExpressiveNusaProps = {
   followsFocus?: boolean;
   /** Volume suara Nusa yang sedang diputar (0..1); bila ada, mulut mengikuti suara itu. */
   getVoiceLevel?: () => number;
+  /**
+   * Keris di tangan Nusa (busana bersendi saja): "sheathed" menyiapkan ruang gambar untuk ayunannya,
+   * "swinging" memutar satu tebasan. Tanpa nilai, gambarnya sebatas panggung Nusa.
+   */
+  keris?: KerisState;
   /** Atur lebar lewat sini; tinggi mengikuti rasio panggung. */
   className?: string;
 };
@@ -57,6 +62,7 @@ export function ExpressiveNusa({
   talkDurationMs = 0,
   followsFocus = false,
   getVoiceLevel,
+  keris,
   className = "",
 }: ExpressiveNusaProps) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -65,7 +71,16 @@ export function ExpressiveNusa({
   const look = useFocusGaze(stageRef, followsFocus);
   const { shownOutfit, outfitChangeCount } = useNusaPuppet(
     canvasRef,
-    { outfit, pose, cue, reactionKey, talkDurationMs, look, getVoiceLevel },
+    {
+      outfit,
+      pose,
+      cue,
+      reactionKey,
+      talkDurationMs,
+      look,
+      getVoiceLevel,
+      keris,
+    },
     isMotionReduced,
   );
   const isPuppetReady = shownOutfit !== null;
@@ -92,6 +107,7 @@ export function ExpressiveNusa({
       <canvas
         ref={canvasRef}
         data-ready={isPuppetReady}
+        data-roomy={keris !== undefined}
         className={styles.canvas}
       />
       {outfitChangeCount > 0 && (

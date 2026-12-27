@@ -25,7 +25,7 @@ describe("mode Ruang Tunggu Ruang Peran", () => {
 describe("pilihan bahasa Ruang Peran", () => {
   const options = buildRoleplayLanguageOptions([
     { code: "jv", level: 4, lockedRequirement: null },
-    { code: "su", level: 1, lockedRequirement: 2 },
+    { code: "su", level: 1, lockedRequirement: 3 },
   ]);
 
   it("menampilkan semua bahasa di aplikasi", () => {
@@ -34,17 +34,17 @@ describe("pilihan bahasa Ruang Peran", () => {
     );
   });
 
-  it("membuka bahasa yang syarat Unit-nya terpenuhi", () => {
+  it("membuka bahasa yang syarat Pelajaran-nya terpenuhi", () => {
     expect(options.find(({ code }) => code === "jv")?.status).toEqual({
       kind: "available",
       level: 4,
     });
   });
 
-  it("mengunci bahasa yang Unit-nya belum cukup dan yang belum tersedia", () => {
+  it("mengunci bahasa yang Pelajaran-nya belum cukup dan yang belum tersedia", () => {
     expect(options.find(({ code }) => code === "su")?.status).toEqual({
       kind: "locked",
-      requiredUnits: 2,
+      requiredLessons: 3,
     });
     const vocabOnly = options.filter(({ playableCode }) => !playableCode);
     expect(vocabOnly.length).toBeGreaterThan(0);

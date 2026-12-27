@@ -1,0 +1,144 @@
+/* Surat terlipat tiga: sebelum dibuka hanya sepertiga tengahnya yang terlihat. */
+.letter {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  filter: drop-shadow(0 14px 18px rgb(75 32 2 / 0.22));
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 2.25rem 1.5rem 1.75rem;
+  border: 2px solid var(--color-border-deco);
+  border-radius: 0.9rem;
+  background-color: #fffaec;
+  background-image: url("/nusa/undangan/tekstur-kertas.webp");
+  text-align: center;
+  animation: unfold 500ms 600ms backwards;
+}
+
+/* Bingkai emas ganda di dalam tepi kertas. */
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0.6rem;
+  border: 3px double var(--color-border-deco);
+  border-radius: 0.5rem;
+  pointer-events: none;
+}
+
+.corner {
+  position: absolute;
+  width: 4.25rem;
+  height: 4.25rem;
+  pointer-events: none;
+}
+
+.corner[data-corner="top-left"] {
+  top: 0.3rem;
+  left: 0.3rem;
+}
+
+.corner[data-corner="top-right"] {
+  top: 0.3rem;
+  right: 0.3rem;
+  transform: scaleX(-1);
+}
+
+.corner[data-corner="bottom-left"] {
+  bottom: 0.3rem;
+  left: 0.3rem;
+  transform: scaleY(-1);
+}
+
+.corner[data-corner="bottom-right"] {
+  right: 0.3rem;
+  bottom: 0.3rem;
+  transform: scale(-1);
+}
+
+.topFold,
+.bottomFold {
+  position: absolute;
+  top: 33.33%;
+  left: 0;
+  width: 100%;
+  height: 33.34%;
+  pointer-events: none;
+}
+
+.topFold {
+  background-size: 100% 100%;
+  transform-origin: top;
+  animation: fold-away 150ms 600ms ease-in both;
+}
+
+.bottomFold {
+  border: 2px solid var(--color-border-deco);
+  background: #fdf1d6;
+  transform-origin: bottom;
+  animation: fold-away 140ms 810ms ease-in both;
+}
+
+.reveal {
+  position: relative;
+  animation: reveal 420ms cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+}
+
+.letter[data-settled="true"] .sheet {
+  animation: none;
+}
+
+@media (min-width: 64rem) {
+  .sheet {
+    padding: 2.25rem 2rem 1.75rem;
+  }
+
+  .corner {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}
+
+/* Lipatan atas terangkat dulu, disusul lipatan bawah. */
+@keyframes unfold {
+  0%,
+  30% {
+    clip-path: inset(33.33% 0);
+  }
+
+  62% {
+    clip-path: inset(0 0 33.33%);
+  }
+
+  70% {
+    clip-path: inset(0 0 33.33%);
+  }
+
+  100% {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes fold-away {
+  to {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

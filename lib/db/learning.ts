@@ -108,7 +108,7 @@ export async function isCurrentUserOnboarded(): Promise<boolean> {
   return Boolean(profile?.onboardedAt);
 }
 
-/** Masuk Room lewat kode tidak memeriksa syarat Unit, tetapi tetap butuh onboarding; Room-nya dibawa agar bisa kembali. */
+/** Masuk Room lewat kode tidak memeriksa syarat Pelajaran, tetapi tetap butuh onboarding; Room-nya dibawa agar bisa kembali. */
 export async function requireOnboardedRoomPlayer(
   roomPath: string,
 ): Promise<void> {
@@ -139,8 +139,14 @@ export const getLearner = cache(async (): Promise<Learner> => {
 
 // Materi dari kode (ADR 0001), ditandai selesai menurut progres pengguna yang sedang masuk.
 export async function getUnits(languageCode: LanguageCode): Promise<Unit[]> {
-  const completedLessonIds = await getCompletedLessonIds();
+  return buildVocabularyUnits(languageCode, await getCompletedLessonIds());
+}
 
+/** Unit kosakata satu bahasa, ditandai selesai menurut Pelajaran lulus yang diberikan. */
+export function buildVocabularyUnits(
+  languageCode: LanguageCode,
+  completedLessonIds: ReadonlySet<string>,
+): Unit[] {
   return UNIT_SEEDS[languageCode].map((unitSeed, unitIndex) => {
     const unitId = buildUnitId(languageCode, unitIndex + 1);
 

@@ -13,11 +13,13 @@ import {
   TASKS_PER_SESSION,
   type PracticeSession,
 } from "@/lib/tutor/practice-session";
+import type { PracticeStory } from "@/lib/tutor/practice-story";
 import type { SpokenLine } from "@/lib/tutor/tutor-turn";
 import { UI_TEXT } from "@/lib/ui-text";
 import { MIN_AI_PRACTICE_TASKS } from "@/lib/xp";
 import { CorrectionCard } from "./correction-card";
 import { SpeakingNusa } from "./speaking-nusa";
+import { StoryBackdrop } from "./story/story-backdrop";
 
 const text = UI_TEXT.practice.summary;
 const savingText = UI_TEXT.tutor.summary;
@@ -28,6 +30,10 @@ type PracticeSummaryProps = {
   // Kalimat penutup Nusa yang sedang dibacakan saat laporan tampil.
   closingLines: SpokenLine[];
   getVoiceLevel: () => number;
+  /** Dipanggil sekali saat laporan tampil, untuk mulai membacakan salam penutup Nusa. */
+  onResultShown: () => void;
+  /** Cerita yang baru dimainkan; hasilnya tampil di tempat perpisahan cerita itu. */
+  story: PracticeStory | null;
 };
 
 function SentenceList({
@@ -60,6 +66,8 @@ export function PracticeSummary({
   session,
   closingLines,
   getVoiceLevel,
+  onResultShown,
+  story,
 }: PracticeSummaryProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const { method, topic, completedTasks, report } = session;
@@ -72,21 +80,27 @@ export function PracticeSummary({
     }),
   );
 
-  // Layar berganti tanpa navigasi, jadi pindahkan fokus ke judul.
+  const savedResult =
+    state.status === "done" && state.result.ok ? state.result : null;
+  const isFailed = state.status !== "pending" && savedResult === null;
+  const canShowResult = savedResult !== null;
+  // Ref mencegah salam diputar dua kali saat React menjalankan efek dua kali di mode dev.
+  const hasStartedClosingRef = useRef(false);
+  const latestOnResultShown = useRef(onResultShown);
+  useEffect(() => {
+    latestOnResultShown.current = onResultShown;
+  }, [onResultShown]);
+
+  // Layar berganti tanpa navigasi, jadi pindahkan fokus ke judul. Salam penutup Nusa baru diputar
+  // setelah laporannya tampil.
   useEffect(() => {
     titleRef.current?.focus();
-  }, [state.status]);
+    if (!canShowResult || hasStartedClosingRef.current) return;
+    hasStartedClosingRef.current = true;
+    latestOnResultShown.current();
+  }, [canShowResult]);
 
-  if (state.status === "pending") {
-    return (
-      <StatusMessage
-        mood="think"
-        title={savingText.saving}
-        description={savingText.savingBody}
-      />
-    );
-  }
-  if (state.status === "failed" || !state.result.ok) {
+  if (isFailed) {
     return (
       <StatusMessage
         mood="think"
@@ -97,16 +111,27 @@ export function PracticeSummary({
       </StatusMessage>
     );
   }
-  const { xp } = state.result;
-
-  return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center gap-4 px-4 py-10 text-center">
-      <SpeakingNusa
-        languageCode={languageCode}
-        pose={getSummaryPose(completedTasks)}
-        lines={closingLines}
-        getVoiceLevel={getVoiceLevel}
+  if (!savedResult) {
+    return (
+      <StatusMessage
+        mood="think"
+        title={savingText.saving}
+        description={savingText.savingBody}
       />
+    );
+  }
+  const { xp } = savedResult;
+  const nusa = (
+    <SpeakingNusa
+      languageCode={languageCode}
+      pose={getSummaryPose(completedTasks)}
+      lines={closingLines}
+      getVoiceLevel={getVoiceLevel}
+      size={story ? "large" : "normal"}
+    />
+  );
+  const details = (
+    <>
       <h1 ref={titleRef} tabIndex={-1} className="text-4xl outline-none">
         {text.title}
       </h1>
@@ -156,6 +181,36 @@ export function PracticeSummary({
           {UI_TEXT.practice.back}
         </Link>
       </div>
+    </>
+  );
+
+  // Mode Cerita: Nusa berpamitan di tempat perpisahan di ujung latar cerita yang dimainkan.
+  if (story) {
+    return (
+      <main className="relative isolate flex min-h-dvh w-full flex-col">
+        <div className="fixed inset-0 -z-10">
+          <StoryBackdrop story={story} view={story.farewell} />
+        </div>
+        <p className="mx-auto mt-3 rounded-full border-2 border-border-deco bg-card/90 px-4 py-1 text-sm font-extrabold text-heading shadow-card backdrop-blur-sm">
+          {UI_TEXT.practice.story.farewell(story.farewell.title)}
+        </p>
+        {/* Nusa besar di tengah tempat perpisahan sebagai pusat perhatian; panel hasil melayang di kanan atas. */}
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center gap-4 px-4 py-4 lg:flex-row lg:items-stretch lg:gap-8">
+          <div className="flex w-full flex-1 flex-col items-center justify-end lg:mb-4">
+            {nusa}
+          </div>
+          <section className="flex w-full max-w-md shrink-0 flex-col items-center gap-4 rounded-3xl border-2 border-border-deco bg-page/95 p-5 text-center shadow-popup backdrop-blur-sm lg:mt-6 lg:max-h-[calc(100dvh-8rem)] lg:w-[26rem] lg:self-start lg:overflow-y-auto motion-safe:lg:animate-nusa-float">
+            {details}
+          </section>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center gap-4 px-4 py-10 text-center">
+      {nusa}
+      {details}
     </main>
   );
 }

@@ -1,6 +1,6 @@
 // Riwayat main dan Laporan Koreksi selalu satu kolom agar laporan terlihat tepat di bawah gulungan.
 export type ProfileOverviewSectionId =
-  "languages" | "achievements" | "invite" | "playRecords";
+  "languages" | "achievements" | "friends" | "invite" | "playRecords";
 
 export type WeightedOverviewSection = {
   id: ProfileOverviewSectionId;
@@ -10,28 +10,38 @@ export type WeightedOverviewSection = {
 export type ProfileOverviewCounts = {
   languageCount: number;
   canAddLanguage: boolean;
+  friendCount: number;
   invitedFriendCount: number;
   savedReportCount: number;
 };
 
-// Tinggi minimal kolom kiri (px) agar kolom kiri selalu diisi dulu sebelum pindah ke kanan.
-export const MIN_LEFT_COLUMN_HEIGHT = 460;
+/** Teman yang tampil di Ringkasan; sisanya dibuka lewat tab Teman. */
+export const PROFILE_FRIEND_PREVIEW_COUNT = 8;
+const FRIENDS_PER_ROW = 4;
 
 const SECTION_HEADER_HEIGHT = 36;
 const SECTION_GAP = 24;
 const LANGUAGE_ROW_HEIGHT = 74;
 const ADD_LANGUAGE_FOOTER_HEIGHT = 56;
-const ACHIEVEMENT_CARD_HEIGHT = 205;
-const INVITE_BASE_HEIGHT = 128;
+const ACHIEVEMENT_CARD_HEIGHT = 230;
+const ACHIEVEMENT_ROADMAP_BUTTON_HEIGHT = 60;
+const INVITE_BASE_HEIGHT = 120;
+const INVITED_FRIEND_COUNT_LINE_HEIGHT = 28;
 const INVITED_FRIEND_ROW_HEIGHT = 44;
+const FRIEND_GRID_ROW_HEIGHT = 96;
+const FRIEND_CARD_PADDING = 32;
+const SEE_ALL_FRIENDS_HEIGHT = 40;
+const EMPTY_FRIENDS_HEIGHT = 112;
 const EMPTY_STATE_HEIGHT = 108;
-// Gulungan riwayat dihitung dalam keadaan terbuka; tingginya tetap karena isinya dipaginasi.
-const HISTORY_SCROLL_OPEN_HEIGHT = 440;
+// Gulungan riwayat selalu terbuka: dua gagang (2 x 40) dikurangi tumpang tindih kertas (16),
+// ditambah kertas berisi 6 baris dan halaman (20 + 312 + 44 + 20).
+const HISTORY_SCROLL_OPEN_HEIGHT = 460;
 const REPORT_ROW_HEIGHT = 72;
 
 export function estimateOverviewSectionHeights({
   languageCount,
   canAddLanguage,
+  friendCount,
   invitedFriendCount,
   savedReportCount,
 }: ProfileOverviewCounts): WeightedOverviewSection[] {
@@ -42,12 +52,19 @@ export function estimateOverviewSectionHeights({
 
   const achievementsHeight =
     SECTION_HEADER_HEIGHT +
-    Math.max(languageCount, 1) * ACHIEVEMENT_CARD_HEIGHT;
+    Math.max(languageCount, 1) * ACHIEVEMENT_CARD_HEIGHT +
+    ACHIEVEMENT_ROADMAP_BUTTON_HEIGHT;
+
+  const friendsHeight =
+    SECTION_HEADER_HEIGHT + estimateFriendListHeight(friendCount);
 
   const inviteHeight =
     SECTION_HEADER_HEIGHT +
     INVITE_BASE_HEIGHT +
-    invitedFriendCount * INVITED_FRIEND_ROW_HEIGHT;
+    (invitedFriendCount > 0
+      ? INVITED_FRIEND_COUNT_LINE_HEIGHT +
+        invitedFriendCount * INVITED_FRIEND_ROW_HEIGHT
+      : 0);
 
   const playRecordsHeight =
     SECTION_HEADER_HEIGHT +
@@ -61,9 +78,19 @@ export function estimateOverviewSectionHeights({
   return [
     { id: "languages", estimatedHeight: languagesHeight },
     { id: "achievements", estimatedHeight: achievementsHeight },
+    { id: "friends", estimatedHeight: friendsHeight },
     { id: "invite", estimatedHeight: inviteHeight },
     { id: "playRecords", estimatedHeight: playRecordsHeight },
   ];
+}
+
+function estimateFriendListHeight(friendCount: number): number {
+  if (friendCount === 0) return EMPTY_FRIENDS_HEIGHT;
+  const shownCount = Math.min(friendCount, PROFILE_FRIEND_PREVIEW_COUNT);
+  const rowCount = Math.ceil(shownCount / FRIENDS_PER_ROW);
+  const seeAllHeight =
+    friendCount > PROFILE_FRIEND_PREVIEW_COUNT ? SEE_ALL_FRIENDS_HEIGHT : 0;
+  return FRIEND_CARD_PADDING + rowCount * FRIEND_GRID_ROW_HEIGHT + seeAllHeight;
 }
 
 function columnHeight(sections: readonly WeightedOverviewSection[]): number {
@@ -75,39 +102,31 @@ function columnHeight(sections: readonly WeightedOverviewSection[]): number {
   return contentHeight + SECTION_GAP * (sections.length - 1);
 }
 
+// Riwayat main dan Laporan Koreksi selalu di puncak kolom kanan agar laporan terlihat tanpa menggulir di desktop.
+const PINNED_RIGHT_SECTION: ProfileOverviewSectionId = "playRecords";
+
 /**
- * Mengisi kolom kiri secara berurutan terlebih dahulu; begitu kolom kiri sudah penuh
- * dan penambahan bagian berikutnya membuat kedua kolom makin timpang, sisanya pindah ke kanan.
+ * Membagi bagian ke dua kolom yang seimbang: setiap bagian, sesuai urutannya,
+ * masuk ke kolom yang sedang lebih pendek, sehingga tidak ada kolom yang kosong melompong.
  */
 export function splitOverviewIntoColumns(
   sections: readonly WeightedOverviewSection[],
-  minLeftHeight: number = MIN_LEFT_COLUMN_HEIGHT,
 ): {
   left: ProfileOverviewSectionId[];
   right: ProfileOverviewSectionId[];
 } {
-  if (sections.length === 0) return { left: [], right: [] };
+  const pinned = sections.filter(({ id }) => id === PINNED_RIGHT_SECTION);
+  const left: WeightedOverviewSection[] = [];
+  const right: WeightedOverviewSection[] = [...pinned];
 
-  let splitIndex = 1;
-
-  while (splitIndex < sections.length) {
-    const currentLeft = columnHeight(sections.slice(0, splitIndex));
-    const currentRight = columnHeight(sections.slice(splitIndex));
-    const candidateLeft = columnHeight(sections.slice(0, splitIndex + 1));
-    const candidateRight = columnHeight(sections.slice(splitIndex + 1));
-
-    const leftStillHasRoom = candidateLeft <= minLeftHeight;
-    const improvesOrTiesBalance =
-      Math.abs(candidateLeft - candidateRight) <=
-      Math.abs(currentLeft - currentRight);
-
-    if (!leftStillHasRoom && !improvesOrTiesBalance) break;
-
-    splitIndex += 1;
+  for (const section of sections) {
+    if (section.id === PINNED_RIGHT_SECTION) continue;
+    const isLeftShorter = columnHeight(left) <= columnHeight(right);
+    (isLeftShorter ? left : right).push(section);
   }
 
   return {
-    left: sections.slice(0, splitIndex).map(({ id }) => id),
-    right: sections.slice(splitIndex).map(({ id }) => id),
+    left: left.map(({ id }) => id),
+    right: right.map(({ id }) => id),
   };
 }

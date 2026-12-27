@@ -236,7 +236,7 @@ function getStatusLabel({ status }: RoleplayLanguageOption): string {
     case "available":
       return text.languageLevel(status.level);
     case "locked":
-      return text.languageLocked(status.requiredUnits);
+      return text.languageLocked(status.requiredLessons);
     case "not-learning":
       return text.languageNotLearning;
     case "soon":

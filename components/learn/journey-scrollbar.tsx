@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useRef } from "react";
+import { type ReactNode, type RefObject, useRef } from "react";
 import { Nusa } from "@/components/nusa/nusa";
 import { NUSA_RIGS } from "@/components/nusa/rigs";
 import { useJourneyRunner } from "@/hooks/use-journey-runner";
@@ -26,16 +26,19 @@ const FACING_CLASSES = {
 type JourneyScrollbarProps = {
   scrollerRef: RefObject<HTMLElement | null>;
   outfit: LanguageCode;
+  /** Titik unit di sepanjang rel, digambar di belakang Nusa. */
+  milestones: ReactNode;
   className?: string;
 };
 
 /**
  * Pengganti scrollbar mendatar kanvas: Nusa berlari sepanjang jalan kecil mengikuti geseran.
- * Seluruhnya aria-hidden karena hanya cara tambahan; keyboard tetap memakai tombol panah unit.
+ * Rel dan Nusa aria-hidden karena hanya cara tambahan; keyboard memakai titik unit atau tombol panah.
  */
 export function JourneyScrollbar({
   scrollerRef,
   outfit,
+  milestones,
   className = "",
 }: JourneyScrollbarProps) {
   const railRef = useRef<HTMLDivElement>(null);
@@ -43,24 +46,34 @@ export function JourneyScrollbar({
   const runner = useJourneyRunner(scrollerRef);
   const dragHandlers = useScrollbarDrag({ scrollerRef, railRef, thumbRef });
   const thumbPosition: CssVariables = {
-    left: "calc(var(--journey-progress, 0) * (100% - var(--runner-width)))",
+    left: "calc(var(--journey-progress, 0) * (100% - var(--milestone-width) - var(--runner-width)))",
   };
 
   return (
     <div
-      ref={railRef}
-      aria-hidden="true"
-      className={`relative h-22 cursor-pointer touch-none select-none [--runner-width:5.5rem] ${className}`}
-      {...dragHandlers}
+      className={`relative h-22 [--milestone-width:4rem] [--runner-width:5.5rem] ${className}`}
     >
-      <div className="absolute inset-x-0 bottom-2 h-2.5 rounded-full border border-border-deco/50 bg-surface-strong/70">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-2 h-2.5 rounded-full border border-border-deco/50 bg-surface-strong/70"
+      >
         <div className="absolute inset-x-3 top-1/2 h-0 -translate-y-1/2 border-t-2 border-dashed border-border-deco/70" />
       </div>
+      {/* Rel Nusa berhenti selebar satu monumen sebelum ujung, tempat titik unit terakhir berdiri. */}
+      <div
+        ref={railRef}
+        aria-hidden="true"
+        className="absolute inset-y-0 right-(--milestone-width) left-0 cursor-pointer touch-none select-none"
+        {...dragHandlers}
+      />
+      {milestones}
 
       <div
         ref={thumbRef}
-        className="absolute bottom-3 flex h-20 w-(--runner-width) cursor-grab items-end justify-center active:cursor-grabbing"
+        aria-hidden="true"
+        className="absolute bottom-3 flex h-20 w-(--runner-width) cursor-grab touch-none items-end justify-center select-none active:cursor-grabbing"
         style={thumbPosition}
+        {...dragHandlers}
       >
         {runner.phase === "running" ? (
           <RunFrames

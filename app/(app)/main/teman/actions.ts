@@ -11,10 +11,10 @@ import {
   sendFriendInvites,
 } from "@/lib/db/play-invites";
 import {
-  countCompletedUnits,
+  countCompletedLessons,
   gameKindSchema,
   isGameUnlocked,
-  REQUIRED_COMPLETED_UNITS,
+  REQUIRED_COMPLETED_LESSONS,
 } from "@/lib/game/game-gates";
 import { ROOM_PATHS } from "@/lib/game/room";
 import { LANGUAGE_NAMES, languageCodeSchema } from "@/lib/languages";
@@ -159,11 +159,11 @@ export async function createBoardRoomAction(input: unknown): Promise<string> {
   const languageCode =
     boardKey === GLOBAL_BOARD ? parsed.data.languageCode : boardKey;
   const learner = await getLearner();
-  // Syarat Unit sama dengan membuat Room dari halaman Main.
-  const completedUnits = countCompletedUnits(await getUnits(languageCode));
-  if (!isGameUnlocked(game, completedUnits)) {
+  // Syarat Pelajaran sama dengan membuat Room dari halaman Main.
+  const completedLessons = countCompletedLessons(await getUnits(languageCode));
+  if (!isGameUnlocked(game, completedLessons)) {
     return UI_TEXT.play.locked(
-      REQUIRED_COMPLETED_UNITS[game],
+      REQUIRED_COMPLETED_LESSONS[game],
       LANGUAGE_NAMES[languageCode],
     );
   }

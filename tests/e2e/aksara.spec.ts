@@ -11,15 +11,12 @@ import {
 import { UI_TEXT } from "@/lib/ui-text";
 
 const text = UI_TEXT.learn;
-const SUNDANESE_KEY_COUNT = 48;
 const FIRST_UNIT_ID = "aksara-su-unit-1";
 const FIRST_LESSON_ID = "aksara-su-unit-1-lesson-1";
 // Pelajaran dengan nilai sempurna: XP Pelajaran ditambah bonus nilai sempurna.
 const PERFECT_LESSON_XP = 30;
 const SECOND_LESSON_PATH =
   "/belajar/aksara/aksara-su-unit-1/aksara-su-unit-1-lesson-2";
-// Pelajaran Aksara pertama memperkenalkan a, i, dan u.
-const FIRST_LESSON_KEY_COUNT = 3;
 
 test.use({ freshAccount: true });
 
@@ -38,12 +35,6 @@ test("opens only the first aksara lesson for a new learner", async ({
     "href",
     new RegExp(`${FIRST_LESSON_ID}$`),
   );
-  await page.keyboard.press("Escape");
-  await expect(
-    page
-      .getByText(UI_TEXT.aksara.board.emptyCollection)
-      .filter({ visible: true }),
-  ).toBeVisible();
 });
 
 test("rejects a locked aksara lesson opened by its URL", async ({ page }) => {
@@ -64,18 +55,6 @@ test("follows the learner's saved aksara progress", async ({
     "href",
     new RegExp(`${SECOND_LESSON_PATH}$`),
   );
-  await page.keyboard.press("Escape");
-  await expect(
-    page
-      .getByText(
-        UI_TEXT.aksara.keyboard.collected(
-          FIRST_LESSON_KEY_COUNT,
-          SUNDANESE_KEY_COUNT,
-        ),
-      )
-      .filter({ visible: true })
-      .first(),
-  ).toBeVisible();
 });
 
 test("saves a finished aksara lesson and opens the next one", async ({
@@ -110,18 +89,6 @@ test("saves a finished aksara lesson and opens the next one", async ({
     "href",
     new RegExp(`${SECOND_LESSON_PATH}$`),
   );
-  await page.keyboard.press("Escape");
-  await expect(
-    page
-      .getByText(
-        UI_TEXT.aksara.keyboard.collected(
-          FIRST_LESSON_KEY_COUNT,
-          SUNDANESE_KEY_COUNT,
-        ),
-      )
-      .filter({ visible: true })
-      .first(),
-  ).toBeVisible();
 });
 
 test.describe("Penjelasan aksara", () => {

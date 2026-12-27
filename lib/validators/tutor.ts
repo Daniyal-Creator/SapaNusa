@@ -7,6 +7,7 @@ import {
   TASKS_PER_SESSION,
   TUTOR_TURN_KINDS,
 } from "@/lib/tutor/practice-session";
+import { PRACTICE_STORY_IDS } from "@/lib/tutor/practice-story";
 
 // Riwayat yang dikirim ke AI dibatasi agar hemat token (tech-spec 2.9).
 export const MAX_HISTORY_TURNS = 10;
@@ -36,6 +37,14 @@ export const tutorTurnRequestSchema = z
     previousOutcome: z.enum(TASK_OUTCOMES).optional(),
     learnerText: z.string().trim().min(1).max(MAX_TURN_CHARACTERS).optional(),
     history: z.array(tutorTurnSchema).max(MAX_HISTORY_TURNS),
+    // Cerita dan adegan dikirim sebagai kunci; naskahnya dibaca server agar tidak bisa disisipi dari perangkat.
+    storyId: z.enum(PRACTICE_STORY_IDS).optional(),
+    sceneIndex: z
+      .number()
+      .int()
+      .min(0)
+      .max(TASKS_PER_SESSION - 1)
+      .optional(),
   })
   // Giliran menilai jawaban butuh jawaban pelajar dan Tugas Bicara yang sedang dijawab.
   .refine(

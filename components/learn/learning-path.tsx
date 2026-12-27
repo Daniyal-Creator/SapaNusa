@@ -1,8 +1,9 @@
 "use client";
 
-import { Check, Lock, Play } from "lucide-react";
+import { Check, ChevronRight, Lock, Play } from "lucide-react";
 import Link from "next/link";
 import {
+  type CSSProperties,
   type ReactNode,
   type Ref,
   type RefObject,
@@ -30,6 +31,7 @@ import {
   getDepthScale,
   getEntryPoint,
   getExitPoint,
+  getHopDurationMs,
   getHopFacing,
   getHorizontalGatePosition,
   getHorizontalHopFacing,
@@ -46,7 +48,6 @@ import {
   type HopKind,
   LANDMARK_OFFSET_Y,
   NUSA_FOOT_OFFSET_Y,
-  PATH_JUMP_DURATION_MS,
   PEDESTAL_HEIGHT,
   type Point,
   type SegmentStatus,
@@ -59,6 +60,7 @@ import {
   TRAIL_WIDTH,
   type UnitCelebrationStage,
 } from "./path-geometry";
+import { LockedUnitCover } from "./locked-unit-cover";
 import { NusaPathJump, type ResponsiveFacing } from "./nusa-path-jump";
 import { StepLandmark } from "./step-landmarks";
 import {
@@ -72,10 +74,18 @@ const text = UI_TEXT.learn;
 // Nusa baru meluncur setelah ancang-ancang dan sudah tiba saat pose turun selesai.
 const JUMP_TRAVEL_START_RATIO = 0.3;
 const JUMP_TRAVEL_END_RATIO = 0.72;
-const JUMP_TRAVEL_TIMING = {
-  transitionDelay: `${PATH_JUMP_DURATION_MS * JUMP_TRAVEL_START_RATIO}ms`,
-  transitionDuration: `${PATH_JUMP_DURATION_MS * (JUMP_TRAVEL_END_RATIO - JUMP_TRAVEL_START_RATIO)}ms`,
-};
+
+function getJumpTravelTiming(hopKind: HopKind): CSSProperties {
+  const durationMs = getHopDurationMs(hopKind);
+  return {
+    transitionDelay: `${durationMs * JUMP_TRAVEL_START_RATIO}ms`,
+    transitionDuration: `${durationMs * (JUMP_TRAVEL_END_RATIO - JUMP_TRAVEL_START_RATIO)}ms`,
+    // Menyeberang unit berangkat pelan, bukan melesat di awal seperti lompatan pendek.
+    ...(hopKind === "cross-unit" && {
+      transitionTimingFunction: "ease-in-out",
+    }),
+  };
+}
 
 // Setiap elemen jalur punya dua posisi: tegak di layar sempit dan mendatar mulai `lg`.
 const RESPONSIVE_POSITION_CLASS =
@@ -144,6 +154,9 @@ type LearningPathProps = {
   /** Status sambungan jalur keluar menuju pijakan pertama unit berikutnya. */
   outgoingBridgeStatus: SegmentStatus | null;
   isNusaUnit: boolean;
+  isWideLayout: boolean;
+  /** Hanya ada saat Tes Unit unit ini baru lulus di layar sempit dan unit berikutnya menunggu dibuka. */
+  onOpenNextUnit?: () => void;
   onChooseUnit: (unitId: string) => void;
   languageCode: LanguageCode;
   /** Awal alamat halaman Pelajaran; Belajar Aksara memakai rute Pelajaran Aksara sendiri. */
@@ -162,6 +175,8 @@ export function LearningPath({
   incomingBridgeStatus,
   outgoingBridgeStatus,
   isNusaUnit,
+  isWideLayout,
+  onOpenNextUnit,
   onChooseUnit,
   languageCode,
   lessonBasePath = "/belajar",
@@ -169,6 +184,7 @@ export function LearningPath({
   const [selectedLesson, setSelectedLesson] = useState<PathLesson | null>(null);
   const gateRef = useRef<HTMLDivElement>(null);
   const entryRef = useRef<HTMLDivElement>(null);
+  const coverLockRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const pedestalRefs = useRef<Array<HTMLLIElement | null>>([]);
 
@@ -201,9 +217,12 @@ export function LearningPath({
     nusaUnitIndex,
     previousUnitId,
     isNusaUnit,
+    isWideLayout,
+    isAwaitingNextUnit: onOpenNextUnit !== undefined,
     unitTestIndex,
     gateRef,
     entryRef,
+    coverLockRef,
     trackRef,
     nusaPedestalRef,
     scrollerRef,
@@ -399,7 +418,8 @@ export function LearningPath({
             </div>
           )}
 
-          <ol>
+          {/* Pijakan di balik awan tidak bisa ditekan atau difokus sampai unitnya terbuka. */}
+          <ol inert={motion.coverPhase !== "hidden"}>
             {unit.lessons.map((lesson, index) => (
               <PedestalNode
                 key={lesson.id}
@@ -461,10 +481,30 @@ export function LearningPath({
               hopCount={motion.hopCount}
               hopKind={motion.hopKind}
               isTransitionEnabled={motion.isTransitionEnabled}
+              isBehindCover={motion.coverPhase !== "hidden"}
             />
           )}
         </div>
+
+        {motion.coverPhase !== "hidden" && (
+          <LockedUnitCover
+            phase={motion.coverPhase}
+            previousUnitOrder={unit.order - 1}
+            lockRef={coverLockRef}
+          />
+        )}
       </div>
+
+      {onOpenNextUnit && (
+        <Button
+          variant="gold"
+          className="relative z-30 motion-safe:animate-speech-pop"
+          onClick={onOpenNextUnit}
+        >
+          {text.openUnit(unit.order + 1)}
+          <ChevronRight aria-hidden="true" className="size-5" />
+        </Button>
+      )}
 
       <Dialog
         variant="sheet"
@@ -547,6 +587,8 @@ type NusaOverlayProps = {
   hopCount: number;
   hopKind: HopKind;
   isTransitionEnabled: boolean;
+  /** Di layar sempit Nusa baru muncul setelah awan unitnya pergi; di layar lebar ia masih berdiri di unit lama. */
+  isBehindCover: boolean;
 };
 
 function NusaOverlay({
@@ -558,23 +600,28 @@ function NusaOverlay({
   hopCount,
   hopKind,
   isTransitionEnabled,
+  isBehindCover,
 }: NusaOverlayProps) {
+  const travelTiming = isTransitionEnabled
+    ? getJumpTravelTiming(hopKind)
+    : undefined;
+
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute z-30 ${RESPONSIVE_POSITION_CLASS} ${
+      className={`pointer-events-none absolute z-30 ${RESPONSIVE_POSITION_CLASS} ${isBehindCover ? "max-lg:invisible" : ""} ${
         isTransitionEnabled ? "transition-[left,top] ease-standard" : ""
       }`}
       style={{
         ...position,
-        ...(isTransitionEnabled && JUMP_TRAVEL_TIMING),
+        ...travelTiming,
       }}
     >
       <div
         className={`relative w-[78px] -translate-x-1/2 -translate-y-full origin-bottom sm:w-[86px] lg:scale-(--wide-scale) ${
           isTransitionEnabled ? "transition-[scale] ease-standard" : ""
         }`}
-        style={isTransitionEnabled ? JUMP_TRAVEL_TIMING : undefined}
+        style={travelTiming}
       >
         {celebrationStage === "leaping" && <UnitLeapTrail />}
         {celebrationStage === "landed" && <UnitLandingCelebration />}

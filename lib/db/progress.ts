@@ -30,14 +30,20 @@ export async function awardXp(
 }
 
 // Satu query per permintaan untuk semua Pelajaran yang sudah lulus milik pengguna yang sedang masuk.
-export const getCompletedLessonIds = cache(async (): Promise<Set<string>> => {
-  const userId = await requireCurrentUserId();
+export const getCompletedLessonIds = cache(async (): Promise<Set<string>> =>
+  getCompletedLessonIdsOf(await requireCurrentUserId()),
+);
+
+/** Pelajaran yang sudah lulus milik Akun mana pun, misalnya untuk Profil Publik. */
+export async function getCompletedLessonIdsOf(
+  userId: string,
+): Promise<Set<string>> {
   const rows = await db
     .select({ lessonId: lessonProgress.lessonId })
     .from(lessonProgress)
     .where(eq(lessonProgress.userId, userId));
   return new Set(rows.map(({ lessonId }) => lessonId));
-});
+}
 
 type LessonAttemptRecord = {
   lessonId: string;

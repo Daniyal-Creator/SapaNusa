@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProfileView } from "@/components/profile/profile-view";
+import { listFriends } from "@/lib/db/friends";
 import { getInviteCode, listInvitedFriends } from "@/lib/db/invitations";
 import { getLearner } from "@/lib/db/learning";
 import { getPlayHistory, getPreferences } from "@/lib/db/profile";
@@ -23,6 +24,7 @@ export default async function ProfilePage({
     picture,
     inviteCode,
     invitedFriends,
+    friends,
     params,
   ] = await Promise.all([
     getPreferences(learner.id),
@@ -31,6 +33,7 @@ export default async function ProfilePage({
     getProfilePicture(learner.id),
     getInviteCode(learner.id),
     listInvitedFriends(learner.id),
+    listFriends(learner.id),
     searchParams,
   ]);
   const initialTab = parseProfileTab(params[PROFILE_TAB_PARAM]);
@@ -45,6 +48,7 @@ export default async function ProfilePage({
       picture={picture}
       inviteCode={inviteCode}
       invitedFriends={invitedFriends}
+      friends={friends}
     />
   );
 }

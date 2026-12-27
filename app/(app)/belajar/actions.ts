@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getLearner } from "@/lib/db/learning";
 import { saveActiveLanguage } from "@/lib/db/target-languages";
 import { languageCodeSchema } from "@/lib/languages";
@@ -12,7 +13,10 @@ export async function rememberActiveLanguage(
   if (!parsed.success) return false;
   const learner = await getLearner();
   try {
-    return await saveActiveLanguage(learner.id, parsed.data);
+    const isSaved = await saveActiveLanguage(learner.id, parsed.data);
+    // Belajar dan Main yang sudah pernah dibuka bisa masih tersimpan di cache router; dibuang agar ikut bahasa terbaru.
+    if (isSaved) revalidatePath("/", "layout");
+    return isSaved;
   } catch {
     return false;
   }

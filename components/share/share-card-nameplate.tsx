@@ -17,6 +17,15 @@ type NameplateLayout = {
 };
 
 const NAMEPLATE_LAYOUTS: Record<ShareCardFormat, NameplateLayout> = {
+  landscape: {
+    width: 560,
+    height: 150,
+    notch: 26,
+    label: "text-[19px]",
+    name: "text-[50px]",
+    longName: "text-[38px]",
+    invitation: "mt-[8px] text-[17px]",
+  },
   story: {
     width: 940,
     height: 356,

@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 import { expect, removeTargetLanguage, test } from "./accounts";
-import { isDesktop } from "./viewport";
 import { LANGUAGE_NAMES } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
 
@@ -121,7 +120,7 @@ test.describe("a learner who switches between Jawa and Sunda", () => {
       ).toBeAttached();
     }
     // Semua bahasa Materi Lengkap sudah dimiliki, jadi pintasan tambah bahasa tidak muncul.
-    await openLanguageMenuOnDesktop(page);
+    await openLanguageMenu(page);
     await expect(
       page.getByRole("button", { name: learn.addLanguage }),
     ).toHaveCount(0);
@@ -146,7 +145,7 @@ test.describe("a learner who adds a language from Belajar", () => {
       .click();
     await dialog.getByRole("button", { name: dialogText.start }).click();
     await expect(page).toHaveURL(/\/belajar\?bahasa=su$/);
-    await openLanguageMenuOnDesktop(page);
+    await openLanguageMenu(page);
     const picker = page.getByRole("navigation", {
       name: learn.languageSwitcher,
     });
@@ -163,8 +162,7 @@ test.describe("a learner who adds a language from Belajar", () => {
   });
 });
 
-async function openLanguageMenuOnDesktop(page: Page) {
-  if (!isDesktop(page)) return;
+async function openLanguageMenu(page: Page) {
   await page
     .getByRole("navigation", { name: learn.languageSwitcher })
     .locator("summary")
@@ -174,7 +172,7 @@ async function openLanguageMenuOnDesktop(page: Page) {
 // Di layar kecil, klik sebelum halaman ter-hydrate bisa hilang (sudah terjadi di main), jadi diulang sampai berpindah.
 async function chooseLanguageOnLearn(page: Page, languageName: string) {
   await expect(async () => {
-    await openLanguageMenuOnDesktop(page);
+    await openLanguageMenu(page);
     await page
       .getByRole("navigation", { name: learn.languageSwitcher })
       .getByRole("link", { name: languageName, exact: true })
@@ -188,7 +186,7 @@ async function chooseLanguageOnLearn(page: Page, languageName: string) {
 async function openAddLanguageDialogOnLearn(page: Page) {
   const dialog = page.getByRole("dialog", { name: dialogText.title });
   await expect(async () => {
-    await openLanguageMenuOnDesktop(page);
+    await openLanguageMenu(page);
     await page.getByRole("button", { name: learn.addLanguage }).click();
     await expect(dialog).toBeVisible({ timeout: HYDRATION_RETRY_MS });
   }).toPass();

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { AksaraLessonScreen } from "@/components/aksara/aksara-lesson-screen";
 import { StatusMessage } from "@/components/shell/status-message";
 import { buttonClassName } from "@/components/ui/button";
-import { buildAksaraBoardHref, buildAksaraPathHref } from "@/lib/aksara/routes";
+import { buildAksaraPathHref } from "@/lib/aksara/routes";
 import {
   getAksaraExplanation,
   getAksaraLesson,
@@ -77,7 +77,6 @@ export default async function AksaraLessonPage({
           : null
       }
       backHref={backHref}
-      boardHref={buildAksaraBoardHref(languageCode)}
     />
   );
 }

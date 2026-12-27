@@ -19,11 +19,11 @@ type BurstPiece = {
 };
 
 const LEAP_SPARKLES: readonly SparkleSpec[] = [
-  { id: "s1", trailX: -22, trailY: -18, delayMs: 280, sizeClass: "size-4" },
-  { id: "s2", trailX: -34, trailY: 4, delayMs: 360, sizeClass: "size-3" },
-  { id: "s3", trailX: -16, trailY: -32, delayMs: 440, sizeClass: "size-3.5" },
-  { id: "s4", trailX: -30, trailY: -8, delayMs: 530, sizeClass: "size-4" },
-  { id: "s5", trailX: -20, trailY: 14, delayMs: 620, sizeClass: "size-2.5" },
+  { id: "s1", trailX: -22, trailY: -18, delayMs: 720, sizeClass: "size-4" },
+  { id: "s2", trailX: -34, trailY: 4, delayMs: 900, sizeClass: "size-3" },
+  { id: "s3", trailX: -16, trailY: -32, delayMs: 1080, sizeClass: "size-3.5" },
+  { id: "s4", trailX: -30, trailY: -8, delayMs: 1280, sizeClass: "size-4" },
+  { id: "s5", trailX: -20, trailY: 14, delayMs: 1480, sizeClass: "size-2.5" },
 ];
 
 const LANDING_PIECES: readonly BurstPiece[] = [
@@ -141,12 +141,12 @@ export function UnitLeapTrail() {
   );
 }
 
-/** Letupan bintang & konfeti palet hangat SapaNusa saat Nusa mendarat di unit baru (khusus desktop). */
+/** Letupan bintang & konfeti palet hangat SapaNusa saat Nusa lulus Tes Unit atau tiba di unit baru. */
 export function UnitLandingCelebration() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute bottom-4 left-1/2 hidden -translate-x-1/2 lg:block"
+      className="pointer-events-none absolute bottom-4 left-1/2 block -translate-x-1/2"
     >
       <span className="motion-safe:animate-ring absolute -top-6 -left-8 size-16 rounded-full border-2 border-gold/70 bg-gold-light/25" />
       {LANDING_PIECES.map((piece) => {

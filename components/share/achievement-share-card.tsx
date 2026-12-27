@@ -35,7 +35,21 @@ type CardLayout = {
 
 // Kartu digambar di ukuran piksel aslinya agar PNG hasil unduhan tajam; pratinjau memperkecilnya dengan transform.
 // Story menumpuk medali di atas Nusa; persegi menjajarkan keduanya karena tingginya terbatas.
+// Landscape menaruh medali di kiri dan Nusa di kanan, dengan judul di atas dan papan nama di bawah tengah.
 const CARD_LAYOUTS: Record<ShareCardFormat, CardLayout> = {
+  landscape: {
+    header: "top-[56px] px-[44px]",
+    wordmark: "text-[40px]",
+    languageChip: "px-[22px] py-[8px] text-[22px]",
+    heading: "top-[92px] h-[140px] px-[300px]",
+    eyebrow: "px-[22px] py-[5px] text-[20px]",
+    title: "mt-[8px] text-[64px]",
+    longTitle: "mt-[10px] text-[42px]",
+    spotlight: "top-[128px] left-[70px] size-[290px]",
+    emblem: "w-[216px]",
+    nusa: "top-[190px] left-[900px] w-[190px]",
+    nameplate: "bottom-[52px]",
+  },
   story: {
     header: "top-[104px] px-[72px]",
     wordmark: "text-[76px]",
@@ -44,9 +58,9 @@ const CARD_LAYOUTS: Record<ShareCardFormat, CardLayout> = {
     eyebrow: "px-[44px] py-[10px] text-[42px]",
     title: "mt-[16px] max-w-[800px] text-[132px]",
     longTitle: "mt-[24px] text-[92px]",
-    spotlight: "top-[530px] left-[245px] size-[590px]",
-    emblem: "w-[380px]",
-    nusa: "top-[972px] left-[362px] w-[356px]",
+    spotlight: "top-[470px] left-[245px] size-[590px]",
+    emblem: "w-[440px]",
+    nusa: "top-[1010px] left-[362px] w-[356px]",
     nameplate: "bottom-[104px]",
   },
   square: {
@@ -58,7 +72,7 @@ const CARD_LAYOUTS: Record<ShareCardFormat, CardLayout> = {
     title: "mt-[14px] text-[96px]",
     longTitle: "mt-[14px] text-[58px]",
     spotlight: "top-[336px] left-[524px] size-[440px]",
-    emblem: "w-[300px]",
+    emblem: "w-[390px]",
     nusa: "top-[376px] left-[210px] w-[288px]",
     nameplate: "bottom-[84px]",
   },
@@ -109,7 +123,11 @@ export function AchievementShareCard({
         </p>
       </header>
 
-      <AchievementSpotlight achievement={achievement} layout={layout} />
+      <AchievementSpotlight
+        achievement={achievement}
+        learnerName={learnerName}
+        layout={layout}
+      />
 
       <div
         className={`absolute inset-x-0 flex flex-col items-center justify-center ${layout.heading}`}
@@ -142,12 +160,14 @@ export function AchievementShareCard({
 
 type AchievementSpotlightProps = {
   achievement: Achievement;
+  learnerName: string;
   layout: CardLayout;
 };
 
 /** Medali pencapaian di tengah cahaya dan sinar halo, diapit awan mega mendung. */
 function AchievementSpotlight({
   achievement,
+  learnerName,
   layout,
 }: AchievementSpotlightProps) {
   return (
@@ -171,7 +191,8 @@ function AchievementSpotlight({
       <AchievementEmblem
         achievement={achievement}
         isLarge
-        className={`relative drop-shadow-xl ${layout.emblem}`}
+        learnerName={learnerName}
+        className={`relative drop-shadow-lg ${layout.emblem}`}
       />
     </div>
   );
