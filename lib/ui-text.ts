@@ -1585,7 +1585,7 @@ export const UI_TEXT = {
           "Nama panggilan diambil dari akun Googlemu, boleh diganti. Asal daerah muncul di profilmu dan bantu nyariin temen ngobrol.",
       },
       nickname: "Nama panggilan",
-      province: "Provinsi",
+      province: "Provinsi Tempat Tinggal",
       provincePlaceholder: "Pilih provinsi",
       regency: "Kabupaten atau kota",
       regencyPlaceholder: "Ketik nama kotamu, misal Bandung",
