@@ -14,7 +14,6 @@ import type { RoleplayCard } from "@/lib/db/roleplay-cards";
 import type { LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
 import { SessionLayout } from "./session-layout";
-import { VideoTile } from "./video-tile";
 
 const text = UI_TEXT.roleplay;
 
@@ -95,30 +94,26 @@ export function PairSession({
       onFinish={({ outcome, warningCount }) =>
         finishPairSession(roomCode, { outcome, warningCount }).catch(() => null)
       }
-      tiles={
-        <>
-          <VideoTile
-            name={partnerName}
-            roleName={card.roleB}
-            outfit={languageCode}
-            isSpeaking={call.isPartnerSpeaking}
-            videoTrack={call.media.partner.videoTrack}
-            // Sebelum panggilan tersambung, keadaan mikrofon lawan belum diketahui.
-            isMicOn={call.status !== "connected" || call.media.partner.isMicOn}
-            mood={call.isPartnerSpeaking ? "talk" : "idle"}
-          />
-          <VideoTile
-            name={text.you}
-            roleName={card.roleA}
-            outfit={languageCode === "jv" ? "su" : "jv"}
-            isSpeaking={transcript.isSelfSpeaking}
-            videoTrack={call.media.self.videoTrack}
-            isMicOn={isMicOn}
-            mood={transcript.isSelfSpeaking ? "talk" : "idle"}
-            isMirrored
-          />
-        </>
-      }
+      selfActor={{
+        name: text.you,
+        roleName: card.roleA,
+        outfit: languageCode === "jv" ? "su" : "jv",
+        isSpeaking: transcript.isSelfSpeaking,
+        videoTrack: call.media.self.videoTrack,
+        isMicOn,
+        mood: transcript.isSelfSpeaking ? "talk" : "idle",
+        isMirrored: true,
+      }}
+      partnerActor={{
+        name: partnerName,
+        roleName: card.roleB,
+        outfit: languageCode,
+        isSpeaking: call.isPartnerSpeaking,
+        videoTrack: call.media.partner.videoTrack,
+        // Sebelum panggilan tersambung, keadaan mikrofon lawan belum diketahui.
+        isMicOn: call.status !== "connected" || call.media.partner.isMicOn,
+        mood: call.isPartnerSpeaking ? "talk" : "idle",
+      }}
       controls={
         <div data-guide-target="session-controls" className="flex gap-3">
           <button

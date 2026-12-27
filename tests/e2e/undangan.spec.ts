@@ -22,6 +22,8 @@ const onboarding = UI_TEXT.onboarding;
 const DEMO_NICKNAME = "Arya";
 const FRIEND_NICKNAME = "Sekar";
 const UNKNOWN_INVITE_CODE = "ZZZZZZZZ";
+// Isi undangan baru tampil setelah adegan Nusa membuka amplop selesai.
+const SCENE_TIMEOUT_MS = 15_000;
 // Jumlah Teman Undangan dihitung per Akun, jadi tiap tes memakai Pengundang sendiri.
 test.use({ freshAccount: true });
 
@@ -119,7 +121,7 @@ test("shows the inviter to a guest who opens the Undangan link", async ({
 
   await expect(
     guest.getByRole("heading", { name: text.heading(DEMO_NICKNAME) }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: SCENE_TIMEOUT_MS });
   await expect(guest.getByRole("link", { name: text.signUp })).toBeVisible();
   await expect(guest.getByRole("link", { name: text.tryDemo })).toBeVisible();
 });
@@ -146,7 +148,23 @@ test("explains an Undangan code that does not exist", async ({
 
   await expect(
     guest.getByRole("heading", { name: text.notFoundTitle }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: SCENE_TIMEOUT_MS });
+  await expect(guest.getByRole("link", { name: text.back })).toBeVisible();
+});
+
+test("opens the letter straight away when the guest skips the animation", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const inviteUrl = await copyInviteLink(page);
+  const guest = await openAsGuest(browser, baseURL, inviteUrl);
+
+  await guest.getByRole("button", { name: text.skipAnimation }).click();
+
+  await expect(
+    guest.getByRole("heading", { name: text.heading(DEMO_NICKNAME) }),
+  ).toBeFocused();
 });
 
 test("counts a guest who signs up through the Undangan as a Teman Undangan", async ({

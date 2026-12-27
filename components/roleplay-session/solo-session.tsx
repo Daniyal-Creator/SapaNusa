@@ -9,7 +9,6 @@ import type { RoleplayCard } from "@/lib/db/roleplay-cards";
 import type { LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
 import { SessionLayout } from "./session-layout";
-import { VideoTile } from "./video-tile";
 
 const text = UI_TEXT.roleplay;
 
@@ -57,28 +56,24 @@ export function SoloSession({
         const result = await finishSoloSession({ cardId: card.id, ...summary });
         return result.ok ? result.reportPath : null;
       }}
-      tiles={
-        <>
-          <VideoTile
-            name={UI_TEXT.nusaName}
-            roleName={card.roleB}
-            outfit={languageCode}
-            isSpeaking={partner.isPartnerSpeaking}
-            videoTrack={null}
-            isMicOn
-            mood={partner.isPartnerSpeaking ? "talk" : "wave"}
-          />
-          <VideoTile
-            name={text.you}
-            roleName={card.roleA}
-            outfit={languageCode === "jv" ? "su" : "jv"}
-            isSpeaking={isRecording}
-            videoTrack={null}
-            isMicOn
-            mood={isRecording ? "talk" : "idle"}
-          />
-        </>
-      }
+      selfActor={{
+        name: text.you,
+        roleName: card.roleA,
+        outfit: languageCode === "jv" ? "su" : "jv",
+        isSpeaking: isRecording,
+        videoTrack: null,
+        isMicOn: true,
+        mood: isRecording ? "talk" : "idle",
+      }}
+      partnerActor={{
+        name: UI_TEXT.nusaName,
+        roleName: card.roleB,
+        outfit: languageCode,
+        isSpeaking: partner.isPartnerSpeaking,
+        videoTrack: null,
+        isMicOn: true,
+        mood: partner.isPartnerSpeaking ? "talk" : "wave",
+      }}
       controls={
         <div
           data-guide-target="session-controls"

@@ -21,16 +21,21 @@ import { Nusa } from "@/components/nusa/nusa";
 import type { NusaOutfit } from "@/components/nusa/rigs";
 import { AchievementRoadmapButton } from "@/components/profile/achievement-roadmap-dialog";
 import { AddLanguageButton } from "@/components/profile/add-language-dialog";
+import { FriendList } from "@/components/profile/friend-list";
 import { InviteFriends } from "@/components/profile/invite-friends";
 import { LanguageAchievements } from "@/components/profile/language-achievements";
 import { PlayHistoryScroll } from "@/components/profile/play-history-scroll";
 import { ProfilePhotoEditor } from "@/components/profile/profile-photo-editor";
-import type { ProfilePicture } from "@/lib/nusa-avatar";
+import {
+  findExpressionAvatarSrc,
+  type ProfilePicture,
+} from "@/lib/nusa-avatar";
 import { ProfileBannerOrnament } from "@/components/profile/profile-banner-ornament";
 import { Toast } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import type { InvitedFriend } from "@/lib/db/invitations";
 import type { Learner } from "@/lib/db/learning";
+import type { PlayerCard } from "@/lib/db/player-cards";
 import type { PlayHistoryEntry } from "@/lib/play-history";
 import type { SavedReportSummary } from "@/lib/db/roleplay-reports";
 import {
@@ -79,6 +84,7 @@ type ProfileViewProps = {
   picture: ProfilePicture;
   inviteCode: string;
   invitedFriends: InvitedFriend[];
+  friends: PlayerCard[];
 };
 
 export function ProfileView({
@@ -90,6 +96,7 @@ export function ProfileView({
   picture,
   inviteCode,
   invitedFriends,
+  friends,
 }: ProfileViewProps) {
   const [preferences, setPreferences] = useState(initialPreferences);
   const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab);
@@ -204,9 +211,18 @@ export function ProfileView({
             ownedLanguageCodes={ownedLanguageCodes}
             history={history}
             nusaOutfit={preferences.nusaOutfit}
+            pictureUrl={
+              picture.expression
+                ? findExpressionAvatarSrc(
+                    preferences.nusaOutfit,
+                    picture.expression,
+                  )
+                : picture.url
+            }
             savedReports={savedReports}
             inviteCode={inviteCode}
             invitedFriends={invitedFriends}
+            friends={friends}
           />
         )}
 
@@ -287,9 +303,12 @@ type OverviewColumnsProps = {
   ownedLanguageCodes: LanguageCode[];
   history: PlayHistoryEntry[];
   nusaOutfit: NusaOutfit;
+  /** Foto Profil atau Avatar Ekspresi yang sedang dipakai, untuk kartu bagikan profil. */
+  pictureUrl: string | null;
   savedReports: SavedReportSummary[];
   inviteCode: string;
   invitedFriends: InvitedFriend[];
+  friends: PlayerCard[];
 };
 
 function OverviewColumns({
@@ -298,14 +317,17 @@ function OverviewColumns({
   ownedLanguageCodes,
   history,
   nusaOutfit,
+  pictureUrl,
   savedReports,
   inviteCode,
   invitedFriends,
+  friends,
 }: OverviewColumnsProps) {
   const columns = splitOverviewIntoColumns(
     estimateOverviewSectionHeights({
       languageCount: learner.targetLanguages.length,
       canAddLanguage,
+      friendCount: friends.length,
       invitedFriendCount: invitedFriends.length,
       savedReportCount: savedReports.length,
     }),
@@ -365,6 +387,14 @@ function OverviewColumns({
         <AchievementRoadmapButton targetLanguages={learner.targetLanguages} />
       </Section>
     ),
+    friends: (
+      <Section
+        key="friends"
+        title={UI_TEXT.friends.friendsHeading(friends.length)}
+      >
+        <FriendList friends={friends} />
+      </Section>
+    ),
     invite: (
       <Section
         key="invite"
@@ -373,7 +403,13 @@ function OverviewColumns({
       >
         <InviteFriends
           inviteCode={inviteCode}
-          inviterName={learner.nickname}
+          inviter={{
+            name: learner.nickname,
+            outfit: nusaOutfit,
+            pictureUrl,
+            streakDays: learner.streakDays,
+            targetLanguages: learner.targetLanguages,
+          }}
           friends={invitedFriends}
         />
       </Section>

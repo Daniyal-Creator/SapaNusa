@@ -2,47 +2,30 @@ import type { LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
 import { AksaraText } from "./aksara-text";
 
-const text = UI_TEXT.aksara.board;
-
-type SheetSize = "compact" | "large";
+const text = UI_TEXT.aksara.writingSheet;
 
 // Garis kertas mengikuti tinggi baris tulisan agar aksara duduk tepat di atas garis.
-const SIZE_CLASSES: Record<SheetSize, { sheet: string; writing: string }> = {
-  compact: {
-    sheet:
-      "min-h-28 bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_2.65rem,var(--color-surface-strong)_2.65rem,var(--color-surface-strong)_2.75rem)] px-3 pt-3 pb-2",
-    writing: "text-2xl leading-[2.75rem]",
-  },
-  large: {
-    sheet:
-      "min-h-56 bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_3.4rem,var(--color-surface-strong)_3.4rem,var(--color-surface-strong)_3.5rem)] px-5 pt-5 pb-4",
-    writing: "text-4xl leading-[3.5rem]",
-  },
-};
-
-const DEFAULT_TONE_CLASSES = "border-border-deco bg-card";
+const SHEET_CLASSES =
+  "min-h-28 bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_2.65rem,var(--color-surface-strong)_2.65rem,var(--color-surface-strong)_2.75rem)] px-3 pt-3 pb-2";
 
 type AksaraWritingSheetProps = {
   languageCode: LanguageCode;
   written: string;
-  size: SheetSize;
   /** Keyboard sedang terbuka untuk kolom ini, jadi kursor ditampilkan. */
   isActive: boolean;
   /** Kosong saat jawaban sudah diperiksa dan kolom tidak bisa ditulisi lagi. */
   onActivate?: (writingArea: HTMLButtonElement) => void;
-  toneClassName?: string;
+  toneClassName: string;
 };
 
 /** Kolom tulis aksara: diketuk untuk membuka keyboard aksara, seperti kolom input di HP. */
 export function AksaraWritingSheet({
   languageCode,
   written,
-  size,
   isActive,
   onActivate,
-  toneClassName = DEFAULT_TONE_CLASSES,
+  toneClassName,
 }: AksaraWritingSheetProps) {
-  const sizeClasses = SIZE_CLASSES[size];
   const isWritable = onActivate !== undefined;
   // Di desktop keyboard selalu terlihat, jadi kursor ikut selalu tampil selama kolom bisa ditulisi.
   const caretVisibility = isActive ? "inline-block" : "hidden lg:inline-block";
@@ -53,13 +36,13 @@ export function AksaraWritingSheet({
       aria-label={isWritable ? text.tapToWrite : text.writingArea}
       aria-disabled={!isWritable}
       onClick={(event) => onActivate?.(event.currentTarget)}
-      className={`block w-full scroll-mt-24 rounded-2xl border-2 text-left ${isWritable ? "cursor-text" : "cursor-default"} ${sizeClasses.sheet} ${toneClassName}`}
+      className={`block w-full scroll-mt-24 rounded-2xl border-2 text-left ${isWritable ? "cursor-text" : "cursor-default"} ${SHEET_CLASSES} ${toneClassName}`}
     >
       <span aria-live="polite" className="block">
         {written.length > 0 && (
           <AksaraText
             languageCode={languageCode}
-            className={`break-all whitespace-pre-wrap ${sizeClasses.writing}`}
+            className="text-2xl leading-[2.75rem] break-all whitespace-pre-wrap"
           >
             {written}
           </AksaraText>

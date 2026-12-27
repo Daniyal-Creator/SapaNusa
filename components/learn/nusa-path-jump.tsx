@@ -15,6 +15,7 @@ import {
 import { prefersReducedMotion } from "@/lib/reduced-motion";
 import styles from "./nusa-path-jump.module.css";
 import {
+  getHopDurationMs,
   type HopFacing,
   type HopKind,
   PATH_JUMP_DURATION_MS,
@@ -38,6 +39,14 @@ const JUMP_FRAMES: PoseFrame<PathJumpPose>[] = [
   { pose: "jump-stand", showAtMs: 950 },
 ];
 
+/** Jadwal pose ikut melambat atau mempercepat sesuai lama lompatannya. */
+function getJumpFrames(durationMs: number): PoseFrame<PathJumpPose>[] {
+  return JUMP_FRAMES.map(({ pose, showAtMs }) => ({
+    pose,
+    showAtMs: (showAtMs * durationMs) / PATH_JUMP_DURATION_MS,
+  }));
+}
+
 type JumpPhase = "jumping" | "handoff" | "settled";
 
 /** Arah hadap Nusa di jalur tegak (layar sempit) dan jalur mendatar (mulai `lg`). */
@@ -54,7 +63,7 @@ const WIDE_FACING_CLASSES: Record<HopFacing, string> = {
 };
 
 function shouldPlayTravelJump(hopCount: number, hopKind: HopKind): boolean {
-  return hopCount > 0 && hopKind === "travel" && !prefersReducedMotion();
+  return hopCount > 0 && hopKind !== "in-place" && !prefersReducedMotion();
 }
 
 function getInitialPhase(hopCount: number, hopKind: HopKind): JumpPhase {
@@ -67,7 +76,7 @@ type NusaPathJumpProps = {
   facing: ResponsiveFacing;
   /** Komponen dipasang ulang lewat key setiap lompatan; 0 berarti belum pernah melompat. */
   hopCount: number;
-  /** "travel" memakai animasi berpindah pijakan; "in-place" cukup lompat di pijakan yang sama. */
+  /** "travel" dan "cross-unit" memakai animasi berpindah pijakan; "in-place" cukup lompat di pijakan yang sama. */
   hopKind: HopKind;
 };
 
@@ -78,6 +87,7 @@ export function NusaPathJump({
   hopCount,
   hopKind,
 }: NusaPathJumpProps) {
+  const durationMs = getHopDurationMs(hopKind);
   const [phase, setPhase] = useState(() => getInitialPhase(hopCount, hopKind));
 
   // Gambar pose dimuat sejak Nusa diam, supaya lompatan pertama tidak menunggu unduhan.
@@ -92,28 +102,28 @@ export function NusaPathJump({
     const handoffTimeoutId = setTimeout(
       () =>
         setPhase((current) => (current === "jumping" ? "handoff" : current)),
-      PATH_JUMP_DURATION_MS,
+      durationMs,
     );
     const settleTimeoutId = setTimeout(
       () => setPhase("settled"),
-      PATH_JUMP_DURATION_MS + HANDOFF_FADE_MS,
+      durationMs + HANDOFF_FADE_MS,
     );
     return () => {
       clearTimeout(handoffTimeoutId);
       clearTimeout(settleTimeoutId);
     };
-  }, [hopCount, hopKind]);
+  }, [hopCount, hopKind, durationMs]);
 
   if (phase === "jumping") {
     return (
-      <JumpStage outfit={outfit} facing={facing} hasArc>
+      <JumpStage outfit={outfit} facing={facing} arcDurationMs={durationMs}>
         <div
           className={`absolute inset-0 ${styles.body}`}
-          style={{ animationDuration: `${PATH_JUMP_DURATION_MS}ms` }}
+          style={{ animationDuration: `${durationMs}ms` }}
         >
           <PoseSequence
             outfit={outfit}
-            frames={JUMP_FRAMES}
+            frames={getJumpFrames(durationMs)}
             fadeInMs={FRAME_FADE_IN_MS}
           />
         </div>
@@ -141,7 +151,7 @@ export function NusaPathJump({
     <div className="relative w-full">
       {restingNusa}
       <div className="absolute inset-0">
-        <JumpStage outfit={outfit} facing={facing} hasArc={false}>
+        <JumpStage outfit={outfit} facing={facing}>
           <PoseImage
             outfit={outfit}
             pose="jump-stand"
@@ -157,18 +167,23 @@ export function NusaPathJump({
 type JumpStageProps = {
   outfit: NusaOutfit;
   facing: ResponsiveFacing;
-  /** Hanya saat melompat; saat serah terima ke Nusa biasa pose sudah di tanah. */
-  hasArc: boolean;
+  /** Lama lengkung lompatan, hanya saat melompat; saat serah terima ke Nusa biasa pose sudah di tanah. */
+  arcDurationMs?: number;
   children: ReactNode;
 };
 
-function JumpStage({ outfit, facing, hasArc, children }: JumpStageProps) {
+function JumpStage({
+  outfit,
+  facing,
+  arcDurationMs,
+  children,
+}: JumpStageProps) {
   return (
     <div
-      className={`relative w-full ${hasArc ? styles.arc : ""}`}
+      className={`relative w-full ${arcDurationMs ? styles.arc : ""}`}
       style={{
         aspectRatio: NUSA_RIGS[outfit].aspectRatio,
-        animationDuration: `${PATH_JUMP_DURATION_MS}ms`,
+        ...(arcDurationMs && { animationDuration: `${arcDurationMs}ms` }),
       }}
     >
       <div

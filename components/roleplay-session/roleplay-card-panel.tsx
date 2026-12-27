@@ -2,11 +2,14 @@
 
 import { Check, ChevronDown, Volume2 } from "lucide-react";
 import { useId, useState } from "react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSpeechPlayback } from "@/hooks/use-speech-playback";
 import type { RoleplayCard } from "@/lib/db/roleplay-cards";
 import { UI_TEXT } from "@/lib/ui-text";
 
 const text = UI_TEXT.roleplay.card;
+// Di layar lebar kartu terbuka di samping panggung; di HP kartu jadi laci yang tertutup dulu.
+const WIDE_SCREEN_QUERY = "(min-width: 64rem)";
 
 type RoleplayCardPanelProps = {
   card: RoleplayCard;
@@ -17,7 +20,9 @@ export function RoleplayCardPanel({
   card,
   completedGoals,
 }: RoleplayCardPanelProps) {
-  const [isOpen, setIsOpen] = useState(true);
+  const isWideScreen = useMediaQuery(WIDE_SCREEN_QUERY);
+  const [openChoice, setOpenChoice] = useState<boolean | null>(null);
+  const isOpen = openChoice ?? isWideScreen;
   const contentId = useId();
   const playback = useSpeechPlayback();
   const doneCount = completedGoals.filter(Boolean).length;
@@ -25,15 +30,15 @@ export function RoleplayCardPanel({
   return (
     <section
       data-guide-target="session-card"
-      className="overflow-hidden rounded-2xl border-2 border-border-deco bg-card"
+      className="absolute inset-x-0 bottom-0 z-20 flex max-h-[62dvh] min-h-0 flex-col overflow-hidden rounded-3xl border-2 border-card bg-card shadow-[0_4px_0_var(--color-heading)] lg:static lg:max-h-none"
     >
       <button
         type="button"
         aria-expanded={isOpen}
         aria-controls={contentId}
         aria-label={text.toggle}
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex w-full items-center gap-2.5 bg-highlight px-3 py-2.5 text-left"
+        onClick={() => setOpenChoice(!isOpen)}
+        className="flex w-full shrink-0 cursor-pointer items-center gap-2.5 bg-highlight px-3.5 py-2.5 text-left"
       >
         <span className="min-w-0 flex-1">
           <span className="block text-[0.65rem] font-extrabold tracking-wider text-muted uppercase">
@@ -54,7 +59,7 @@ export function RoleplayCardPanel({
       <div
         id={contentId}
         hidden={!isOpen}
-        className="flex flex-col gap-2.5 px-3 py-3 text-sm"
+        className="flex min-h-0 flex-col gap-2.5 overflow-y-auto px-3.5 py-3 text-sm"
       >
         <p className="text-muted">{card.situation}</p>
         <p className="font-semibold">

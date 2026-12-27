@@ -8,4 +8,4 @@ export const LESSON_COLUMN_CLASSES =
  * tanda tanya dan not musik tetap terbaca. Tanda seru pada fixed diperlukan karena CSS module Nusa memasang relative.
  */
 export const GROUNDED_NUSA_CLASSES =
-  "lg:fixed! lg:bottom-28 lg:left-[max(3.5rem,calc(50%-35rem))] lg:w-68 lg:-scale-x-100 max-xl:lg:w-56 compact-desktop:w-48 lg:[&_[data-upright]]:-scale-x-100";
+  "lg:fixed! lg:bottom-28 lg:left-[max(3.5rem,calc(50%-35rem))] lg:w-80 lg:-scale-x-100 max-xl:lg:w-64 compact-desktop:w-56 lg:[&_[data-upright]]:-scale-x-100";

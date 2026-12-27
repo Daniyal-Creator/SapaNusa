@@ -1,10 +1,11 @@
 "use client";
 
-import { Mic, SendHorizontal, Volume2 } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Mic, ScrollText, SendHorizontal, Volume2 } from "lucide-react";
+import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { ExpressiveNusa } from "@/components/nusa/expressive-nusa";
 import { RECORDER_PROBLEM_MESSAGES } from "@/components/tutor/chat-composer";
 import { Button, IconButton } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { INPUT_CLASSES } from "@/components/ui/form-field";
 import {
   usePracticeSession,
@@ -13,12 +14,10 @@ import {
 import type { LanguageCode } from "@/lib/languages";
 import { DEFAULT_OUTFIT, getOutfitForLanguage } from "@/lib/nusa-outfit";
 import { getPracticeMascot } from "@/lib/tutor/practice-mascot";
-import {
-  TASKS_PER_SESSION,
-  type PracticeMethod,
-} from "@/lib/tutor/practice-session";
+import type { PracticeMethod } from "@/lib/tutor/practice-session";
 import { UI_TEXT } from "@/lib/ui-text";
 import { PracticeStart } from "./practice-start";
+import { StoryBackdrop, StoryTitleCard } from "./story/story-backdrop";
 import { PracticeSummary } from "./practice-summary";
 
 const text = UI_TEXT.practice;
@@ -32,12 +31,14 @@ export function PracticeScreen({ languageCode, topics }: PracticeScreenProps) {
   const [initialMethod, setInitialMethod] = useState<PracticeMethod>("voice");
   const practice = usePracticeSession({ languageCode, initialMethod });
   const { session } = practice;
-  const endRef = useRef<HTMLLIElement>(null);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const resetIfFinished = useEffectEvent(() => {
+    if (practice.session.phase === "finished") practice.restartSession();
+  });
 
-  // Kalimat Nusa bertambah satu per satu, jadi ikuti terus ujung percakapan.
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
-  }, [practice.messages]);
+  // Next menyimpan halaman ini (tersembunyi) saat pindah ke Main. Sesi yang sudah beres dibersihkan
+  // ketika halaman disembunyikan, jadi membuka Latihan lagi langsung menyiapkan sesi baru.
+  useEffect(() => () => resetIfFinished(), []);
 
   if (session.phase === "choosing-topic") {
     return (
@@ -60,6 +61,8 @@ export function PracticeScreen({ languageCode, topics }: PracticeScreenProps) {
         session={session}
         closingLines={practice.closingLines}
         getVoiceLevel={practice.voice.getLevel}
+        onResultShown={practice.speakClosingLines}
+        story={practice.story}
       />
     );
   }
@@ -68,51 +71,121 @@ export function PracticeScreen({ languageCode, topics }: PracticeScreenProps) {
   // Gerakan Nusa diputar ulang setiap ada balasan baru, walau posenya sama.
   const reactionKey = String(practice.messages.at(-1)?.id ?? "start");
   const micProblem = practice.holdToTalk.problem;
+  const story = practice.story;
+  const scene = story?.scenes[practice.sceneIndex];
+  const lastMessage = practice.messages.at(-1);
+  const nusaMessage = practice.messages.findLast(
+    (message) => message.speaker === "nusa" && message.lines.length > 0,
+  );
+  // Jawaban pelajar tampil sampai Nusa mulai membalas.
+  const learnerMessage =
+    lastMessage?.speaker === "learner"
+      ? lastMessage
+      : lastMessage?.speaker === "nusa" && lastMessage.lines.length === 0
+        ? practice.messages.at(-2)
+        : undefined;
+  const isNusaThinking =
+    session.phase === "waiting-for-nusa" && lastMessage?.speaker !== "nusa";
 
   return (
-    <main className="mx-auto flex h-dvh w-full max-w-2xl flex-col">
-      <header className="flex flex-col items-center gap-2 border-b-2 border-border-deco bg-surface px-4 py-4">
-        <ExpressiveNusa
-          outfit={getOutfitForLanguage(languageCode) ?? DEFAULT_OUTFIT}
-          pose={mascot.pose}
-          cue={mascot.cue}
-          reactionKey={reactionKey}
-          getVoiceLevel={practice.voice.getLevel}
-          className="w-44 lg:w-64"
+    <main className="relative isolate flex h-dvh w-full flex-col overflow-hidden">
+      {story && (
+        <>
+          <StoryBackdrop
+            story={story}
+            view={story.scenes[practice.sceneIndex]}
+          />
+          <StoryTitleCard story={story} />
+        </>
+      )}
+
+      <header className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-3 pt-3 sm:px-4">
+        {/* Ringkas: cukup posisi adegan dan judulnya; narasi dan pertanyaan sudah diucapkan Nusa di balon. */}
+        {story && scene && (
+          <div
+            key={practice.sceneIndex}
+            className="flex items-center gap-3 self-center rounded-full border-2 border-border-deco bg-card/90 py-1 pr-1 pl-4 shadow-card backdrop-blur-sm motion-safe:animate-speech-pop"
+          >
+            <p className="flex min-w-0 items-baseline gap-2">
+              <span className="shrink-0 text-xs font-extrabold text-muted">
+                {text.story.sceneLabel(
+                  practice.sceneIndex + 1,
+                  story.scenes.length,
+                )}
+              </span>
+              <span className="truncate font-heading text-base leading-tight font-extrabold text-heading">
+                {scene.title}
+              </span>
+            </p>
+            <SceneDots
+              total={story.scenes.length}
+              current={practice.sceneIndex}
+            />
+            <IconButton
+              label={text.story.openHistory}
+              onClick={() => setIsHistoryOpen(true)}
+              className="size-10!"
+            >
+              <ScrollText className="size-4" />
+            </IconButton>
+          </div>
+        )}
+      </header>
+
+      <section className="relative mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col items-center justify-end px-3 sm:px-4">
+        <NusaSpeech
+          message={nusaMessage}
+          isThinking={isNusaThinking}
+          languageCode={languageCode}
         />
-        <p role="status" className="text-sm font-bold text-muted">
+        <div
+          key={practice.sceneIndex}
+          className="flex flex-col items-center motion-safe:animate-nusa-hop"
+        >
+          {scene && (
+            <p className="z-10 -mb-2 rounded-full border-2 border-heading bg-gold px-3 py-0.5 text-xs font-extrabold text-heading shadow-card">
+              {text.story.nusaAs(scene.role)}
+            </p>
+          )}
+          <ExpressiveNusa
+            outfit={getOutfitForLanguage(languageCode) ?? DEFAULT_OUTFIT}
+            pose={mascot.pose}
+            cue={mascot.cue}
+            reactionKey={reactionKey}
+            getVoiceLevel={practice.voice.getLevel}
+            className="w-40 sm:w-52 lg:w-60 [@media(max-height:700px)]:w-32"
+          />
+          <span
+            aria-hidden
+            className="-mt-3 h-3 w-24 rounded-[50%] bg-heading/20 sm:h-4 sm:w-32 lg:w-36"
+          />
+        </div>
+        <p role="status" className="sr-only">
           {practice.holdToTalk.isRecording
             ? text.listening
             : practice.isTranscribing
               ? text.transcribing
               : text.status[session.phase]}
         </p>
-        {session.task && (
-          <div className="w-full rounded-2xl bg-highlight px-4 py-2.5 text-center">
-            <p className="text-xs font-bold text-muted">
-              {text.taskLabel(session.taskNumber, TASKS_PER_SESSION)}
-            </p>
-            <p lang={languageCode} className="font-bold">
-              {session.task}
-            </p>
-          </div>
-        )}
-      </header>
+      </section>
 
-      <ol className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
-        {practice.messages.map((message) => (
-          <MessageItem
-            key={message.id}
-            message={message}
+      <footer className="relative mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-t-3xl border-x-2 border-t-2 border-border-deco bg-page/92 px-4 pt-3 pb-4 shadow-card backdrop-blur-sm">
+        {learnerMessage && (
+          <LearnerSpeech
+            key={learnerMessage.id}
+            message={learnerMessage}
             languageCode={languageCode}
           />
-        ))}
-        <li ref={endRef} aria-hidden />
-      </ol>
-
-      <footer className="flex flex-col gap-3 border-t-2 border-border-deco bg-page px-4 pt-3 pb-4">
+        )}
+        <p aria-hidden className="text-center text-xs font-bold text-muted">
+          {practice.holdToTalk.isRecording
+            ? text.listening
+            : practice.isTranscribing
+              ? text.transcribing
+              : text.status[session.phase]}
+        </p>
         {session.imitation && (
-          <div className="flex items-center gap-2 rounded-2xl border-2 border-gold px-3 py-2">
+          <div className="flex items-center gap-2 rounded-2xl border-2 border-gold bg-card px-3 py-2">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-muted">
                 {text.correctSentence} ·{" "}
@@ -172,7 +245,112 @@ export function PracticeScreen({ languageCode, topics }: PracticeScreenProps) {
           {text.endSession}
         </Button>
       </footer>
+
+      <Dialog
+        open={isHistoryOpen}
+        onClose={() => setIsHistoryOpen(false)}
+        title={text.story.history}
+        variant="wide"
+      >
+        <ol className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto">
+          {practice.messages.map((message) => (
+            <MessageItem
+              key={message.id}
+              message={message}
+              languageCode={languageCode}
+            />
+          ))}
+        </ol>
+      </Dialog>
     </main>
+  );
+}
+
+function SceneDots({ total, current }: { total: number; current: number }) {
+  return (
+    <ol aria-hidden className="hidden shrink-0 gap-1.5 sm:flex">
+      {Array.from({ length: total }, (_, index) => (
+        <li
+          key={index}
+          className={`h-1.5 rounded-full transition-all duration-500 ${index === current ? "w-6 bg-cta" : index < current ? "w-3 bg-gold" : "w-3 bg-surface-strong"}`}
+        />
+      ))}
+    </ol>
+  );
+}
+
+// Balon ucapan Nusa di atas kepalanya: hanya giliran terakhir, seperti tokoh yang sedang bicara di adegan.
+function NusaSpeech({
+  message,
+  isThinking,
+  languageCode,
+}: {
+  message: PracticeMessage | undefined;
+  isThinking: boolean;
+  languageCode: LanguageCode;
+}) {
+  if (!message && !isThinking) return null;
+  return (
+    <div
+      key={isThinking ? "thinking" : message?.id}
+      aria-live="polite"
+      className="relative mb-4 w-full max-w-xl rounded-3xl border-[3px] border-heading bg-card px-5 py-3.5 text-left shadow-card motion-safe:animate-speech-pop"
+    >
+      {isThinking ? (
+        <p
+          aria-label={text.status["waiting-for-nusa"]}
+          className="flex gap-1.5 py-1"
+        >
+          {[0, 1, 2].map((dot) => (
+            <span
+              key={dot}
+              className="size-2.5 rounded-full bg-muted motion-safe:animate-bounce"
+              style={{ animationDelay: `${dot * 150}ms` }}
+            />
+          ))}
+        </p>
+      ) : (
+        <div className="flex max-h-[28dvh] flex-col gap-1 overflow-y-auto">
+          {message?.lines.map((line, index) => (
+            <p
+              key={index}
+              lang={line.language === "regional" ? languageCode : "id"}
+              className={
+                line.language === "regional"
+                  ? "text-lg font-extrabold text-heading"
+                  : "text-heading"
+              }
+            >
+              {line.text}
+            </p>
+          ))}
+        </div>
+      )}
+      <span
+        aria-hidden
+        className="absolute -bottom-3 left-1/2 size-5 -translate-x-1/2 rotate-45 border-r-[3px] border-b-[3px] border-heading bg-card"
+      />
+    </div>
+  );
+}
+
+function LearnerSpeech({
+  message,
+  languageCode,
+}: {
+  message: PracticeMessage;
+  languageCode: LanguageCode;
+}) {
+  return (
+    <div className="flex flex-col items-end gap-1 motion-safe:animate-speech-pop">
+      <p className="text-xs font-bold text-muted">{text.story.you}</p>
+      <p
+        lang={languageCode}
+        className="max-w-[86%] rounded-[18px_18px_4px_18px] bg-primary px-3.5 py-2 text-page"
+      >
+        {message.lines.map((line) => line.text).join(" ")}
+      </p>
+    </div>
   );
 }
 

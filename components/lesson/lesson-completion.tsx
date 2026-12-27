@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { submitLessonAttempt } from "@/app/belajar/[unitId]/[lessonId]/actions";
 import { useLessonAttempt } from "@/hooks/use-lesson-attempt";
+import { useSavingStatus } from "@/hooks/use-saving-status";
 import {
   getLessonAchievements,
   type UnitTestSummary,
@@ -38,22 +40,38 @@ export function LessonCompletion({
   backHref,
   onOpenExplanation,
 }: LessonCompletionProps) {
+  // Memuat ulang halaman setelah tersimpan membawa XP yang sudah bertambah; rekap menghitung dari XP sebelumnya.
+  const [xpBeforeLesson] = useState(currentXp);
   const { correctCount } = getRecapCounts(results);
   const { reward, isFailed, retry } = useLessonAttempt(
     () => submitLessonAttempt({ unitId, lessonId, correctCount }),
     { unitId, lessonId },
   );
 
-  if (!reward) return <LessonSaveStatus isFailed={isFailed} onRetry={retry} />;
+  const { status, canShowResult } = useSavingStatus({
+    isSaved: reward !== null,
+    isFailed,
+  });
+
+  if (!reward || !canShowResult) {
+    return (
+      <LessonSaveStatus
+        activity="lesson"
+        status={status}
+        languageCode={languageCode}
+        onRetry={retry}
+      />
+    );
+  }
   return (
     <LessonResult
       reward={reward}
       questions={questions}
       results={results}
-      currentXp={currentXp}
+      currentXp={xpBeforeLesson}
       languageCode={languageCode}
       achievements={getLessonAchievements({
-        currentXp,
+        currentXp: xpBeforeLesson,
         reward,
         unitTest,
       })}

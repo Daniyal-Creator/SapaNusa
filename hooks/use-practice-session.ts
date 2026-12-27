@@ -5,6 +5,11 @@ import type { LanguageCode } from "@/lib/languages";
 import { fitTranscriptionHint } from "@/lib/speech/transcription-hint";
 import { checkImitation } from "@/lib/tutor/imitation";
 import {
+  getSceneIndex,
+  getStoryForTopic,
+  type PracticeStory,
+} from "@/lib/tutor/practice-story";
+import {
   advancePracticeSession,
   getNusaExpression,
   startPracticeSession,
@@ -73,6 +78,8 @@ export function usePracticeSession({
   const [failedTurn, setFailedTurn] = useState<AskNusaAction | null>(null);
   const [shouldHoldLonger, setShouldHoldLonger] = useState(false);
   const [flourish, setFlourish] = useState<NusaFlourish>("none");
+  const [story, setStory] = useState<PracticeStory | null>(null);
+  const [sceneIndex, setSceneIndex] = useState(0);
   // Panggilan async membaca keadaan terbaru dari ref, bukan dari render saat panggilan dimulai.
   const sessionRef = useRef<PracticeSession>(session);
   const messagesRef = useRef<PracticeMessage[]>(messages);
@@ -173,22 +180,31 @@ export function usePracticeSession({
 
   async function requestNusaTurn(action: AskNusaAction) {
     setFailedTurn(null);
-    const { topic, task } = sessionRef.current;
+    const { topic, task, taskNumber } = sessionRef.current;
+    // Tugas berikutnya dimainkan di adegan baru, jadi kamera sudah bergeser selagi Nusa berpikir.
+    const turnScene = getSceneIndex(
+      action.turn === "next-task" ? taskNumber + 1 : taskNumber,
+    );
+    setSceneIndex(turnScene);
     const history = toHistory(messagesRef.current);
     const learnerText =
       action.turn === "answer" ? action.learnerText : undefined;
     const messageId = addMessage("nusa", []);
     // Kalimat pertama langsung diputar agar Nusa cepat terdengar; sisanya ditahan lalu dibacakan bersambung.
+    // Salam penutup baru diucapkan setelah halaman hasil tampil (speakClosingLines).
+    const speakLine = action.turn === "closing" ? () => undefined : speak;
     const heldLines: SpokenLine[] = [];
     let hasSpokenFirstLine = false;
     const speakHeldLines = () => {
-      for (const line of mergeSameSpeedLines(heldLines.splice(0))) speak(line);
+      for (const line of mergeSameSpeedLines(heldLines.splice(0))) {
+        speakLine(line);
+      }
     };
     const hearLine = (line: SpokenLine) => {
       appendLine(messageId, line);
       if (!hasSpokenFirstLine) {
         hasSpokenFirstLine = true;
-        speak(line);
+        speakLine(line);
         return;
       }
       const lastHeld = heldLines.at(-1);
@@ -205,6 +221,8 @@ export function usePracticeSession({
           previousOutcome:
             "previousOutcome" in action ? action.previousOutcome : undefined,
           learnerText,
+          storyId: topic ? getStoryForTopic(topic).id : undefined,
+          sceneIndex: turnScene,
           // Jawaban yang sedang dinilai sudah ada di riwayat sebagai pesan terakhir; AI menerimanya lewat learnerText.
           history: learnerText === undefined ? history : history.slice(0, -1),
         },
@@ -292,11 +310,29 @@ export function usePracticeSession({
   }
 
   function chooseTopic(topic: string) {
+    setStory(getStoryForTopic(topic));
+    setSceneIndex(0);
     dispatch({ type: "topic-chosen", topic });
   }
 
   function changeMethod(method: PracticeMethod) {
     dispatch({ type: "method-changed", method });
+  }
+
+  // Mulai lagi dari pilih topik dengan cara latihan yang sama; dipakai saat halaman dibuka lagi setelah sesi beres.
+  function restartSession() {
+    voice.stop();
+    const fresh = startPracticeSession(sessionRef.current.method);
+    sessionRef.current = fresh;
+    setSession(fresh);
+    updateMessages(() => []);
+    setIsTranscribing(false);
+    setHasTranscriptionFailed(false);
+    setFailedTurn(null);
+    setShouldHoldLonger(false);
+    setFlourish("none");
+    setStory(null);
+    setSceneIndex(0);
   }
 
   function stopSession() {
@@ -311,10 +347,17 @@ export function usePracticeSession({
       ? lastMessage.lines
       : [];
 
+  function speakClosingLines() {
+    for (const line of mergeSameSpeedLines(closingLines)) speak(line);
+  }
+
   return {
     session,
     messages,
+    story,
+    sceneIndex,
     closingLines,
+    speakClosingLines,
     expression: isTranscribing
       ? "thinking"
       : getNusaExpression(session, { isRecording: holdToTalk.isRecording }),
@@ -331,6 +374,7 @@ export function usePracticeSession({
     submitTyped,
     replayCorrectSentence,
     retryNusaTurn,
+    restartSession,
     stopSession,
   };
 }

@@ -34,6 +34,7 @@ import {
   isArrivingFromPreviousUnit,
   isUnitUnlockAdvance,
   FIRST_NODE_Y,
+  getHopDurationMs,
   getHopKind,
   getSegmentStatus,
   getUnitGatePosition,
@@ -431,6 +432,19 @@ describe("path-geometry", () => {
     expect(getHopKind(4, 4)).toBe("in-place");
     expect(getHopKind(0, 1)).toBe("travel");
     expect(getHopKind(3, 1)).toBe("travel");
+  });
+
+  it("slows down hops that cross into another unit", () => {
+    expect(getHopDurationMs("cross-unit")).toBeGreaterThan(
+      getHopDurationMs("travel"),
+    );
+    expect(
+      shouldEnableOverlayTransition({
+        isPlacingAtOrigin: false,
+        hopCount: 1,
+        hopKind: "cross-unit",
+      }),
+    ).toBe(true);
   });
 
   it("preserves existing saved step on refresh and only initializes missing or stale progress", () => {

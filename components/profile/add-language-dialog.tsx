@@ -37,6 +37,8 @@ type AddLanguageButtonProps = {
   children: ReactNode;
   /** Nama untuk pembaca layar bila isi tombol hanya ikon. */
   accessibleName?: string;
+  /** Halaman yang dibuka dengan bahasa baru setelah ditambahkan; dari Main tetap di Main. */
+  afterAddPath?: string;
 };
 
 /** Tombol yang membuka peta untuk menambah Bahasa Target. Isi dialog dipasang ulang setiap dibuka agar selalu mulai dari peta. */
@@ -45,6 +47,7 @@ export function AddLanguageButton({
   className,
   children,
   accessibleName,
+  afterAddPath = LEARN_PATH,
 }: AddLanguageButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -69,6 +72,7 @@ export function AddLanguageButton({
         {isOpen && (
           <AddLanguageFlow
             ownedCodes={ownedCodes}
+            afterAddPath={afterAddPath}
             onCancel={() => setIsOpen(false)}
           />
         )}
@@ -79,6 +83,7 @@ export function AddLanguageButton({
 
 type AddLanguageFlowProps = {
   ownedCodes: LanguageCode[];
+  afterAddPath: string;
   onCancel: () => void;
 };
 
@@ -97,7 +102,11 @@ function describePick(pick: TargetPick) {
 }
 
 // Tidak ada yang tersimpan sebelum Mulai belajar ditekan, jadi Batal dan Kembali aman di setiap langkah.
-function AddLanguageFlow({ ownedCodes, onCancel }: AddLanguageFlowProps) {
+function AddLanguageFlow({
+  ownedCodes,
+  afterAddPath,
+  onCancel,
+}: AddLanguageFlowProps) {
   const [pick, setPick] = useState<TargetPick | null>(null);
   const [zoomedProvinceId, setZoomedProvinceId] = useState<string | null>(null);
   const [languageToConfirm, setLanguageToConfirm] =
@@ -132,6 +141,7 @@ function AddLanguageFlow({ ownedCodes, onCancel }: AddLanguageFlowProps) {
       {languageToConfirm ? (
         <div className="mx-auto w-full max-w-xl">
           <ConfirmStep
+            afterAddPath={afterAddPath}
             language={languageToConfirm}
             onBack={() => setLanguageToConfirm(null)}
           />
@@ -214,10 +224,11 @@ function PickActions({ pick, ownedCodes, onContinue }: PickActionsProps) {
 
 type ConfirmStepProps = {
   language: FullModeLanguage;
+  afterAddPath: string;
   onBack: () => void;
 };
 
-function ConfirmStep({ language, onBack }: ConfirmStepProps) {
+function ConfirmStep({ language, afterAddPath, onBack }: ConfirmStepProps) {
   const router = useRouter();
   const playback = useSpeechPlayback();
   const [isSaving, startSaving] = useTransition();
@@ -235,7 +246,7 @@ function ConfirmStep({ language, onBack }: ConfirmStepProps) {
         setHasFailed(true);
         return;
       }
-      router.push(buildLanguageHref(LEARN_PATH, language.code));
+      router.push(buildLanguageHref(afterAddPath, language.code));
     });
   }
 

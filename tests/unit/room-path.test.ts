@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findRoomPath, soloRoleplayPath } from "@/lib/game/room";
+import { findRoomPath, soloPracticePath } from "@/lib/game/room";
 
 describe("findRoomPath", () => {
   it("accepts the address of an Adu Kosakata or Ruang Peran Room", () => {
@@ -22,8 +22,8 @@ describe("findRoomPath", () => {
   });
 });
 
-describe("soloRoleplayPath", () => {
-  it("opens the Mode Latihan Solo page for the chosen language", () => {
-    expect(soloRoleplayPath("su")).toBe("/main/ruang-peran/solo?bahasa=su");
+describe("soloPracticePath", () => {
+  it("opens Latihan Bicara AI for the chosen language", () => {
+    expect(soloPracticePath("su")).toBe("/latihan-ai?bahasa=su");
   });
 });

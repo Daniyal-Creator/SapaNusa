@@ -1,21 +1,8 @@
-import {
-  CandiSilhouette,
-  HonaiSilhouette,
-  PinisiSilhouette,
-  PuraBaliSilhouette,
-  RumahGadangSilhouette,
-  TongkonanSilhouette,
-} from "@/components/ui/nusantara-silhouettes";
+import { NusantaraHorizon } from "@/components/ui/nusantara-horizon";
 import { MegaMendung } from "@/components/ui/ornaments";
 import type { CssVariables } from "@/lib/css-variables";
 import { getBackdropTone, UNIT_THEMES, type UnitTheme } from "@/lib/unit-theme";
 import { UnitSilhouette } from "./unit-silhouette";
-
-const PALM_POSITIONS = [
-  { x: 220, y: 182, flip: false },
-  { x: 696, y: 186, flip: true },
-  { x: 1112, y: 184, flip: false },
-] as const;
 
 // Lapisan jauh bergeser lebih sedikit dari lapisan dekat, sehingga kedalaman terasa tanpa gerakan berlebihan.
 const PARALLAX_DISTANCE_PX = {
@@ -84,11 +71,15 @@ export function CulturalBackdrop({ theme }: CulturalBackdropProps) {
       <MegaMendung className="motion-safe:animate-cloud-drift absolute top-[38%] -left-10 w-40 opacity-30 sm:left-2" />
       <MegaMendung className="motion-safe:animate-cloud-drift-slow absolute top-[54%] -right-10 hidden w-40 -scale-x-100 opacity-25 md:block" />
 
+      {/* Di layar sempit cakrawala berdiri di atas navigasi bawah, bukan tertutup olehnya. */}
       <div
-        className={`absolute inset-y-0 left-0 -right-28 ${PARALLAX_LAYER_CLASS}`}
+        className={`absolute top-0 bottom-18 left-0 -right-28 lg:bottom-0 ${PARALLAX_LAYER_CLASS}`}
         style={parallaxDistance(PARALLAX_DISTANCE_PX.horizon)}
       >
-        <NusantaraHorizon horizonColor={tone.horizon} />
+        <NusantaraHorizon
+          horizonColor={tone.horizon}
+          className="h-44 sm:h-52 lg:h-60"
+        />
       </div>
     </div>
   );
@@ -121,8 +112,10 @@ function UpperSkySilhouettes() {
     >
       <defs>
         <linearGradient id="skyFade" x1="0" y1="0" x2="0" y2="1">
+          {/* Memudar lagi di ujung bawah supaya tidak meninggalkan garis potongan di atas warna latar unit. */}
           <stop offset="0%" stopColor="var(--color-page)" stopOpacity="0" />
-          <stop offset="100%" stopColor="var(--color-page)" stopOpacity="1" />
+          <stop offset="45%" stopColor="var(--color-page)" stopOpacity="1" />
+          <stop offset="100%" stopColor="var(--color-page)" stopOpacity="0" />
         </linearGradient>
       </defs>
 
@@ -149,64 +142,5 @@ function UpperSkySilhouettes() {
 
       <rect x="0" y="160" width="1440" height="140" fill="url(#skyFade)" />
     </svg>
-  );
-}
-
-function NusantaraHorizon({ horizonColor }: { horizonColor: string }) {
-  return (
-    <svg
-      viewBox="0 0 1440 280"
-      preserveAspectRatio="xMidYMax slice"
-      className="absolute inset-x-0 bottom-0 h-44 w-full sm:h-52 lg:h-60"
-    >
-      <path
-        d="M0 280 L0 198 Q120 146 250 186 T530 162 Q650 112 760 156 T1040 168 Q1210 120 1340 172 L1440 158 L1440 280 Z"
-        className="fill-surface-strong/45"
-      />
-
-      <g
-        className="fill-current opacity-30 transition-[color] duration-700 ease-standard motion-reduce:transition-none"
-        style={{ color: horizonColor }}
-      >
-        <RumahGadangSilhouette x={52} y={146} />
-        <PinisiSilhouette x={278} y={134} />
-        <CandiSilhouette x={476} y={128} />
-        <PuraBaliSilhouette x={724} y={120} />
-        <TongkonanSilhouette x={958} y={134} />
-        <HonaiSilhouette x={1168} y={164} />
-        {PALM_POSITIONS.map((palm) => (
-          <PalmTreeSilhouette
-            key={palm.x}
-            x={palm.x}
-            y={palm.y}
-            flip={palm.flip}
-          />
-        ))}
-      </g>
-
-      <path
-        d="M0 280 L0 246 Q240 232 480 244 T960 240 T1440 248 L1440 280 Z"
-        className="fill-surface-strong/65"
-      />
-    </svg>
-  );
-}
-
-function PalmTreeSilhouette({
-  x,
-  y,
-  flip,
-}: {
-  x: number;
-  y: number;
-  flip: boolean;
-}) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`}>
-      <path d="M18 70 Q16 38 22 14 L26 14 Q22 38 24 70 Z" />
-      <path d="M24 14 Q8 4 0 18 Q12 14 24 18 Z" />
-      <path d="M24 14 Q38 4 48 16 Q36 14 24 18 Z" />
-      <path d="M24 14 Q16 0 28 0 Q28 8 24 14 Z" />
-    </g>
   );
 }

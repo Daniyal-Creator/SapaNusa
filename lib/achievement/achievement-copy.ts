@@ -38,10 +38,8 @@ export function getAchievementCopy(
       return {
         eyebrow: text.unitTest.eyebrow,
         title: text.unitTest.title(achievement.unitOrder),
-        cardTitle: text.unitTest.cardTitle(
-          achievement.unitOrder,
-          achievement.unitTitle,
-        ),
+        // Nomor unitnya sudah tertulis di pita medali.
+        cardTitle: achievement.unitTitle,
         body: text.unitTest.body(achievement.unitTitle),
       };
   }

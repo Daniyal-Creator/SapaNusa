@@ -15,12 +15,16 @@ export const LANDMARK_OFFSET_Y = 46;
 export const NUSA_FOOT_OFFSET_Y = 10;
 // Lama satu lompatan bergambar antarpijakan, dari berdiri sampai kembali berdiri.
 export const PATH_JUMP_DURATION_MS = 1100;
+// Lompatan berganti unit menempuh hampir selebar layar, jadi dibuat lebih lambat agar nyaman diikuti mata.
+export const CROSS_UNIT_JUMP_DURATION_MS = 2400;
 // Lama satu lompatan di tempat pada pijakan yang sama, selaras dengan animate-nusa-hop.
 export const IN_PLACE_HOP_DURATION_MS = 550;
 // Penyelarasan geser kamera layar lebar saat Nusa melompat membuka unit baru setelah Tes Unit.
-export const UNIT_UNLOCK_PAN_DELAY_MS = 330;
-export const UNIT_UNLOCK_PAN_DURATION_MS = 720;
+export const UNIT_UNLOCK_PAN_DELAY_MS = 400;
+export const UNIT_UNLOCK_PAN_DURATION_MS = 1800;
 export const UNIT_CELEBRATION_DURATION_MS = 1850;
+// Lama gembok terbuka sampai awan terakhir menyingkir, selaras dengan locked-unit-cover.module.css.
+export const UNIT_UNCOVER_DURATION_MS = 3000;
 export const GATE_OFFSET_Y = 48;
 
 export const STOP_PAD_RADIUS_X = 88;
@@ -38,10 +42,19 @@ export type MeasuredOrigin = {
   wide: Point;
 };
 export type HopFacing = "left" | "right";
-export type HopKind = "travel" | "in-place";
+/** Berpindah pijakan dalam satu unit, menyeberang ke unit lain, atau lompat di tempat. */
+export type HopKind = "travel" | "cross-unit" | "in-place";
 export type SegmentStatus = "completed" | "active" | "locked";
 export type GatePhase = "closed" | "opening" | "open";
-export type AdvanceStage = "holding" | "opening-gate" | "hopped" | "done";
+export type AdvanceStage =
+  | "holding"
+  | "opening-gate"
+  | "uncovering-unit"
+  | "unit-uncovered"
+  | "hopped"
+  | "done";
+/** Awan dan rantai penutup unit: terkunci, sedang dibuka, atau sudah tidak ada. */
+export type UnitCoverPhase = "locked" | "unlocking" | "hidden";
 export type UnitCelebrationStage = "idle" | "leaping" | "landed";
 
 export const savedUnitProgressSchema = z.object({
@@ -73,6 +86,13 @@ export function getHopFacing(
 // Animasi berpindah pijakan hanya dipakai saat pijakan berubah; pijakan yang sama cukup lompat di tempat.
 export function getHopKind(fromIndex: number, toIndex: number): HopKind {
   return fromIndex === toIndex ? "in-place" : "travel";
+}
+
+export function getHopDurationMs(hopKind: HopKind): number {
+  if (hopKind === "in-place") return IN_PLACE_HOP_DURATION_MS;
+  return hopKind === "cross-unit"
+    ? CROSS_UNIT_JUMP_DURATION_MS
+    : PATH_JUMP_DURATION_MS;
 }
 
 export function getLandmarkOffsetX(
@@ -168,7 +188,7 @@ export function shouldEnableOverlayTransition({
   hopCount: number;
   hopKind: HopKind;
 }): boolean {
-  return !isPlacingAtOrigin && hopCount > 0 && hopKind === "travel";
+  return !isPlacingAtOrigin && hopCount > 0 && hopKind !== "in-place";
 }
 
 type ResolveNusaIndexParams = {
@@ -358,6 +378,22 @@ export function isUnitUnlockAdvance(plan: AdvancePlan | null): boolean {
   return (
     plan !== null && plan.fromIndex === ENTRY_STEP_INDEX && plan.toIndex === 0
   );
+}
+
+/** Unit yang baru terbuka tetap tertutup awan sampai animasi membukanya selesai diputar. */
+export function resolveUnitCoverPhase({
+  unitStatus,
+  isUnitUnlock,
+  stage,
+}: {
+  unitStatus: LessonStatus;
+  isUnitUnlock: boolean;
+  stage: AdvanceStage | null;
+}): UnitCoverPhase {
+  if (unitStatus === "locked") return "locked";
+  if (!isUnitUnlock) return "hidden";
+  if (stage === null || stage === "holding") return "locked";
+  return stage === "uncovering-unit" ? "unlocking" : "hidden";
 }
 
 /** Kurva perlambatan halus untuk menggeser kanvas mengikuti lompatan Nusa antarunit. */

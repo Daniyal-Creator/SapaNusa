@@ -73,11 +73,7 @@ test.describe("a learner who has not played yet", () => {
     page,
   }) => {
     await page.goto("/profil");
-    const historyScroll = page.getByRole("button", {
-      name: text.historyOpen(0),
-    });
-    await expect(historyScroll).toHaveAttribute("aria-expanded", "false");
-    await historyScroll.click();
+    // Gulungan riwayat membuka sendiri tanpa perlu diklik.
     await expect(page.getByText(text.historyEmpty)).toBeVisible();
     await expect(
       page.getByRole("link", { name: text.historyAction }),

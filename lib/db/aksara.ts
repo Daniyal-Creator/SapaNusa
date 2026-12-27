@@ -1,9 +1,5 @@
 import { buildAksaraLesson } from "@/lib/aksara/build-lesson";
-import {
-  AKSARA_SCRIPTS,
-  findAksaraLesson,
-  listAksaraLessons,
-} from "@/lib/aksara/curriculum";
+import { AKSARA_SCRIPTS, findAksaraLesson } from "@/lib/aksara/curriculum";
 import { buildAksaraExplanation } from "@/lib/aksara/explanation";
 import type { AksaraLesson, AksaraScript } from "@/lib/aksara/types";
 import { buildAksaraUnits } from "@/lib/aksara/units";
@@ -21,16 +17,6 @@ export async function getAksaraUnits(
     AKSARA_SCRIPTS[languageCode],
     await getCompletedLessonIds(),
   );
-}
-
-/** Id Pelajaran Aksara yang sudah selesai untuk satu aksara, dalam urutan belajar. */
-export async function getCompletedAksaraLessonIds(
-  languageCode: LanguageCode,
-): Promise<string[]> {
-  const completedLessonIds = await getCompletedLessonIds();
-  return listAksaraLessons(AKSARA_SCRIPTS[languageCode])
-    .map(({ lessonId }) => lessonId)
-    .filter((lessonId) => completedLessonIds.has(lessonId));
 }
 
 export type AksaraLessonContent = {

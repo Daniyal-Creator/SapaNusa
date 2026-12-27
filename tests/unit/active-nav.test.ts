@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findActiveNavHref } from "@/lib/active-nav";
+import { findActiveNavHref, isPublicProfilePath } from "@/lib/active-nav";
 
 const HREFS = ["/belajar", "/main", "/main/teman", "/profil"];
 
@@ -15,5 +15,13 @@ describe("findActiveNavHref", () => {
 
   it("marks nothing outside the navigation", () => {
     expect(findActiveNavHref("/onboarding", HREFS)).toBeNull();
+  });
+});
+
+describe("isPublicProfilePath", () => {
+  it("is true only for another Akun's profile", () => {
+    expect(isPublicProfilePath("/profil/abc")).toBe(true);
+    expect(isPublicProfilePath("/profil")).toBe(false);
+    expect(isPublicProfilePath("/peringkat")).toBe(false);
   });
 });

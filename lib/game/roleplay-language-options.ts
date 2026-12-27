@@ -1,9 +1,9 @@
 import { getUnits, type Learner } from "@/lib/db/learning";
 import { getLevelProgress } from "@/lib/xp";
 import {
-  countCompletedUnits,
+  countCompletedLessons,
   isGameUnlocked,
-  REQUIRED_COMPLETED_UNITS,
+  REQUIRED_COMPLETED_LESSONS,
 } from "./game-gates";
 import {
   buildRoleplayLanguageOptions,
@@ -16,13 +16,13 @@ export async function getRoleplayLanguageOptions(
 ): Promise<RoleplayLanguageOption[]> {
   const learned = await Promise.all(
     learner.targetLanguages.map(async ({ code, xp }) => {
-      const completedUnits = countCompletedUnits(await getUnits(code));
+      const completedLessons = countCompletedLessons(await getUnits(code));
       return {
         code,
         level: getLevelProgress(xp).level,
-        lockedRequirement: isGameUnlocked("roleplay", completedUnits)
+        lockedRequirement: isGameUnlocked("roleplay", completedLessons)
           ? null
-          : REQUIRED_COMPLETED_UNITS.roleplay,
+          : REQUIRED_COMPLETED_LESSONS.roleplay,
       };
     }),
   );

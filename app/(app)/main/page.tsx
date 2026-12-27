@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActiveLanguageMemory } from "@/components/learn/active-language-memory";
+import { LearningSwitchNotice } from "@/components/learn/learning-switch-notice";
 import { GateArrival } from "@/components/gate-transition/gate-arrival";
 import { ArenaBanner } from "@/components/play/arena-banner";
 import { CreateDuelRoomButton } from "@/components/play/create-duel-room-button";
@@ -17,9 +18,9 @@ import { buttonClassName } from "@/components/ui/button";
 import { getLearner, getUnits } from "@/lib/db/learning";
 import { ROUND_DURATION_MS } from "@/lib/game/duel";
 import {
-  countCompletedUnits,
+  countCompletedLessons,
   isGameUnlocked,
-  REQUIRED_COMPLETED_UNITS,
+  REQUIRED_COMPLETED_LESSONS,
   type GameKind,
 } from "@/lib/game/game-gates";
 import { LANGUAGE_NAMES } from "@/lib/languages";
@@ -40,13 +41,13 @@ export default async function PlayPage({ searchParams }: PageProps<"/main">) {
   const requestedCode = (await searchParams)[LANGUAGE_PARAM];
   const language = getActiveTargetLanguage(learner, requestedCode);
   const languageName = LANGUAGE_NAMES[language.code];
-  const completedUnits = countCompletedUnits(await getUnits(language.code));
+  const completedLessons = countCompletedLessons(await getUnits(language.code));
   const languageQuery = `${LANGUAGE_PARAM}=${language.code}`;
 
   function lockedMessage(game: GameKind) {
-    return isGameUnlocked(game, completedUnits)
+    return isGameUnlocked(game, completedLessons)
       ? null
-      : text.locked(REQUIRED_COMPLETED_UNITS[game], languageName);
+      : text.locked(REQUIRED_COMPLETED_LESSONS[game], languageName);
   }
 
   return (
@@ -55,6 +56,11 @@ export default async function PlayPage({ searchParams }: PageProps<"/main">) {
         activeCode={language.code}
         savedCode={learner.savedActiveLanguageCode}
         isRequestedByAddress={language.code === requestedCode}
+      />
+      <LearningSwitchNotice
+        languageCode={language.code}
+        savedLanguageCode={learner.savedActiveLanguageCode}
+        topClassName="top-4 lg:top-6"
       />
       <PlayHeader
         languageCodes={learner.targetLanguages.map(({ code }) => code)}

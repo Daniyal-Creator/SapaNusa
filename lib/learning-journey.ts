@@ -1,3 +1,7 @@
+import {
+  isArrivingFromPreviousUnit,
+  type PendingLessonCompletion,
+} from "@/components/learn/path-geometry";
 import { getCurrentUnit, type PathUnit } from "@/lib/learning-path";
 
 /** Media query Tailwind `lg`: mulai lebar ini Jalur Belajar tampil mendatar. */
@@ -34,6 +38,21 @@ export function resolveNusaUnitId({
   return currentUnit?.id ?? null;
 }
 
+/** Unit yang baru terbuka karena Tes Unit sebelumnya baru lulus, selama animasinya belum diputar. */
+export function findNewlyUnlockedUnitId(
+  units: PathUnit[],
+  pendingCompletion: PendingLessonCompletion | null,
+): string | null {
+  const unlockedUnit = units.find((unit, index) =>
+    isArrivingFromPreviousUnit({
+      unit,
+      previousUnitId: getPreviousUnitId(units, index),
+      pendingCompletion,
+    }),
+  );
+  return unlockedUnit?.id ?? null;
+}
+
 export function getPreviousUnitId(
   units: PathUnit[],
   unitIndex: number,
@@ -50,6 +69,18 @@ export function findNearestIndex(centers: number[], target: number): number {
     }
   });
   return nearestIndex;
+}
+
+/** Geseran kanvas saat sebuah unit tampil penuh, yaitu tepat setelah ruang yang ditempati sidebar. */
+export function getPanelScrollLeft(
+  scroller: HTMLElement,
+  panel: HTMLElement,
+): number {
+  return Math.max(0, panel.offsetLeft - getScrollPaddingLeft(scroller));
+}
+
+export function getScrollPaddingLeft(scroller: HTMLElement): number {
+  return Number.parseFloat(getComputedStyle(scroller).scrollPaddingLeft) || 0;
 }
 
 export function clampUnitIndex(index: number, unitCount: number): number {

@@ -1,14 +1,21 @@
 "use client";
 
-import { Download, Link2 } from "lucide-react";
-import { useRef, useState, type ReactNode, type Ref } from "react";
+import { Download, Link2, Share2, ZoomIn } from "lucide-react";
+import { useCallback, useRef, useState, type ReactNode, type Ref } from "react";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Dialog } from "@/components/ui/dialog";
 import { Toast } from "@/components/ui/toast";
 import { useClipboardCopy } from "@/hooks/use-clipboard-copy";
-import { useShareImageDownload } from "@/hooks/use-share-image-download";
 import {
+  useCanShareImageFiles,
+  useNativeImageShare,
+  type NativeShareMessage,
+} from "@/hooks/use-native-image-share";
+import { useShareImageDownload } from "@/hooks/use-share-image-download";
+import { ShareImageViewer } from "./share-image-viewer";
+import {
+  DEFAULT_SHARE_CARD_FORMAT,
   getPreviewScale,
   SHARE_CARD_FORMATS,
   SHARE_CARD_SIZES,
@@ -20,6 +27,7 @@ const text = UI_TEXT.achievement;
 
 // Lebar pratinjau dipilih agar dialog tetap muat di layar 360 px tanpa menggulir terlalu jauh.
 const PREVIEW_WIDTHS: Record<ShareCardFormat, number> = {
+  landscape: 300,
   story: 200,
   square: 260,
 };
@@ -34,6 +42,8 @@ type ShareContentProps = {
   getFileName: (format: ShareCardFormat) => string;
   /** Alamat yang disalin tombol Salin link; null selama alamatnya belum ditentukan tim backend. */
   shareUrl: string | null;
+  /** Bila diisi, tombol Bagikan mengirim gambar bersama link ini lewat lembar bagikan perangkat. */
+  nativeShare?: NativeShareMessage;
 };
 
 type ShareImageDialogProps = ShareContentProps & {
@@ -61,12 +71,28 @@ function ShareContent({
   renderCard,
   getFileName,
   shareUrl,
+  nativeShare,
 }: ShareContentProps) {
-  const [format, setFormat] = useState<ShareCardFormat>("story");
+  const [format, setFormat] = useState<ShareCardFormat>(
+    DEFAULT_SHARE_CARD_FORMAT,
+  );
   const cardRef = useRef<HTMLDivElement>(null);
+  const getCardElement = useCallback(() => cardRef.current, []);
   const { status, download } = useShareImageDownload();
   const { message, copy } = useClipboardCopy(text.copyFailed);
+  const canShareFiles = useCanShareImageFiles();
+  const showsNativeShare = nativeShare !== undefined && canShareFiles;
+  const nativeShareState = useNativeImageShare({
+    getCardElement,
+    cardKey: format,
+    size: SHARE_CARD_SIZES[format],
+    fileName: getFileName(format),
+    message: nativeShare ?? { text: "", url: "" },
+    isEnabled: showsNativeShare,
+  });
   const isSaving = status === "saving";
+  const isPreparingShare = nativeShareState.status === "preparing";
+  const [isViewerOpen, setIsViewerOpen] = useState(false);
 
   function downloadCard() {
     download(cardRef.current, getFileName(format), SHARE_CARD_SIZES[format]);
@@ -90,10 +116,45 @@ function ShareContent({
         ))}
       </div>
 
-      <SharePreview format={format}>{renderCard(format, cardRef)}</SharePreview>
+      <SharePreview format={format} onOpen={() => setIsViewerOpen(true)}>
+        {renderCard(format, cardRef)}
+      </SharePreview>
+      <ShareImageViewer
+        open={isViewerOpen}
+        onClose={() => setIsViewerOpen(false)}
+        format={format}
+      >
+        {/* Salinan tanpa ref: kartu yang diunduh tetap kartu di pratinjau. */}
+        {isViewerOpen && renderCard(format, null)}
+      </ShareImageViewer>
 
       <div className="flex flex-col gap-2">
-        <Button onClick={downloadCard} disabled={isSaving}>
+        {showsNativeShare && (
+          <>
+            <Button
+              onClick={nativeShareState.share}
+              disabled={isPreparingShare}
+            >
+              <Share2 className="size-5" />
+              {isPreparingShare ? text.downloading : text.shareWithLink}
+            </Button>
+            {nativeShareState.status === "ready-to-retry" && (
+              <p role="status" className="text-sm font-bold text-primary">
+                {text.shareRetry}
+              </p>
+            )}
+            {nativeShareState.status === "failed" && (
+              <p role="alert" className="text-sm font-bold text-danger">
+                {text.shareFailed}
+              </p>
+            )}
+          </>
+        )}
+        <Button
+          variant={showsNativeShare ? "secondary" : "primary"}
+          onClick={downloadCard}
+          disabled={isSaving}
+        >
           <Download className="size-5" />
           {isSaving ? text.downloading : text.download}
         </Button>
@@ -121,23 +182,43 @@ function ShareContent({
 
 type SharePreviewProps = {
   format: ShareCardFormat;
+  /** Membuka penampil layar penuh. */
+  onOpen: () => void;
   children: ReactNode;
 };
 
-function SharePreview({ format, children }: SharePreviewProps) {
+/** Pratinjau kecil yang bisa diklik untuk dilihat lebih besar; lencana kaca pembesar menandainya. */
+function SharePreview({ format, onOpen, children }: SharePreviewProps) {
   const previewWidth = PREVIEW_WIDTHS[format];
   const scale = getPreviewScale(format, previewWidth);
   const { height } = SHARE_CARD_SIZES[format];
 
   return (
-    <figure
-      aria-label={text.previewLabel}
-      className="mx-auto overflow-hidden rounded-2xl border-[3px] border-border-deco shadow-card"
-      style={{ width: previewWidth, height: height * scale }}
-    >
-      <div className="origin-top-left" style={{ scale }}>
-        {children}
-      </div>
+    <figure className="mx-auto flex flex-col items-center gap-1.5">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={text.previewZoomLabel}
+        className="group relative cursor-zoom-in overflow-hidden rounded-2xl border-[3px] border-border-deco shadow-card transition-transform hover:scale-[1.02] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        style={{ width: previewWidth, height: height * scale }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none origin-top-left text-left"
+          style={{ scale }}
+        >
+          {children}
+        </div>
+        <span
+          aria-hidden="true"
+          className="absolute right-2 bottom-2 flex size-9 items-center justify-center rounded-full border-2 border-gold bg-ribbon text-page shadow-button transition-transform group-hover:scale-110"
+        >
+          <ZoomIn className="size-5" />
+        </span>
+      </button>
+      <figcaption className="text-xs font-bold text-muted">
+        {text.previewZoomHint}
+      </figcaption>
     </figure>
   );
 }

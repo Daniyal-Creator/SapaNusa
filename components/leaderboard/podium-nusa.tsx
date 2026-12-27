@@ -10,7 +10,6 @@ import {
 import {
   createNusaPuppetRenderer,
   type NusaPuppetRenderer,
-  type PartImages,
 } from "@/components/nusa/nusa-puppet-renderer";
 import type { NusaOutfit as LegacyNusaOutfit } from "@/components/nusa/rigs";
 import { useExpiringState } from "@/hooks/use-expiring-state";
@@ -22,6 +21,7 @@ import {
   PODIUM_BURST_DURATION_MS,
   PODIUM_ENTRANCE_DELAY_MS,
   PODIUM_NUSA_LAND_OFFSET_MS,
+  PODIUM_NUSA_TOUCHDOWN_MS,
   SETTLED_PODIUM_TIMING,
   toPodiumOutfit,
   type PodiumOutfit,
@@ -30,6 +30,7 @@ import {
 import { getOutfitStillSrc } from "@/lib/nusa-outfit";
 import { getRigPartSrc, SUNDA_RIG } from "@/lib/nusa-rig";
 import { UI_TEXT } from "@/lib/ui-text";
+import { featherElbows, type FeatheredRigImages } from "./feather-elbows";
 import { drawPodiumTrophy } from "./podium-trophy-art";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -44,9 +45,15 @@ const BURST_SPARKLES = [
   { left: "50%", top: "4%", dx: "0px", dy: "-36px", delay: "60ms" },
 ] as const;
 
-const podiumImageCache = new Map<PodiumOutfit, Promise<PartImages>>();
+// Garis tipis di sekeliling siluet merapikan tepi potongan yang bergerigi dan ujung potongan tanpa garis tepi.
+const SILHOUETTE_OUTLINE_CLASS =
+  "[filter:drop-shadow(0.75px_0_0_#3b2416)_drop-shadow(-0.75px_0_0_#3b2416)_drop-shadow(0_0.75px_0_#3b2416)_drop-shadow(0_-0.75px_0_#3b2416)]";
 
-function loadPodiumOutfitImages(outfit: PodiumOutfit): Promise<PartImages> {
+const podiumImageCache = new Map<PodiumOutfit, Promise<FeatheredRigImages>>();
+
+function loadPodiumOutfitImages(
+  outfit: PodiumOutfit,
+): Promise<FeatheredRigImages> {
   const existing = podiumImageCache.get(outfit);
   if (existing) return existing;
   const rig = getPodiumRig(outfit);
@@ -58,7 +65,10 @@ function loadPodiumOutfitImages(outfit: PodiumOutfit): Promise<PartImages> {
       await image.decode();
       return [src, image] as const;
     }),
-  ).then((entries) => new Map(entries));
+  )
+    .then((entries) => new Map(entries))
+    // Sambungan siku dipudarkan agar lengan tidak tampak terpotong saat menekuk tinggi memegang piala.
+    .then((loaded) => featherElbows(rig, loaded));
   request.catch(() => podiumImageCache.delete(outfit));
   podiumImageCache.set(outfit, request);
   return request;
@@ -86,7 +96,7 @@ export function PodiumNusa({
   const rendererRef = useRef<NusaPuppetRenderer | null>(null);
   const burstStartedAtRef = useRef<number>(Number.NEGATIVE_INFINITY);
   const lastHoverAtRef = useRef<number>(0);
-  const [images, setImages] = useState<PartImages | null>(null);
+  const [rigImages, setRigImages] = useState<FeatheredRigImages | null>(null);
   const [sparkleBurstKey, setSparkleBurstKey] = useExpiringState<number>(
     PODIUM_BURST_DURATION_MS,
   );
@@ -119,7 +129,7 @@ export function PodiumNusa({
     loadPodiumOutfitImages(podiumOutfit)
       .then((loaded) => {
         if (isCancelled || !getRenderer()) return;
-        setImages(loaded);
+        setRigImages(loaded);
       })
       .catch(() => undefined);
     return () => {
@@ -131,7 +141,9 @@ export function PodiumNusa({
   useEffect(() => {
     if (isMotionReduced) return;
     const landDelayMs =
-      PODIUM_ENTRANCE_DELAY_MS[rank] + PODIUM_NUSA_LAND_OFFSET_MS;
+      PODIUM_ENTRANCE_DELAY_MS[rank] +
+      PODIUM_NUSA_LAND_OFFSET_MS +
+      PODIUM_NUSA_TOUCHDOWN_MS;
     const timer = window.setTimeout(() => {
       burstStartedAtRef.current = performance.now();
     }, landDelayMs);
@@ -152,7 +164,7 @@ export function PodiumNusa({
 
   useEffect(() => {
     const renderer = getRenderer();
-    if (!renderer || !images) return;
+    if (!renderer || !rigImages) return;
     const rig = getPodiumRig(podiumOutfit);
 
     const renderFrame = (clockMs: number, sinceBurstMs: number) => {
@@ -160,7 +172,8 @@ export function PodiumNusa({
       const frame = getPodiumPuppetFrame(rank, timing);
       renderer.render({
         rig,
-        images,
+        images: rigImages.images,
+        seamPatches: rigImages.seamPatches,
         frame,
         afterDraw: (context, stage, joints) => {
           const placement = getTrophyPlacement(
@@ -193,9 +206,9 @@ export function PodiumNusa({
     };
     animationFrame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animationFrame);
-  }, [getRenderer, images, podiumOutfit, rank, isMotionReduced]);
+  }, [getRenderer, rigImages, podiumOutfit, rank, isMotionReduced]);
 
-  const isReady = images !== null;
+  const isReady = rigImages !== null;
 
   return (
     <button
@@ -223,7 +236,7 @@ export function PodiumNusa({
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 size-full transition-opacity duration-300 ${isReady ? "opacity-100" : "opacity-0"}`}
+        className={`pointer-events-none absolute inset-0 size-full ${SILHOUETTE_OUTLINE_CLASS} transition-opacity duration-300 ${isReady ? "opacity-100" : "opacity-0"}`}
       />
       {sparkleBurstKey !== null && (
         <span

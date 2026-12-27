@@ -46,11 +46,15 @@ export const PODIUM_ENTRANCE_DELAY_MS: Record<PodiumRank, number> = {
   1: 720,
 };
 
-/** Jeda singkat agar Nusa melompat mendarat tepat saat balok podiumnya mencapai puncak. */
-export const PODIUM_NUSA_LAND_OFFSET_MS = 160;
-/** Saat Juara 1 mendarat, sorot emas dan confetti meletup bersamaan. */
+/** Nusa mulai jatuh saat balok podiumnya hampir berhenti, agar tidak tampak melayang di atas balok yang masih naik. */
+export const PODIUM_NUSA_LAND_OFFSET_MS = 380;
+/** Waktu dari Nusa mulai jatuh sampai kakinya menyentuh podium (48% dari animasi podium-nusa-land 720 ms). */
+export const PODIUM_NUSA_TOUCHDOWN_MS = 345;
+/** Saat Juara 1 menyentuh podium, sorot emas dan confetti meletup bersamaan. */
 export const PODIUM_CHAMPION_BURST_DELAY_MS =
-  PODIUM_ENTRANCE_DELAY_MS[1] + PODIUM_NUSA_LAND_OFFSET_MS + 140;
+  PODIUM_ENTRANCE_DELAY_MS[1] +
+  PODIUM_NUSA_LAND_OFFSET_MS +
+  PODIUM_NUSA_TOUCHDOWN_MS;
 export const PODIUM_LIST_BASE_DELAY_MS = 920;
 export const PODIUM_ROW_STAGGER_MS = 45;
 export const PODIUM_BURST_DURATION_MS = 1350;
@@ -69,6 +73,11 @@ export const TROPHY_HOLD_SIDE: Record<PodiumRank, TrophyHand> = {
 };
 
 const FULL_TURN = Math.PI * 2;
+// Sama dengan jangkauan lirikan Nusa di tempat lain agar bola mata tidak keluar dari kelopak.
+const EYE_LOOK_RANGE_PX = 12;
+const IDLE_LOOK_CYCLE_MS = 7200;
+// Ketiga juara tidak melirik bersamaan.
+const IDLE_LOOK_OFFSET_MS = 2300;
 const DEGREES_TO_RADIANS = Math.PI / 180;
 const JAWA_TO_SUNDA_SCALE = JAWA_RIG.stage.width / SUNDA_RIG.stage.width;
 
@@ -200,7 +209,7 @@ export function getPodiumPuppetFrame(
   const isSettled = clockMs === 0 && !Number.isFinite(sinceBurstMs);
 
   if (!isSettled) {
-    applyIdleLife(joints, profile, clockMs);
+    applyIdleLife(joints, rank, profile, clockMs);
     applyPeriodicFlourish(joints, rank, profile, clockMs);
     applyInteractiveBurst(joints, rank, sinceBurstMs);
   }
@@ -215,7 +224,7 @@ export function getPodiumPuppetFrame(
   return {
     joints,
     eyes,
-    gaze: { x: 0, y: isBursting ? -4 : 0 },
+    gaze: resolveGaze(rank, clockMs, isBursting, isSettled),
     mouth: profile.mouth,
     brows: rank === 1 ? { lift: isBursting ? 12 : 6, tilt: 0 } : null,
     face: null,
@@ -299,64 +308,166 @@ function createBaseJoints(posture: Posture): Record<NusaJoint, JointMotion> {
   return joints;
 }
 
+/** Sikap diam yang hidup: napas, ayunan berat badan kiri-kanan, ekor, dan kepala yang ikut melirik. */
 function applyIdleLife(
   joints: Record<NusaJoint, JointMotion>,
+  rank: PodiumRank,
   profile: RankProfile,
   clockMs: number,
 ) {
   const breath = Math.sin((clockMs / profile.breathPeriodMs) * FULL_TURN);
   joints.torso.offsetY += breath * profile.breathAmplitudePx;
   joints.head.offsetY += breath * (profile.breathAmplitudePx * 0.6);
-  joints.head.rotation +=
-    Math.sin((clockMs / (profile.breathPeriodMs * 1.4)) * FULL_TURN) * 2.2;
   joints.tail.rotation +=
     Math.sin((clockMs / profile.tailPeriodMs) * FULL_TURN) *
     profile.tailAmplitudeDeg;
   // Ayunan halus di lengan agar siluet piala ikut bernapas.
   joints["upper-arm-left"].rotation += breath * 2.4;
   joints["upper-arm-right"].rotation -= breath * 2.4;
+
+  // Berat badan berpindah pelan dari kaki ke kaki; badan atas sedikit mengimbangi agar tidak kaku.
+  const sway = Math.sin(
+    (clockMs / (profile.breathPeriodMs * 1.3)) * FULL_TURN + rank,
+  );
+  joints.body.rotation += sway * 2.2;
+  joints.body.offsetX += sway * 4;
+  joints.torso.rotation -= sway * 1.2;
+  joints["leg-left"].rotation -= sway * 2.5;
+  joints["leg-right"].rotation -= sway * 2.5;
+
+  const look = getIdleLook(rank, clockMs);
+  joints.head.rotation += look.x * 6 + look.y * 2;
 }
 
+/** Arah lirikan diam (−1 sampai 1): menatap penonton, mengagumi pialanya, lalu melirik ke sisi lain. */
+function getIdleLook(rank: PodiumRank, clockMs: number): RigPoint {
+  const trophySide = TROPHY_HOLD_SIDE[rank] === "left" ? -1 : 1;
+  const localMs = (clockMs + rank * IDLE_LOOK_OFFSET_MS) % IDLE_LOOK_CYCLE_MS;
+  const stops = [
+    { atMs: 0, x: 0, y: 0 },
+    { atMs: 1400, x: 0, y: 0 },
+    { atMs: 1800, x: trophySide * 0.85, y: -0.55 },
+    { atMs: 3000, x: trophySide * 0.85, y: -0.55 },
+    { atMs: 3400, x: 0, y: 0 },
+    { atMs: 4600, x: 0, y: 0 },
+    { atMs: 5000, x: -trophySide * 0.6, y: 0.1 },
+    { atMs: 5800, x: -trophySide * 0.6, y: 0.1 },
+    { atMs: IDLE_LOOK_CYCLE_MS, x: 0, y: 0 },
+  ];
+  const nextIndex = stops.findIndex(({ atMs }) => atMs > localMs);
+  const to = stops[nextIndex];
+  const from = stops[nextIndex - 1];
+  const progress = easeInOut((localMs - from.atMs) / (to.atMs - from.atMs));
+  return {
+    x: from.x + (to.x - from.x) * progress,
+    y: from.y + (to.y - from.y) * progress,
+  };
+}
+
+function easeInOut(progress: number): number {
+  return progress < 0.5
+    ? 2 * progress * progress
+    : 1 - (-2 * progress + 2) ** 2 / 2;
+}
+
+/** Ekspresi berkala bergantian dua gaya per peringkat agar tidak terasa berulang. */
 function applyPeriodicFlourish(
   joints: Record<NusaJoint, JointMotion>,
   rank: PodiumRank,
   profile: RankProfile,
   clockMs: number,
 ) {
+  const cycleIndex = Math.floor(clockMs / profile.flourishCycleMs);
   const localMs = clockMs % profile.flourishCycleMs;
   if (localMs >= profile.flourishDurationMs) return;
   const progress = localMs / profile.flourishDurationMs;
-  const envelope = Math.sin(progress * Math.PI);
-
-  if (rank === 1) {
-    // Juara 1: lompatan kecil penuh bangga sambil mengangkat piala emas lebih tinggi.
-    const hop = Math.abs(Math.sin(progress * Math.PI * 2));
-    joints.body.offsetY -= hop * 18 * envelope;
-    joints["upper-arm-left"].rotation += envelope * 10;
-    joints["forearm-left"].rotation +=
-      Math.sin(progress * FULL_TURN * 2) * 8 * envelope;
-    joints["upper-arm-right"].rotation -= envelope * 10;
-    joints.tail.rotation += Math.sin(progress * FULL_TURN * 3) * 7 * envelope;
-    return;
-  }
-
-  if (rank === 2) {
-    // Juara 2: lambaian tangan kiri yang ramah + miring kepala ceria.
-    const wave = Math.sin(progress * FULL_TURN * 3);
-    joints["forearm-left"].rotation += wave * 18 * envelope;
-    joints["upper-arm-left"].rotation += envelope * 8;
-    joints.head.rotation += Math.sin(progress * FULL_TURN) * 5 * envelope;
-    joints.body.offsetY -= Math.abs(Math.sin(progress * Math.PI)) * 8;
-    return;
-  }
-
-  // Juara 3: kepalan semangat kanan memompa dua kali + pantulan gembira.
-  const pump = Math.abs(Math.sin(progress * Math.PI * 2));
-  joints.body.offsetY -= pump * 14 * envelope;
-  joints["upper-arm-right"].rotation -= pump * 14;
-  joints["forearm-right"].rotation -= pump * 12;
-  joints["upper-arm-left"].rotation += pump * 7;
+  const isAlternate = cycleIndex % 2 === 1;
+  FLOURISHES[rank][isAlternate ? 1 : 0](joints, progress);
 }
+
+type Flourish = (
+  joints: Record<NusaJoint, JointMotion>,
+  progress: number,
+) => void;
+
+/** Ancang-ancang menekuk sebentar lalu melompat, agar lompatan terasa bertenaga. */
+function hopOffset(progress: number, heightPx: number): number {
+  const crouch = progress < 0.18 ? Math.sin((progress / 0.18) * Math.PI) : 0;
+  const airborne =
+    progress >= 0.18
+      ? Math.abs(Math.sin(((progress - 0.18) / 0.82) * Math.PI * 2))
+      : 0;
+  return crouch * 6 - airborne * heightPx;
+}
+
+const FLOURISHES: Record<PodiumRank, readonly [Flourish, Flourish]> = {
+  1: [
+    // Lompatan bangga sambil mengangkat piala emas lebih tinggi.
+    (joints, progress) => {
+      const envelope = Math.sin(progress * Math.PI);
+      joints.body.offsetY += hopOffset(progress, 18 * envelope);
+      joints["upper-arm-left"].rotation += envelope * 10;
+      joints["forearm-left"].rotation +=
+        Math.sin(progress * FULL_TURN * 2) * 8 * envelope;
+      joints["upper-arm-right"].rotation -= envelope * 10;
+      joints.tail.rotation += Math.sin(progress * FULL_TURN * 3) * 7 * envelope;
+    },
+    // Memamerkan piala ke kanan-kiri penonton sambil badan ikut condong.
+    (joints, progress) => {
+      const envelope = Math.sin(progress * Math.PI);
+      const showOff = Math.sin(progress * FULL_TURN * 1.5);
+      joints["upper-arm-left"].rotation += envelope * 16;
+      joints["forearm-left"].rotation += showOff * 12 * envelope;
+      joints.body.rotation += showOff * 4 * envelope;
+      joints.head.rotation -= showOff * 6 * envelope;
+      joints.tail.rotation += Math.sin(progress * FULL_TURN * 4) * 9 * envelope;
+    },
+  ],
+  2: [
+    // Lambaian ramah dengan tangan kiri layar + miring kepala ceria.
+    (joints, progress) => {
+      const envelope = Math.sin(progress * Math.PI);
+      const wave = Math.sin(progress * FULL_TURN * 3);
+      joints["forearm-left"].rotation += wave * 18 * envelope;
+      joints["upper-arm-left"].rotation += envelope * 8;
+      joints.head.rotation += Math.sin(progress * FULL_TURN) * 5 * envelope;
+      joints.body.offsetY -= Math.abs(Math.sin(progress * Math.PI)) * 8;
+    },
+    // Mengangkat piala perak ke dekat wajah lalu mengangguk puas.
+    (joints, progress) => {
+      const envelope = Math.sin(progress * Math.PI);
+      const nod = Math.sin(progress * FULL_TURN * 2);
+      joints["upper-arm-right"].rotation -= envelope * 14;
+      joints["forearm-right"].rotation -= envelope * 16;
+      joints.head.rotation += envelope * 7 + nod * 3 * envelope;
+      joints.head.offsetY += Math.max(nod, 0) * 4 * envelope;
+      joints.tail.rotation += Math.sin(progress * FULL_TURN * 3) * 8 * envelope;
+    },
+  ],
+  3: [
+    // Kepalan semangat kanan memompa dua kali + pantulan gembira.
+    (joints, progress) => {
+      const envelope = Math.sin(progress * Math.PI);
+      const pump = Math.abs(Math.sin(progress * Math.PI * 2));
+      joints.body.offsetY += hopOffset(progress, 14 * envelope);
+      joints["upper-arm-right"].rotation -= pump * 14;
+      joints["forearm-right"].rotation -= pump * 12;
+      joints["upper-arm-left"].rotation += pump * 7;
+    },
+    // Joget kecil kiri-kanan sambil ekor bergoyang cepat.
+    (joints, progress) => {
+      const envelope = Math.sin(progress * Math.PI);
+      const step = Math.sin(progress * FULL_TURN * 2);
+      joints.body.rotation += step * 6 * envelope;
+      joints.body.offsetX += step * 8 * envelope;
+      joints.body.offsetY -= Math.abs(step) * 6 * envelope;
+      joints.head.rotation -= step * 5 * envelope;
+      joints["upper-arm-right"].rotation -= Math.abs(step) * 10 * envelope;
+      joints.tail.rotation +=
+        Math.sin(progress * FULL_TURN * 5) * 12 * envelope;
+    },
+  ],
+};
 
 function applyInteractiveBurst(
   joints: Record<NusaJoint, JointMotion>,
@@ -384,6 +495,18 @@ function applyInteractiveBurst(
     joints["upper-arm-right"].rotation -= doubleHop * 16;
     joints["forearm-right"].rotation -= doubleHop * 10;
   }
+}
+
+function resolveGaze(
+  rank: PodiumRank,
+  clockMs: number,
+  isBursting: boolean,
+  isSettled: boolean,
+): RigPoint {
+  if (isBursting) return { x: 0, y: -4 };
+  if (isSettled) return { x: 0, y: 0 };
+  const look = getIdleLook(rank, clockMs);
+  return { x: look.x * EYE_LOOK_RANGE_PX, y: look.y * EYE_LOOK_RANGE_PX };
 }
 
 function resolveEyes(

@@ -14,7 +14,6 @@ import {
   removeRoomGuests,
 } from "@/app/main/ruang-peran/[code]/actions";
 import { CardPicker } from "@/components/roleplay/card-picker";
-import { SoloCardPicker } from "@/components/roleplay/solo-card-picker";
 import { buttonClassName } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import {
@@ -30,6 +29,7 @@ import {
   CAMERA_PARAM,
   ROOM_PATHS,
   roleplayRoomPath,
+  soloPracticePath,
 } from "@/lib/game/room";
 import {
   DEFAULT_ROLEPLAY_MODE,
@@ -72,8 +72,6 @@ type RoleplayRoomProps = {
   isMatched: boolean;
 };
 
-type Screen = "lobby" | "solo-cards";
-
 function matchedRoomPath(code: string, isCameraOn: boolean): string {
   const params = new URLSearchParams();
   if (isCameraOn) params.set(CAMERA_PARAM, CAMERA_ON_VALUE);
@@ -99,7 +97,6 @@ export function RoleplayRoom({
   const [mode, setMode] = useState<RoleplayMode>(
     isMatched ? "friend" : DEFAULT_ROLEPLAY_MODE,
   );
-  const [screen, setScreen] = useState<Screen>("lobby");
   const [isPickingCard, setIsPickingCard] = useState(false);
   const [isCameraOn, setIsCameraOn] = useState(isCameraOnAtStart);
   const [isGuestRemoved, setIsGuestRemoved] = useState(false);
@@ -210,6 +207,11 @@ export function RoleplayRoom({
     });
   }
 
+  // Mode Solo langsung berlatih bicara dengan Nusa AI di Latihan Bicara AI.
+  function openSoloPractice() {
+    router.push(soloPracticePath(languageCode));
+  }
+
   // Pilihan kamera disimpan di alamat Room, yang dibaca sesi berpasangan setelah kartu dipilih.
   function changeCamera(isOn: boolean) {
     setIsCameraOn(isOn);
@@ -223,18 +225,6 @@ export function RoleplayRoom({
         outfit={languageCode}
         roomCode={roomCode}
         listenForEvents={lobby.listenForEvents}
-      />
-    );
-  }
-
-  if (screen === "solo-cards") {
-    return (
-      <SoloCardPicker
-        languageCode={languageCode}
-        onBack={() => {
-          lobby.cancelReady();
-          setScreen("lobby");
-        }}
       />
     );
   }
@@ -325,7 +315,7 @@ export function RoleplayRoom({
         lobby={lobby}
         isHost={isHost}
         invite={invite}
-        onStartWithBot={() => setScreen("solo-cards")}
+        onStartWithBot={openSoloPractice}
         backHref={`/main?${LANGUAGE_PARAM}=${languageCode}`}
         custom={{
           sidePanel,
@@ -380,7 +370,7 @@ export function RoleplayRoom({
           type="button"
           onClick={() => {
             search.cancel();
-            setMode("solo");
+            openSoloPractice();
           }}
           className="min-h-11 cursor-pointer self-center text-sm font-bold text-muted underline hover:text-heading"
         >

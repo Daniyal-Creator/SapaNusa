@@ -69,7 +69,13 @@ function BubbleTail() {
       <path
         d="M0 1C5 10 14 15 28 17C16 24 8 27 0 28"
         strokeWidth="2"
-        className="fill-card stroke-border-deco"
+        className="fill-card stroke-border-deco lg:hidden"
+      />
+      {/* Di layar lebar Nusa berdiri lebih rendah dari balon, jadi ujung ekor menukik ke bawah ke arahnya. */}
+      <path
+        d="M0 1C8 6 16 16 22 31C14 26 7 23 0 20"
+        strokeWidth="2"
+        className="hidden fill-card stroke-border-deco lg:block"
       />
     </svg>
   );

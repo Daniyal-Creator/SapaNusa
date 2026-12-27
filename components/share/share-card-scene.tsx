@@ -32,6 +32,7 @@ type SceneCrop = {
 
 // Potongan dipilih agar gunung dan rumah adatnya terlihat di samping Nusa dan medali.
 const SCENE_CROPS: Record<ShareCardFormat, SceneCrop> = {
+  landscape: { startX: 0, width: 1600, groundY: 470 },
   story: { startX: 620, width: 884, groundY: 1360 },
   square: { startX: 0, width: 1600, groundY: 690 },
 };
@@ -39,12 +40,18 @@ const SCENE_CROPS: Record<ShareCardFormat, SceneCrop> = {
 type ShareCardSceneProps = {
   languageCode: LanguageCode;
   format: ShareCardFormat;
+  /** Letak garis tanah di kartu dalam piksel, bila kartunya butuh tanah lebih rendah dari bawaannya. */
+  groundY?: number;
 };
 
 /** Latar kartu bagikan: pemandangan daerah bahasanya di pagi keemasan, dibingkai pinggiran kain tumpal. */
-export function ShareCardScene({ languageCode, format }: ShareCardSceneProps) {
+export function ShareCardScene({
+  languageCode,
+  format,
+  groundY = SCENE_CROPS[format].groundY,
+}: ShareCardSceneProps) {
   const Scenery = SCENERIES[languageCode];
-  const { startX, width, groundY } = SCENE_CROPS[format];
+  const { startX, width } = SCENE_CROPS[format];
   const card = SHARE_CARD_SIZES[format];
   const scale = card.width / width;
   const sceneTop = groundY - GROUND_TOP_Y * scale;
@@ -68,8 +75,11 @@ export function ShareCardScene({ languageCode, format }: ShareCardSceneProps) {
         style={{ top: sceneBottom - 1 }}
       />
       <CornerBushes baseY={sceneBottom} />
-      <ClothBorder position="top" />
-      <ClothBorder position="bottom" />
+      <ClothBorder position="top" width={card.width / BORDER_SCALES[format]} />
+      <ClothBorder
+        position="bottom"
+        width={card.width / BORDER_SCALES[format]}
+      />
     </div>
   );
 }
@@ -109,23 +119,36 @@ function CornerBushes({ baseY }: { baseY: number }) {
   ));
 }
 
-const BORDER_WIDTH = SHARE_CARD_SIZES.story.width;
-const BORDER_TUMPAL_COUNT = 18;
+// Kartu landscape yang pendek memakai pinggiran lebih tipis agar tidak memakan banyak tinggi.
+const BORDER_SCALES: Record<ShareCardFormat, number> = {
+  landscape: 0.6,
+  story: 1,
+  square: 1,
+};
+
+// Kerapatan tumpal: 18 buah di tiap 1080 px, agar pinggirannya sama tebal di semua ukuran kartu.
+const BORDER_TUMPAL_PER_PIXEL = 18 / 1080;
 
 type ClothBorderProps = {
   position: "top" | "bottom";
+  /** Lebar pinggiran dalam satuan gambarnya; tingginya selalu 80 satuan, lalu diperkecil seukuran lebar kartu. */
+  width: number;
 };
 
 /** Pinggiran kain songket: pita cokelat bermanik emas dengan deret tumpal berlapis. */
-function ClothBorder({ position }: ClothBorderProps) {
-  const row = { startX: 0, endX: BORDER_WIDTH, count: BORDER_TUMPAL_COUNT };
+function ClothBorder({ position, width }: ClothBorderProps) {
+  const row = {
+    startX: 0,
+    endX: width,
+    count: Math.round(width * BORDER_TUMPAL_PER_PIXEL),
+  };
 
   return (
     <svg
-      viewBox={`0 0 ${BORDER_WIDTH} 80`}
+      viewBox={`0 0 ${width} 80`}
       className={`absolute inset-x-0 w-full ${position === "top" ? "top-0" : "bottom-0 -scale-y-100"}`}
     >
-      <rect width={BORDER_WIDTH} height="30" className="fill-ribbon" />
+      <rect width={width} height="30" className="fill-ribbon" />
       <TumpalRow
         {...row}
         baseY={29}

@@ -1,0 +1,132 @@
+/* Penutup unit terkunci. Urutan saat dibuka: gembok terbuka, rantai tertarik keluar, lalu awan menyingkir pelan.
+   Jeda awan dan rantai harus muat dalam UNIT_UNCOVER_DURATION_MS di path-geometry.ts. */
+.cloud {
+  --retreat-x: var(--compact-retreat);
+  left: var(--compact-left);
+  top: var(--compact-top);
+  width: var(--compact-width);
+}
+
+.cloudDrift {
+  animation: cloud-sway var(--drift-duration) ease-in-out infinite alternate;
+}
+
+.chain {
+  --chain-angle: 34deg;
+  width: 70%;
+}
+
+@media (min-width: 64rem) {
+  .cloud {
+    --retreat-x: var(--wide-retreat);
+    left: var(--wide-left);
+    top: var(--wide-top);
+    width: var(--wide-width);
+  }
+
+  .chain {
+    --chain-angle: 13deg;
+    width: 51%;
+  }
+
+  /* Ujung rantai memudar ke dalam awan, jadi tidak tampak putus di batas unit. */
+  .chainLinks {
+    mask-image: linear-gradient(to right, black 82%, transparent);
+  }
+}
+
+.shackle {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+}
+
+.rattling {
+  animation: lock-rattle 0.45s ease-in-out;
+}
+
+.unlocking .cloud {
+  animation: cloud-retreat 1.7s calc(0.85s + var(--retreat-delay))
+    cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+
+.unlocking .fog {
+  animation: fog-clear 1.8s 1s ease-in-out both;
+}
+
+.unlocking .chainLinks {
+  animation: chain-withdraw 0.8s 0.7s cubic-bezier(0.6, 0, 0.8, 0.4) both;
+}
+
+.unlocking .shackle {
+  animation: shackle-open 0.45s 0.2s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.unlocking .lock {
+  animation: lock-drop 0.65s 0.75s cubic-bezier(0.5, 0, 0.8, 0.5) both;
+}
+
+.unlocking .sign {
+  animation: fog-clear 0.3s ease-out both;
+}
+
+@keyframes cloud-sway {
+  from {
+    transform: translateX(-7px);
+  }
+  to {
+    transform: translateX(9px);
+  }
+}
+
+@keyframes cloud-retreat {
+  to {
+    opacity: 0;
+    transform: translate(var(--retreat-x), -1rem) scale(1.12);
+  }
+}
+
+@keyframes fog-clear {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes chain-withdraw {
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(70%);
+  }
+}
+
+@keyframes shackle-open {
+  40% {
+    transform: translateY(-9px);
+  }
+  to {
+    transform: translateY(-9px) rotate(28deg);
+  }
+}
+
+@keyframes lock-drop {
+  25% {
+    transform: translateY(-10px) rotate(-6deg);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(90px) rotate(16deg);
+  }
+}
+
+@keyframes lock-rattle {
+  20%,
+  60% {
+    transform: rotate(-7deg);
+  }
+  40%,
+  80% {
+    transform: rotate(7deg);
+  }
+}

@@ -1,4 +1,3 @@
-import { BookOpenText, PenLine, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { LanguageCode } from "@/lib/languages";
 import {
@@ -8,13 +7,9 @@ import {
 } from "@/lib/learning-mode";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
+import { LEARNING_MODE_ICONS } from "./learning-mode-icons";
 
 const text = UI_TEXT.aksara.modeTabs;
-
-const MODE_ICONS: Record<LearningMode, LucideIcon> = {
-  kosakata: BookOpenText,
-  aksara: PenLine,
-};
 
 type LearningModeTabsProps = {
   activeMode: LearningMode;
@@ -31,7 +26,7 @@ export function LearningModeTabs({
     <nav aria-label={text.label} className={className}>
       <ul className="flex gap-1 rounded-full border-2 border-border-deco bg-page/90 p-1 shadow-card backdrop-blur-[2px]">
         {LEARNING_MODES.map((mode) => {
-          const Icon = MODE_ICONS[mode];
+          const Icon = LEARNING_MODE_ICONS[mode];
           const params = new URLSearchParams({
             [LANGUAGE_PARAM]: languageCode,
             ...learningModeParams(mode),

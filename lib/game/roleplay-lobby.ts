@@ -32,7 +32,7 @@ export const MATCHED_VALUE = "1";
 
 export type RoleplayLanguageStatus =
   | { kind: "available"; level: number }
-  | { kind: "locked"; requiredUnits: number }
+  | { kind: "locked"; requiredLessons: number }
   | { kind: "not-learning" }
   | { kind: "soon" };
 
@@ -48,7 +48,7 @@ export type RoleplayLanguageOption = {
 type LearnerLanguageState = {
   code: LanguageCode;
   level: number;
-  /** Jumlah Unit yang masih disyaratkan, atau null bila Ruang Peran sudah terbuka. */
+  /** Jumlah Pelajaran yang disyaratkan, atau null bila Ruang Peran sudah terbuka. */
   lockedRequirement: number | null;
 };
 
@@ -69,7 +69,7 @@ export function buildRoleplayLanguageOptions(
     const status: RoleplayLanguageStatus = !state
       ? { kind: "not-learning" }
       : state.lockedRequirement !== null
-        ? { kind: "locked", requiredUnits: state.lockedRequirement }
+        ? { kind: "locked", requiredLessons: state.lockedRequirement }
         : { kind: "available", level: state.level };
     return { ...base, playableCode: language.code, status };
   });

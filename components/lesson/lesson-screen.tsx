@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useReducer, useState } from "react";
+import { usePreloadSavingScene } from "@/hooks/use-saving-puppet";
 import type { UnitTestSummary } from "@/lib/achievement/achievements";
 import type { LanguageCode } from "@/lib/languages";
 import {
@@ -65,6 +66,7 @@ export function LessonScreen({
     createLessonSession(questions.length, { startsWithExplanation }),
   );
   const [draft, setDraft] = useState<AnswerDraft>(EMPTY_DRAFT);
+  usePreloadSavingScene("lesson", languageCode);
   const isFinished = session.phase === "finished";
 
   // Next.js <Activity> menyimpan state halaman saat ditinggalkan; reset sesi agar pengulangan babak selalu mulai dari soal pertama.

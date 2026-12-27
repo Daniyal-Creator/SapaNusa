@@ -2,7 +2,7 @@ import { useState } from "react";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
 
 // Sama dengan breakpoint lg Tailwind: mulai lebar ini keyboard aksara selalu tampil.
-export const ALWAYS_VISIBLE_KEYBOARD_QUERY = "(min-width: 64rem)";
+const ALWAYS_VISIBLE_KEYBOARD_QUERY = "(min-width: 64rem)";
 
 /** Buka-tutup keyboard aksara di HP dan tablet, seperti keyboard HP yang muncul saat kolom tulis diketuk. */
 export function useAksaraKeyboardToggle() {

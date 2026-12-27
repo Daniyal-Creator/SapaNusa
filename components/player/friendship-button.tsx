@@ -1,12 +1,8 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useEffect, useState, useTransition } from "react";
-import {
-  changeFriendshipAction,
-  readFriendshipAction,
-} from "@/app/(app)/main/teman/actions";
 import { Button } from "@/components/ui/button";
+import { useFriendship } from "@/hooks/use-friendship";
 import type { FriendshipAction, FriendshipState } from "@/lib/friendship";
 import { UI_TEXT } from "@/lib/ui-text";
 
@@ -23,31 +19,10 @@ export function FriendshipButton({
   playerId,
   initialState,
 }: FriendshipButtonProps) {
-  const [state, setState] = useState(initialState);
-  const [hasFailed, setHasFailed] = useState(false);
-  const [isPending, startTransition] = useTransition();
-
-  useEffect(() => {
-    if (initialState) return;
-    let isCurrent = true;
-    readFriendshipAction(playerId)
-      .then((loaded) => {
-        if (isCurrent && loaded) setState(loaded);
-      })
-      // Gagal memuat keadaan berarti tombol pertemanan tidak ditampilkan; Kunjungi Profil tetap bisa dipakai.
-      .catch(() => undefined);
-    return () => {
-      isCurrent = false;
-    };
-  }, [playerId, initialState]);
-
-  function run(action: FriendshipAction) {
-    startTransition(async () => {
-      const next = await changeFriendshipAction(playerId, action);
-      setHasFailed(next === null);
-      if (next) setState(next);
-    });
-  }
+  const { state, hasFailed, isPending, run } = useFriendship({
+    playerId,
+    initialState,
+  });
 
   function actionButton(action: FriendshipAction, label: string) {
     return (

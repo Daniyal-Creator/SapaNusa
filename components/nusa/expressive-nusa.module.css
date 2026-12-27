@@ -17,6 +17,15 @@
   opacity: 0;
 }
 
+/* Ruang di sekeliling panggung untuk tangan dan keris yang terayun keluar; sama dengan ROOMY_STAGE_MARGIN. */
+.canvas[data-roomy="true"] {
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  /* Ruang kosongnya menutupi pilihan jawaban di atas maskot; ketukan harus tetap sampai ke sana. */
+  pointer-events: none;
+}
+
 .canvas[data-ready="true"] {
   opacity: 1;
 }

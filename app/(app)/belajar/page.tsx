@@ -1,22 +1,16 @@
 import type { Metadata } from "next";
-import { AksaraBoardCard } from "@/components/aksara/aksara-board-card";
 import { ComebackDialog } from "@/components/comeback/comeback-dialog";
 import { LeaderboardCard } from "@/components/leaderboard/leaderboard-card";
 import { ActiveLanguageMemory } from "@/components/learn/active-language-memory";
 import { LanguageMenu } from "@/components/learn/language-menu";
-import { LanguageProgress } from "@/components/learn/language-progress";
-import { LanguageSwitcher } from "@/components/learn/language-switcher";
+import { LearnTopBar } from "@/components/learn/learn-top-bar";
 import { LearningModeTabs } from "@/components/learn/learning-mode-tabs";
 import { LearningJourney } from "@/components/learn/learning-journey";
+import { LearningSwitchNotice } from "@/components/learn/learning-switch-notice";
 import { StreakMeter } from "@/components/learn/streak-meter";
-import { AKSARA_SCRIPTS, getCollectedKeys } from "@/lib/aksara/curriculum";
-import {
-  AKSARA_BOARD_OPEN_VALUE,
-  AKSARA_BOARD_PARAM,
-  AKSARA_LESSON_BASE_PATH,
-} from "@/lib/aksara/routes";
+import { AKSARA_LESSON_BASE_PATH } from "@/lib/aksara/routes";
 import { COMEBACK_SIMULATION_PARAM } from "@/lib/comeback/simulation";
-import { getAksaraUnits, getCompletedAksaraLessonIds } from "@/lib/db/aksara";
+import { getAksaraUnits } from "@/lib/db/aksara";
 import { getComebackGreeting } from "@/lib/db/comeback";
 import { getViewerStanding } from "@/lib/db/leaderboard";
 import { getLearner, getUnits } from "@/lib/db/learning";
@@ -49,7 +43,6 @@ export default async function LearnPage({
   );
   const mode = parseLearningMode(params[LEARNING_MODE_PARAM]);
   const isAksaraMode = mode === "aksara";
-  const aksaraScript = AKSARA_SCRIPTS[activeLanguage.code];
   const path = buildLearningPath(
     isAksaraMode
       ? await getAksaraUnits(activeLanguage.code)
@@ -65,27 +58,15 @@ export default async function LearnPage({
     params[COMEBACK_SIMULATION_PARAM],
   );
 
+  // Margin bawah negatif mengisi ruang navigasi bawah dengan latar jalur, bukan strip kosong.
   return (
-    <main className="flex flex-1 flex-col lg:h-dvh lg:flex-none lg:overflow-clip">
-      <header className="relative z-10 shrink-0 border-b-2 border-border-deco bg-surface px-4 pt-4 pb-3 lg:hidden">
-        <div className="mx-auto flex w-full max-w-content flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <LanguageSwitcher
-              languageCodes={languageCodes}
-              activeCode={activeLanguage.code}
-              extraParams={learningModeParams(mode)}
-              hasAddLanguage
-            />
-            <StreakMeter days={learner.streakDays} />
-          </div>
-          <LanguageProgress
-            languageCode={activeLanguage.code}
-            xp={activeLanguage.xp}
-          />
-        </div>
-      </header>
-      <div className="ornament-tumpal relative z-10 shrink-0 opacity-75 lg:hidden" />
-
+    <main className="-mb-24 flex flex-1 flex-col lg:mb-0 lg:h-dvh lg:flex-none lg:overflow-clip">
+      <LearnTopBar
+        languageCodes={languageCodes}
+        activeCode={activeLanguage.code}
+        extraParams={learningModeParams(mode)}
+        streakDays={learner.streakDays}
+      />
       <LearningJourney
         key={`${mode}:${activeLanguage.code}`}
         units={path}
@@ -108,30 +89,19 @@ export default async function LearnPage({
           />
         }
         companions={
-          <>
-            <LeaderboardCard
-              standing={standing}
-              outfit={preferences.nusaOutfit}
-              photoUrl={picture.url}
-              name={learner.nickname}
-            />
-            {isAksaraMode && (
-              <AksaraBoardCard
-                languageCode={activeLanguage.code}
-                scriptName={aksaraScript.name}
-                keyboardGroups={aksaraScript.keyboardGroups}
-                collectedKeys={getCollectedKeys(
-                  aksaraScript,
-                  await getCompletedAksaraLessonIds(activeLanguage.code),
-                )}
-                totalKeyCount={aksaraScript.keys.length}
-                isInitiallyExpanded={
-                  params[AKSARA_BOARD_PARAM] === AKSARA_BOARD_OPEN_VALUE
-                }
-              />
-            )}
-          </>
+          <LeaderboardCard
+            standing={standing}
+            outfit={preferences.nusaOutfit}
+            photoUrl={picture.url}
+            name={learner.nickname}
+          />
         }
+      />
+      <LearningSwitchNotice
+        languageCode={activeLanguage.code}
+        savedLanguageCode={learner.savedActiveLanguageCode}
+        mode={mode}
+        topClassName="top-4 lg:top-44"
       />
       <ComebackDialog greeting={comebackGreeting} learnerId={learner.id} />
       <ActiveLanguageMemory

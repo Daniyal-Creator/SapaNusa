@@ -11,14 +11,14 @@ import {
 import {
   type AdvancePlan,
   type AdvanceStage,
+  CROSS_UNIT_JUMP_DURATION_MS,
   ENTRY_STEP_INDEX,
   type GatePhase,
   getCrossUnitStartIndex,
   getDefaultGatePhase,
+  getHopDurationMs,
   getHopKind,
   type HopKind,
-  IN_PLACE_HOP_DURATION_MS,
-  interpolateScrollLeft,
   isUnitUnlockAdvance,
   type MeasuredOrigin,
   measureOriginInTrack,
@@ -31,11 +31,11 @@ import {
   shouldEnableOverlayTransition,
   shouldInitializeSavedProgress,
   UNIT_CELEBRATION_DURATION_MS,
-  UNIT_UNLOCK_PAN_DELAY_MS,
-  UNIT_UNLOCK_PAN_DURATION_MS,
+  resolveUnitCoverPhase,
   type UnitCelebrationStage,
+  type UnitCoverPhase,
 } from "@/components/learn/path-geometry";
-import { WIDE_LAYOUT_QUERY } from "@/lib/learning-journey";
+import { getPanelScrollLeft, WIDE_LAYOUT_QUERY } from "@/lib/learning-journey";
 import type { PathLesson, PathUnit } from "@/lib/learning-path";
 import {
   clearPendingLessonCompletion,
@@ -45,11 +45,14 @@ import {
   subscribeLearningProgress,
 } from "@/lib/learning-progress-storage";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
+import {
+  playCompactUnitUnlock,
+  playWideUnitUnlock,
+} from "@/lib/unit-unlock-timeline";
 
 const PROGRESS_HOLD_DELAY_MS = 450;
 const GATE_HOLD_DELAY_MS = 450;
 const GATE_OPEN_DURATION_MS = 1050;
-const HOP_SETTLE_MS = PATH_JUMP_DURATION_MS;
 const UNIT_PROGRESS_STORAGE_PREFIX = "sapanusa:unit-progress:";
 
 type AdvanceState = {
@@ -79,8 +82,11 @@ type HopState = {
   kind: HopKind;
 };
 
-function nextHop(fromIndex: number, toIndex: number) {
-  const kind = getHopKind(fromIndex, toIndex);
+function nextHop(
+  fromIndex: number,
+  toIndex: number,
+  kind = getHopKind(fromIndex, toIndex),
+) {
   return ({ count }: HopState): HopState => ({
     count: count + 1,
     fromIndex,
@@ -100,6 +106,7 @@ type LearningPathMotionResult = {
   celebrationStage: UnitCelebrationStage;
   isTransitionEnabled: boolean;
   gatePhase: GatePhase;
+  coverPhase: UnitCoverPhase;
   moveNusaToStep: (lesson: PathLesson, index: number) => void;
   centerStep: (index: number) => void;
   recordBeforeStart: () => void;
@@ -112,10 +119,15 @@ type LearningPathMotionParams = {
   previousUnitId: string | null;
   /** Hanya unit tempat Nusa berdiri yang menjalankan animasi dan menggeser layar. */
   isNusaUnit: boolean;
+  isWideLayout: boolean;
+  /** Tes Unit unit ini baru lulus dan Nusa bersorak sambil menunggu unit berikutnya dibuka. */
+  isAwaitingNextUnit: boolean;
   unitTestIndex: number;
   gateRef: RefObject<HTMLDivElement | null>;
   /** Titik berangkat Nusa saat menyeberang dari unit sebelumnya. */
   entryRef: RefObject<HTMLDivElement | null>;
+  /** Gembok penutup unit, pusat perhatian layar sempit saat unit dibuka. */
+  coverLockRef: RefObject<HTMLDivElement | null>;
   trackRef: RefObject<HTMLDivElement | null>;
   nusaPedestalRef: RefObject<HTMLElement | null>;
   scrollerRef: RefObject<HTMLDivElement | null>;
@@ -130,9 +142,12 @@ export function useLearningPathMotion({
   nusaUnitIndex,
   previousUnitId,
   isNusaUnit,
+  isWideLayout,
+  isAwaitingNextUnit,
   unitTestIndex,
   gateRef,
   entryRef,
+  coverLockRef,
   trackRef,
   nusaPedestalRef,
   scrollerRef,
@@ -185,7 +200,8 @@ export function useLearningPathMotion({
     ? getDefaultGatePhase(unit.lessons[unitTestIndex]?.status)
     : "closed";
 
-  const advancePlan = isNusaUnit
+  const canAdvance = isNusaUnit && !isAwaitingNextUnit;
+  const advancePlan = canAdvance
     ? resolveAdvancePlan({
         unit,
         previousUnitId,
@@ -263,7 +279,6 @@ export function useLearningPathMotion({
       if (celebrateLanding) setIsCelebratingLanding(true);
     };
 
-    const isWideLayout = window.matchMedia(WIDE_LAYOUT_QUERY).matches;
     const scroller = scrollerRef.current;
     const previousPanel =
       unitIndex > 0 ? (panelRefs.current[unitIndex - 1] ?? null) : null;
@@ -271,13 +286,13 @@ export function useLearningPathMotion({
 
     if (prefersReducedMotion()) {
       if (isWideLayout && isUnitUnlock && scroller && currentPanel) {
-        scroller.scrollLeft = currentPanel.offsetLeft;
+        scroller.scrollLeft = getPanelScrollLeft(scroller, currentPanel);
       } else {
         scrollElementToCenter(targetElement, "instant");
       }
       const frame = requestAnimationFrame(() => {
         if (isWideLayout && isUnitUnlock && scroller && currentPanel) {
-          scroller.scrollLeft = currentPanel.offsetLeft;
+          scroller.scrollLeft = getPanelScrollLeft(scroller, currentPanel);
         } else {
           scrollElementToCenter(targetElement, "instant");
         }
@@ -286,14 +301,8 @@ export function useLearningPathMotion({
       return () => cancelAnimationFrame(frame);
     }
 
-    // Khusus desktop saat baru lulus Tes Unit: mulai kamera di Unit lama (pijakan Tes Unit), lalu pan halus mengikuti lompatan Nusa ke Unit baru.
-    if (
-      isWideLayout &&
-      isUnitUnlock &&
-      scroller &&
-      previousPanel &&
-      currentPanel
-    ) {
+    if (isUnitUnlock && isWideLayout) {
+      if (!scroller || !previousPanel || !currentPanel) return;
       const previousLastPedestal = previousUnitId
         ? (unitLastPedestalRefs.current[previousUnitId] ?? null)
         : null;
@@ -306,56 +315,29 @@ export function useLearningPathMotion({
             )
           : null;
 
-      scroller.scrollLeft = previousPanel.offsetLeft;
-      let panFrame = 0;
-      const initialFrame = requestAnimationFrame(() => {
-        scroller.scrollLeft = previousPanel.offsetLeft;
-        setUnitUnlockOrigin(measuredOrigin);
-        setAdvanceState({ runKey, stage: "holding" });
+      return playWideUnitUnlock({
+        scroller,
+        previousScrollLeft: getPanelScrollLeft(scroller, previousPanel),
+        unlockedScrollLeft: getPanelScrollLeft(scroller, currentPanel),
+        onStage: (stage) => {
+          if (stage === "holding") setUnitUnlockOrigin(measuredOrigin);
+          setAdvanceState({ runKey, stage });
+        },
+        onHop: () => setHop(nextHop(fromIndex, toIndex, "cross-unit")),
+        onFinish: () => finishProgress(true),
       });
+    }
 
-      const hopTimer = window.setTimeout(() => {
-        setAdvanceState({ runKey, stage: "hopped" });
-        setHop(nextHop(fromIndex, toIndex));
-      }, PROGRESS_HOLD_DELAY_MS);
-
-      const panTimer = window.setTimeout(() => {
-        const fromScrollLeft = scroller.scrollLeft;
-        const toScrollLeft = currentPanel.offsetLeft;
-        const panStartTime = performance.now();
-        scroller.dataset.panning = "true";
-
-        const tickPan = (now: number) => {
-          const progress = (now - panStartTime) / UNIT_UNLOCK_PAN_DURATION_MS;
-          scroller.scrollLeft = interpolateScrollLeft(
-            fromScrollLeft,
-            toScrollLeft,
-            progress,
-          );
-          if (progress < 1) {
-            panFrame = requestAnimationFrame(tickPan);
-          } else {
-            scroller.scrollLeft = toScrollLeft;
-            delete scroller.dataset.panning;
-          }
-        };
-        panFrame = requestAnimationFrame(tickPan);
-      }, PROGRESS_HOLD_DELAY_MS + UNIT_UNLOCK_PAN_DELAY_MS);
-
-      const finishTimer = window.setTimeout(() => {
-        scroller.scrollLeft = currentPanel.offsetLeft;
-        delete scroller.dataset.panning;
-        finishProgress(true);
-      }, PROGRESS_HOLD_DELAY_MS + HOP_SETTLE_MS);
-
-      return () => {
-        cancelAnimationFrame(initialFrame);
-        cancelAnimationFrame(panFrame);
-        window.clearTimeout(hopTimer);
-        window.clearTimeout(panTimer);
-        window.clearTimeout(finishTimer);
-        delete scroller.dataset.panning;
-      };
+    if (isUnitUnlock) {
+      return playCompactUnitUnlock({
+        showLock: () => scrollElementToCenter(coverLockRef.current, "instant"),
+        onStage: (stage) => setAdvanceState({ runKey, stage }),
+        onFinish: () => {
+          scrollElementToCenter(targetElement, "smooth");
+          setHop(nextHop(toIndex, toIndex));
+          finishProgress(true);
+        },
+      });
     }
 
     scrollElementToCenter(originElement, "instant");
@@ -381,6 +363,7 @@ export function useLearningPathMotion({
     };
   }, [
     isNusaUnit,
+    isWideLayout,
     pendingUnitId,
     hasAdvance,
     isUnitUnlock,
@@ -397,6 +380,7 @@ export function useLearningPathMotion({
     defaultNusaIndex,
     gateRef,
     entryRef,
+    coverLockRef,
     trackRef,
     scrollerRef,
     panelRefs,
@@ -417,7 +401,13 @@ export function useLearningPathMotion({
               ? { ...current, phase: "jumping" }
               : current,
           );
-          setHop(nextHop(crossUnitJump.startIndex, crossUnitJump.targetIndex));
+          setHop(
+            nextHop(
+              crossUnitJump.startIndex,
+              crossUnitJump.targetIndex,
+              "cross-unit",
+            ),
+          );
         });
       });
       return () => {
@@ -430,7 +420,7 @@ export function useLearningPathMotion({
       setCrossUnitJump((current) =>
         current?.runId === crossUnitJump.runId ? null : current,
       );
-    }, HOP_SETTLE_MS);
+    }, CROSS_UNIT_JUMP_DURATION_MS);
     return () => window.clearTimeout(settleTimer);
   }, [isNusaUnit, crossUnitJump]);
 
@@ -438,7 +428,10 @@ export function useLearningPathMotion({
 
   let resolvedIndex = defaultNusaIndex;
   if (hasAdvance) {
-    resolvedIndex = activeAdvance?.stage === "hopped" ? toIndex : fromIndex;
+    // Di layar sempit Nusa sudah menunggu di balik awan pada pijakan pertama unit baru.
+    const isAlreadyThere = isUnitUnlock && !isWideLayout;
+    resolvedIndex =
+      isAlreadyThere || activeAdvance?.stage === "hopped" ? toIndex : fromIndex;
   } else if (activeCrossUnitJump?.phase === "placing") {
     resolvedIndex = activeCrossUnitJump.startIndex;
   } else if (activeManual !== null) {
@@ -477,12 +470,19 @@ export function useLearningPathMotion({
     );
   }, [activePedestal, pedestalRefs]);
 
+  // Bawa Nusa yang bersorak ke tengah layar supaya tombol pembuka unit di bawahnya ikut terlihat.
+  useEffect(() => {
+    if (!isAwaitingNextUnit) return;
+    scrollElementToCenter(pedestalRefs.current.at(-1) ?? null, "instant");
+  }, [isAwaitingNextUnit, pedestalRefs]);
+
   const isPlacingUnitUnlock =
     hasAdvance && isUnitUnlock && activeAdvance?.stage !== "hopped";
   const celebrationStage = resolveUnitCelebrationStage({
     isUnitUnlock,
     advanceStage: activeAdvance?.stage ?? null,
-    isCelebratingLanding: isNusaUnit && isCelebratingLanding,
+    isCelebratingLanding:
+      isAwaitingNextUnit || (isNusaUnit && isCelebratingLanding),
   });
 
   // Nonaktifkan transisi transform saat hidrasi, penempatan awal di pijakan asal, atau lompatan di tempat.
@@ -498,6 +498,11 @@ export function useLearningPathMotion({
     isUnlockingUnitTest,
     stage: activeAdvance?.stage ?? null,
     defaultGatePhase,
+  });
+  const coverPhase = resolveUnitCoverPhase({
+    unitStatus: unit.status,
+    isUnitUnlock,
+    stage: activeAdvance?.stage ?? null,
   });
 
   function moveNusaToStep(lesson: PathLesson, index: number) {
@@ -574,6 +579,7 @@ export function useLearningPathMotion({
     celebrationStage,
     isTransitionEnabled,
     gatePhase,
+    coverPhase,
     moveNusaToStep,
     centerStep,
     recordBeforeStart,
@@ -618,16 +624,15 @@ function scheduleAdvanceChoreography({
     timers.push(
       window.setTimeout(
         onFinish,
-        GATE_HOLD_DELAY_MS + GATE_OPEN_DURATION_MS + HOP_SETTLE_MS,
+        GATE_HOLD_DELAY_MS + GATE_OPEN_DURATION_MS + PATH_JUMP_DURATION_MS,
       ),
     );
     return timers;
   }
 
-  const hopSettleMs =
-    getHopKind(plan.fromIndex, plan.toIndex) === "in-place"
-      ? IN_PLACE_HOP_DURATION_MS
-      : HOP_SETTLE_MS;
+  const hopSettleMs = getHopDurationMs(
+    getHopKind(plan.fromIndex, plan.toIndex),
+  );
 
   timers.push(
     window.setTimeout(() => {

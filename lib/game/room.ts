@@ -91,17 +91,9 @@ export function roleplayRoomPath(code: string, isCameraOn: boolean): string {
   return isCameraOn ? `${path}?${CAMERA_PARAM}=${CAMERA_ON_VALUE}` : path;
 }
 
-// Kartu pilihan pemain Mode Solo dibawa lewat alamat sesi; tanpa kartu, sesi memakai kartu teratas untuk Level-nya.
-export const SOLO_CARD_PARAM = "kartu";
-
-export function soloRoleplayPath(
-  languageCode: LanguageCode,
-  cardId?: string,
-): string {
-  const path = `/main/ruang-peran/solo?${LANGUAGE_PARAM}=${languageCode}`;
-  return cardId
-    ? `${path}&${SOLO_CARD_PARAM}=${encodeURIComponent(cardId)}`
-    : path;
+// Mode Solo Ruang Peran tidak punya sesi sendiri: pemain diarahkan ke Latihan Bicara AI dengan bahasa yang sama.
+export function soloPracticePath(languageCode: LanguageCode): string {
+  return `/latihan-ai?${LANGUAGE_PARAM}=${languageCode}`;
 }
 
 export function roleplayReportPath(code: string): string {

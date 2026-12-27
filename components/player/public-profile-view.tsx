@@ -1,12 +1,17 @@
 import { Flame, MapPin } from "lucide-react";
-import { LeaderboardBadge } from "@/components/leaderboard/leaderboard-badge";
+import type { ReactNode } from "react";
 import { LanguageProgress } from "@/components/learn/language-progress";
+import { FriendList } from "@/components/profile/friend-list";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import { ProfileBannerOrnament } from "@/components/profile/profile-banner-ornament";
 import type { PublicProfile } from "@/lib/db/public-profile";
 import type { FriendshipState } from "@/lib/friendship";
 import { UI_TEXT } from "@/lib/ui-text";
 import { FriendshipButton } from "./friendship-button";
+import {
+  PlayerAchievements,
+  PlayerUnitTestMedals,
+} from "./player-achievements";
 
 const text = UI_TEXT.player;
 
@@ -19,6 +24,12 @@ export function PublicProfileView({
   profile,
   friendship,
 }: PublicProfileViewProps) {
+  const hasLanguages = profile.targetLanguages.length > 0;
+  const unitTestCount = profile.passedUnitTests.reduce(
+    (total, { unitTests }) => total + unitTests.length,
+    0,
+  );
+
   return (
     <main className="flex w-full flex-col gap-5 pb-6 lg:pl-sidebar-offset">
       <div className="lg:mx-auto lg:w-full lg:max-w-content lg:px-8">
@@ -47,24 +58,56 @@ export function PublicProfileView({
         </header>
       </div>
 
-      <div className="mx-auto flex w-full max-w-content flex-col gap-4 px-4 lg:px-8">
+      <div className="mx-auto flex w-full max-w-content flex-col gap-6 px-4 lg:px-8">
         <FriendshipButton playerId={profile.id} initialState={friendship} />
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xl">{text.languagesHeading}</h2>
-          {profile.targetLanguages.length === 0 ? (
-            <p className="text-sm text-muted">{text.noLanguages}</p>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {profile.targetLanguages.map(({ code, xp }) => (
-                <li key={code} className="card flex flex-col gap-2 p-3">
-                  <LanguageProgress languageCode={code} xp={xp} />
-                  <LeaderboardBadge topLanguageXp={xp} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+          <div className="flex flex-col gap-6">
+            <Section title={text.languagesHeading}>
+              {hasLanguages ? (
+                <ul className="flex flex-col gap-2">
+                  {profile.targetLanguages.map(({ code, xp }) => (
+                    <li key={code} className="card p-3">
+                      <LanguageProgress languageCode={code} xp={xp} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted">{text.noLanguages}</p>
+              )}
+            </Section>
+            {hasLanguages && (
+              <Section title={text.achievementsHeading}>
+                <PlayerAchievements targetLanguages={profile.targetLanguages} />
+              </Section>
+            )}
+          </div>
+          <div className="flex flex-col gap-6">
+            <Section title={text.unitTestsHeading(unitTestCount)}>
+              <PlayerUnitTestMedals
+                ownerName={profile.nickname}
+                passedUnitTests={profile.passedUnitTests}
+              />
+            </Section>
+            <Section
+              title={UI_TEXT.friends.friendsHeading(profile.friends.length)}
+            >
+              <FriendList
+                friends={profile.friends}
+                ownerName={profile.nickname}
+              />
+            </Section>
+          </div>
+        </div>
       </div>
     </main>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2.5">
+      <h2 className="text-xl">{title}</h2>
+      {children}
+    </section>
   );
 }

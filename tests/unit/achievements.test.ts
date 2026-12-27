@@ -4,7 +4,9 @@ import {
   getAchievementKey,
   getLanguageAchievements,
   getLessonAchievements,
+  getPassedUnitTests,
 } from "@/lib/achievement/achievements";
+import type { Unit } from "@/lib/db/learning";
 import type { LessonReward } from "@/lib/xp";
 
 const UNIT_TEST = { unitOrder: 2, unitTitle: "Salam" };
@@ -110,6 +112,38 @@ describe("getAchievementCopy", () => {
   it("names the unit on a unit test card", () => {
     expect(
       getAchievementCopy({ kind: "unitTest", ...UNIT_TEST }, "Sunda").cardTitle,
-    ).toBe("Unit 2 · Salam");
+    ).toBe("Salam");
+  });
+});
+
+function unitWith(order: number, completed: boolean[]): Unit {
+  return {
+    id: `jv-${order}`,
+    languageCode: "jv",
+    order,
+    title: `Unit ${order}`,
+    lessons: completed.map((isCompleted, index) => ({
+      id: `jv-${order}-${index + 1}`,
+      order: index + 1,
+      title: "",
+      description: "",
+      xpReward: 10,
+      isCompleted,
+    })),
+  };
+}
+
+describe("getPassedUnitTests", () => {
+  it("lists only units whose last lesson (the Tes Unit) is passed", () => {
+    expect(
+      getPassedUnitTests([
+        unitWith(1, [true, true]),
+        unitWith(2, [true, false]),
+        unitWith(3, [false, true]),
+      ]),
+    ).toEqual([
+      { unitId: "jv-1", unitOrder: 1, unitTitle: "Unit 1" },
+      { unitId: "jv-3", unitOrder: 3, unitTitle: "Unit 3" },
+    ]);
   });
 });

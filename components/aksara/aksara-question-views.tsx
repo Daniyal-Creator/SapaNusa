@@ -136,7 +136,6 @@ function WriteView({
       <AksaraWritingSheet
         languageCode={languageCode}
         written={joinTyped(draft.typed)}
-        size="compact"
         isActive={keyboard.isOpen}
         onActivate={feedback === null ? keyboard.open : undefined}
         toneClassName={WRITING_TONE_CLASSES[getWritingTone(feedback)]}

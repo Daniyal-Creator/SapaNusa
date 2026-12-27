@@ -5,21 +5,21 @@ export const GAME_KINDS = ["duel", "roleplay"] as const;
 export const gameKindSchema = z.enum(GAME_KINDS);
 export type GameKind = z.infer<typeof gameKindSchema>;
 
-// Jumlah Unit selesai pada Bahasa Target yang sama sebelum game terbuka.
-export const REQUIRED_COMPLETED_UNITS: Record<GameKind, number> = {
-  duel: 1,
-  roleplay: 2,
+// Jumlah Pelajaran selesai pada Bahasa Target yang sama sebelum game terbuka.
+export const REQUIRED_COMPLETED_LESSONS: Record<GameKind, number> = {
+  duel: 2,
+  roleplay: 3,
 };
 
-export function countCompletedUnits(units: Unit[]): number {
-  return units.filter((unit) =>
-    unit.lessons.every((lesson) => lesson.isCompleted),
-  ).length;
+export function countCompletedLessons(units: Unit[]): number {
+  return units
+    .flatMap((unit) => unit.lessons)
+    .filter((lesson) => lesson.isCompleted).length;
 }
 
 export function isGameUnlocked(
   game: GameKind,
-  completedUnitCount: number,
+  completedLessonCount: number,
 ): boolean {
-  return completedUnitCount >= REQUIRED_COMPLETED_UNITS[game];
+  return completedLessonCount >= REQUIRED_COMPLETED_LESSONS[game];
 }

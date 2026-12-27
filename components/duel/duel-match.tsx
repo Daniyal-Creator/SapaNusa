@@ -1,21 +1,20 @@
 "use client";
 
-import { Bot } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ExpressiveNusa } from "@/components/nusa/expressive-nusa";
 import { Nusa } from "@/components/nusa/nusa";
-import type { NusaMood } from "@/components/nusa/rigs";
 import { GameTourOverlay } from "@/components/guide/game-tour-overlay";
 import { LobbyLandscape } from "@/components/room/lobby-landscape";
 import { FocusPlaceholder } from "@/components/shell/focus-placeholder";
 import { useDuelMatch, type RoundQuestion } from "@/hooks/use-duel-match";
 import { useGameTour } from "@/hooks/use-game-tour";
+import type { KerisState } from "@/hooks/use-nusa-puppet";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useRepeatingCount } from "@/hooks/use-repeating-count";
 import type { RoomEventListener } from "@/lib/adapters/realtime";
 import { getRoundStatus, type RoundStatus } from "@/lib/game/duel";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
-import type { NusaOutfit } from "@/lib/nusa-outfit";
+import { isArticulatedOutfit, type NusaOutfit } from "@/lib/nusa-outfit";
 import type { NusaPose } from "@/lib/onboarding-mascot";
 import { UI_TEXT } from "@/lib/ui-text";
 import { DEFEAT_SCENE_MS, FallingMascot } from "./falling-mascot";
@@ -29,6 +28,9 @@ import { RoundHint } from "./round-hint";
 
 const text = UI_TEXT.duel;
 
+// Di layar lebar keris dilempar ke lawan; di HP maskot menyerang dari dekat dengan keris di tangan.
+const WIDE_SCREEN_QUERY = "(min-width: 64rem)";
+
 // Soal contoh selama tur pertama; tidak bisa dijawab dan bukan Ronde dari server.
 const TOUR_PREVIEW_QUESTION: RoundQuestion = {
   round: 1,
@@ -38,8 +40,6 @@ const TOUR_PREVIEW_QUESTION: RoundQuestion = {
   correctOptionIndex: null,
 };
 
-// Arena berpemandangan hanya untuk layar lebar; tampilan HP belum diubah.
-const WIDE_SCREEN_QUERY = "(min-width: 64rem)";
 // Maskot pemenang terus melompat kegirangan selama panel hasil tampil; satu lompatan tiga kali tiap jeda ini.
 const VICTORY_CHEER_INTERVAL_MS = 2400;
 
@@ -62,13 +62,14 @@ function getArenaPose(
   return restingPose;
 }
 
-const NUSA_MOOD_BY_STATUS: Record<RoundStatus, NusaMood> = {
-  open: "idle",
-  locked: "think",
-  won: "happy",
-  lost: "think",
-  "no-winner": "idle",
-};
+// Di HP maskot selalu siap menebas (ruang gambarnya diperluas), lalu menebas saat menyerang.
+function getKerisState(
+  isAttacking: boolean,
+  isWideScreen: boolean,
+): KerisState | undefined {
+  if (isWideScreen) return undefined;
+  return isAttacking ? "swinging" : "sheathed";
+}
 
 type ResultMascotProps = {
   outfit: LanguageCode;
@@ -105,24 +106,12 @@ export type DuelPlayer = {
   isBot: boolean;
 };
 
-function OpponentAvatar({ opponent }: { opponent: DuelPlayer }) {
-  return (
-    <div className="grid size-16 shrink-0 place-items-center rounded-full border-2 border-border-deco bg-surface font-heading text-3xl font-extrabold text-primary lg:size-36 lg:text-6xl">
-      {opponent.isBot ? (
-        <Bot className="size-8 lg:size-18" />
-      ) : (
-        opponent.name.charAt(0).toUpperCase()
-      )}
-    </div>
-  );
-}
-
 type DuelMatchProps = {
   roomCode: string;
   languageCode: LanguageCode;
   player: DuelPlayer;
   opponent: DuelPlayer;
-  /** Busana maskot di arena desktop, sama seperti di ruang tunggu. */
+  /** Busana maskot di arena, sama seperti di ruang tunggu. */
   playerOutfit: NusaOutfit;
   opponentOutfit: NusaOutfit;
   listenForEvents: (listener: RoomEventListener) => () => void;
@@ -164,7 +153,7 @@ export function DuelMatch({
     canStart: !tour.isHoldingStart,
   });
 
-  // Di arena desktop pihak yang kalah (karena HP habis, HP lebih sedikit, atau keluar) jatuh dulu
+  // Di arena pihak yang kalah (karena HP habis, HP lebih sedikit, atau keluar) jatuh dulu
   // sebelum layar hasil muncul. Seri tidak punya pihak yang jatuh.
   const endOutcome = matchEnd?.results[player.id]?.outcome;
   const loserId =
@@ -173,7 +162,7 @@ export function DuelMatch({
       : endOutcome === "win"
         ? opponent.id
         : null;
-  const hasDefeatScene = isWideScreen && loserId !== null;
+  const hasDefeatScene = loserId !== null;
   const [isDefeatSceneOver, setIsDefeatSceneOver] = useState(false);
   useEffect(() => {
     if (!hasDefeatScene) return;
@@ -211,7 +200,7 @@ export function DuelMatch({
 
   return (
     <main
-      className={`mx-auto flex min-h-dvh w-full max-w-content flex-col lg:relative lg:isolate lg:block lg:max-w-none lg:overflow-hidden ${attackerId ? "lg:motion-safe:animate-arena-shake" : ""}`}
+      className={`relative isolate mx-auto flex min-h-dvh w-full max-w-content flex-col overflow-x-clip lg:block lg:max-w-none lg:overflow-hidden ${attackerId ? "max-lg:motion-safe:animate-melee-shake lg:motion-safe:animate-arena-shake" : ""}`}
     >
       <h1 className="sr-only">{text.title}</h1>
       {isCelebrating && ownResult && (
@@ -222,51 +211,14 @@ export function DuelMatch({
           onFinish={() => setIsCelebrationOver(true)}
         />
       )}
-      {isWideScreen && <LobbyLandscape languageCode={languageCode} isBlurred />}
+      <LobbyLandscape languageCode={languageCode} isBlurred />
       {!isMatchSettled && (
-        <div className="absolute top-6 right-8 z-20 hidden items-center gap-3 lg:flex">
-          <LeaveMatch className="inline-flex min-h-12 cursor-pointer items-center rounded-full border-2 border-card bg-card/95 px-4 text-sm font-extrabold text-heading shadow-[0_4px_0_var(--color-heading)] transition-colors hover:bg-highlight" />
+        <div className="z-20 flex justify-end px-4 pt-3 lg:absolute lg:top-6 lg:right-8 lg:p-0">
+          <LeaveMatch className="inline-flex min-h-11 cursor-pointer items-center rounded-full border-2 border-card bg-card/95 px-4 text-sm font-extrabold text-heading shadow-[0_4px_0_var(--color-heading)] transition-colors hover:bg-highlight lg:min-h-12" />
         </div>
       )}
-      {/* Lawan tetap di kanan saat hasil tampil, dengan wajah sesuai hasilnya. */}
-      <PlayerPanel
-        side="opponent"
-        name={opponent.name}
-        level={opponent.level}
-        health={state.health[opponent.id]}
-        avatar={<OpponentAvatar opponent={opponent} />}
-        arenaMascot={
-          isWideScreen &&
-          (loserId === opponent.id && !isMatchSettled ? (
-            <FallingMascot outfit={opponentOutfit} isFacingLeft />
-          ) : isMatchSettled && loserId !== null ? (
-            <ResultMascot
-              outfit={languageCode}
-              isWinner={loserId === player.id}
-              cheerKey={victoryCheerCount}
-              isFacingLeft
-            />
-          ) : (
-            <ExpressiveNusa
-              outfit={opponentOutfit}
-              pose={
-                loserId === opponent.id
-                  ? "sad"
-                  : loserId === player.id
-                    ? "cheer"
-                    : getArenaPose(isOpponentAttacking, isSelfAttacking, "calm")
-              }
-              reactionKey={reactionKey}
-              className="w-full -scale-x-100"
-            />
-          ))
-        }
-        tourTarget="duel-opponent-health"
-        isAttacking={isOpponentAttacking}
-        isHit={isSelfAttacking}
-      />
       {/* Di desktop soal, pilihan jawaban, dan timer berada di tengah agak ke atas, di atas kepala maskot.
-          Setelah pertandingan selesai tempatnya diganti gulungan hasil di tengah. */}
+          Setelah pertandingan selesai tempatnya diganti gulungan hasil di tengah. Di HP soal berada di atas panggung maskot. */}
       {shownResult ? (
         <MatchResult
           outcome={shownResult.outcome}
@@ -274,6 +226,7 @@ export function DuelMatch({
           missedWords={shownResult.missedWords}
           playerName={player.name}
           opponentName={opponent.name}
+          playerOutfit={playerOutfit}
           opponent={
             opponent.isBot ? null : { id: opponent.id, nickname: opponent.name }
           }
@@ -281,7 +234,7 @@ export function DuelMatch({
       ) : (
         shownQuestion &&
         !isMatchSettled && (
-          <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-4 px-4 py-6 lg:absolute lg:inset-x-0 lg:top-[7vh] lg:z-10 lg:max-w-2xl lg:justify-start lg:px-0 lg:py-0">
+          <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-3 px-4 py-3 lg:absolute lg:inset-x-0 lg:top-[7vh] lg:z-10 lg:max-w-2xl lg:justify-start lg:px-0 lg:py-0">
             <RoundHeader
               roundNumber={state.roundNumber}
               languageName={LANGUAGE_NAMES[languageCode]}
@@ -300,60 +253,90 @@ export function DuelMatch({
           </div>
         )
       )}
-      <PlayerPanel
-        side="self"
-        name={text.selfName}
-        level={player.level}
-        health={state.health[player.id]}
-        avatar={
-          <Nusa
-            outfit={languageCode}
-            mood={
-              isMatchSettled && loserId !== null
-                ? loserId === player.id
-                  ? "sad"
-                  : "happy"
-                : NUSA_MOOD_BY_STATUS[status]
-            }
-            className="w-21 lg:w-36"
-          />
-        }
-        arenaMascot={
-          isWideScreen &&
-          (loserId === player.id && !isMatchSettled ? (
-            <FallingMascot outfit={playerOutfit} isFacingLeft={false} />
-          ) : isMatchSettled && loserId !== null ? (
-            <ResultMascot
-              outfit={languageCode}
-              isWinner={loserId === opponent.id}
-              cheerKey={victoryCheerCount}
-              isFacingLeft={false}
-            />
-          ) : (
-            <ExpressiveNusa
-              outfit={playerOutfit}
-              pose={
-                loserId === player.id
-                  ? "sad"
-                  : loserId === opponent.id
-                    ? "cheer"
-                    : getArenaPose(
-                        isSelfAttacking,
-                        isOpponentAttacking,
-                        ARENA_POSE_BY_STATUS[status],
-                      )
-              }
-              reactionKey={reactionKey}
-              className="w-full"
-            />
-          ))
-        }
-        isAttacking={isSelfAttacking}
-        isHit={isOpponentAttacking}
-        tourTarget="duel-own-health"
-      >
-        <LeaveMatch className="min-h-11 self-start text-sm font-bold text-muted underline underline-offset-4 hover:text-heading lg:hidden" />
-      </PlayerPanel>
+      {/* Panggung maskot: di HP berjajar di bawah soal, di desktop tiap panel berdiri sendiri di pojok bawah. */}
+      <div className="mt-auto flex items-end justify-between px-3 pb-4 [--duel-mascot-width:min(40vw,19dvh,11rem)] lg:contents">
+        <PlayerPanel
+          side="self"
+          name={text.selfName}
+          level={player.level}
+          health={state.health[player.id]}
+          arenaMascot={
+            loserId === player.id && !isMatchSettled ? (
+              <FallingMascot outfit={playerOutfit} isFacingLeft={false} />
+            ) : isMatchSettled && loserId !== null ? (
+              <ResultMascot
+                outfit={languageCode}
+                isWinner={loserId === opponent.id}
+                cheerKey={victoryCheerCount}
+                isFacingLeft={false}
+              />
+            ) : (
+              <ExpressiveNusa
+                outfit={playerOutfit}
+                pose={
+                  loserId === player.id
+                    ? "sad"
+                    : loserId === opponent.id
+                      ? "cheer"
+                      : getArenaPose(
+                          isSelfAttacking,
+                          isOpponentAttacking,
+                          ARENA_POSE_BY_STATUS[status],
+                        )
+                }
+                reactionKey={reactionKey}
+                keris={getKerisState(isSelfAttacking, isWideScreen)}
+                className="w-full"
+              />
+            )
+          }
+          isAttacking={isSelfAttacking}
+          isHit={isOpponentAttacking}
+          canSwingKeris={isArticulatedOutfit(playerOutfit)}
+          tourTarget="duel-own-health"
+        />
+        {/* Lawan tetap di kanan saat hasil tampil, dengan wajah sesuai hasilnya. */}
+        <PlayerPanel
+          side="opponent"
+          name={opponent.name}
+          level={opponent.level}
+          health={state.health[opponent.id]}
+          arenaMascot={
+            loserId === opponent.id && !isMatchSettled ? (
+              <FallingMascot outfit={opponentOutfit} isFacingLeft />
+            ) : isMatchSettled && loserId !== null ? (
+              <ResultMascot
+                outfit={languageCode}
+                isWinner={loserId === player.id}
+                cheerKey={victoryCheerCount}
+                isFacingLeft
+              />
+            ) : (
+              <ExpressiveNusa
+                outfit={opponentOutfit}
+                pose={
+                  loserId === opponent.id
+                    ? "sad"
+                    : loserId === player.id
+                      ? "cheer"
+                      : getArenaPose(
+                          isOpponentAttacking,
+                          isSelfAttacking,
+                          "calm",
+                        )
+                }
+                reactionKey={reactionKey}
+                keris={getKerisState(isOpponentAttacking, isWideScreen)}
+                className="w-full -scale-x-100"
+              />
+            )
+          }
+          tourTarget="duel-opponent-health"
+          isAttacking={isOpponentAttacking}
+          isHit={isSelfAttacking}
+          canSwingKeris={isArticulatedOutfit(opponentOutfit)}
+        />
+      </div>
       {attackerId && (
         <div
           aria-hidden="true"

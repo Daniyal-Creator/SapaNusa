@@ -22,6 +22,28 @@ function saveBlobAsFile(blob: Blob, fileName: string) {
   URL.revokeObjectURL(url);
 }
 
+/** Mengubah elemen kartu bagikan menjadi PNG di browser; null bila gagal dibuat. */
+export async function renderShareImage(
+  cardElement: HTMLElement,
+  size: ShareCardSize,
+): Promise<Blob | null> {
+  const restoreSvgPaint = inlineSvgPaint(cardElement);
+  try {
+    return await toBlob(cardElement, {
+      ...size,
+      pixelRatio: EXPORT_PIXEL_RATIO,
+      cacheBust: true,
+      // Semua gambar next/image beralamat /_next/image dan hanya beda query; tanpa ini medali dari unduhan sebelumnya terpakai lagi.
+      includeQueryParams: true,
+      fetchRequestInit: IMAGE_REQUEST,
+    });
+  } catch {
+    return null;
+  } finally {
+    restoreSvgPaint();
+  }
+}
+
 /** Mengubah elemen kartu bagikan menjadi PNG di browser lalu mengunduhnya. */
 export function useShareImageDownload() {
   const [status, setStatus] = useState<DownloadStatus>("idle");
@@ -33,21 +55,9 @@ export function useShareImageDownload() {
   ) {
     if (!cardElement) return;
     setStatus("saving");
-    const restoreSvgPaint = inlineSvgPaint(cardElement);
-    try {
-      const blob = await toBlob(cardElement, {
-        ...size,
-        pixelRatio: EXPORT_PIXEL_RATIO,
-        cacheBust: true,
-        fetchRequestInit: IMAGE_REQUEST,
-      });
-      if (blob) saveBlobAsFile(blob, fileName);
-      setStatus(blob ? "idle" : "failed");
-    } catch {
-      setStatus("failed");
-    } finally {
-      restoreSvgPaint();
-    }
+    const blob = await renderShareImage(cardElement, size);
+    if (blob) saveBlobAsFile(blob, fileName);
+    setStatus(blob ? "idle" : "failed");
   }
 
   return { status, download };

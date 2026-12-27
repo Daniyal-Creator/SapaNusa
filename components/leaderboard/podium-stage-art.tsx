@@ -1,6 +1,9 @@
 import type { CSSProperties } from "react";
 import { PODIUM_CHAMPION_BURST_DELAY_MS } from "@/lib/leaderboard-podium";
 
+// Sorot emas mulai menyala sedikit sebelum Juara 1 menyentuh podium.
+const SPOTLIGHT_LEAD_MS = 120;
+
 const CONFETTI_PIECES = [
   {
     dx: "-92px",
@@ -98,40 +101,49 @@ export function ChampionSpotlight() {
       aria-hidden="true"
       className="pointer-events-none absolute -top-8 left-1/2 -z-10 size-44 -translate-x-1/2 sm:size-64"
     >
-      <div
-        className="absolute inset-0 rounded-full opacity-0 motion-safe:animate-podium-spotlight-in motion-reduce:opacity-100"
-        style={{
-          animationDelay: `${PODIUM_CHAMPION_BURST_DELAY_MS - 120}ms`,
-          background:
-            "radial-gradient(circle, rgb(253 177 44 / 0.42) 0%, rgb(252 210 122 / 0.18) 46%, transparent 72%)",
-        }}
-      />
-      <svg
-        viewBox="0 0 200 200"
-        className="absolute inset-0 size-full text-gold/25 motion-safe:animate-podium-rays"
-      >
-        {Array.from({ length: 12 }, (_, index) => {
-          const angle = index * 30;
-          return (
-            <polygon
-              key={angle}
-              points="100,100 91,8 109,8"
-              fill="currentColor"
-              transform={`rotate(${angle} 100 100)`}
-            />
-          );
-        })}
-      </svg>
-      {CHAMPION_SPARKLES.map(({ left, top, delay, size }, index) => (
-        <svg
-          key={index}
-          viewBox="0 0 16 16"
-          className={`absolute fill-gold drop-shadow-[0_1px_1px_rgba(75,32,2,0.2)] motion-safe:animate-podium-twinkle ${size}`}
-          style={{ left, top, animationDelay: delay }}
+      {/* Sorot, sinar, dan kilau baru menyala saat Juara 1 mendarat, lalu bernapas pelan. */}
+      <div className="absolute inset-0 motion-safe:animate-podium-glow-breathe">
+        <div
+          className="absolute inset-0 opacity-0 motion-safe:animate-podium-spotlight-in motion-reduce:opacity-100"
+          style={{
+            animationDelay: `${PODIUM_CHAMPION_BURST_DELAY_MS - SPOTLIGHT_LEAD_MS}ms`,
+          }}
         >
-          <path d="M8 0l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" />
-        </svg>
-      ))}
+          <div
+            className="absolute inset-0 rounded-full"
+            style={{
+              background:
+                "radial-gradient(circle, rgb(253 177 44 / 0.42) 0%, rgb(252 210 122 / 0.18) 46%, transparent 72%)",
+            }}
+          />
+          <svg
+            viewBox="0 0 200 200"
+            className="absolute inset-0 size-full text-gold/25 motion-safe:animate-podium-rays"
+          >
+            {Array.from({ length: 12 }, (_, index) => {
+              const angle = index * 30;
+              return (
+                <polygon
+                  key={angle}
+                  points="100,100 91,8 109,8"
+                  fill="currentColor"
+                  transform={`rotate(${angle} 100 100)`}
+                />
+              );
+            })}
+          </svg>
+          {CHAMPION_SPARKLES.map(({ left, top, delay, size }, index) => (
+            <svg
+              key={index}
+              viewBox="0 0 16 16"
+              className={`absolute fill-gold drop-shadow-[0_1px_1px_rgba(75,32,2,0.2)] motion-safe:animate-podium-twinkle ${size}`}
+              style={{ left, top, animationDelay: delay }}
+            >
+              <path d="M8 0l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" />
+            </svg>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

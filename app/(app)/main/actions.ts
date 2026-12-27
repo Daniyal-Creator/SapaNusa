@@ -3,9 +3,9 @@
 import { getLearner, getUnits } from "@/lib/db/learning";
 import { createRoom, findJoinableRoom } from "@/lib/db/rooms";
 import {
-  countCompletedUnits,
+  countCompletedLessons,
   isGameUnlocked,
-  REQUIRED_COMPLETED_UNITS,
+  REQUIRED_COMPLETED_LESSONS,
   type GameKind,
 } from "@/lib/game/game-gates";
 import { ROOM_PATHS } from "@/lib/game/room";
@@ -27,13 +27,13 @@ async function openNewRoom(
 ): Promise<OpenRoomResult> {
   const parsedCode = languageCodeSchema.parse(languageCode);
   const learner = await getLearner();
-  const completedUnits = countCompletedUnits(await getUnits(parsedCode));
-  // Gerbang diperiksa di server juga agar tombol yang dipanggil langsung tidak melewati syarat Unit.
-  if (!isGameUnlocked(game, completedUnits)) {
+  const completedLessons = countCompletedLessons(await getUnits(parsedCode));
+  // Gerbang diperiksa di server juga agar tombol yang dipanggil langsung tidak melewati syarat Pelajaran.
+  if (!isGameUnlocked(game, completedLessons)) {
     return {
       ok: false,
       error: UI_TEXT.play.locked(
-        REQUIRED_COMPLETED_UNITS[game],
+        REQUIRED_COMPLETED_LESSONS[game],
         LANGUAGE_NAMES[parsedCode],
       ),
     };

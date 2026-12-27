@@ -158,7 +158,7 @@ export async function markLessonsCompleted(
     .onConflictDoNothing();
 }
 
-// Akun tanpa Unit selesai, untuk menguji pintu masuk yang tidak memeriksa syarat Unit.
+// Akun tanpa Pelajaran selesai, untuk menguji pintu masuk yang tidak memeriksa syarat Pelajaran.
 export async function clearLessonProgress(account: TestAccount): Promise<void> {
   await db.delete(lessonProgress).where(eq(lessonProgress.userId, account.id));
 }

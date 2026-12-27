@@ -15,6 +15,8 @@ describe("getScrollNusaPlacement", () => {
 
   it("menyembunyikan Nusa di halaman yang sudah punya Nusa pemandu", () => {
     expect(getScrollNusaPlacement("/onboarding")).toBe("hidden");
+    expect(getScrollNusaPlacement("/kebijakan-privasi")).toBe("hidden");
+    expect(getScrollNusaPlacement("/undangan/6QH8PRVX")).toBe("hidden");
   });
 
   it("menaikkan Nusa di atas bar bawah dashboard dan laporan", () => {

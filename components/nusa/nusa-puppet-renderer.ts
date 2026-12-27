@@ -31,7 +31,11 @@ export type PuppetDrawing = {
   rig: NusaRig;
   images: PartImages;
   frame: PuppetFrame;
+  /** Digambar di belakang semua potongan Nusa, misalnya lengan baju yang keluar dari balik badan. */
+  beforeDraw?: PuppetOverlayDrawer;
   afterDraw?: PuppetOverlayDrawer;
+  /** Tambalan per id potongan, digambar tepat sesudahnya dan hanya di atas potongan yang sudah ada, misalnya ujung siku. */
+  seamPatches?: PartImages;
 };
 
 export type NusaPuppetRenderer = {
@@ -93,7 +97,7 @@ export function createNusaPuppetRenderer(
 
 function drawPuppet(
   context: CanvasRenderingContext2D,
-  { rig, images, frame, afterDraw }: PuppetDrawing,
+  { rig, images, frame, beforeDraw, afterDraw, seamPatches }: PuppetDrawing,
 ) {
   const { width, height } = context.canvas;
   const scale = width / rig.stage.width;
@@ -109,12 +113,15 @@ function drawPuppet(
   context.setTransform(...IDENTITY);
   context.clearRect(0, 0, width, height);
   context.imageSmoothingQuality = "high";
+  if (beforeDraw) beforeDraw(context, stage, joints);
   const shownFace = getShownFace(rig, frame);
   for (const part of rig.parts) {
     const image = images.get(getRigPartSrc(rig, part.id));
     if (!image || !isPartShown(part, frame, shownFace)) continue;
     context.setTransform(...multiply(stage, joints[part.joint]));
     drawPart(context, part, image, frame);
+    const seamPatch = seamPatches?.get(part.id);
+    if (seamPatch) drawSeamPatch(context, part.box, seamPatch);
   }
   if (afterDraw) afterDraw(context, stage, joints);
 }
@@ -170,6 +177,18 @@ function drawPart(
   }
   const { x, y, width, height } = part.box;
   context.drawImage(image, x, y, width, height);
+}
+
+// Tambalan hanya menutup piksel yang sudah tergambar, jadi ujung potongan tidak menonjol keluar dari siluet.
+function drawSeamPatch(
+  context: CanvasRenderingContext2D,
+  { x, y, width, height }: RigBox,
+  patch: HTMLImageElement,
+) {
+  context.save();
+  context.globalCompositeOperation = "source-atop";
+  context.drawImage(patch, x, y, width, height);
+  context.restore();
 }
 
 function isEyeClosed(frame: PuppetFrame, side: NusaSide) {

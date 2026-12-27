@@ -38,6 +38,7 @@ test("switches the target language", async ({ page }) => {
     name: text.languageSwitcher,
   });
 
+  await switcher.locator("summary").click();
   await switcher.getByRole("link", { name: LANGUAGE_NAMES.jv }).click();
   await expect(page).toHaveURL(/bahasa=jv/);
   await expect(

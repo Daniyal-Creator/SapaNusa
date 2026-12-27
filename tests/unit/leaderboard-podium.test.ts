@@ -66,6 +66,27 @@ describe("podium leaderboard helpers", () => {
     expect(bursting.eyes).toEqual({ left: 0, right: 0 });
   });
 
+  it("melirik ke arah piala saat diam dan bergantian gaya ekspresi berkala", () => {
+    const lookingAtTrophy = getPodiumPuppetFrame(2, {
+      clockMs: 2400 - 2 * 2300 + 7200,
+      sinceBurstMs: Number.POSITIVE_INFINITY,
+    });
+    // Juara 2 memegang piala di tangan kanan, jadi matanya melirik ke kanan.
+    expect(lookingAtTrophy.gaze.x).toBeGreaterThan(0);
+
+    const firstStyle = getPodiumPuppetFrame(3, {
+      clockMs: 600,
+      sinceBurstMs: Number.POSITIVE_INFINITY,
+    });
+    const secondStyle = getPodiumPuppetFrame(3, {
+      clockMs: 6100 + 600,
+      sinceBurstMs: Number.POSITIVE_INFINITY,
+    });
+    expect(secondStyle.joints.body.rotation).not.toBeCloseTo(
+      firstStyle.joints.body.rotation,
+    );
+  });
+
   it("menempelkan piala pada telapak tangan kiri atau kanan sesuai peringkat di koordinat rig", () => {
     const rig = getPodiumRig("jawa");
     const firstFrame = getPodiumPuppetFrame(1, SETTLED_PODIUM_TIMING);
