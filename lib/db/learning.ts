@@ -123,13 +123,17 @@ export const getLearner = cache(async (): Promise<Learner> => {
   const userId = await requireCurrentUserId();
   const profile = await findProfile(userId);
   if (!profile?.onboardedAt) redirect(ONBOARDING_PATH);
+  const [streakDays, targetLanguages] = await Promise.all([
+    getStreakDays(userId),
+    getTargetLanguages(userId),
+  ]);
 
   return {
     id: userId,
     nickname: profile.nickname,
     province: profile.province ?? "",
-    streakDays: await getStreakDays(userId),
-    targetLanguages: await getTargetLanguages(userId),
+    streakDays,
+    targetLanguages,
     savedActiveLanguageCode:
       profile.activeLanguageCode && isLanguageCode(profile.activeLanguageCode)
         ? profile.activeLanguageCode
