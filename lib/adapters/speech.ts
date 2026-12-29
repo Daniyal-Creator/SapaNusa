@@ -4,7 +4,11 @@ import { ApiRequestError } from "./api-client";
 export type { SpeechRate, SpeechRequest } from "@/lib/validators/speech";
 
 // Teks diputar sebagai suara Nusa; selesai saat audio berhenti, gagal bila server atau pemutar bermasalah.
-export type SpeechSynthesizer = (request: SpeechRequest) => Promise<void>;
+// onPlaying dipanggil saat suara benar-benar mulai terdengar, karena menyiapkan suaranya butuh waktu.
+export type SpeechSynthesizer = (
+  request: SpeechRequest,
+  onPlaying?: () => void,
+) => Promise<void>;
 
 const MP3_TYPE = "audio/mpeg";
 
@@ -63,6 +67,7 @@ function playUntilEnded(audio: HTMLAudioElement): Promise<void> {
 export async function playNusaVoice(
   response: Response,
   audio: HTMLAudioElement,
+  onPlaying?: () => void,
 ): Promise<void> {
   const body = response.body;
   if (!body) throw new ApiRequestError("empty-audio");
@@ -76,6 +81,7 @@ export async function playNusaVoice(
     });
   }
   const audioUrl = audio.src;
+  if (onPlaying) audio.addEventListener("playing", onPlaying, { once: true });
   try {
     await playUntilEnded(audio);
   } finally {
@@ -83,5 +89,7 @@ export async function playNusaVoice(
   }
 }
 
-export const speakWithNusaVoice: SpeechSynthesizer = async (request) =>
-  playNusaVoice(await requestNusaVoice(request), new Audio());
+export const speakWithNusaVoice: SpeechSynthesizer = async (
+  request,
+  onPlaying,
+) => playNusaVoice(await requestNusaVoice(request), new Audio(), onPlaying);

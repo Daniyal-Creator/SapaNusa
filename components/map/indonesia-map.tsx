@@ -567,6 +567,7 @@ export function IndonesiaMap({
                 aria-hidden="true"
                 className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-primary"
               />
+              {/* Silang bawaan browser disembunyikan supaya hanya tombol hapus milik kita yang tampil. */}
               <input
                 type="search"
                 aria-label={text.searchLabel}
@@ -581,12 +582,12 @@ export function IndonesiaMap({
                   }
                 }}
                 placeholder={text.searchPlaceholder}
-                className="min-h-11 w-60 rounded-full border-2 border-primary bg-page pr-8 pl-9 text-sm font-semibold text-heading placeholder:font-medium placeholder:text-muted/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-heading sm:w-64"
+                className="min-h-11 w-60 rounded-full border-2 border-primary bg-page pr-8 pl-9 [&::-webkit-search-cancel-button]:appearance-none text-sm font-semibold text-heading placeholder:font-medium placeholder:text-muted/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-heading sm:w-64"
               />
               {searchQuery && (
                 <button
                   type="button"
-                  aria-label={UI_TEXT.close}
+                  aria-label={text.searchClear}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => setSearchQuery("")}
                   className="absolute top-1/2 right-2.5 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-highlight hover:text-heading"

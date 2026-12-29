@@ -152,6 +152,8 @@ const COSTUME_MOOD_BY_POSE: Record<NusaPose, CostumeMood> = {
   happy: "happy",
   delighted: "happy",
   cheer: "happy",
+  "welcome-wave": "happy",
+  "welcome-cheer": "happy",
   surprised: "happy",
   confused: "sad",
   "thumbs-up": "happy",

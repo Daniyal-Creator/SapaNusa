@@ -43,7 +43,8 @@ export function HeroNusa({ greeting }: HeroNusaProps) {
   }
 
   return (
-    <div className="relative flex flex-col items-center">
+    // Di HP digeser 8 px supaya tangan yang terentang tidak tertutup label pin Sunda.
+    <div className="relative left-2 flex flex-col items-center sm:left-0">
       <p aria-live="polite" className="relative z-20 mb-1">
         <span
           key={greeting.code}
@@ -72,7 +73,7 @@ export function HeroNusa({ greeting }: HeroNusaProps) {
         {/* Lebar dibatasi 288 px: potongan rig 1024² masih tajam di layar retina sampai ukuran ini. */}
         <ExpressiveNusa
           outfit={HERO_OUTFITS[greeting.code]}
-          pose={isCheering ? "cheer" : "greeting"}
+          pose={isCheering ? "welcome-cheer" : "welcome-wave"}
           reactionKey={isCheering ? String(cheerKey) : greeting.code}
           className="w-32 sm:w-44 md:w-48 lg:w-52 xl:w-56"
         />

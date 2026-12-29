@@ -62,6 +62,7 @@ async function signUp(guest: Page, nickname: string) {
     await visibleField(guest, auth.nickname).fill(nickname, step);
     await visibleField(guest, auth.email).fill(email, step);
     await visibleField(guest, auth.password).fill("rahasia123", step);
+    await visibleField(guest, auth.confirmPassword).fill("rahasia123", step);
     await guest
       .getByRole("button", { name: auth.signUpAction })
       .filter({ visible: true })

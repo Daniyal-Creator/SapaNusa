@@ -58,7 +58,7 @@ export function GuideMenu({
         aria-controls={panelId}
         data-active={hasActiveItem}
         onClick={() => setIsOpen((open) => !open)}
-        className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full px-3 text-sm font-bold text-heading transition duration-150 ease-standard hover:-translate-y-0.5 hover:bg-surface active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-heading data-[active=true]:text-teal lg:text-base"
+        className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full px-3 text-sm font-bold text-heading transition duration-150 ease-standard hover:-translate-y-0.5 hover:bg-surface active:translate-y-0.5 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-heading data-[active=true]:text-teal lg:text-base"
       >
         {UI_TEXT.landing.guideMenu}
         <ChevronDown
@@ -78,7 +78,7 @@ export function GuideMenu({
               href={`${hrefPrefix}#${item.id}`}
               aria-current={item.id === activeId ? "location" : undefined}
               onClick={() => setIsOpen(false)}
-              className="flex min-h-11 items-center gap-2.5 rounded-xl px-3 font-semibold text-heading transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-heading aria-[current=location]:bg-teal/10 aria-[current=location]:text-teal"
+              className="flex min-h-11 items-center gap-2.5 rounded-xl px-3 font-semibold text-heading transition duration-150 ease-standard hover:bg-surface active:scale-[0.97] active:bg-highlight focus-visible:outline-2 focus-visible:outline-heading aria-[current=location]:bg-teal/10 aria-[current=location]:text-teal"
             >
               <span className="text-teal">{item.icon}</span>
               {item.label}

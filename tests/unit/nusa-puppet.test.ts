@@ -315,6 +315,20 @@ describe("getPuppetFrame untuk Nusa Jawa di hero", () => {
     expect(frame.brows).not.toBeNull();
   });
 
+  it("menyambut tanpa menekuk siku supaya tangan menyambung dengan lengan baju", () => {
+    for (const pose of ["welcome-wave", "welcome-cheer"] as const) {
+      for (const sinceReactionMs of [0, 130, 390, 2000]) {
+        const { joints } = getPuppetFrame(
+          { outfit: "sunda", pose, previousPose: pose },
+          timing({ sinceReactionMs }),
+        );
+        expect(joints["forearm-left"].rotation).toBe(0);
+        expect(joints["forearm-right"].rotation).toBe(0);
+        expect(joints["upper-arm-left"].rotation).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it("tetap diam di gambar untuk gerakan yang dikurangi", () => {
     const frame = getPuppetFrame(
       { outfit: "jawa", pose: "calm", previousPose: "calm" },

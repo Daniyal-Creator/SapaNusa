@@ -18,7 +18,7 @@ function getMaxScroll() {
 
 // Menjadikan thumb (Nusa) dan rel di sampingnya pengganti scrollbar bawaan browser:
 // thumb bisa diseret, dan klik di rel melompat ke posisi itu. Scroll lewat roda mouse, touchpad, dan keyboard tetap normal.
-// Scrollbar bawaan hanya disembunyikan di layar lebar dengan mouse (aturannya ada di globals.css).
+// Scrollbar bawaan disembunyikan selama komponen ini terpasang (aturannya ada di globals.css).
 export function useScrollThumbDrag(
   thumbRef: RefObject<HTMLElement | null>,
   railRef: RefObject<HTMLElement | null>,

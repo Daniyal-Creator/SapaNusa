@@ -1340,15 +1340,14 @@ html {
   }
 }
 
-/* Di layar lebar dengan mouse, Nusa menjadi scrollbar halaman (lihat components/shell/scroll-nusa.tsx). */
-@media (min-width: 48rem) and (pointer: fine) {
-  html.hide-native-scrollbar {
-    scrollbar-width: none;
-  }
+/* Selama Nusa menemani scroll (components/shell/scroll-nusa.tsx), scrollbar bawaan disembunyikan di semua ukuran layar.
+   Di layar lebar dengan mouse Nusa menjadi pegangan scroll; di HP scroll dengan jari tetap seperti biasa. */
+html.hide-native-scrollbar {
+  scrollbar-width: none;
+}
 
-  html.hide-native-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
+html.hide-native-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Isi Ruang Tunggu yang dimasuki lewat Gerbang Nusantara (components/gate-transition): disembunyikan di balik

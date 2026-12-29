@@ -34,6 +34,7 @@ test("rejects signing up with an email that is already registered", async ({
   await page.getByLabel(auth.nickname).fill("Sekar");
   await page.getByLabel(auth.email).fill(account.email);
   await page.getByLabel(auth.password).fill("rahasia123");
+  await page.getByLabel(auth.confirmPassword).fill("rahasia123");
   await page.getByRole("button", { name: auth.signUpAction }).click();
 
   await expect(page.getByText(auth.emailTaken)).toBeVisible();
@@ -47,6 +48,7 @@ test("points a Google account back to Google instead of creating a password", as
   await page.getByLabel(auth.nickname).fill("Sekar");
   await page.getByLabel(auth.email).fill(account.email);
   await page.getByLabel(auth.password).fill("rahasia123");
+  await page.getByLabel(auth.confirmPassword).fill("rahasia123");
   await page.getByRole("button", { name: auth.signUpAction }).click();
 
   await expect(page.getByText(auth.emailTaken)).toBeVisible();

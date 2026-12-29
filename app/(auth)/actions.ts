@@ -48,11 +48,15 @@ async function callAuthService<T>(call: () => Promise<T>): Promise<T | null> {
   }
 }
 
-function readValues(formData: FormData) {
+function readText(formData: FormData, field: string) {
+  return String(formData.get(field) ?? "");
+}
+
+// Kata sandi sengaja tidak ikut dikembalikan ke form, jadi dibaca terpisah dari isian lain.
+function readValues(formData: FormData): FormValues {
   return {
-    nickname: String(formData.get("nickname") ?? ""),
-    email: String(formData.get("email") ?? ""),
-    password: String(formData.get("password") ?? ""),
+    nickname: readText(formData, "nickname"),
+    email: readText(formData, "email"),
   };
 }
 
@@ -60,8 +64,11 @@ export async function signIn(
   _previous: AccountFormState,
   formData: FormData,
 ): Promise<AccountFormState> {
-  const { password, ...values } = readValues(formData);
-  const parsed = signInSchema.safeParse({ email: values.email, password });
+  const values = readValues(formData);
+  const parsed = signInSchema.safeParse({
+    email: values.email,
+    password: readText(formData, "password"),
+  });
   if (!parsed.success) {
     return {
       status: "error",
@@ -88,8 +95,12 @@ export async function signUp(
   _previous: AccountFormState,
   formData: FormData,
 ): Promise<AccountFormState> {
-  const { password, ...values } = readValues(formData);
-  const parsed = signUpSchema.safeParse({ ...values, password });
+  const values = readValues(formData);
+  const parsed = signUpSchema.safeParse({
+    ...values,
+    password: readText(formData, "password"),
+    confirmPassword: readText(formData, "confirmPassword"),
+  });
   if (!parsed.success) {
     return {
       status: "error",

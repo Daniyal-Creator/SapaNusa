@@ -144,6 +144,16 @@ const HAPPY_MOTION: Expression = {
   eyes: CLOSED_EYES,
 };
 
+const CHEER_MOTION: Expression = {
+  ...HAPPY_MOTION,
+  eyes: OPEN_EYES,
+  brows: { lift: 6, tilt: 0 },
+};
+
+// Lengan Nusa di hero terentang hampir mendatar tanpa menekuk siku. Potongan tangan bawah menyatu
+// dengan telapaknya, jadi siku yang menekuk tinggi membuat tangan tampak menempel di atas lengan baju.
+const LEVEL_ARM_DEG = 30;
+
 const ARTICULATED_EXPRESSIONS: Record<NusaPose, Expression> = {
   // Diam: berdiri santai dengan senyum tertutup; hanya bernapas, berkedip, dan mengayun ekor.
   calm: {
@@ -204,8 +214,38 @@ const ARTICULATED_EXPRESSIONS: Record<NusaPose, Expression> = {
     ...HAPPY_MOTION,
     face: { face: "happy", brief: true, leadIn: "surprised" },
   },
-  // Gembira seperti senang tetapi mata tetap melek dan alis sedikit terangkat, untuk Nusa di hero.
-  cheer: { ...HAPPY_MOTION, eyes: OPEN_EYES, brows: { lift: 6, tilt: 0 } },
+  // Gembira seperti senang tetapi mata tetap melek dan alis sedikit terangkat.
+  cheer: CHEER_MOTION,
+  // Nusa di hero melambai dari bahu, jadi lengan baju dan telapaknya selalu bergerak menyambung.
+  "welcome-wave": {
+    posture: { "upper-arm-left": { rotation: LEVEL_ARM_DEG } },
+    gestures: [
+      {
+        joint: "upper-arm-left",
+        property: "rotation",
+        amplitude: 10,
+        periodMs: 520,
+        repeats: 3,
+      },
+      {
+        joint: "head",
+        property: "rotation",
+        amplitude: 3,
+        periodMs: 1200,
+        repeats: 1,
+      },
+    ],
+    mouth: "grin",
+    brows: null,
+    eyes: OPEN_EYES,
+  },
+  "welcome-cheer": {
+    ...CHEER_MOTION,
+    posture: {
+      "upper-arm-left": { rotation: LEVEL_ARM_DEG },
+      "upper-arm-right": { rotation: -LEVEL_ARM_DEG },
+    },
+  },
   surprised: {
     posture: {
       "upper-arm-left": { rotation: 40 },

@@ -29,13 +29,47 @@ export const nicknameSchema = z
     error: `Nama panggilan maksimal ${MAX_NICKNAME_LENGTH} huruf.`,
   });
 
-export const signUpSchema = z.object({
-  nickname: nicknameSchema,
-  email: emailSchema,
-  password: z.string().min(MIN_PASSWORD_LENGTH, {
-    error: `Kata sandi minimal ${MIN_PASSWORD_LENGTH} karakter.`,
-  }),
-});
+// Dipakai pesan langsung di bawah isian ulang sandi, supaya hasilnya sama dengan validasi server.
+export function doPasswordsMatch(
+  password: string,
+  confirmPassword: string,
+): boolean {
+  return password === confirmPassword;
+}
+
+function hasTypedConfirmation(value: unknown): boolean {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "password" in value &&
+    "confirmPassword" in value &&
+    typeof value.password === "string" &&
+    typeof value.confirmPassword === "string" &&
+    value.confirmPassword.length > 0
+  );
+}
+
+// Sandi diketik dua kali supaya salah ketik ketahuan sebelum akun dibuat (belum ada fitur lupa sandi).
+export const signUpSchema = z
+  .object({
+    nickname: nicknameSchema,
+    email: emailSchema,
+    password: z.string().min(MIN_PASSWORD_LENGTH, {
+      error: `Kata sandi minimal ${MIN_PASSWORD_LENGTH} karakter.`,
+    }),
+    confirmPassword: z.string().min(1, { error: "Ketik ulang sandimu dulu." }),
+  })
+  .refine(
+    ({ password, confirmPassword }) =>
+      doPasswordsMatch(password, confirmPassword),
+    {
+      path: ["confirmPassword"],
+      error: "Sandinya belum sama. Coba ketik ulang, ya.",
+      // Tetap dicek walau isian lain masih salah, supaya semua kesalahan muncul sekaligus.
+      // Isian ulang yang masih kosong cukup diberi pesan "ketik ulang" saja.
+      when: ({ value }) => hasTypedConfirmation(value),
+    },
+  );
 
 export type SignUpInput = z.infer<typeof signUpSchema>;
 export type AccountField = keyof SignUpInput;

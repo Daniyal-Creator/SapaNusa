@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
+  doPasswordsMatch,
   isPasswordLongEnough,
   MIN_PASSWORD_LENGTH,
   nicknameSchema,
@@ -19,6 +20,7 @@ describe("signUpSchema", () => {
         nickname: "  Arya ",
         email: "arya@email.com",
         password: "12345678",
+        confirmPassword: "12345678",
       }),
     ).toMatchObject({ success: true, data: { nickname: "Arya" } });
   });
@@ -29,13 +31,39 @@ describe("signUpSchema", () => {
         nickname: "A",
         email: "bukan-email",
         password: "1234567",
+        confirmPassword: "1234568",
       }),
     );
     expect(Object.keys(errors).sort()).toEqual([
+      "confirmPassword",
       "email",
       "nickname",
       "password",
     ]);
+  });
+
+  it("rejects a confirmation that differs from the password", () => {
+    const errors = fieldErrorsOf(
+      signUpSchema.safeParse({
+        nickname: "Arya",
+        email: "arya@email.com",
+        password: "rahasia123",
+        confirmPassword: "rahasia124",
+      }),
+    );
+    expect(Object.keys(errors)).toEqual(["confirmPassword"]);
+  });
+
+  it("asks for the confirmation when it is left empty", () => {
+    const errors = fieldErrorsOf(
+      signUpSchema.safeParse({
+        nickname: "Arya",
+        email: "arya@email.com",
+        password: "rahasia123",
+        confirmPassword: "",
+      }),
+    );
+    expect(errors.confirmPassword).toHaveLength(1);
   });
 
   it("rejects a nickname longer than 20 characters", () => {
@@ -44,6 +72,7 @@ describe("signUpSchema", () => {
         nickname: "A".repeat(21),
         email: "arya@email.com",
         password: "12345678",
+        confirmPassword: "12345678",
       }).success,
     ).toBe(false);
   });
@@ -81,6 +110,13 @@ describe("signInSchema", () => {
   });
 });
 
+describe("doPasswordsMatch", () => {
+  it("only matches the exact same password", () => {
+    expect(doPasswordsMatch("rahasia123", "rahasia123")).toBe(true);
+    expect(doPasswordsMatch("rahasia123", "Rahasia123")).toBe(false);
+  });
+});
+
 describe("isPasswordLongEnough", () => {
   it("ticks the sign-up rule exactly at the minimum the server accepts", () => {
     expect(isPasswordLongEnough(MIN_PASSWORD_LENGTH - 1)).toBe(false);
@@ -94,6 +130,7 @@ describe("isPasswordLongEnough", () => {
         nickname: "Arya",
         email: "arya@email.com",
         password,
+        confirmPassword: password,
       }).success,
     ).toBe(isPasswordLongEnough(password.length));
   });

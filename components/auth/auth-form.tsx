@@ -11,11 +11,13 @@ import { FormField, INPUT_CLASSES } from "@/components/ui/form-field";
 import { LEARN_PATH, ONBOARDING_PATH, PRIVACY_PATH } from "@/lib/auth-paths";
 import { withPreferredLanguage } from "@/lib/language-query";
 import { UI_TEXT } from "@/lib/ui-text";
+import { doPasswordsMatch } from "@/lib/validators/account";
 import { AuthSuccess } from "./auth-success";
 import { AuthTabs } from "./auth-tabs";
 import { GoogleErrorNotice } from "./google-error-notice";
 import { GoogleSignInButton } from "./google-sign-in-button";
 import { PasswordField } from "./password-field";
+import { LengthRule, MatchRule } from "./password-rules";
 import { SignUpStepsPreview } from "./sign-up-steps-preview";
 
 const text = UI_TEXT.auth;
@@ -61,6 +63,16 @@ function AuthFormContent({ mode, preferredLanguageCode }: AuthFormProps) {
     null,
   );
   const [hasGoogleFailed, setHasGoogleFailed] = useState(false);
+  // Sandi dibaca saat mengetik hanya untuk syarat langsung; yang dikirim tetap isi form-nya.
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  // React mengosongkan form setiap kali aksi selesai, jadi syarat sandi ikut dimulai dari nol.
+  const [passwordsTypedFor, setPasswordsTypedFor] = useState(state);
+  if (passwordsTypedFor !== state) {
+    setPasswordsTypedFor(state);
+    setPassword("");
+    setConfirmPassword("");
+  }
   const isSuccess = state.status === "success";
   const hasUnhandledError =
     (state.status === "error" && handledState !== state) || hasGoogleFailed;
@@ -76,6 +88,7 @@ function AuthFormContent({ mode, preferredLanguageCode }: AuthFormProps) {
     setHasGoogleFailed(false);
   };
   const relax = () => setFocusMood("idle");
+  const thinkAboutPassword = () => setFocusMood("think");
 
   return (
     <div className="grid w-full items-center lg:grid-cols-2 lg:gap-10">
@@ -133,12 +146,35 @@ function AuthFormContent({ mode, preferredLanguageCode }: AuthFormProps) {
               )}
             </FormField>
             <PasswordField
+              name="password"
+              label={text.password}
+              placeholder={text.passwordPlaceholder}
               errors={state.fieldErrors.password}
-              showsLengthRule={isSignUp}
+              hint={isSignUp && <LengthRule length={password.length} />}
               autoComplete={isSignUp ? "new-password" : "current-password"}
-              onFocus={() => setFocusMood("think")}
+              onValueChange={setPassword}
+              onFocus={thinkAboutPassword}
               onBlur={relax}
             />
+            {isSignUp && (
+              <PasswordField
+                name="confirmPassword"
+                label={text.confirmPassword}
+                placeholder={text.confirmPasswordPlaceholder}
+                errors={state.fieldErrors.confirmPassword}
+                hint={
+                  confirmPassword.length > 0 && (
+                    <MatchRule
+                      isMatch={doPasswordsMatch(password, confirmPassword)}
+                    />
+                  )
+                }
+                autoComplete="new-password"
+                onValueChange={setConfirmPassword}
+                onFocus={thinkAboutPassword}
+                onBlur={relax}
+              />
+            )}
 
             <Suspense fallback={null}>
               <GoogleErrorNotice />

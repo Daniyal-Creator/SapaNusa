@@ -22,6 +22,7 @@ test("signs up, finishes onboarding, and reaches the first lesson", async ({
   await page.getByLabel(auth.nickname).fill("Sekar");
   await page.getByLabel(auth.email).fill(uniqueTestEmail());
   await page.getByLabel(auth.password).fill("rahasia123");
+  await page.getByLabel(auth.confirmPassword).fill("rahasia123");
   await page.getByRole("button", { name: auth.signUpAction }).click();
 
   await expect(
@@ -203,6 +204,7 @@ test("keeps the language picked on the landing map through sign-up", async ({
   await page.getByLabel(auth.nickname).fill("Asep");
   await page.getByLabel(auth.email).fill(uniqueTestEmail());
   await page.getByLabel(auth.password).fill("rahasia123");
+  await page.getByLabel(auth.confirmPassword).fill("rahasia123");
   await page.getByRole("button", { name: auth.signUpAction }).click();
 
   await expect(page).toHaveURL(/\/onboarding\?bahasa=su$/);
