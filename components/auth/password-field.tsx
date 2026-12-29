@@ -1,50 +1,50 @@
 "use client";
 
-import { Check, Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { FormField, INPUT_CLASSES } from "@/components/ui/form-field";
 import { UI_TEXT } from "@/lib/ui-text";
-import {
-  isPasswordLongEnough,
-  MIN_PASSWORD_LENGTH,
-} from "@/lib/validators/account";
 
 const text = UI_TEXT.auth;
 
 type PasswordFieldProps = {
-  errors?: string[];
-  /** Daftar menampilkan syarat panjang kata sandi yang langsung tercentang saat terpenuhi. */
-  showsLengthRule: boolean;
+  name: "password" | "confirmPassword";
+  label: string;
+  placeholder: string;
   autoComplete: "new-password" | "current-password";
+  errors?: string[];
+  /** Syarat yang langsung diperbarui saat mengetik, misalnya panjang sandi atau sandi sudah sama. */
+  hint?: ReactNode;
+  onValueChange?: (value: string) => void;
   onFocus: () => void;
   onBlur: () => void;
 };
 
+// Isian sandi dengan tombol mata untuk melihat sandi yang diketik.
 export function PasswordField({
-  errors,
-  showsLengthRule,
+  name,
+  label,
+  placeholder,
   autoComplete,
+  errors,
+  hint,
+  onValueChange,
   onFocus,
   onBlur,
 }: PasswordFieldProps) {
   const [isVisible, setIsVisible] = useState(false);
-  const [length, setLength] = useState(0);
 
   return (
-    <FormField
-      label={text.password}
-      errors={errors}
-      hint={showsLengthRule && <LengthRule length={length} />}
-    >
+    <FormField label={label} errors={errors} hint={hint}>
       {(controlProps) => (
         <div className="relative">
           <input
             {...controlProps}
-            name="password"
+            name={name}
             type={isVisible ? "text" : "password"}
             autoComplete={autoComplete}
-            placeholder={text.passwordPlaceholder}
-            onChange={(event) => setLength(event.target.value.length)}
+            placeholder={placeholder}
+            onChange={(event) => onValueChange?.(event.target.value)}
             onFocus={onFocus}
             onBlur={onBlur}
             className={`${INPUT_CLASSES} pr-13`}
@@ -69,31 +69,5 @@ export function PasswordField({
         </div>
       )}
     </FormField>
-  );
-}
-
-function LengthRule({ length }: { length: number }) {
-  const isMet = isPasswordLongEnough(length);
-  return (
-    <p
-      aria-live="polite"
-      className={`flex items-center gap-1.5 text-sm font-semibold transition-colors ${isMet ? "text-success" : "text-muted"}`}
-    >
-      <span
-        aria-hidden="true"
-        className={`inline-flex size-5 items-center justify-center rounded-full border-2 transition-colors ${isMet ? "border-success bg-success text-page" : "border-border-deco"}`}
-      >
-        {isMet && <Check className="size-3.5" strokeWidth={3} />}
-      </span>
-      {text.passwordRule.label(MIN_PASSWORD_LENGTH)}
-      <span className="sr-only">
-        {isMet ? text.passwordRule.met : text.passwordRule.unmet}
-      </span>
-      {!isMet && (
-        <span aria-hidden="true" className="ml-auto text-xs tabular-nums">
-          {text.passwordRule.progress(length, MIN_PASSWORD_LENGTH)}
-        </span>
-      )}
-    </p>
   );
 }

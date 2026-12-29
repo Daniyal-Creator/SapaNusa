@@ -3,7 +3,15 @@ type DoodleProps = {
   className?: string;
 };
 
-export function ScribbleUnderline({ className }: DoodleProps) {
+type ScribbleUnderlineProps = DoodleProps & {
+  /** Warna coretan; bawaannya oranye seperti tombol daftar di hero. */
+  strokeClassName?: string;
+};
+
+export function ScribbleUnderline({
+  className,
+  strokeClassName = "stroke-cta",
+}: ScribbleUnderlineProps) {
   return (
     <svg
       viewBox="0 0 220 24"
@@ -16,14 +24,15 @@ export function ScribbleUnderline({ className }: DoodleProps) {
         fill="none"
         strokeWidth="7"
         strokeLinecap="round"
-        className="stroke-cta"
+        className={strokeClassName}
       />
       <path
         d="M22 20c44-5 92-6 150-3"
         fill="none"
         strokeWidth="3.5"
         strokeLinecap="round"
-        className="stroke-cta/60"
+        opacity={0.6}
+        className={strokeClassName}
       />
     </svg>
   );

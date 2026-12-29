@@ -40,7 +40,7 @@ export function OnboardingSuccess({
   const unitId = buildUnitId(languageCode, FIRST_ORDER);
   const firstLessonHref = `/belajar/${unitId}/${buildLessonId(unitId, FIRST_ORDER)}`;
   const playback = useSpeechPlayback();
-  const isReading = playback.status === "playing";
+  const isReading = playback.isBusy;
 
   function readProfile() {
     playback.play({
@@ -57,7 +57,9 @@ export function OnboardingSuccess({
         outfit={outfit}
         pose="jumping"
         reactionKey={playback.status}
-        talkDurationMs={isReading ? TALK_UNTIL_STOPPED_MS : 0}
+        talkDurationMs={
+          playback.status === "playing" ? TALK_UNTIL_STOPPED_MS : 0
+        }
         className="w-36 md:w-44"
       />
       <h1 className="text-3xl">{text.title}</h1>

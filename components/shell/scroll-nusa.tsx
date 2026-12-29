@@ -45,7 +45,7 @@ type ScrollNusaBarProps = {
 };
 
 // Di layar lebar Nusa menjadi scrollbar halaman: jatuh saat turun, memanjat saat naik, dan bisa diseret.
-// Di HP hanya Nusa mini yang muncul sebentar saat scroll; scrollbar bawaan tetap dipakai.
+// Di HP hanya Nusa mini yang muncul sebentar saat scroll; scrollbar bawaan disembunyikan dan scroll jari tetap biasa.
 // Seluruhnya aria-hidden karena hanya cara tambahan untuk scroll; keyboard dan pembaca layar tetap memakai scroll biasa.
 function ScrollNusaBar({ placement }: ScrollNusaBarProps) {
   const thumbRef = useRef<HTMLDivElement>(null);

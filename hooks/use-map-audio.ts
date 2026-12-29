@@ -36,10 +36,9 @@ export function useMapAudio() {
 
       stop();
 
+      const audio = new Audio(audioUrl);
+      audioRef.current = audio;
       try {
-        const audio = new Audio(audioUrl);
-        audioRef.current = audio;
-
         audio.ontimeupdate = () => {
           if (audio.duration > 0) {
             setProgress((audio.currentTime / audio.duration) * 100);
@@ -54,6 +53,7 @@ export function useMapAudio() {
         };
 
         audio.onerror = () => {
+          if (audioRef.current !== audio) return;
           audioRef.current = null;
           setStatus("missing");
           setProgress(0);
@@ -64,6 +64,8 @@ export function useMapAudio() {
         setActiveUrl(audioUrl);
         await audio.play();
       } catch {
+        // play() juga gagal saat pemutaran dihentikan sebelum suaranya siap; itu bukan file yang rusak.
+        if (audioRef.current !== audio) return;
         audioRef.current = null;
         setStatus("missing");
         setProgress(0);

@@ -26,7 +26,7 @@ function MenuLink({ item, hrefPrefix, onNavigate }: MenuLinkProps) {
     <Link
       href={`${hrefPrefix}#${item.id}`}
       onClick={onNavigate}
-      className="flex min-h-11 items-center gap-2.5 rounded-xl px-3 font-semibold text-heading transition-colors hover:bg-surface"
+      className="flex min-h-11 items-center gap-2.5 rounded-xl px-3 font-semibold text-heading transition duration-150 ease-standard hover:bg-surface active:scale-[0.97] active:bg-highlight"
     >
       <span className="text-teal">{item.icon}</span>
       {item.label}
@@ -61,7 +61,7 @@ export function MobileNavMenu({
         aria-controls="mobile-landing-nav"
         aria-label={isOpen ? text.menuClose : text.menuOpen}
         onClick={() => setIsOpen((open) => !open)}
-        className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-2 border-primary bg-surface text-primary transition hover:bg-highlight active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-heading"
+        className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-2 border-primary bg-surface text-primary transition hover:bg-highlight active:translate-y-0.5 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-heading"
       >
         {isOpen ? <X className="size-5" /> : <Menu className="size-5" />}
       </button>

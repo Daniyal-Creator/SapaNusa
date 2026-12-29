@@ -6,9 +6,14 @@ import {
   type SpeechSynthesizer,
 } from "@/lib/adapters/speech";
 
-export type PlaybackStatus = "idle" | "playing" | "failed";
+// "loading": suara sedang disiapkan server dan belum terdengar; "playing": suaranya sudah terdengar.
+export type PlaybackStatus = "idle" | "loading" | "playing" | "failed";
 
 type PlaybackState = { status: PlaybackStatus; rate: SpeechRate | null };
+
+export function isPlaybackBusy(status: PlaybackStatus): boolean {
+  return status === "loading" || status === "playing";
+}
 
 export function useSpeechPlayback(
   synthesize: SpeechSynthesizer = speakWithNusaVoice,
@@ -19,10 +24,12 @@ export function useSpeechPlayback(
   });
 
   async function play(request: SpeechRequest) {
-    if (state.status === "playing") return;
-    setState({ status: "playing", rate: request.rate });
+    if (isPlaybackBusy(state.status)) return;
+    setState({ status: "loading", rate: request.rate });
     try {
-      await synthesize(request);
+      await synthesize(request, () =>
+        setState({ status: "playing", rate: request.rate }),
+      );
       setState({ status: "idle", rate: request.rate });
     } catch {
       setState({ status: "failed", rate: request.rate });
@@ -34,5 +41,10 @@ export function useSpeechPlayback(
     return state.rate === rate ? state.status : "idle";
   }
 
-  return { status: state.status, statusOf, play };
+  return {
+    status: state.status,
+    isBusy: isPlaybackBusy(state.status),
+    statusOf,
+    play,
+  };
 }

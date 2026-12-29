@@ -4,6 +4,7 @@ import { MapPin, ZoomIn } from "lucide-react";
 import { useState } from "react";
 import { ListenButton } from "@/components/lesson/listen-button";
 import { IndonesiaMap } from "@/components/map/indonesia-map";
+import { LanguageNameplate } from "@/components/map/language-nameplate";
 import { Button } from "@/components/ui/button";
 import { Ribbon } from "@/components/ui/ribbon";
 import { useSpeechPlayback } from "@/hooks/use-speech-playback";
@@ -242,8 +243,13 @@ function PickSummary({ pick }: { pick: TargetPick }) {
   const { language } = pick;
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Ribbon size="large">{language.name}</Ribbon>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <LanguageNameplate
+          language={language}
+          headingLevel="h3"
+          align="start"
+          showsScript
+        />
         <AvailabilityBadge isReady={language.mode === "full"} />
       </div>
       <p className="text-sm font-bold text-muted">{language.area}</p>

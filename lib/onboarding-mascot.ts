@@ -16,6 +16,8 @@ export const NUSA_POSES = [
   "happy",
   "delighted",
   "cheer",
+  "welcome-wave",
+  "welcome-cheer",
   "surprised",
   "confused",
   "thumbs-up",

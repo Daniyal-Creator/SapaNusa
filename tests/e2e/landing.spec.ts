@@ -20,7 +20,9 @@ test("choosing a language shows its greeting panel", async ({ page }) => {
   await pickMapLanguage(page, "Sunda");
 
   await expect(
-    page.getByRole("heading", { name: text.panel.languageName("Sunda") }),
+    page.getByRole("heading", {
+      name: `${UI_TEXT.map.nameplateKicker} Sunda`,
+    }),
   ).toBeVisible();
   await expect(
     page.getByText("“Wilujeng enjing, kumaha damang?”"),

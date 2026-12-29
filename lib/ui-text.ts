@@ -1078,6 +1078,7 @@ export const UI_TEXT = {
       skip: "Lewati Soal Ucapan",
     },
     listen: "Dengerin",
+    preparingSound: "Nyiapin suara…",
     listening: "Lagi muter…",
     listenFailed: "Suaranya lagi nggak bisa diputar. Coba lagi, ya!",
     options: "Pilihan jawaban",
@@ -1152,6 +1153,16 @@ export const UI_TEXT = {
     searchLabel: "Cari provinsi atau kota",
     searchPlaceholder: "Cari provinsi atau kota…",
     searchEmpty: "Provinsi atau kota tidak ditemukan.",
+    searchClear: "Hapus pencarian",
+    nameplateKicker: "Bahasa",
+    islands: {
+      sumatera: "Sumatera",
+      jawa: "Jawa",
+      "bali-nusa-tenggara": "Bali & Nusa Tenggara",
+      kalimantan: "Kalimantan",
+      sulawesi: "Sulawesi",
+      "maluku-papua": "Maluku & Papua",
+    },
     provinceTitle: (provinceName: string, languageName?: string) =>
       languageName
         ? `Bahasa ${languageName} · ${provinceName}`
@@ -1211,19 +1222,18 @@ export const UI_TEXT = {
         "Ketuk Jawa Tengah buat Bahasa Jawa, atau Jawa Barat buat Bahasa Sunda. Nanti Nusa bacain sapaannya.",
       soonBody:
         "Bahasa dari wilayah ini lagi disiapin. Sementara itu, kamu bisa mulai dari Bahasa Jawa atau Sunda dulu.",
-      languageName: (name: string) => `Bahasa ${name}`,
       replay: "Putar ulang",
       slower: "Lebih pelan",
       soundMuted: "Suara peta mati. Nyalakan dan putar",
       noVoice:
         "Suaranya belum ada buat bahasa ini, jadi sapaannya ditampilin sebagai teks dulu.",
       citiesLabel: "Pilih kota:",
-      registerHeading: "Dengar Tingkat Tutur (.mp3)",
+      registerHeading: "Dengar Tingkat Tutur",
       registerAudience: (audience: string) => `Untuk: ${audience}`,
-      playMp3: "Putar MP3",
-      stopMp3: "Hentikan",
-      missingMp3: (path: string) =>
-        `File audio belum diisi. Taruh rekaman di public${path}`,
+      playSound: "Putar suara",
+      stopSound: "Hentikan",
+      nowPlaying: (level: string) => `Lagi diputar: ${level}`,
+      soundFailed: "Suaranya lagi nggak bisa diputar. Coba lagi, ya.",
       scriptLabel: (scriptName: string) => `Tulisan aksara ${scriptName}`,
       ctaFull: (name: string) => `Mulai belajar Bahasa ${name}`,
       ctaVocab: "Coba Adu Kosakata",
@@ -1456,6 +1466,13 @@ export const UI_TEXT = {
     emailPlaceholder: "nama@email.com",
     password: "Kata sandi",
     passwordPlaceholder: "Minimal 8 karakter",
+    // Sengaja tanpa kata "Kata sandi" supaya pencarian label "Kata sandi" tetap menemukan satu isian saja.
+    confirmPassword: "Ketik ulang sandi",
+    confirmPasswordPlaceholder: "Ketik sandi yang sama",
+    passwordMatch: {
+      matched: "Sandinya udah sama.",
+      mismatched: "Belum sama nih, cek lagi ya.",
+    },
     // Sengaja tanpa kata "Kata sandi" supaya label tombol tidak tertukar dengan label isian.
     passwordVisibility: {
       show: "Tampilkan sandi",

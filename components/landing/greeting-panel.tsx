@@ -4,6 +4,7 @@ import { MapPin, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import type { MapSelection } from "@/components/map/indonesia-map";
+import { LanguageNameplate } from "@/components/map/language-nameplate";
 import { Nusa } from "@/components/nusa/nusa";
 import { OutfitStill } from "@/components/nusa/outfit-still";
 import { NUSA_OUTFITS, type NusaMood } from "@/components/nusa/rigs";
@@ -128,9 +129,7 @@ function SelectedLanguage({
 
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="text-center">
-        <Ribbon size="large">{text.languageName(language.name)}</Ribbon>
-      </h3>
+      <LanguageNameplate language={language} headingLevel="h3" />
       <p className="text-center text-sm font-semibold text-muted">
         {selectedCity
           ? `${selectedCity.name} · ${selectedCity.dialectLabel}`
