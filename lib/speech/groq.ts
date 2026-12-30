@@ -7,6 +7,9 @@ import { isUnclearSpeech } from "./speech-clarity";
 const GROQ_TRANSCRIPTION_URL =
   "https://api.groq.com/openai/v1/audio/transcriptions";
 const TRANSCRIPTION_MODEL = "whisper-large-v3-turbo";
+// Groq menghitung kuota per model, jadi model ini masih bisa dipakai saat kuota model utama habis (ADR 0004).
+const FALLBACK_TRANSCRIPTION_MODEL = "whisper-large-v3";
+const TOO_MANY_REQUESTS_STATUS = 429;
 // Groq memakai kode ISO 639-1 "jv" untuk Jawa, berbeda dari "jw" milik Deepgram.
 const WHISPER_LANGUAGE: Record<LanguageCode, string> = { jv: "jv", su: "su" };
 // Groq mengenali format audio dari ekstensi nama berkas.
@@ -43,24 +46,35 @@ function fileNameFor(audio: Blob): string {
   return `ucapan.${FILE_EXTENSIONS[mimeType] ?? FALLBACK_EXTENSION}`;
 }
 
-export async function transcribeWithGroq({
-  audio,
-  languageCode,
-  hint,
-}: TranscriptionRequest): Promise<Transcription> {
+function requestTranscription(
+  model: string,
+  { audio, languageCode, hint }: TranscriptionRequest,
+): Promise<Response> {
   const form = new FormData();
   form.append("file", audio, fileNameFor(audio));
-  form.append("model", TRANSCRIPTION_MODEL);
+  form.append("model", model);
   form.append("language", WHISPER_LANGUAGE[languageCode]);
   form.append("temperature", "0");
   form.append("response_format", "verbose_json");
   if (hint) form.append("prompt", hint);
 
-  const response = await fetch(GROQ_TRANSCRIPTION_URL, {
+  return fetch(GROQ_TRANSCRIPTION_URL, {
     method: "POST",
     headers: { Authorization: `Bearer ${readEnv("GROQ_API_KEY")}` },
     body: form,
   });
+}
+
+export async function transcribeWithGroq(
+  request: TranscriptionRequest,
+): Promise<Transcription> {
+  let response = await requestTranscription(TRANSCRIPTION_MODEL, request);
+  if (response.status === TOO_MANY_REQUESTS_STATUS) {
+    response = await requestTranscription(
+      FALLBACK_TRANSCRIPTION_MODEL,
+      request,
+    );
+  }
   if (!response.ok) {
     throw new TranscriptionError(`Groq menjawab ${response.status}.`);
   }
