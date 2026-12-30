@@ -1,151 +1,406 @@
-# SapaNusa
+<p align="center">
+  <img src="public/brand/sapanusa-logo.png" alt="SapaNusa logo: an open book with a map of Indonesia" width="140">
+</p>
 
-Website belajar bahasa daerah Indonesia: materi bertingkat, latihan bicara dengan AI, dan dua game multipemain. Dibuat untuk IDN International Festival 2026 (Web Design and Development).
+<h1 align="center">SapaNusa</h1>
 
-## Fitur
+<p align="center">
+  <strong>Learn Indonesia's regional languages through step-by-step lessons, speaking practice with AI, and games with other players.</strong>
+</p>
 
-- **Beranda dengan Peta Bahasa Nusantara.** Pilih wilayah di peta Indonesia untuk mendengar sapaan dalam bahasa daerahnya. Ada pilihan tanpa peta untuk pengguna keyboard dan pembaca layar.
-- **Masuk, Daftar, dan onboarding 3 langkah:** asal daerah, Bahasa Dikuasai beserta tingkat kelancarannya, dan Bahasa Target lewat peta Pulau Jawa. Nusa memandu di samping form dengan 7 ekspresi yang bereaksi pada setiap pilihan, menyapa dalam bahasa yang dipilih di peta, dan melompat dengan konfeti saat selesai.
-- **Belajar bertingkat** untuk Bahasa Jawa dan Sunda. Pelajaran berisi soal pilihan ganda, susun kata, isi kalimat, dan Soal Ucapan dengan koreksi per kata. Ada XP, Level, dan Hari Beruntun.
-- **Adu Kosakata:** duel 1 lawan 1 lewat Kode Room. Jawaban benar pertama menyerang Nyawa lawan. Ada lobby dengan status siap, dan pilihan Bot Latihan.
-- **Coba Adu Kosakata tanpa akun** di `/coba-adu-kosakata`: pilih salah satu dari 20 bahasa daerah di peta, lalu lawan Nusa 3 soal. Skor demo tidak disimpan. Di beranda ada video cuplikan Adu Kosakata yang diputar otomatis tanpa suara, dengan tombol untuk menyalakan suara.
-- **Latihan Bicara dengan AI:** tiga mode (Teman Ngobrol, Guru Koreksi, Latihan Kartu). Pelajar bisa bicara atau mengetik. Balasan Nusa muncul bertahap, dan kartu Catatan Koreksi tampil di bawah kalimat pelajar.
-- **Ruang Peran:**
-  - Cari lawan dengan Level setara, lalu memilih Kartu Roleplay.
-  - Sesi 5 menit dengan Tujuan yang tercentang otomatis, transkrip berjalan, dan Peringatan saat diam, keluar topik, atau berkata kasar.
-  - Mode Latihan Solo dengan Nusa sebagai lawan bicara.
-  - Laporan Koreksi pribadi dengan skor, sub-skor, dan Penilaian Sesama.
-- **Profil:** Level dan XP per bahasa, lemari baju adat Nusa, riwayat, laporan tersimpan, pengaturan, dan tombol keluar.
-- **Responsif** mulai lebar 360 px sampai desktop penuh. Seluruh alur bisa dipakai dengan keyboard, dan animasi mengikuti `prefers-reduced-motion`.
+<p align="center">
+  <a href="https://sapanusa.vercel.app">Open the site</a> ·
+  <a href="https://sapanusa.vercel.app/coba-adu-kosakata">Try a game without an account</a> ·
+  <a href="#demo-account-for-judges">Demo account for judges</a>
+</p>
+
+Indonesia has hundreds of regional languages, but more and more young people rarely use them. SapaNusa helps them start with a greeting and work up to a conversation. Learners study vocabulary and traditional scripts, practice speaking with a mascot named **Nusa**, then use the language with other players.
+
+SapaNusa also teaches **speech levels** (_Tingkat Tutur_), the forms a language takes depending on who you are talking to: ngoko and krama in Javanese, loma and lemes in Sundanese. A sentence that suits a friend may be impolite to an elder.
+
+Built for the **IDN International Festival 2026** (Web Design and Development) by team Anak Sholeh from SMK Wikrama Bogor: Daniyal Hafiidz Prasetyo, Manu Caimpiyana Bhimasena, and Hannan Azizie Muharyo.
+
+## Table of contents
+
+- [Features](#features)
+- [Available languages](#available-languages)
+- [Demo account for judges](#demo-account-for-judges)
+- [Tech stack](#tech-stack)
+- [Project structure](#project-structure)
+- [Running locally](#running-locally)
+- [Deployment](#deployment)
+- [Documentation](#documentation)
+- [Privacy](#privacy)
+- [Known limitations](#known-limitations)
+- [Use of AI in development](#use-of-ai-in-development)
+- [Data sources and credits](#data-sources-and-credits)
+
+---
+
+## Features
+
+The site's interface is in Indonesian. This README gives each feature an English name, with the label you will see on the site in italics.
+
+| Route                | Feature                                                                   | What it does                                                                | Account | Live                                                  |
+| -------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------- | ----------------------------------------------------- |
+| `/`                  | **Language map** (_Peta Bahasa Nusantara_)                                | Home page with a map of Indonesia and greetings from 20 regional languages. | No      | [Open](https://sapanusa.vercel.app/)                  |
+| `/coba-adu-kosakata` | **Vocabulary Duel demo** (_Coba Adu Kosakata_)                            | A 3-question duel against Nusa.                                             | No      | [Open](https://sapanusa.vercel.app/coba-adu-kosakata) |
+| `/belajar`           | **Lessons** and **scripts** (_Belajar_, _Aksara_)                         | Step-by-step lessons, spoken questions, and traditional scripts.            | Yes     | [Open](https://sapanusa.vercel.app/belajar)           |
+| `/latihan-ai`        | **AI Speaking Practice** (_Latihan Bicara dengan AI_)                     | Nusa sets speaking tasks, corrects answers, and models the right sentence.  | Yes     | [Open](https://sapanusa.vercel.app/latihan-ai)        |
+| `/main`              | **Vocabulary Duel** and **Roleplay Room** (_Adu Kosakata_, _Ruang Peran_) | Vocabulary duels and voice roleplay with other players.                     | Yes     | [Open](https://sapanusa.vercel.app/main)              |
+| `/main/teman`        | **Friends** and **invite boards** (_Teman_, _Papan Ajakan_)               | Where players find someone to play with.                                    | Yes     | [Open](https://sapanusa.vercel.app/main/teman)        |
+| `/peringkat`         | **Leaderboard** (_Papan Peringkat_)                                       | The 10 accounts with the most XP, for one language or all of them.          | Yes     | [Open](https://sapanusa.vercel.app/peringkat)         |
+| `/profil`            | **Profile** (_Profil_)                                                    | Levels, badges, history, reports, and settings.                             | Yes     | [Open](https://sapanusa.vercel.app/profil)            |
+| `/kebijakan-privasi` | **Privacy policy** (_Kebijakan Privasi_)                                  | What data is stored, explained by Nusa.                                     | No      | [Open](https://sapanusa.vercel.app/kebijakan-privasi) |
+
+The layout works from 360 px wide up to full desktop. Every flow can be used with a keyboard, the map has a non-map alternative for screen readers, and animations follow the `prefers-reduced-motion` setting.
+
+### Language map
+
+Pick a region on the map to read its greeting, see what it means, and hear examples of its speech levels. Languages with their own script, such as Javanese, Sundanese, and Balinese, also show a sample of it. Nusa's traditional outfit changes with the region.
+
+### Sign-up and onboarding
+
+Users sign up with email or Google, then complete three steps: where they are from, which regional languages they already speak and how fluently, and which language they want to learn. Nusa reacts to each choice. A short tour then introduces the Learn, Play, and Profile pages.
+
+### Lessons
+
+- **3 units per language,** each with four lessons and a unit test. Passing the test with at least 80% unlocks the next unit.
+- **An explanation before the questions** covers vocabulary, example sentences, and notes on culture or speech levels.
+- **Four question types:** multiple choice, word ordering, fill in the blank, and spoken questions.
+- **Spoken questions are checked word by word.** Speech is transcribed and compared with the target sentence, then each word is marked as correct or needing another try. Learners get three attempts.
+- **Script lessons** (_Belajar Aksara_) are a separate track for Javanese script (5 units) and Sundanese script (4 units). Characters the learner has studied are added to an on-screen keyboard, which they use to write answers.
+
+### AI Speaking Practice
+
+Each session has five speaking tasks on a topic the learner picks, such as describing this morning's breakfast. Learners can hold a button to talk, or type instead.
+
+1. The learner answers freely in the regional language.
+2. The AI judges the answer and picks at most two of the most important mistakes.
+3. If there is a mistake, Nusa says the correct sentence and asks the learner to repeat it.
+4. The repetition is scored by word matching, not by AI, so the result is consistent.
+5. The session ends with a correction report.
+
+Speech that is too quiet or unclear is not counted as a mistake. Nusa asks the learner to say it again. The reasoning behind this design is in [ADR 0008](docs/adr/0008-latihan-bicara-dinilai-lewat-contoh-benar.md).
+
+### Vocabulary Duel
+
+A live one-on-one vocabulary duel. Each player starts with 100 health. The first to answer correctly takes 20 health from the opponent. A match lasts at most 15 rounds, with 10 seconds per round.
+
+- Players join with a 6-character room code or a link from a friend.
+- A practice bot is available for players on their own. It gets faster and more accurate as the player's level rises.
+- The server checks answers and decides the winner, not the player's device.
+- Unlocks after 2 completed lessons in that language.
+
+The no-account demo at `/coba-adu-kosakata` offers 20 regional languages. It can be played once per browser session, and the score is not saved.
+
+### Roleplay Room
+
+Two players act out a situation from a roleplay card, such as buying food at a stall or haggling at the market, over a 5-minute voice call. The camera is optional and off when the session starts.
+
+- **Matchmaking pairs players of similar level.** The gap is at most 2 levels at first. After 30 seconds, players are offered a wider search of up to 5 levels.
+- **Three goals** on each card are ticked off automatically when their key phrases are spoken.
+- **Warnings** appear when a player is silent for 20 seconds, goes off topic, or swears. The third warning ends the session.
+- **A correction report** shows the score, the sentences to improve, and a rating from the other player. Only its owner can see it.
+- **Solo practice mode** (_Mode Latihan Solo_) lets a player do the roleplay with Nusa as the partner.
+- Unlocks after 3 completed lessons in that language.
+
+### Friends and game invites
+
+Users can add friends, invite them to play, and share a personal link that brings new people to SapaNusa. The language groups and the global board only show invite cards with ready-made phrases in a regional language. We left out free-text chat on purpose, because our users are students and we have no moderators. The reasoning is in [ADR 0007](docs/adr/0007-papan-ajakan-tanpa-teks-bebas.md).
+
+### XP, levels, and badges
+
+XP is tracked per language and determines the learner's level.
+
+| Activity                                             | XP                              |
+| ---------------------------------------------------- | ------------------------------- |
+| Lesson or unit test, first completion only           | 20, plus 10 for a perfect score |
+| Winning a Vocabulary Duel                            | 15                              |
+| Losing or drawing a Vocabulary Duel                  | 5                               |
+| AI Speaking Practice, with at least 3 tasks finished | 15                              |
+| Completed Roleplay Room session                      | 25                              |
+
+Each language has five badges: _Tunas_ (Sprout, 100 XP), _Penjelajah_ (Explorer, 500), _Pencerita_ (Storyteller, 1,500), _Duta_ (Ambassador, 3,000), and _Pusaka_ (Heirloom, 6,000). A daily streak grows with every consecutive day the user earns XP. Badges, unit test medals, and duel results can be saved as images to share.
+
+---
+
+## Available languages
+
+| Coverage        | Languages                                                                                                                                         | What you can use                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Full            | Javanese, Sundanese                                                                                                                               | Every feature                                                        |
+| Vocabulary only | Acehnese, Ambonese, Balinese, Banjar, Batak, Betawi, Bugis, Dayak, Kaili, Kupang, Kutai, Lampung, Manado, Malay, Minang, Palembang, Papuan, Sasak | Greetings and speech levels on the map, and the Vocabulary Duel demo |
+
+---
+
+## Demo account for judges
+
+|          |                                                                |
+| -------- | -------------------------------------------------------------- |
+| Sign in  | [sapanusa.vercel.app/masuk](https://sapanusa.vercel.app/masuk) |
+| Email    | `demo@sapanusa.id`                                             |
+| Password | `sapanusa123`                                                  |
+
+This account has finished onboarding, is learning Sundanese and Javanese, and has completed the first unit of both. Vocabulary Duel and Roleplay Room are unlocked for both languages.
+
+**A suggested order for trying things out:**
+
+1. Open the [home page](https://sapanusa.vercel.app/) and pick a few regions on the map.
+2. Play the [Vocabulary Duel demo](https://sapanusa.vercel.app/coba-adu-kosakata) without an account.
+3. Sign in with the demo account and do a lesson at `/belajar`.
+4. Try AI Speaking Practice at `/latihan-ai`. Allow the microphone, or choose to type.
+5. Go to `/main` for the Roleplay Room. A paired session needs two accounts in two browsers. If you are on your own, choose _Mode Latihan Solo_.
+
+To see onboarding, create a new account on the [sign-up page](https://sapanusa.vercel.app/daftar).
+
+---
 
 ## Tech stack
 
-| Bagian        | Yang dipakai                                                                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Framework     | Next.js 16.5 (App Router, Server Actions, Cache Components), React 19.3, TypeScript                                                              |
-| Tampilan      | Tailwind CSS 4, `lucide-react` untuk ikon, font Baloo 2 dan Plus Jakarta Sans                                                                    |
-| Validasi      | Zod 4 untuk form, Server Action, dan keluaran AI                                                                                                 |
-| Pengujian     | Vitest untuk aturan domain, Playwright untuk alur browser di 360 px dan 1280 px                                                                  |
-| Kualitas kode | ESLint dan Prettier                                                                                                                              |
-| Backend       | Supabase (Auth, Database, Realtime), Drizzle ORM, Vercel AI SDK dengan DeepSeek lewat Netra, Groq (transkripsi Whisper), Deepgram (TTS), LiveKit |
+| Area           | What we use                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| Framework      | Next.js 16.5 (App Router, Server Actions), React 19.3, TypeScript                                            |
+| UI             | Tailwind CSS 4, `lucide-react` icons, Baloo 2 and Plus Jakarta Sans fonts, Noto Sans for traditional scripts |
+| Data           | Supabase (Auth, PostgreSQL, Realtime, Storage), Drizzle ORM                                                  |
+| Validation     | Zod 4 for forms, Server Actions, APIs, and AI output                                                         |
+| AI replies     | Vercel AI SDK with DeepSeek through Netra                                                                    |
+| Speech to text | Groq, `whisper-large-v3-turbo` model                                                                         |
+| Text to speech | Deepgram Flux, with a choice of two voices, Rizky or Dewi                                                    |
+| Voice calls    | LiveKit Cloud                                                                                                |
+| Testing        | Vitest for core logic, Playwright for browser flows at 360 px and 1280 px                                    |
+| Code quality   | ESLint, Prettier, and GitHub Actions                                                                         |
+| Hosting        | Vercel                                                                                                       |
 
-### Layanan yang dipakai
+### How it works
 
-- **Supabase:** Auth, database PostgreSQL (dibaca dan ditulis lewat Drizzle hanya dari server; RLS aktif tanpa policy), dan Realtime untuk lobby, Adu Kosakata, pemilihan kartu, dan transkrip Ruang Peran.
-- **Groq:** Whisper `whisper-large-v3-turbo` untuk Soal Ucapan, Latihan AI, dan transkrip Ruang Peran.
-- **Deepgram:** Flux TTS untuk suara Nusa, dengan suara Dewi atau Rizky.
-- **Netra:** DeepSeek untuk balasan Nusa, Catatan Koreksi, dan pemeriksaan topik Ruang Peran.
-- **LiveKit Cloud:** suara dan kamera antarpemain di sesi Ruang Peran berpasangan.
-
-Materi, kosakata, dan Kartu Roleplay disimpan di kode (`lib/db/`), bukan di database.
-
-## Menjalankan secara lokal
-
-Butuh Node.js 24, versi yang sama dengan Vercel dan CI.
-
-```bash
-npm install
-npm run dev
+```mermaid
+flowchart LR
+    Browser["Browser<br/>React"] --> Server["Next.js server<br/>on Vercel"]
+    Server --> DB[("Supabase<br/>PostgreSQL and Storage")]
+    Server --> Groq["Groq<br/>speech to text"]
+    Server --> Netra["Netra, DeepSeek<br/>replies and corrections"]
+    Server --> Deepgram["Deepgram<br/>Nusa's voice"]
+    Server -- "game events" --> Realtime["Supabase Realtime"]
+    Realtime --> Browser
+    Browser <-- "voice and camera" --> LiveKit["LiveKit"]
 ```
 
-Buka `http://localhost:3000`. Perintah lain:
+- **Secret keys stay on the server.** The browser never receives the Groq, Netra, or Deepgram keys, or the Supabase secret key.
+- **Application data is only read and written through the server.** Row Level Security is on with no policies for the application tables, so direct requests from the browser are rejected ([ADR 0002](docs/adr/0002-akses-data-hanya-lewat-server.md)).
+- **Game events are sent by the server,** so players cannot forge them.
+- **Learning content lives in the code,** not in the database, so every change is tracked in git and validated by tests ([ADR 0001](docs/adr/0001-materi-disimpan-di-kode.md)).
 
-```bash
-npm run lint          # ESLint
-npm run format:check  # Prettier
-npm run typecheck     # TypeScript
-npm test              # Vitest
-npm run test:e2e      # Playwright (menjalankan server dev sendiri bila belum ada)
-npm run build         # build produksi
-npm run db:generate   # buat migrasi dari skema Drizzle
-npm run db:migrate    # jalankan migrasi ke Supabase
-npm run demo:setup    # buat atau atur ulang akun demo juri
+### Main API endpoints
+
+| Endpoint                               | Purpose                                                                             |
+| -------------------------------------- | ----------------------------------------------------------------------------------- |
+| `POST /api/transcribe`                 | Turns a voice recording into text.                                                  |
+| `POST /api/tts`                        | Generates Nusa's voice.                                                             |
+| `POST /api/ai/tutor-turn`              | One AI Speaking Practice turn: Nusa's reply, the verdict, and the correct sentence. |
+| `POST /api/ai/chat`, `/api/ai/correct` | Nusa's replies and corrections in solo roleplay practice.                           |
+| `POST /api/ai/topic-check`             | Checks whether a Roleplay Room conversation is still on topic.                      |
+| `POST /api/duel/[code]/...`            | Start, answer, next round, bot answer, and forfeit in Vocabulary Duel.              |
+| `POST` and `DELETE /api/matchmaking`   | Searches for a Roleplay Room partner, or cancels the search.                        |
+| `POST /api/roleplay/[code]/...`        | Saves transcript chunks and finishes the session.                                   |
+| `POST /api/livekit/token`              | Issues a call token to players in that room.                                        |
+
+---
+
+## Project structure
+
+Page folders use Indonesian names so the URLs read naturally. File, function, and variable names are in English.
+
+```
+app/                 Pages, Server Actions, and APIs (Next.js App Router)
+  (app)/               Lessons, Play, Friends, Leaderboard, and Profile
+  (auth)/              Sign-in, sign-up, and Google sign-in
+  latihan-ai/          AI Speaking Practice
+  main/                Vocabulary Duel and Roleplay Room screens
+  api/                 Endpoints for speech, AI, and games
+components/          UI components, grouped by feature
+hooks/               Shared React hooks
+lib/                 Business logic
+  db/                  Database access and lesson content
+  game/                Vocabulary Duel and Roleplay Room rules
+  tutor/, ai/          Speaking practice flow, prompts, and AI model
+  speech/              Transcription, voice, and word matching
+  aksara/              Script lessons and questions
+  validators/          Zod schemas
+drizzle/             Database migrations
+public/              Images, audio, maps, and Nusa assets
+scripts/             Scripts for the map, Nusa assets, and demo account
+tests/               Unit tests (Vitest) and e2e tests (Playwright)
+docs/                PRD, technical spec, and ADRs
 ```
 
-Aturan cabang, pull request, dan merge ada di [CONTRIBUTING.md](CONTRIBUTING.md).
+Components only handle presentation. Business logic lives in `lib/`, and database access lives only in `lib/db/`.
 
-## Variabel lingkungan
+---
 
-Salin `.env.example` menjadi `.env.local` lalu isi semua nilainya. Kunci tanpa awalan `NEXT_PUBLIC_` hanya dibaca server.
+## Running locally
 
-**Migrasi database.** File SQL ada di `drizzle/`. Setelah mengubah `lib/db/schema.ts`, jalankan `npm run db:generate` untuk membuat migrasi baru, lalu `npm run db:migrate` untuk menerapkannya ke Supabase lewat `DATABASE_MIGRATION_URL`. Proyek Supabase baru cukup menjalankan `npm run db:migrate` sekali.
+You need **Node.js 24**, the same version used by Vercel and CI, and a Supabase project.
 
-**Masuk dengan Google.** Tidak butuh variabel baru di aplikasi; alamat kembali dibangun dari domain tempat aplikasi berjalan. Siapkan sekali:
+1. Get the code and install the dependencies.
 
-1. Google Cloud Console → Google Auth Platform:
-   - Branding: App name `SapaNusa` dan email support. Jangan unggah logo, karena itu memicu verifikasi Google.
-   - Audience: External, status Testing. Tambahkan Gmail setiap orang yang akan mencoba ke Test users (maksimal 100).
-   - Data Access: scope `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`.
-   - Clients → Web application. Authorized JavaScript origins `http://localhost:3000`, Authorized redirect URIs `https://<project>.supabase.co/auth/v1/callback`.
-2. Supabase → Authentication:
-   - Sign In / Providers → Google: aktifkan, isi Client ID dan Client Secret dari langkah 1.
-   - URL Configuration: Site URL `http://localhost:3000`, Redirect URLs `http://localhost:3000/**`.
+   ```bash
+   git clone https://github.com/Daniyal-Creator/SapaNusa.git
+   cd SapaNusa
+   npm install
+   ```
 
-Pastikan provider aktif dengan membuka `https://<project>.supabase.co/auth/v1/settings` (header `apikey` berisi publishable key): `external.google` harus `true`. Tes e2e tombol Google bergantung pada ini.
+2. Copy `.env.example` to `.env.local`, then fill in the [environment variables](#environment-variables).
 
-**Sebelum rilis produksi.** Tanpa langkah ini, Supabase diam-diam mengarahkan pengguna produksi ke localhost dan Google menolak semua email di luar Test users:
+   ```bash
+   cp .env.example .env.local
+   ```
 
-- Buat halaman kebijakan privasi di situs.
-- Supabase → URL Configuration: ganti Site URL ke URL produksi, tambahkan `https://<URL-produksi>/masuk/google` dan `https://*-<tim>.vercel.app/**` (preview) ke Redirect URLs.
-- Google Auth Platform → Branding: isi Application home page, privacy policy link, dan Authorized domains dengan domain produksi. Lalu Audience → Publish app sampai statusnya In production.
+3. Create the database tables, then start the app.
 
-**Tes e2e.** `npm run test:e2e` memakai proyek Supabase yang sama dan menghapus akun tesnya (`@sapanusa.test`) setelah selesai. Layanan berbayar tidak dipanggil:
+   ```bash
+   npm run db:migrate
+   npm run dev
+   ```
 
-- Server tes dijalankan tanpa kunci Groq, Deepgram, dan Netra.
-- Route yang memakainya dicegat di browser (`tests/e2e/service-mocks.ts`), termasuk token LiveKit, sehingga sesi berpasangan dites tanpa panggilan suara.
-- Mikrofon palsu Chromium memutar `tests/e2e/fixtures/fake-speech.wav`.
+Open <http://localhost:3000>.
 
-| Variabel                                                           | Untuk                       |
-| ------------------------------------------------------------------ | --------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Klien Supabase              |
-| `SUPABASE_SECRET_KEY`, `DATABASE_URL`, `DATABASE_MIGRATION_URL`    | Server Supabase dan Drizzle |
-| `GROQ_API_KEY`                                                     | Speech-to-text              |
-| `DEEPGRAM_API_KEY`                                                 | Suara Nusa (TTS)            |
-| `NETRA_API_KEY`, `AI_MODEL_ID`                                     | Balasan dan koreksi AI      |
-| `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `NEXT_PUBLIC_LIVEKIT_URL` | Panggilan Ruang Peran       |
+### Environment variables
 
-## Akun demo untuk juri
+| Variable                                                           | Used for                                             |
+| ------------------------------------------------------------------ | ---------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase client                                      |
+| `SUPABASE_SECRET_KEY`                                              | Supabase access from the server                      |
+| `DATABASE_URL`                                                     | Database for the app (transaction pooler, port 6543) |
+| `DATABASE_MIGRATION_URL`                                           | Database for migrations (session pooler, port 5432)  |
+| `GROQ_API_KEY`                                                     | Speech to text                                       |
+| `DEEPGRAM_API_KEY`                                                 | Nusa's voice                                         |
+| `NETRA_API_KEY`, `AI_MODEL_ID`                                     | AI replies and corrections                           |
+| `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `NEXT_PUBLIC_LIVEKIT_URL` | Roleplay Room calls                                  |
 
-- Email: `demo@sapanusa.id`
-- Kata sandi: `sapanusa123`
+Variables that start with `NEXT_PUBLIC_` are sent to the browser, so never use that prefix for a secret key. The `.env.local` file is not committed to the repo.
 
-Akun demo sudah selesai onboarding, punya Bahasa Target Sunda dan Jawa, menyelesaikan Unit pertama kedua bahasa (Adu Kosakata dan Ruang Peran Bahasa Jawa terbuka), dan punya Hari Beruntun 5 hari. Siapkan ulang akun ini sebelum penjurian dengan:
+### Commands
 
-```bash
-npm run demo:setup   # butuh nilai Supabase di .env.local
-```
+| Command                           | Purpose                                              |
+| --------------------------------- | ---------------------------------------------------- |
+| `npm run dev`                     | Start the development server                         |
+| `npm run build`, then `npm start` | Create and run a production build                    |
+| `npm run lint`                    | Check the code with ESLint                           |
+| `npm run format`                  | Format the code with Prettier                        |
+| `npm run format:check`            | Check formatting without changing files              |
+| `npm run typecheck`               | Check TypeScript types                               |
+| `npm test`                        | Run the unit tests                                   |
+| `npm run test:e2e`                | Run the browser tests                                |
+| `npm run db:generate`             | Create a migration after changing `lib/db/schema.ts` |
+| `npm run db:migrate`              | Apply migrations to Supabase                         |
+| `npm run demo:setup`              | Create or reset the demo account for judges          |
 
-Pendaftaran akun baru juga bisa dicoba dan langsung masuk ke onboarding.
+<details>
+<summary><strong>Setting up Google sign-in</strong></summary>
 
-**Tips mencoba:**
+This needs no extra environment variables. The callback address is built from the domain the app runs on.
 
-- Ruang Peran Bahasa Sunda masih terkunci di data demo, jadi pakai Bahasa Jawa.
-- Ruang Peran berpasangan butuh dua akun: buat Room lalu bagikan Kode Room, atau tekan Cari Lawan di dua browser. Sendirian, pilih Mode Latihan Solo.
+1. In Google Cloud Console, open Google Auth Platform:
+   - Branding: fill in the app name and support email. A logo triggers Google verification, so skip it unless you need one.
+   - Audience: choose External. While the status is Testing, add the Gmail address of everyone who will try it to Test users.
+   - Data Access: select the `openid`, `.../auth/userinfo.email`, and `.../auth/userinfo.profile` scopes.
+   - Clients: create a Web application with `http://localhost:3000` as an Authorized JavaScript origin and `https://<project>.supabase.co/auth/v1/callback` as an Authorized redirect URI.
+2. In Supabase, open Authentication:
+   - Sign In / Providers: enable Google, then enter the Client ID and Client Secret from step 1.
+   - URL Configuration: set Site URL to `http://localhost:3000` and add `http://localhost:3000/**` to Redirect URLs.
 
-## Penggunaan AI dalam pengembangan
+To confirm the provider is active, request `https://<project>.supabase.co/auth/v1/settings` with an `apikey` header containing the publishable key. The value of `external.google` should be `true`.
 
-- Kode, tes, dan dokumen teknis proyek ini ditulis dengan bantuan **Claude Code** (Anthropic) sebagai asisten pemrograman. AI juga dipakai untuk mengolah data batas provinsi menjadi peta yang ringan.
-- Mockup antarmuka dirancang bersama **Claude**.
-- Video cuplikan Adu Kosakata dibuat dengan **[Remotion](https://www.remotion.dev/)** (kode animasi React di folder `video/`, ditulis dengan bantuan Claude Code). Remotion gratis untuk individu dan tim sampai 3 orang ([lisensi Remotion](https://www.remotion.dev/license)).
-- Nusa berbaju pangsi dan iket Sunda yang memandu onboarding (`public/nusa/sunda-rig/`) dirakit dari 19 potongan gambar (kepala, iket, mata, alis, empat bentuk mulut, lengan, kaki, ekor) yang dibuat dengan generator gambar AI memakai gambar Nusa milik tim sebagai referensi. Pembersihan potongan, konversi ke WebP, kerangka sendi, ekspresi, kedip, gerak mulut, dan renderer canvas dikerjakan dengan bantuan Claude Code.
-- Busana Nusa daerah (`public/nusa/costumes/`): Betawi, Batak Toba, Bali, Melayu, Minang, Palembang, dan Sasak (ekspresi senang, sedih, bosan), serta set bersendi Aceh, Lampung, Jawa Tengah, DI Yogyakarta, Jawa Timur, Banten, Gorontalo, Sulawesi Barat, Sulawesi Tenggara, Kalimantan Utara, Maluku Utara, Ambon, Banjar, Bugis, Dayak, Kaili, Kutai, Manado, NTT, dan Papua beserta wajah ekspresi kaget dan bingung bersama, dibuat dengan generator gambar AI dari gambar Nusa milik tim. Perakitan potongan sendi, penyesuaian wajah ekspresi ke tiap busana, penajaman, kompresi WebP, dan pergantian busana serta ekspresi di onboarding dikerjakan dengan bantuan Claude Code.
-- Keputusan produk, review di browser, dan pemeriksaan akhir dilakukan oleh tim.
-- Kalimat bahasa daerah di data contoh masih perlu diperiksa penutur asli sebelum versi final.
+For production:
 
-Di dalam produk, AI (DeepSeek lewat Netra) membuat balasan dan koreksi Latihan Bicara dengan AI, Mode Latihan Solo, Laporan Koreksi, dan pemeriksaan topik Ruang Peran.
+- In Supabase, change Site URL to the production URL and add `https://<production-url>/masuk/google` to Redirect URLs. Without this, Supabase sends users to localhost.
+- In Google Auth Platform, fill in the home page, privacy policy link, and Authorized domains, then publish until the status is In production. Without this, Google rejects any email that is not in Test users.
 
-## Sumber data
+</details>
 
-- **Batas provinsi pada peta:** [geoBoundaries](https://www.geoboundaries.org/) gbOpen IDN ADM1 (2017), dari © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), lisensi [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Data disederhanakan dengan `node scripts/build-province-map.mts <geojson>` menjadi `public/maps/indonesia-provinces.json`. Atribusi juga tampil di bawah setiap peta.
-- **Daftar provinsi, kabupaten, dan kota:** kode wilayah Kemendagri dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah), lisensi MIT, disalin ke `lib/regions/regencies.ts` agar dropdown asal daerah tidak bergantung pada layanan luar.
-- **Materi, kosakata, dan Kartu Roleplay:** data contoh buatan tim di `lib/db/`.
-- **Musik dan efek suara video Adu Kosakata:** dibuat sendiri dari rumus gelombang di `video/scripts/generate-sfx.ts` (tanpa sampel audio dari pihak lain), jadi bebas royalti. Gambar Nusa di video memakai aset maskot milik tim dari `public/nusa/`.
+<details>
+<summary><strong>Running the e2e tests</strong></summary>
 
-### Membuat ulang video Adu Kosakata
+`npm run test:e2e` uses the Supabase project from `.env.local` and deletes its test accounts (`@sapanusa.test`) when it finishes. It does not call paid services:
 
-```bash
-cd video
-npm install
-npm run studio   # pratinjau dan edit animasi di browser
-npm run render   # buat efek suara, lalu render public/video/adu-kosakata.webm, .mp4, dan poster
-```
+- The test server runs without the Groq, Deepgram, and Netra keys. Stop any running `npm run dev` first, because Playwright reuses an existing server along with its keys.
+- Routes that use those services are intercepted in the browser by `tests/e2e/service-mocks.ts`, including the LiveKit token.
+- Chromium's fake microphone plays `tests/e2e/fixtures/fake-speech.wav`.
+
+The e2e tests do not run in CI because they need real service keys.
+
+</details>
+
+---
+
+## Deployment
+
+The site runs on Vercel at <https://sapanusa.vercel.app>. Every change merged into `main` is deployed to production right away.
+
+`main` only changes through pull requests. GitHub Actions runs ESLint, Prettier, type checking, unit tests, and a build, and also checks the pull request's title and description. The full rules for branches, commits, and merging are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Database migrations do not run on deploy. Run `npm run db:migrate` before merging code that depends on them into `main`.
+
+---
+
+## Documentation
+
+These documents are written in Indonesian.
+
+| Document                               | Contents                                                                     |
+| -------------------------------------- | ---------------------------------------------------------------------------- |
+| [docs/prd.md](docs/prd.md)             | Product requirements and scope                                               |
+| [docs/tech-spec.md](docs/tech-spec.md) | Planned architecture, database, API, and code standards                      |
+| [docs/adr/](docs/adr)                  | Architecture decisions and their reasons, including changes to the tech spec |
+| [CONTEXT.md](CONTEXT.md)               | Definitions of the terms used in the product and the code                    |
+| [CONTRIBUTING.md](CONTRIBUTING.md)     | Team workflow                                                                |
+
+---
+
+## Privacy
+
+- Voice recordings are only sent to be transcribed and are not stored. Roleplay Room calls are not recorded.
+- Profile photos are kept in a private bucket and served through short-lived links ([ADR 0006](docs/adr/0006-foto-profil-di-bucket-privat.md)).
+- Email addresses never appear on public profiles.
+- There are no ads, and user data is not sold.
+
+The full explanation for users is in the [privacy policy](https://sapanusa.vercel.app/kebijakan-privasi) (in Indonesian).
+
+---
+
+## Known limitations
+
+- **Nusa speaks with an Indonesian voice.** Distinctive sounds such as the Sundanese "eu" or the Javanese "é/è" are not always accurate ([ADR 0003](docs/adr/0003-suara-nusa-memakai-deepgram-flux.md)).
+- **Pronunciation is checked by word, not by sound.** A slightly wrong sound goes unnoticed if the word is still recognized.
+- **The learning content still needs review by native speakers,** including example sentences, script explanations, and invite phrases.
+- **Duels against other players are only available in Javanese and Sundanese so far.** The other eighteen languages are only in the demo.
+
+---
+
+## Use of AI in development
+
+**Code and documents.** The code, tests, and technical documents were written with the help of **Claude Code** (Anthropic) as a programming assistant. AI also helped turn the province boundary data into a lightweight map. The interface mockups were designed together with **Claude**.
+
+**Nusa artwork.** The following assets were made with an AI image generator, using the team's own Nusa artwork as a reference:
+
+- Nusa in Sundanese pangsi and iket (`public/nusa/sunda-rig/`), assembled from separate image pieces so it can move.
+- Regional outfits (`public/nusa/costumes/`): Betawi, Batak Toba, Bali, Melayu, Minang, Palembang, and Sasak, each drawn in three full expressions.
+- Jointed regional outfits in the same folder: Aceh, Lampung, Central Java, DI Yogyakarta, East Java, Banten, Gorontalo, West Sulawesi, Southeast Sulawesi, North Kalimantan, North Maluku, Ambon, Banjar, Bugis, Dayak, Kaili, Kutai, Manado, NTT (East Nusa Tenggara), and Papua.
+
+Cleaning up the pieces, assembling the joints, fitting the expressions, converting to WebP, and animating them were done with the help of Claude Code.
+
+**Video.** The Vocabulary Duel clip on the home page was made with [Remotion](https://www.remotion.dev/), and its animation code was written with the help of Claude Code. Remotion is free for individuals and teams of up to 3 people ([license](https://www.remotion.dev/license)).
+
+**The team's role.** The team made the product decisions, reviewed the results in the browser, and did the final checks.
+
+**AI inside the product.** DeepSeek, through Netra, writes the replies and corrections in AI Speaking Practice and solo roleplay practice, the corrections in correction reports, and the Roleplay Room topic checks. Whisper on Groq turns speech into text, and Deepgram Flux generates Nusa's voice.
+
+---
+
+## Data sources and credits
+
+- **Province boundaries:** [geoBoundaries](https://www.geoboundaries.org/) gbOpen IDN ADM1 (2017), from © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licensed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The data was simplified with `scripts/build-province-map.mts` into `public/maps/indonesia-provinces.json`. Attribution also appears below every map.
+- **List of provinces, regencies, and cities:** Ministry of Home Affairs region codes from [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah), MIT license, copied into `lib/regions/regencies.ts`.
+- **Lessons, vocabulary, and roleplay cards:** created by the team, stored in `lib/`.
+- **Music and sound effects:** generated from waveform formulas, with no third-party audio samples. This applies to the Vocabulary Duel video and to the background music and sound effects in the app.
