@@ -102,7 +102,7 @@ Two players act out a situation from a roleplay card, such as buying food at a s
 - **Three goals** on each card are ticked off automatically when their key phrases are spoken.
 - **Warnings** appear when a player is silent for 20 seconds, goes off topic, or swears. The third warning ends the session.
 - **A correction report** shows the score, the sentences to improve, and a rating from the other player. Only its owner can see it.
-- **Solo practice mode** (_Mode Latihan Solo_) lets a player do the roleplay with Nusa as the partner.
+- **Solo practice mode** (_Mode Latihan Solo_) is for players without a partner. It opens AI Speaking Practice, where they talk with Nusa.
 - Unlocks after 3 completed lessons in that language.
 
 ### Friends and game invites
@@ -150,7 +150,7 @@ This account has finished onboarding, is learning Sundanese and Javanese, and ha
 2. Play the [Vocabulary Duel demo](https://sapanusa.vercel.app/coba-adu-kosakata) without an account.
 3. Sign in with the demo account and do a lesson at `/belajar`.
 4. Try AI Speaking Practice at `/latihan-ai`. Allow the microphone, or choose to type.
-5. Go to `/main` for the Roleplay Room. A paired session needs two accounts in two browsers. If you are on your own, choose _Mode Latihan Solo_.
+5. Go to `/main` for the Roleplay Room. A paired session needs two accounts in two browsers. If you are on your own, choose _Solo_ in the lobby. It opens AI Speaking Practice with Nusa.
 
 To see onboarding, create a new account on the [sign-up page](https://sapanusa.vercel.app/daftar).
 
@@ -193,17 +193,16 @@ flowchart LR
 
 ### Main API endpoints
 
-| Endpoint                               | Purpose                                                                             |
-| -------------------------------------- | ----------------------------------------------------------------------------------- |
-| `POST /api/transcribe`                 | Turns a voice recording into text.                                                  |
-| `POST /api/tts`                        | Generates Nusa's voice.                                                             |
-| `POST /api/ai/tutor-turn`              | One AI Speaking Practice turn: Nusa's reply, the verdict, and the correct sentence. |
-| `POST /api/ai/chat`, `/api/ai/correct` | Nusa's replies and corrections in solo roleplay practice.                           |
-| `POST /api/ai/topic-check`             | Checks whether a Roleplay Room conversation is still on topic.                      |
-| `POST /api/duel/[code]/...`            | Start, answer, next round, bot answer, and forfeit in Vocabulary Duel.              |
-| `POST` and `DELETE /api/matchmaking`   | Searches for a Roleplay Room partner, or cancels the search.                        |
-| `POST /api/roleplay/[code]/...`        | Saves transcript chunks and finishes the session.                                   |
-| `POST /api/livekit/token`              | Issues a call token to players in that room.                                        |
+| Endpoint                             | Purpose                                                                             |
+| ------------------------------------ | ----------------------------------------------------------------------------------- |
+| `POST /api/transcribe`               | Turns a voice recording into text.                                                  |
+| `POST /api/tts`                      | Generates Nusa's voice.                                                             |
+| `POST /api/ai/tutor-turn`            | One AI Speaking Practice turn: Nusa's reply, the verdict, and the correct sentence. |
+| `POST /api/ai/topic-check`           | Checks whether a Roleplay Room conversation is still on topic.                      |
+| `POST /api/duel/[code]/...`          | Start, answer, next round, bot answer, and forfeit in Vocabulary Duel.              |
+| `POST` and `DELETE /api/matchmaking` | Searches for a Roleplay Room partner, or cancels the search.                        |
+| `POST /api/roleplay/[code]/...`      | Saves transcript chunks and finishes the session.                                   |
+| `POST /api/livekit/token`            | Issues a call token to players in that room.                                        |
 
 ---
 
@@ -394,7 +393,7 @@ Cleaning up the pieces, assembling the joints, fitting the expressions, converti
 
 **The team's role.** The team made the product decisions, reviewed the results in the browser, and did the final checks.
 
-**AI inside the product.** DeepSeek, through Netra, writes the replies and corrections in AI Speaking Practice and solo roleplay practice, the corrections in correction reports, and the Roleplay Room topic checks. Whisper on Groq turns speech into text, and Deepgram Flux generates Nusa's voice.
+**AI inside the product.** DeepSeek, through Netra, writes the replies and corrections in AI Speaking Practice, the corrections in correction reports, and the Roleplay Room topic checks. Whisper on Groq turns speech into text, and Deepgram Flux generates Nusa's voice.
 
 ---
 

@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { languageCodeSchema } from "@/lib/languages";
-import { TUTOR_MODES } from "@/lib/tutor/modes";
 import {
   PRACTICE_METHODS,
   TASK_OUTCOMES,
@@ -17,15 +16,6 @@ const MAX_TOPIC_CHARACTERS = 300;
 export const tutorTurnSchema = z.object({
   role: z.enum(["learner", "tutor"]),
   text: z.string().max(MAX_TURN_CHARACTERS),
-});
-
-export const tutorModeSchema = z.enum(TUTOR_MODES);
-
-export const tutorReplyRequestSchema = z.object({
-  mode: tutorModeSchema,
-  languageCode: languageCodeSchema,
-  topic: z.string().min(1).max(MAX_TOPIC_CHARACTERS),
-  history: z.array(tutorTurnSchema).min(1).max(MAX_HISTORY_TURNS),
 });
 
 export const tutorTurnRequestSchema = z
@@ -54,11 +44,6 @@ export const tutorTurnRequestSchema = z
 
 export type TutorTurnRequest = z.infer<typeof tutorTurnRequestSchema>;
 
-export const correctionRequestSchema = z.object({
-  sentence: z.string().trim().min(1).max(MAX_TURN_CHARACTERS),
-  languageCode: languageCodeSchema,
-});
-
 export const finishedPracticeSessionSchema = z.object({
   languageCode: languageCodeSchema,
   method: z.enum(PRACTICE_METHODS),
@@ -71,4 +56,3 @@ export type FinishedPracticeSession = z.infer<
 >;
 
 export type TutorTurn = z.infer<typeof tutorTurnSchema>;
-export type TutorReplyRequest = z.infer<typeof tutorReplyRequestSchema>;

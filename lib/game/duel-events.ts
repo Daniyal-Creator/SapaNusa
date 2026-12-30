@@ -52,7 +52,5 @@ export const duelProgressSchema = z.union([
 ]);
 
 export type RoundStart = z.infer<typeof roundStartSchema>;
-export type RoundLocked = z.infer<typeof roundLockedSchema>;
-export type RoundResult = z.infer<typeof roundResultSchema>;
 export type MatchEnd = z.infer<typeof matchEndSchema>;
 export type DuelProgress = z.infer<typeof duelProgressSchema>;

@@ -8,7 +8,7 @@ import { expect, setTargetLanguageXp, test } from "./accounts";
 import { TOP_XP, uniqueNickname } from "./leaderboard-helpers";
 
 const text = UI_TEXT.profile.photo;
-const PHOTO_FIXTURE = "public/images/cara-kerja/step-2-book.png";
+const PHOTO_FIXTURE = "public/images/cara-kerja/step-3-book.png";
 const DEMO_NICKNAME = "Arya";
 
 type PhotoFile = Parameters<FileChooser["setFiles"]>[0];

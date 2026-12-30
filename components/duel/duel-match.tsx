@@ -146,6 +146,7 @@ export function DuelMatch({
     question,
     matchEnd,
     selectedOptionIndex,
+    isAnswerCorrect,
     attackerId,
     answerQuestion,
     expireRound,
@@ -255,6 +256,7 @@ export function DuelMatch({
               question={shownQuestion}
               languageCode={languageCode}
               selectedOptionIndex={selectedOptionIndex}
+              isAnswerCorrect={isAnswerCorrect}
               canAnswer={status === "open" && !isPreviewing && !matchEnd}
               isRoundOver={!isAnswering}
               onSelectOption={answerQuestion}

@@ -40,7 +40,12 @@ type UseDuelMatchOptions = {
   canStart: boolean;
 };
 
-type Selection = { roundNumber: number; optionIndex: number };
+type Selection = {
+  roundNumber: number;
+  optionIndex: number;
+  // Null sampai server menilai jawaban.
+  isCorrect: boolean | null;
+};
 
 // Semua hasil ditentukan server (tech-spec 6.3). Perangkat ini hanya menampilkan event dan jawaban route.
 export function useDuelMatch({
@@ -198,22 +203,28 @@ export function useDuelMatch({
 
   function answerQuestion(optionIndex: number) {
     if (phase !== "answering" || isLocked(state, playerId)) return;
-    setSelection({ roundNumber, optionIndex });
+    const pending = { roundNumber, optionIndex, isCorrect: null };
+    setSelection(pending);
     answerDuelRound(roomCode, roundNumber, optionIndex).then(
-      ({ isCorrect }) =>
-        dispatch({ type: "answer", playerId, isCorrect, elapsedMs: 0 }),
+      ({ isCorrect }) => {
+        setSelection({ ...pending, isCorrect });
+        dispatch({ type: "answer", playerId, isCorrect, elapsedMs: 0 });
+      },
       () => setSelection(null),
     );
   }
 
   const expireRound = useCallback(() => dispatch({ type: "timeout" }), []);
 
+  const roundSelection =
+    selection?.roundNumber === roundNumber ? selection : null;
+
   return {
     state,
     question: questions[roundNumber],
     matchEnd,
-    selectedOptionIndex:
-      selection?.roundNumber === roundNumber ? selection.optionIndex : null,
+    selectedOptionIndex: roundSelection?.optionIndex ?? null,
+    isAnswerCorrect: roundSelection?.isCorrect ?? null,
     attackerId: phase === "round-over" ? state.roundWinnerId : null,
     answerQuestion,
     expireRound,

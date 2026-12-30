@@ -109,7 +109,9 @@ export function RoomLobby({
       data-gate-entrance={entrance}
     >
       <LobbyLandscape languageCode={languageCode} />
-      <div className="mx-auto grid min-h-dvh w-full max-w-6xl grid-rows-[auto_auto_1fr] gap-5 px-4 pt-6 pb-32 lg:grid-cols-[minmax(0,22rem)_1fr] xl:grid-cols-[minmax(0,26rem)_1fr] lg:grid-rows-[auto_1fr] lg:gap-8 lg:px-8 lg:pb-[5vh]">
+      <div
+        className={`mx-auto grid min-h-dvh w-full max-w-6xl ${custom?.cornerAction ? "grid-rows-[auto_auto_auto_1fr]" : "grid-rows-[auto_auto_1fr]"} gap-5 px-4 pt-6 pb-32 lg:grid-cols-[minmax(0,22rem)_1fr] xl:grid-cols-[minmax(0,26rem)_1fr] lg:grid-rows-[auto_1fr] lg:gap-8 lg:px-8 lg:pb-[5vh]`}
+      >
         <header className="flex items-center justify-between gap-3 lg:col-span-2">
           <div className="flex min-w-0 items-center gap-3">
             {/* Kembali lewat Gerbang Nusantara, kebalikan dari saat masuk ruang tunggu. */}
@@ -132,6 +134,8 @@ export function RoomLobby({
             className={`min-h-12 border-solid! border-card! bg-card/95! px-4! text-sm shadow-[0_4px_0_var(--color-heading)] ${gateEntranceClass("guide")}`}
           />
         </header>
+        {/* Di HP dan tablet tombol pojok mengisi baris sendiri di bawah header agar tidak menabrak panel; di desktop tombolnya fixed di pojok kiri bawah. */}
+        {custom?.cornerAction}
         {custom?.sidePanel ?? (
           <RoomCodeCard
             roomCode={roomCode}
@@ -188,7 +192,6 @@ export function RoomLobby({
         ready={custom?.ready}
         status={custom?.status}
       />
-      {custom?.cornerAction}
       <InviteDialog
         open={isInviteOpen}
         onClose={() => setIsInviteOpen(false)}

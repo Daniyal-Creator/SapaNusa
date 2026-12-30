@@ -89,8 +89,6 @@ export type ArrangeAksaraQuestion = {
 export type AksaraQuestion =
   RecognizeQuestion | PickGlyphQuestion | WriteQuestion | ArrangeAksaraQuestion;
 
-export type AksaraQuestionType = AksaraQuestion["type"];
-
 export type AksaraLesson = {
   introKeys: AksaraKey[];
   questions: AksaraQuestion[];

@@ -11,7 +11,6 @@ export const UI_TEXT = {
   streak: (days: number) => `${days} hari beruntun`,
   xpReward: (xp: number) => `+${xp} XP`,
   loading: "Sebentar, lagi dimuat…",
-  comingSoon: "Halaman ini lagi disiapin. Tunggu sebentar lagi, ya!",
   pageTransition: {
     message: (pageName: string) =>
       `Tungguin ya, kamu lagi diarahin ke halaman ${pageName}…`,
@@ -126,8 +125,6 @@ export const UI_TEXT = {
     levelShort: (level: number) => `Lv ${level}`,
     progressSummary: "Progres belajarmu",
     unitLabel: (order: number, title: string) => `Unit ${order} · ${title}`,
-    unitProgress: (completed: number, total: number) =>
-      `${completed} dari ${total} pelajaran beres`,
     unitCompleted: "Beres!",
     unitLocked: (previousOrder: number) =>
       `Kebuka kalau Tes Unit ${previousOrder} udah beres`,
@@ -225,57 +222,22 @@ export const UI_TEXT = {
     },
   },
   tutor: {
-    pageTitle: "Latihan Bicara dengan AI",
-    back: "Balik ke Main",
-    title: (modeName: string) => `Nusa · ${modeName}`,
-    modesLabel: "Pilih mode latihan",
-    modes: {
-      chat: "Teman Ngobrol",
-      correct: "Guru Koreksi",
-      card: "Latihan Kartu",
-    },
-    status: {
-      ready: "Siap dengerin kamu",
-      listening: "Lagi dengerin kamu…",
-      thinking: "Bentar, lagi mikir…",
-      speaking: "Lagi ngomong",
-    },
-    context: (languageName: string, level: number, topic: string) =>
-      `Bahasa ${languageName} · Level ${level} · topik: ${topic}`,
-    contextHeading: "Topik obrolan",
-    voiceToggle: "Suara balasan Nusa",
     voiceFailed:
       "Suara Nusa lagi nggak bisa diputar, tapi balasannya tetap bisa dibaca kok.",
-    typing: "Nusa lagi ngetik…",
-    replyFailed: "Nusa belum bisa balas nih. Coba kirim lagi, ya!",
     inputLabel: "Ketik jawabanmu",
-    inputPlaceholder: "Atau ketik jawabanmu di sini…",
     send: "Kirim",
-    micStart: "Ngomong",
-    micStop: "Selesai & kirim",
     transcriptionFailed:
       "Ucapanmu belum kebaca jadi teks nih. Coba ulangi atau ketik aja, ya.",
     correction: {
-      checking: "Lagi ngecek kalimatmu…",
-      failed: "Koreksinya belum muncul buat kalimat ini.",
-      none: "Keren, kalimatmu udah pas!",
       count: (count: number) => `${count} koreksi`,
       corrected: "Versi lebih pas:",
     },
-    correctionsHeading: "Catatan Koreksi sesi ini",
-    noCorrections: "Belum ada koreksi nih. Yuk mulai ngobrol!",
-    endSession: "Udahan dulu",
     summary: {
       saving: "Lagi nyimpen sesi…",
       savingBody: "Tunggu sebentar, Nusa lagi nyatet XP kamu.",
       saveFailedTitle: "Sesi belum kesimpen nih",
       saveFailedBody: "Cek koneksimu dulu lalu coba simpan lagi, ya.",
       retry: "Simpan lagi",
-      title: "Mantap, sesi beres!",
-      body: (turnCount: number, correctionCount: number) =>
-        `Kamu udah kirim ${turnCount} kalimat dan dapet ${correctionCount} koreksi.`,
-      noTurns: "Kamu belum kirim kalimat apa pun, jadi belum dapet XP ya.",
-      again: "Latihan lagi yuk",
     },
   },
   practice: {
@@ -334,7 +296,6 @@ export const UI_TEXT = {
       "Mikrofonnya belum bisa dipakai. Kamu tetap bisa lanjut dengan Ngobrol Teks, tugasnya nggak hilang kok.",
     endSession: "Udahan dulu",
     story: {
-      label: "Cerita",
       sceneLabel: (sceneNumber: number, total: number) =>
         `Adegan ${sceneNumber}/${total}`,
       nusaAs: (role: string) => `Nusa sebagai ${role}`,
@@ -406,7 +367,6 @@ export const UI_TEXT = {
   },
   roleplay: {
     pageTitle: "Sesi Ruang Peran",
-    soloTitle: "Mode Latihan Solo",
     context: (languageName: string, level: number) =>
       `Bahasa ${languageName} · Level ${level}`,
     timer: (minutes: number, seconds: number) =>
@@ -434,7 +394,6 @@ export const UI_TEXT = {
     stageLabel: "Panggung percakapan",
     connected: (partnerName: string) =>
       `Udah nyambung sama ${partnerName} · transkrip otomatis`,
-    soloConnected: "Nusa lagi jadi lawan ngobrolmu",
     waitingPartner: (partnerName: string) =>
       `Lagi nunggu ${partnerName} gabung. Waktunya baru jalan kalau kalian berdua udah nyambung.`,
     callFailed:
@@ -834,7 +793,6 @@ export const UI_TEXT = {
     addBot: "Tambah bot",
     removeBot: "Keluarkan bot",
     hostOnlyBot: "Cuma pembuat Room yang bisa nambah bot.",
-    practiceSolo: "Mode Latihan Solo",
     notFoundTitle: "Room nggak ketemu",
     backToPlay: "Balik ke Main",
   },
@@ -871,7 +829,6 @@ export const UI_TEXT = {
     },
     searchSeat: "Partner acak",
     searchingSeat: "Lagi nyari…",
-    foundSeat: "Ketemu!",
     startSearch: "Cari partner!",
     cancelSearch: "Batal cari",
     searching: (elapsed: string, min: number, max: number) =>
@@ -928,8 +885,6 @@ export const UI_TEXT = {
     title: "Adu Kosakata",
     selfName: "Kamu",
     practiceBotName: "Bot Latihan",
-    startPractice: (languageName: string) =>
-      `Lawan Bot Latihan (${languageName})`,
     playerLabel: (name: string, level: number) => `${name} · Lv ${level}`,
     healthLabel: (name: string) => `Nyawa ${name}`,
     damage: (amount: number) => `-${amount}`,
@@ -960,15 +915,6 @@ export const UI_TEXT = {
         draw: "Sama-sama jago! Main lagi yuk buat tentuin pemenangnya.",
       },
       winCheer: { jv: "Mantap tenan!", su: "Mantap pisan!" },
-    },
-    finale: {
-      message: {
-        win: (opponentName: string) => `Mantap, ${opponentName} kamu kalahin!`,
-        lose: (opponentName: string) =>
-          `Dikit lagi nih! Ayo balas ${opponentName}.`,
-        draw: () => "Seri! Kalian sama-sama di puncak.",
-      },
-      remainingHealth: (health: number) => `Nyawa ${health}`,
     },
     leave: {
       button: "Keluar dari duel",
@@ -1019,7 +965,6 @@ export const UI_TEXT = {
     backToLearn: "Balik ke Belajar",
     exit: "Keluar dari pelajaran",
     explanation: {
-      label: "Penjelasan",
       eyebrow: (languageName: string) => `Penjelasan · Bahasa ${languageName}`,
       nusaSays: "Nusa menjelaskan:",
       overview: "Yang bakal kamu pelajari",
@@ -1030,7 +975,6 @@ export const UI_TEXT = {
       vocabularyIntro:
         "Kenalan dulu sama kata-kata ini. Ketuk ikon suara buat dengar cara Nusa mengucapkannya.",
       meaning: "Arti",
-      sound: "Suara",
       example: "Contoh kalimat",
       exampleIntro: "Begini kata-kata tadi dipakai dalam obrolan sehari-hari.",
       translation: "Artinya",
@@ -1234,7 +1178,6 @@ export const UI_TEXT = {
         vocabMeaning: "terima kasih",
       },
     },
-    greetingStripLabel: "Sapaan dari berbagai daerah di Nusantara",
     outfitCollection: {
       heading: "Koleksi Baju Adat Nusa",
       intro:
@@ -1251,11 +1194,6 @@ export const UI_TEXT = {
         "Ketuk Jawa Tengah buat Bahasa Jawa, atau Jawa Barat buat Bahasa Sunda. Nanti Nusa bacain sapaannya.",
       soonBody:
         "Bahasa dari wilayah ini lagi disiapin. Sementara itu, kamu bisa mulai dari Bahasa Jawa atau Sunda dulu.",
-      replay: "Putar ulang",
-      slower: "Lebih pelan",
-      soundMuted: "Suara peta mati. Nyalakan dan putar",
-      noVoice:
-        "Suaranya belum ada buat bahasa ini, jadi sapaannya ditampilin sebagai teks dulu.",
       citiesLabel: "Pilih kota:",
       registerHeading: "Dengar Tingkat Tutur",
       registerAudience: (audience: string) => `Untuk: ${audience}`,
@@ -1272,7 +1210,6 @@ export const UI_TEXT = {
       title: "Biar bahasa daerah tetap kepake di obrolan sehari-hari.",
       lead: "Indonesia punya ratusan bahasa daerah, tapi makin banyak anak muda yang jarang make. SapaNusa bikin belajar bahasa daerah kerasa dekat, sopan, dan seru kayak main game.",
       body: "Lewat Peta Bahasa Nusantara, materi lengkap buat Jawa dan Sunda, kuis kosakata buat daerah lain, plus latihan ngobrol bareng Nusa, kamu bisa mulai nyapa dengan pede.",
-      nusaCaptionTitle: "Kenalan dengan Nusa",
       nusaCaptionBody:
         "Maskot sekaligus temen latihanmu. Baju adatnya ganti ngikutin bahasa yang lagi kamu pelajari.",
       highlights: [
@@ -1385,7 +1322,6 @@ export const UI_TEXT = {
   },
   demoDuel: {
     pageTitle: "Coba Adu Kosakata",
-    back: "Kembali ke beranda",
     pickKicker: "Mode tantangan",
     pickHeading: "Pilih jagoan bahasamu!",
     pickIntro:
@@ -1680,13 +1616,6 @@ export const UI_TEXT = {
       },
       homeHint: (languageName: string) =>
         `Bahasa ${languageName} udah Nusa centangin dari asal daerahmu. Ketuk lagi kalau ternyata belum bisa.`,
-      islands: {
-        sumatera: "Sumatera",
-        jawa: "Jawa",
-        kalimantan: "Kalimantan",
-        sulawesi: "Sulawesi",
-        "bali-nusa-tenggara": "Bali & Nusa Tenggara",
-      },
       otherHeading: "Bahasamu nggak ada di daftar?",
       other: "Lainnya",
       otherLabel: "Nama bahasa lainnya",
@@ -1783,7 +1712,6 @@ export const UI_TEXT = {
       idle: "Bingung ya? Pilih aja dulu, nanti bisa diganti kok.",
       saving: "Hmm, sebentar ya. Nusa catat dulu pilihanmu…",
       saveFailed: "Yah, gagal nyimpen. Coba ketuk lagi, ya!",
-      factHeading: "Tahukah kamu",
     },
     profile: {
       title: "Profil bahasamu",
@@ -1961,7 +1889,7 @@ export const UI_TEXT = {
       },
       "session-controls": {
         title: "Mikrofon & kamera",
-        body: "Atur mikrofon dan kamera dari sini. Di Mode Latihan Solo, rekam suaramu atau ketik balasan buat Nusa.",
+        body: "Atur mikrofon dan kamera dari sini.",
       },
       "session-finish": {
         title: "Akhiri buat lihat Laporan Koreksi",

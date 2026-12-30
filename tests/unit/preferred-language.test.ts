@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { withPreferredLanguage } from "@/lib/language-query";
-import {
-  findPreferredFullLanguage,
-  findPreferredLanguage,
-} from "@/lib/preferred-language";
+import { findPreferredLanguage } from "@/lib/preferred-language";
 
 describe("findPreferredLanguage", () => {
   it("finds a language from the landing map", () => {
@@ -14,13 +11,6 @@ describe("findPreferredLanguage", () => {
     expect(findPreferredLanguage("xx")).toBeNull();
     expect(findPreferredLanguage(["jv", "su"])).toBeNull();
     expect(findPreferredLanguage(undefined)).toBeNull();
-  });
-});
-
-describe("findPreferredFullLanguage", () => {
-  it("accepts full-mode languages only", () => {
-    expect(findPreferredFullLanguage("su")?.code).toBe("su");
-    expect(findPreferredFullLanguage("bjn")).toBeNull();
   });
 });
 

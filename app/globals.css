@@ -68,7 +68,6 @@
   --container-question: 70rem;
 
   --animate-sheet-up: sheet-up 0.3s var(--ease-standard);
-  --animate-node-pulse: node-pulse 1.6s ease-in-out infinite;
   --animate-streak-medal-wiggle: streak-medal-wiggle 2.4s ease-in-out infinite;
   --animate-streak-glow: streak-glow 2.4s ease-in-out infinite;
   /* Serangan jarak dekat di arena HP: penyerang berlari, menebas dengan keris tepat 0.45 detik, lalu kembali. */
@@ -141,7 +140,6 @@
   --animate-unit-sparkle-trail: unit-sparkle-trail 0.85s ease-out both;
   --animate-unit-confetti-burst: unit-confetti-burst 1.25s
     cubic-bezier(0.16, 0.88, 0.32, 1) both;
-  --animate-unit-ribbon-glow: unit-ribbon-glow 1.6s ease-in-out both;
   --animate-podium-rise: podium-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-podium-nusa-land: podium-nusa-land 0.72s linear both;
   --animate-podium-spotlight-in: podium-spotlight-in 0.9s
@@ -326,21 +324,6 @@
     }
   }
 
-  @keyframes node-pulse {
-    0%,
-    100% {
-      box-shadow:
-        0 0 0 4px var(--color-gold),
-        0 0 0 8px rgb(253 177 44 / 0.25),
-        var(--shadow-button);
-    }
-    50% {
-      box-shadow:
-        0 0 0 4px var(--color-gold),
-        0 0 0 16px rgb(253 177 44 / 0),
-        var(--shadow-button);
-    }
-  }
   /* Penyerang melesat ke depan lawan (--dash-x), menebas di sana, lalu melompat kecil kembali ke tempatnya. */
   @keyframes melee-dash {
     0% {
@@ -966,26 +949,6 @@
       opacity: 0;
       transform: translate(var(--burst-x, 0px), var(--burst-y, -60px))
         scale(0.95) rotate(var(--burst-rot, 180deg));
-    }
-  }
-
-  /* Sorotan hangat pada pita judul Unit baru sesaat setelah Nusa mendarat. */
-  @keyframes unit-ribbon-glow {
-    0% {
-      transform: scale(1);
-      filter: drop-shadow(0 0 0 rgb(253 177 44 / 0));
-    }
-    35% {
-      transform: scale(1.06);
-      filter: drop-shadow(0 0 14px rgb(253 177 44 / 0.65));
-    }
-    70% {
-      transform: scale(1.02);
-      filter: drop-shadow(0 0 10px rgb(253 177 44 / 0.35));
-    }
-    100% {
-      transform: scale(1);
-      filter: drop-shadow(0 0 0 rgb(253 177 44 / 0));
     }
   }
 

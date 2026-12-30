@@ -49,7 +49,7 @@ Halaman sebuah Akun yang bisa dilihat Akun lain: nama panggilan, Foto Profil, as
 _Avoid_: profil (untuk halaman milik sendiri), halaman user
 
 **Ajakan Main**:
-Ajakan untuk masuk ke satu Room tertentu yang masih menunggu pemain kedua, dikirim pembuat Room ke satu atau beberapa Teman, atau ke Papan Ajakan. Ajakan Main berakhir saat Room penuh, dimulai, atau kedaluwarsa. Room Bot Latihan, Mode Latihan Solo, dan Room hasil Cari Lawan tidak bisa diajakkan.
+Ajakan untuk masuk ke satu Room tertentu yang masih menunggu pemain kedua, dikirim pembuat Room ke satu atau beberapa Teman, atau ke Papan Ajakan. Ajakan Main berakhir saat Room penuh, dimulai, atau kedaluwarsa. Room Bot Latihan dan Room hasil Cari Lawan tidak bisa diajakkan.
 _Avoid_: Undangan (itu ajakan mendaftar), invite
 
 **Kartu Ajakan**:
@@ -242,7 +242,7 @@ Bintang dan tag yang diberikan pemain kepada lawannya setelah sesi Ruang Peran.
 _Avoid_: rating, ulasan
 
 **Mode Latihan Solo**:
-Ruang Peran tanpa pemain lain, dengan Nusa memerankan lawan bicara.
+Pilihan di Ruang Peran untuk pemain tanpa partner. Pilihan ini langsung membuka Latihan Bicara dengan AI, tanpa Kartu Roleplay dan Laporan Koreksi.
 
 ## Latihan AI
 

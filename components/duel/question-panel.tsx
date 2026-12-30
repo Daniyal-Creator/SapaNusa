@@ -11,6 +11,8 @@ type QuestionPanelProps = {
   question: RoundQuestion;
   languageCode: LanguageCode;
   selectedOptionIndex: number | null;
+  /** Null selama server belum menilai pilihan. */
+  isAnswerCorrect: boolean | null;
   canAnswer: boolean;
   isRoundOver: boolean;
   onSelectOption: (optionIndex: number) => void;
@@ -20,13 +22,14 @@ function getOptionState(
   optionIndex: number,
   question: RoundQuestion,
   selectedOptionIndex: number | null,
+  isAnswerCorrect: boolean | null,
   isRoundOver: boolean,
 ): OptionState {
-  const isCorrectOption = optionIndex === question.correctOptionIndex;
-
   if (optionIndex === selectedOptionIndex) {
-    return isCorrectOption ? "correct" : "wrong";
+    if (isAnswerCorrect === null) return "selected";
+    return isAnswerCorrect ? "correct" : "wrong";
   }
+  const isCorrectOption = optionIndex === question.correctOptionIndex;
   return isRoundOver && isCorrectOption ? "revealed" : "idle";
 }
 
@@ -34,15 +37,12 @@ export function QuestionPanel({
   question,
   languageCode,
   selectedOptionIndex,
+  isAnswerCorrect,
   canAnswer,
   isRoundOver,
   onSelectOption,
 }: QuestionPanelProps) {
-  useAnswerSound(
-    selectedOptionIndex === null
-      ? null
-      : getAnswerOutcome(selectedOptionIndex === question.correctOptionIndex),
-  );
+  useAnswerSound(getAnswerOutcome(isAnswerCorrect));
   const asksForRegional = question.direction === "to-regional";
   const answerLanguageName = asksForRegional
     ? LANGUAGE_NAMES[languageCode]
@@ -80,6 +80,7 @@ export function QuestionPanel({
               optionIndex,
               question,
               selectedOptionIndex,
+              isAnswerCorrect,
               isRoundOver,
             )}
             isInteractive={canAnswer}

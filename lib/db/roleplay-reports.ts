@@ -21,7 +21,7 @@ export type RoleplayReport = {
   card: RoleplayCard;
   languageCode: LanguageCode;
   partnerName: string;
-  /** Akun lawan untuk Menu Pemain; null untuk Mode Latihan Solo atau lawan yang sudah dihapus. */
+  /** Akun lawan untuk Menu Pemain; null untuk Laporan Koreksi Solo versi lama atau lawan yang sudah dihapus. */
   partnerId: string | null;
   isSolo: boolean;
   outcome: RoleplayOutcome;

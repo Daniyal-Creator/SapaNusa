@@ -307,10 +307,6 @@
   fill: var(--mist);
   opacity: 0.4;
 }
-.treeLine {
-  fill: var(--leaf-dark);
-  opacity: 0.55;
-}
 .stone {
   fill: var(--stone);
 }
@@ -442,9 +438,6 @@
 .mountainBack {
   fill: color-mix(in srgb, var(--mountain) 60%, var(--far));
 }
-.forest {
-  fill: color-mix(in srgb, var(--leaf-dark) 45%, var(--mountain));
-}
 .treeLineFill {
   fill: color-mix(in srgb, var(--leaf-dark) 65%, var(--mid));
 }
@@ -462,18 +455,6 @@
   fill: none;
   stroke: var(--leaf-dark);
   stroke-width: 3;
-  stroke-linecap: round;
-}
-.leaflets {
-  fill: none;
-  stroke: var(--leaf);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-.leafletsDark {
-  fill: none;
-  stroke: var(--leaf-dark);
-  stroke-width: 4;
   stroke-linecap: round;
 }
 .trunkRings {
@@ -536,9 +517,6 @@
   stroke: var(--ground);
   stroke-linecap: round;
   opacity: 0.85;
-}
-.groundPath {
-  fill: color-mix(in srgb, var(--ground) 70%, var(--light));
 }
 .pebble {
   fill: var(--ground-shade);

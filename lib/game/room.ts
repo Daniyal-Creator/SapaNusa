@@ -21,7 +21,7 @@ export type Room = {
   playerIds: string[];
   // Kartu Roleplay terpilih, hanya untuk Room Ruang Peran.
   cardId?: string;
-  // True untuk Bot Latihan atau Mode Latihan Solo.
+  // True untuk Bot Latihan, dan Room dari Mode Latihan Solo versi lama.
   isBot?: boolean;
 };
 

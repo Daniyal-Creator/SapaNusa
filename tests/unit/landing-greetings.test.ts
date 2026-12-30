@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  listHeroGreetings,
-  listShortGreetings,
-  toShortPhrase,
-} from "@/lib/landing-greetings";
+import { listHeroGreetings, toShortPhrase } from "@/lib/landing-greetings";
 import { REGIONAL_LANGUAGES } from "@/lib/map/regional-languages";
 
 describe("toShortPhrase", () => {
@@ -19,16 +15,6 @@ describe("toShortPhrase", () => {
 
   it("tetap mengembalikan teks utuh bila tidak ada tanda akhir kalimat", () => {
     expect(toShortPhrase("Tabik pun")).toBe("Tabik pun");
-  });
-});
-
-describe("listShortGreetings", () => {
-  it("memberi satu sapaan untuk tiap bahasa di peta", () => {
-    const greetings = listShortGreetings();
-    expect(greetings).toHaveLength(REGIONAL_LANGUAGES.length);
-    expect(greetings.every((greeting) => greeting.phrase.length > 0)).toBe(
-      true,
-    );
   });
 });
 
