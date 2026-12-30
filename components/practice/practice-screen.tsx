@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { ExpressiveNusa } from "@/components/nusa/expressive-nusa";
 import { RECORDER_PROBLEM_MESSAGES } from "@/components/tutor/chat-composer";
 import { Button, IconButton } from "@/components/ui/button";
+import { MusicToggle } from "@/components/ui/music-toggle";
 import { Dialog } from "@/components/ui/dialog";
 import { INPUT_CLASSES } from "@/components/ui/form-field";
 import {
@@ -99,12 +100,12 @@ export function PracticeScreen({ languageCode, topics }: PracticeScreenProps) {
         </>
       )}
 
-      <header className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-3 pt-3 sm:px-4">
+      <header className="mx-auto grid w-full max-w-3xl grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2 px-3 pt-3 sm:px-4">
         {/* Ringkas: cukup posisi adegan dan judulnya; narasi dan pertanyaan sudah diucapkan Nusa di balon. */}
         {story && scene && (
           <div
             key={practice.sceneIndex}
-            className="flex items-center gap-3 self-center rounded-full border-2 border-border-deco bg-card/90 py-1 pr-1 pl-4 shadow-card backdrop-blur-sm motion-safe:animate-speech-pop"
+            className="col-start-2 flex max-w-full min-w-0 items-center gap-3 justify-self-center rounded-full border-2 border-border-deco bg-card/90 py-1 pr-1 pl-4 shadow-card backdrop-blur-sm motion-safe:animate-speech-pop"
           >
             <p className="flex min-w-0 items-baseline gap-2">
               <span className="shrink-0 text-xs font-extrabold text-muted">
@@ -130,6 +131,7 @@ export function PracticeScreen({ languageCode, topics }: PracticeScreenProps) {
             </IconButton>
           </div>
         )}
+        <MusicToggle className="col-start-3 size-11! border-2! border-border-deco! bg-card/90! shadow-card backdrop-blur-sm" />
       </header>
 
       <section className="relative mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col items-center justify-end px-3 sm:px-4">

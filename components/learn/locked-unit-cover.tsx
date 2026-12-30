@@ -10,16 +10,6 @@ const text = UI_TEXT.learn;
 
 const COVER_CLOUDS = buildCoverClouds();
 
-const CLOUD_PUFFS = [
-  { cx: 52, cy: 84, r: 32 },
-  { cx: 92, cy: 56, r: 40 },
-  { cx: 144, cy: 50, r: 44 },
-  { cx: 190, cy: 80, r: 34 },
-  { cx: 122, cy: 88, r: 38 },
-] as const;
-const CLOUD_OUTLINE_WIDTH = 2.5;
-const CLOUD_SHADE_OFFSET_Y = -9;
-
 const CHAIN_LINK_SPACING = 34;
 const CHAIN_HEIGHT = 20;
 
@@ -38,7 +28,7 @@ type LockedUnitCoverProps = {
   lockRef: Ref<HTMLDivElement>;
 };
 
-/** Awan tembus pandang, rantai, dan gembok yang menyelimuti unit sampai Tes Unit sebelumnya lulus. */
+/** Kabut tipis, rantai, dan gembok yang menyelimuti unit sampai Tes Unit sebelumnya lulus. */
 export function LockedUnitCover({
   phase,
   previousUnitOrder,
@@ -59,9 +49,10 @@ export function LockedUnitCover({
           className={`absolute -translate-1/2 ${styles.cloud}`}
           style={cloud.style}
         >
-          <div className={`opacity-50 ${styles.cloudDrift}`}>
-            <CloudArt isFlipped={cloud.isFlipped} />
-          </div>
+          {/* Gradasi tanpa garis tepi supaya tampak seperti kabut halus, bukan gambar awan. */}
+          <div
+            className={`aspect-2/1 w-full rounded-full bg-radial from-card from-10% via-card/45 to-transparent to-70% ${styles.cloudDrift}`}
+          />
         </div>
       ))}
       <div
@@ -111,44 +102,6 @@ function UnitPadlock({ hint }: { hint: string }) {
         {hint}
       </p>
     </div>
-  );
-}
-
-function CloudArt({ isFlipped }: { isFlipped: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 240 130"
-      className={`h-auto w-full overflow-visible ${isFlipped ? "-scale-x-100" : ""}`}
-    >
-      <g className="fill-border-deco">
-        {CLOUD_PUFFS.map((puff) => (
-          <circle key={puff.cx} {...puff} r={puff.r + CLOUD_OUTLINE_WIDTH} />
-        ))}
-      </g>
-      <g className="fill-surface-strong">
-        {CLOUD_PUFFS.map((puff) => (
-          <circle key={puff.cx} {...puff} />
-        ))}
-      </g>
-      <g className="fill-card">
-        {CLOUD_PUFFS.map((puff) => (
-          <circle
-            key={puff.cx}
-            cx={puff.cx}
-            cy={puff.cy + CLOUD_SHADE_OFFSET_Y / 2}
-            r={puff.r + CLOUD_SHADE_OFFSET_Y / 2}
-          />
-        ))}
-      </g>
-      {/* Ukel Mega Mendung, senada dengan awan di latar Jalur Belajar. */}
-      <path
-        d="M66 84c0-17 25-17 25 0 0 10-13 10-13 2M136 70c0-21 31-21 31 0 0 13-17 13-17 2"
-        fill="none"
-        strokeWidth="3"
-        strokeLinecap="round"
-        className="stroke-highlight"
-      />
-    </svg>
   );
 }
 

@@ -28,14 +28,14 @@ type FooterBarProps = {
   children: ReactNode;
 };
 
-// Panel bawah selebar konten: di HP bertumpuk, di desktop pesan di kiri dan tombol di kanan.
+// Panel bawah selebar konten: di HP bertumpuk dengan jarak bawah lebih lega agar tombol mudah dijangkau, di desktop pesan di kiri dan tombol di kanan.
 function FooterBar({ className, children }: FooterBarProps) {
   return (
     <div
       data-result-bar
       className={`fixed inset-x-0 bottom-0 z-30 ${className}`}
     >
-      <div className="mx-auto flex w-full max-w-content flex-col gap-3 px-4 py-4 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:py-5">
+      <div className="mx-auto flex w-full max-w-content flex-col gap-3 px-4 pt-4 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1.25rem))] lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:py-5">
         {children}
       </div>
     </div>

@@ -8,6 +8,7 @@ import {
 import { GateTransitionOverlay } from "@/components/gate-transition/gate-transition-overlay";
 import { PageTransitionOverlay } from "@/components/page-transition/page-transition-overlay";
 import { ScrollNusa } from "@/components/shell/scroll-nusa";
+import { SpeechPlayingNotice } from "@/components/ui/speech-playing-notice";
 import { UI_TEXT } from "@/lib/ui-text";
 import "./globals.css";
 
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ScrollNusa />
         <PageTransitionOverlay />
         <GateTransitionOverlay />
+        <SpeechPlayingNotice />
       </body>
     </html>
   );

@@ -74,6 +74,12 @@ export const UI_TEXT = {
     title: (languageName: string) => `Yuk Belajar Bahasa ${languageName}!`,
     languageSwitcher: "Pilih bahasa yang mau dipelajari",
     addLanguage: "Tambah bahasa",
+    switchLoading: {
+      title: "Sebentar ya…",
+      modeBody: (modeName: string) => `Materi ${modeName} lagi disiapin`,
+      languageBody: (languageName: string) =>
+        `Lagi pindah ke Bahasa ${languageName}`,
+    },
     switchNotice: {
       title: {
         language: "Bahasa berhasil diganti!",
@@ -87,6 +93,7 @@ export const UI_TEXT = {
         aksara: (languageName: string) =>
           `Sekarang kamu di mode Aksara ${languageName}`,
       },
+      dismiss: "Tutup pemberitahuan",
     },
     streakTarget: (milestone: number) => `${milestone}`,
     streakAllReached: "Maks",
@@ -998,6 +1005,14 @@ export const UI_TEXT = {
       },
     },
   },
+  backgroundMusic: {
+    turnOff: "Matikan musik latar",
+    turnOn: "Nyalakan musik latar",
+  },
+  speechNotice: {
+    playing: "Suara sedang diputar…",
+    quote: (spokenText: string) => `“${spokenText}”`,
+  },
   lesson: {
     pageTitle: "Pelajaran",
     lockedTitle: "Pelajaran masih terkunci",
@@ -1005,13 +1020,27 @@ export const UI_TEXT = {
     exit: "Keluar dari pelajaran",
     explanation: {
       label: "Penjelasan",
+      eyebrow: (languageName: string) => `Penjelasan · Bahasa ${languageName}`,
+      nusaSays: "Nusa menjelaskan:",
+      overview: "Yang bakal kamu pelajari",
+      wordCount: (count: number) => `${count} kosakata baru`,
+      exampleCount: "1 contoh kalimat",
+      questionCount: (count: number) => `${count} soal latihan`,
       vocabulary: "Kosakata",
       vocabularyIntro:
-        "Pada pelajaran ini kamu akan mempelajari kosakata berikut.",
+        "Kenalan dulu sama kata-kata ini. Ketuk ikon suara buat dengar cara Nusa mengucapkannya.",
       meaning: "Arti",
       sound: "Suara",
       example: "Contoh kalimat",
-      note: "Catatan",
+      exampleIntro: "Begini kata-kata tadi dipakai dalam obrolan sehari-hari.",
+      translation: "Artinya",
+      note: "Catatan dari Nusa",
+      tipsTitle: "Cara belajarnya",
+      tips: [
+        "Dengarkan tiap kata, lalu tirukan pelan-pelan.",
+        "Baca contoh kalimatnya supaya tahu cara pakainya.",
+        "Lupa? Penjelasan ini bisa dibuka lagi setelah latihan selesai.",
+      ],
       start: "Mulai latihan",
       backToResult: "Kembali ke hasil",
       open: "Lihat Penjelasan",
@@ -2113,6 +2142,12 @@ export const UI_TEXT = {
     explanation: {
       examples: "Contoh",
       examplesIntro: "Begini aturan tadi dipakai dalam tulisan aksara.",
+      exampleCount: (count: number) => `${count} contoh aksara`,
+      tips: [
+        "Perhatikan bentuk tiap aksara dan cara bacanya.",
+        "Bandingkan contoh aksara dengan tulisan latinnya.",
+        "Lupa? Penjelasan ini bisa dibuka lagi setelah latihan selesai.",
+      ],
       continueToIntro: "Kenalan sama aksaranya",
     },
     intro: {

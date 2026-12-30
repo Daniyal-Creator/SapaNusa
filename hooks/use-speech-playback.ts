@@ -5,6 +5,7 @@ import {
   type SpeechRequest,
   type SpeechSynthesizer,
 } from "@/lib/adapters/speech";
+import { endSpeechNotice, startSpeechNotice } from "@/lib/speech-notice";
 
 // "loading": suara sedang disiapkan server dan belum terdengar; "playing": suaranya sudah terdengar.
 export type PlaybackStatus = "idle" | "loading" | "playing" | "failed";
@@ -26,6 +27,7 @@ export function useSpeechPlayback(
   async function play(request: SpeechRequest) {
     if (isPlaybackBusy(state.status)) return;
     setState({ status: "loading", rate: request.rate });
+    const playbackId = startSpeechNotice(request.text);
     try {
       await synthesize(request, () =>
         setState({ status: "playing", rate: request.rate }),
@@ -33,6 +35,8 @@ export function useSpeechPlayback(
       setState({ status: "idle", rate: request.rate });
     } catch {
       setState({ status: "failed", rate: request.rate });
+    } finally {
+      endSpeechNotice(playbackId);
     }
   }
 

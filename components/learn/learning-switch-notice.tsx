@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { type CSSProperties, useState } from "react";
 import { useExpiringState } from "@/hooks/use-expiring-state";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
@@ -69,17 +70,23 @@ export function LearningSwitchNotice({
         <NoticeCard
           key={`${notice.languageCode}:${notice.mode}`}
           notice={notice}
+          onDismiss={() => setNotice(null)}
         />
       )}
     </div>
   );
 }
 
-function NoticeCard({ notice }: { notice: Notice }) {
+type NoticeCardProps = {
+  notice: Notice;
+  onDismiss: () => void;
+};
+
+function NoticeCard({ notice, onDismiss }: NoticeCardProps) {
   return (
     <div className="relative animate-notice">
       <NoticeConfetti />
-      <div className="relative flex items-center gap-3 rounded-3xl border-2 border-gold bg-ribbon py-2.5 pr-6 pl-3 text-page shadow-popup">
+      <div className="relative flex items-center gap-3 rounded-3xl border-2 border-gold bg-ribbon px-3 py-2.5 text-page shadow-popup">
         <span aria-hidden="true" className="animate-notice-medal shrink-0">
           <NoticeMedal notice={notice} />
         </span>
@@ -91,6 +98,14 @@ function NoticeCard({ notice }: { notice: Notice }) {
             {describeSelection(notice)}
           </span>
         </p>
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label={text.dismiss}
+          className="pointer-events-auto grid size-9 shrink-0 cursor-pointer place-items-center self-start rounded-full text-gold-light transition-colors hover:bg-page/15 hover:text-page"
+        >
+          <X aria-hidden="true" className="size-5" />
+        </button>
       </div>
     </div>
   );

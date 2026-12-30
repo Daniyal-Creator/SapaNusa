@@ -9,6 +9,7 @@ import {
   MAX_RECORDING_MS,
   type RecorderProblem,
 } from "./use-recorder";
+import { useQuietMusicWhile } from "./use-quiet-music-while";
 
 const SAMPLE_MS = 50;
 const SPACE_KEY = " ";
@@ -71,6 +72,8 @@ export function useHoldToTalk({
 }: UseHoldToTalkOptions) {
   const [isRecording, setIsRecording] = useState(false);
   const [problem, setProblem] = useState<RecorderProblem | null>(null);
+  // Musik latar dipelankan agar tidak ikut terekam dan mengganggu transkrip.
+  useQuietMusicWhile(isRecording);
   const microphoneRef = useRef<Promise<Microphone> | null>(null);
   const activeRef = useRef<ActiveRecording | null>(null);
   const isHeldRef = useRef(false);

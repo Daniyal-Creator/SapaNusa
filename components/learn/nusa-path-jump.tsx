@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { preload } from "react-dom";
 import { Nusa } from "@/components/nusa/nusa";
 import { type PoseFrame, PoseSequence } from "@/components/nusa/pose-sequence";
@@ -25,8 +25,8 @@ import {
 const JUMP_CANVAS_ASPECT_RATIO = "550 / 650";
 const JUMP_CANVAS_WIDTH = "126.5%";
 
-const FRAME_FADE_IN_MS = 80;
-const HANDOFF_FADE_MS = 220;
+// Pose berganti seketika: memudarkan pose baru di atas pose lama sempat menampilkan dua Nusa sekaligus.
+const FRAME_FADE_IN_MS = 0;
 
 // Ancang-ancang dan mendarat ditahan lebih lama dari pose di udara supaya mata sempat menangkap gerakannya.
 const JUMP_FRAMES: PoseFrame<PathJumpPose>[] = [
@@ -47,7 +47,7 @@ function getJumpFrames(durationMs: number): PoseFrame<PathJumpPose>[] {
   }));
 }
 
-type JumpPhase = "jumping" | "handoff" | "settled";
+type JumpPhase = "jumping" | "settled";
 
 /** Arah hadap Nusa di jalur tegak (layar sempit) dan jalur mendatar (mulai `lg`). */
 export type ResponsiveFacing = { compact: HopFacing; wide: HopFacing };
@@ -96,22 +96,12 @@ export function NusaPathJump({
   }
 
   // Nusa biasa baru dipasang setelah mendarat, agar ekspresinya (misalnya lompat senang) dimulai sesudah lompatan.
+  // Pose lompat langsung diganti tanpa saling tumpang, supaya tidak ada dua Nusa yang tampil bersamaan.
   useEffect(() => {
     if (!shouldPlayTravelJump(hopCount, hopKind)) return;
 
-    const handoffTimeoutId = setTimeout(
-      () =>
-        setPhase((current) => (current === "jumping" ? "handoff" : current)),
-      durationMs,
-    );
-    const settleTimeoutId = setTimeout(
-      () => setPhase("settled"),
-      durationMs + HANDOFF_FADE_MS,
-    );
-    return () => {
-      clearTimeout(handoffTimeoutId);
-      clearTimeout(settleTimeoutId);
-    };
+    const settleTimeoutId = setTimeout(() => setPhase("settled"), durationMs);
+    return () => clearTimeout(settleTimeoutId);
   }, [hopCount, hopKind, durationMs]);
 
   if (phase === "jumping") {
@@ -140,35 +130,17 @@ export function NusaPathJump({
     />
   );
 
-  if (phase === "settled") {
-    if (hopCount > 0 && hopKind === "in-place") {
-      return <div className="motion-safe:animate-nusa-hop">{restingNusa}</div>;
-    }
-    return restingNusa;
+  if (hopCount > 0 && hopKind === "in-place") {
+    return <div className="motion-safe:animate-nusa-hop">{restingNusa}</div>;
   }
-
-  return (
-    <div className="relative w-full">
-      {restingNusa}
-      <div className="absolute inset-0">
-        <JumpStage outfit={outfit} facing={facing}>
-          <PoseImage
-            outfit={outfit}
-            pose="jump-stand"
-            className={styles.handoff}
-            style={{ animationDuration: `${HANDOFF_FADE_MS}ms` }}
-          />
-        </JumpStage>
-      </div>
-    </div>
-  );
+  return restingNusa;
 }
 
 type JumpStageProps = {
   outfit: NusaOutfit;
   facing: ResponsiveFacing;
-  /** Lama lengkung lompatan, hanya saat melompat; saat serah terima ke Nusa biasa pose sudah di tanah. */
-  arcDurationMs?: number;
+  /** Lama lengkung lompatan. */
+  arcDurationMs: number;
   children: ReactNode;
 };
 
@@ -180,10 +152,10 @@ function JumpStage({
 }: JumpStageProps) {
   return (
     <div
-      className={`relative w-full ${arcDurationMs ? styles.arc : ""}`}
+      className={`relative w-full ${styles.arc}`}
       style={{
         aspectRatio: NUSA_RIGS[outfit].aspectRatio,
-        ...(arcDurationMs && { animationDuration: `${arcDurationMs}ms` }),
+        animationDuration: `${arcDurationMs}ms`,
       }}
     >
       <div
@@ -196,21 +168,5 @@ function JumpStage({
         {children}
       </div>
     </div>
-  );
-}
-
-type PoseImageProps = {
-  outfit: NusaOutfit;
-  pose: PathJumpPose;
-  className: string;
-  style: CSSProperties;
-};
-
-function PoseImage({ outfit, pose, className, style }: PoseImageProps) {
-  return (
-    <span
-      className={`absolute inset-0 bg-contain bg-bottom bg-no-repeat ${className}`}
-      style={{ ...style, backgroundImage: `url(${getLayerSrc(outfit, pose)})` }}
-    />
   );
 }

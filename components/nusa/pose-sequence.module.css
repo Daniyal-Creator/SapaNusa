@@ -27,7 +27,9 @@
   }
 }
 
+/* Tersembunyi sejak awal keyframe: dengan jeda pecahan milidetik, Chrome bisa berhenti di progres 0,999 dan pose lama tetap terlihat. */
 @keyframes frame-hide {
+  from,
   to {
     visibility: hidden;
   }

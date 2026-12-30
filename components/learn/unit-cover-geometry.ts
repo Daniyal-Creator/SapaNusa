@@ -6,7 +6,6 @@ type CloudPlacement = { left: number; top: number; width: number };
 export type CoverCloud = {
   id: string;
   style: CssVariables;
-  isFlipped: boolean;
 };
 
 export const COVER_CLOUD_COUNT = 20;
@@ -78,7 +77,6 @@ export function buildCoverClouds(): CoverCloud[] {
     const wide = getCloudPlacement(index, WIDE_GRID);
     return {
       id: `cloud-${index}`,
-      isFlipped: index % 3 === 1,
       style: {
         "--compact-left": `${compact.left}%`,
         "--compact-top": `${compact.top}%`,

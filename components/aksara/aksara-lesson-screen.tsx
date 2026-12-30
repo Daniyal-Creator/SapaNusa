@@ -9,6 +9,7 @@ import { LESSON_COLUMN_CLASSES } from "@/components/lesson/lesson-stage";
 import { OpenExplanationButton } from "@/components/lesson/open-explanation-button";
 import { Button } from "@/components/ui/button";
 import { useAksaraKeyboardToggle } from "@/hooks/use-aksara-keyboard-toggle";
+import { useAnswerSound } from "@/hooks/use-answer-sound";
 import { usePreloadSavingScene } from "@/hooks/use-saving-puppet";
 import {
   checkAksaraAnswer,
@@ -19,6 +20,7 @@ import {
 } from "@/lib/aksara/check-answer";
 import type { UnitTestSummary } from "@/lib/achievement/achievements";
 import type { AksaraKeyGroup, AksaraLesson } from "@/lib/aksara/types";
+import { getAnswerOutcome } from "@/lib/sound/answer-sound";
 import type { LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
 import {
@@ -108,6 +110,11 @@ export function AksaraLessonScreen({
   }, []);
 
   const isFinished = session.phase === "finished";
+  useAnswerSound(
+    session.phase === "feedback"
+      ? getAnswerOutcome(session.results[session.questionIndex])
+      : null,
+  );
   const openExplanation =
     explanation && isIntroDone && canOpenExplanation(session)
       ? () => dispatch({ type: "openExplanation" })
@@ -117,6 +124,7 @@ export function AksaraLessonScreen({
       title={lessonTitle}
       content={explanation}
       languageCode={languageCode}
+      questionCount={questions.length}
       actionLabel={getExplanationActionLabel(isFinished, isIntroDone)}
       onAction={() => dispatch({ type: "closeExplanation" })}
       backHref={backHref}
@@ -265,7 +273,7 @@ function getBottomSpaceClasses(
   isKeyboardOpen: boolean,
 ) {
   if (!showsKeyboard)
-    return "pb-3 max-lg:has-data-result-bar:pb-48 lg:pb-28 compact-desktop:pb-3";
+    return "pb-3 max-lg:has-data-result-bar:pb-52 lg:pb-28 compact-desktop:pb-3";
   return isKeyboardOpen ? "pb-[26rem] lg:pb-4" : "pb-48 lg:pb-4";
 }
 

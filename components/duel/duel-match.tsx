@@ -6,8 +6,10 @@ import { Nusa } from "@/components/nusa/nusa";
 import { GameTourOverlay } from "@/components/guide/game-tour-overlay";
 import { LobbyLandscape } from "@/components/room/lobby-landscape";
 import { FocusPlaceholder } from "@/components/shell/focus-placeholder";
+import { MusicToggle } from "@/components/ui/music-toggle";
 import { useDuelMatch, type RoundQuestion } from "@/hooks/use-duel-match";
 import { useGameTour } from "@/hooks/use-game-tour";
+import { useHitSound } from "@/hooks/use-hit-sound";
 import type { KerisState } from "@/hooks/use-nusa-puppet";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useRepeatingCount } from "@/hooks/use-repeating-count";
@@ -30,6 +32,9 @@ const text = UI_TEXT.duel;
 
 // Di layar lebar keris dilempar ke lawan; di HP maskot menyerang dari dekat dengan keris di tangan.
 const WIDE_SCREEN_QUERY = "(min-width: 64rem)";
+// Sama dengan jeda animasi kilat benturan (keris dilempar) dan guncangan serangan dekat di globals.css.
+const KERIS_IMPACT_MS = 900;
+const MELEE_IMPACT_MS = 450;
 
 // Soal contoh selama tur pertama; tidak bisa dijawab dan bukan Ronde dari server.
 const TOUR_PREVIEW_QUESTION: RoundQuestion = {
@@ -185,6 +190,10 @@ export function DuelMatch({
     isMatchSettled && loserId !== null,
     VICTORY_CHEER_INTERVAL_MS,
   );
+  useHitSound(
+    attackerId === player.id ? String(state.roundNumber) : null,
+    isWideScreen ? KERIS_IMPACT_MS : MELEE_IMPACT_MS,
+  );
   const isPreviewing = !question && tour.isHoldingStart;
   const shownQuestion =
     question ?? (isPreviewing ? TOUR_PREVIEW_QUESTION : null);
@@ -213,7 +222,8 @@ export function DuelMatch({
       )}
       <LobbyLandscape languageCode={languageCode} isBlurred />
       {!isMatchSettled && (
-        <div className="z-20 flex justify-end px-4 pt-3 lg:absolute lg:top-6 lg:right-8 lg:p-0">
+        <div className="z-20 flex justify-end gap-2 px-4 pt-3 lg:absolute lg:top-6 lg:right-8 lg:p-0">
+          <MusicToggle className="size-11! border-2! border-card! bg-card/95! text-heading! shadow-[0_4px_0_var(--color-heading)] lg:size-12!" />
           <LeaveMatch className="inline-flex min-h-11 cursor-pointer items-center rounded-full border-2 border-card bg-card/95 px-4 text-sm font-extrabold text-heading shadow-[0_4px_0_var(--color-heading)] transition-colors hover:bg-highlight lg:min-h-12" />
         </div>
       )}
