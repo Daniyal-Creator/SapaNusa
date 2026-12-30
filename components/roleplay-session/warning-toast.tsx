@@ -13,6 +13,8 @@ type WarningToastProps = {
   /** Saran AI untuk kembali ke topik; menggantikan contoh kalimat pada Peringatan keluar topik. */
   topicHint?: string;
   languageCode: LanguageCode;
+  /** Jumlah pesan lain yang antre di HP (hanya satu pesan tampil di sana). */
+  moreCount?: number;
   onDismiss: () => void;
 };
 
@@ -22,6 +24,7 @@ export function WarningToast({
   example,
   topicHint,
   languageCode,
+  moreCount = 0,
   onDismiss,
 }: WarningToastProps) {
   const message = text[kind];
@@ -33,14 +36,25 @@ export function WarningToast({
       role="alert"
       className="flex items-center gap-2 rounded-2xl border-2 border-gold bg-ribbon py-2 pr-2.5 pl-1 text-page shadow-popup"
     >
-      <Nusa outfit={languageCode} mood="think" className="w-12 shrink-0" />
+      <Nusa
+        outfit={languageCode}
+        mood="think"
+        className="w-10 shrink-0 lg:w-12"
+      />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <b className="font-heading text-lg leading-tight text-gold">
+        <b className="font-heading text-base leading-tight text-gold lg:text-lg">
           {message.title}
         </b>
-        <span className="text-sm leading-snug">{body}</span>
+        <span className="text-sm leading-snug max-lg:line-clamp-2">{body}</span>
         <span className="text-xs font-bold text-highlight">
-          {text.count(count, MAX_WARNINGS)} · {text.rule}
+          {text.count(count, MAX_WARNINGS)}
+          <span className="max-lg:hidden"> · {text.rule}</span>
+          {moreCount > 0 && (
+            <span className="lg:hidden">
+              {" "}
+              · {UI_TEXT.roleplay.moreMessages(moreCount)}
+            </span>
+          )}
         </span>
       </div>
       <button

@@ -98,7 +98,6 @@ type Posture = Partial<Record<NusaJoint, Partial<JointMotion>>>;
 type RankProfile = {
   posture: Posture;
   mouth: NusaMouth;
-  closedEyes: boolean;
   tailPeriodMs: number;
   tailAmplitudeDeg: number;
   breathPeriodMs: number;
@@ -123,7 +122,6 @@ const RANK_PROFILES: Record<PodiumRank, RankProfile> = {
       "forearm-right": { rotation: -26 },
     },
     mouth: "grin",
-    closedEyes: false,
     tailPeriodMs: 1450,
     tailAmplitudeDeg: 9,
     breathPeriodMs: 2800,
@@ -146,7 +144,6 @@ const RANK_PROFILES: Record<PodiumRank, RankProfile> = {
       "forearm-right": { rotation: -34 },
     },
     mouth: "grin",
-    closedEyes: false,
     tailPeriodMs: 1750,
     tailAmplitudeDeg: 7.5,
     breathPeriodMs: 3100,
@@ -159,7 +156,7 @@ const RANK_PROFILES: Record<PodiumRank, RankProfile> = {
     glintPeriodMs: 3400,
     glintOffsetMs: 950,
   },
-  // Juara 3: mata terpejam senang (^ ^), mengangkat piala perunggu bintang di kiri & kepalan semangat di kanan.
+  // Juara 3: mata terbuka berbinar, mengangkat piala perunggu bintang di kiri & kepalan semangat di kanan.
   3: {
     posture: {
       head: { rotation: -4 },
@@ -169,7 +166,6 @@ const RANK_PROFILES: Record<PodiumRank, RankProfile> = {
       "forearm-right": { rotation: -28 },
     },
     mouth: "grin",
-    closedEyes: true,
     tailPeriodMs: 1600,
     tailAmplitudeDeg: 8.5,
     breathPeriodMs: 2950,
@@ -516,10 +512,7 @@ function resolveEyes(
   burstProgress: number,
   isSettled: boolean,
 ): PuppetFrame["eyes"] {
-  if (profile.closedEyes) {
-    return { left: 0, right: 0 };
-  }
-  // Saat bersorak (klik/mendarat), Juara 1 & 2 memejamkan mata bahagia sesaat di puncak lompatan.
+  // Saat bersorak (klik/mendarat), ketiga juara memejamkan mata bahagia sesaat di puncak lompatan.
   if (burstProgress > 0.12 && burstProgress < 0.65) {
     return { left: 0, right: 0 };
   }

@@ -41,6 +41,9 @@ type ActorInfo = Omit<StageActorProps, "side" | "line" | "languageCode">;
 const GAME_PILL =
   "rounded-full border-2 border-card bg-card/95 shadow-[0_4px_0_var(--color-heading)]";
 type FinishState = "idle" | "saving" | "failed";
+type SessionMessage = "finished" | "warning" | "notice";
+// Di HP hanya satu pesan tampil sekaligus, yang paling penting lebih dulu.
+const MESSAGE_PRIORITY: SessionMessage[] = ["finished", "warning", "notice"];
 
 type SessionLayoutProps = {
   session: RoleplaySession;
@@ -93,6 +96,21 @@ export function SessionLayout({
   const { minutes, seconds } = splitRemaining(session.remainingMs);
   const nextGoalIndex = session.goals.findIndex((isDone) => !isDone);
   const isAllGoalsDone = nextGoalIndex === -1;
+  const activeMessages = MESSAGE_PRIORITY.filter(
+    (kind) =>
+      (kind === "finished" && !session.isActive) ||
+      (kind === "warning" && session.activeWarning !== null) ||
+      (kind === "notice" && Boolean(notice)),
+  );
+  const phoneMessage = activeMessages[0];
+  const moreCount = Math.max(0, activeMessages.length - 1);
+  const phoneOnly = (kind: SessionMessage) =>
+    kind === phoneMessage ? "max-lg:order-4" : "max-lg:hidden";
+  const moreLabel = moreCount > 0 && (
+    <span className="block text-xs lg:hidden">
+      {text.moreMessages(moreCount)}
+    </span>
+  );
   const latestLine = (speaker: Speaker) =>
     session.lines.findLast((line) => line.speaker === speaker)?.text ?? null;
 
@@ -167,12 +185,12 @@ export function SessionLayout({
         />
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-6 lg:px-8 lg:pt-4 lg:pb-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
+      <div className="flex min-h-0 flex-1 flex-col gap-2.5 pt-2.5 pb-3 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-6 lg:px-8 lg:pt-4 lg:pb-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <section
           aria-label={text.stageLabel}
-          className="flex min-h-56 flex-1 flex-col items-center"
+          className="flex min-h-56 flex-1 flex-col items-center max-lg:order-3"
         >
-          <p className="mx-3 mt-3 max-w-md rounded-full bg-heading/75 px-3.5 py-1.5 text-center text-xs font-bold text-page lg:mt-1 lg:text-sm">
+          <p className="mx-3 max-w-md rounded-full bg-heading/75 px-3.5 py-1.5 text-center text-xs font-bold text-page lg:mt-1 lg:text-sm">
             {transcriptIntro}
           </p>
           <div
@@ -194,47 +212,54 @@ export function SessionLayout({
           </div>
         </section>
 
-        <aside className="flex shrink-0 flex-col gap-2.5 px-3 pb-3 lg:min-h-0 lg:gap-3 lg:px-0 lg:pb-0">
-          {/* Di HP kartu jadi laci: tempatnya setinggi judul kartu, dan saat dibuka kartu memanjang ke atas menutupi panggung. */}
-          <div className="relative h-15 shrink-0 lg:flex lg:h-auto lg:min-h-0 lg:shrink lg:flex-col">
+        {/* Di HP isi kolom ini disusun ulang (contents + order): kartu di atas panggung, satu pesan dan tombol di bawah. */}
+        <aside className="contents lg:flex lg:min-h-0 lg:shrink-0 lg:flex-col lg:gap-3">
+          {/* Di HP kartu jadi laci: tempatnya setinggi judul kartu, dan saat dibuka kartu memanjang ke bawah menutupi panggung. */}
+          <div className="relative mx-3 h-15 shrink-0 max-lg:order-1 lg:mx-0 lg:flex lg:h-auto lg:min-h-0 lg:shrink lg:flex-col">
             <RoleplayCardPanel card={card} completedGoals={session.goals} />
           </div>
           {isAllGoalsDone && (
-            <p className="rounded-2xl border-2 border-card bg-success px-3 py-2.5 text-sm font-bold text-page shadow-[0_4px_0_var(--color-heading)]">
-              {text.allGoalsDone}
+            <p className="border-2 border-card bg-success font-bold text-page shadow-[0_4px_0_var(--color-heading)] max-lg:order-2 max-lg:mx-auto max-lg:rounded-full max-lg:px-3.5 max-lg:py-1 max-lg:text-xs lg:rounded-2xl lg:px-3 lg:py-2.5 lg:text-sm">
+              <span className="lg:hidden">{text.allGoalsDoneShort}</span>
+              <span className="max-lg:hidden">{text.allGoalsDone}</span>
             </p>
           )}
           {notice && (
             <p
               role="alert"
-              className="rounded-2xl border-2 border-card bg-card/95 px-3 py-2 text-sm font-bold text-danger shadow-[0_4px_0_var(--color-heading)]"
+              className={`rounded-2xl border-2 border-card bg-card/95 px-3 py-2 text-sm font-bold text-danger shadow-[0_4px_0_var(--color-heading)] max-lg:mx-3 ${phoneOnly("notice")}`}
             >
               {notice}
+              {phoneMessage === "notice" && moreLabel}
             </p>
           )}
           {session.activeWarning && (
-            <WarningToast
-              kind={session.activeWarning}
-              count={session.warningCount}
-              example={card.exampleLines[Math.max(0, nextGoalIndex)]}
-              topicHint={session.topicHint}
-              languageCode={languageCode}
-              onDismiss={session.dismissWarning}
-            />
+            <div className={`max-lg:mx-3 ${phoneOnly("warning")}`}>
+              <WarningToast
+                kind={session.activeWarning}
+                count={session.warningCount}
+                example={card.exampleLines[Math.max(0, nextGoalIndex)]}
+                topicHint={session.topicHint}
+                languageCode={languageCode}
+                moreCount={phoneMessage === "warning" ? moreCount : 0}
+                onDismiss={session.dismissWarning}
+              />
+            </div>
           )}
           {!session.isActive && (
             <p
               role="status"
-              className="rounded-2xl border-2 border-card bg-highlight px-3 py-2.5 text-center text-sm font-bold shadow-[0_4px_0_var(--color-heading)]"
+              className={`rounded-2xl border-2 border-card bg-highlight px-3 py-2.5 text-center text-sm font-bold shadow-[0_4px_0_var(--color-heading)] max-lg:mx-3 ${phoneOnly("finished")}`}
             >
               {session.status !== "active" && text.finished[session.status]}{" "}
               {finishState === "failed"
                 ? text.finished.failed
                 : text.finished.preparing}
+              {phoneMessage === "finished" && moreLabel}
             </p>
           )}
 
-          <footer className="flex flex-wrap items-center gap-3 rounded-3xl border-2 border-card bg-card/95 p-3 shadow-[0_4px_0_var(--color-heading)] lg:mt-auto">
+          <footer className="flex flex-wrap items-center gap-3 rounded-3xl border-2 border-card bg-card/95 p-3 shadow-[0_4px_0_var(--color-heading)] max-lg:order-5 max-lg:mx-3 lg:mt-auto">
             {controls}
             {finishState === "failed" ? (
               <Button onClick={finish} className="flex-1">

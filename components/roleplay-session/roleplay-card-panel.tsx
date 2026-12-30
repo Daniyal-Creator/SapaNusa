@@ -30,7 +30,7 @@ export function RoleplayCardPanel({
   return (
     <section
       data-guide-target="session-card"
-      className="absolute inset-x-0 bottom-0 z-20 flex max-h-[62dvh] min-h-0 flex-col overflow-hidden rounded-3xl border-2 border-card bg-card shadow-[0_4px_0_var(--color-heading)] lg:static lg:max-h-none"
+      className="absolute inset-x-0 top-0 z-20 flex max-h-[62dvh] min-h-0 flex-col overflow-hidden rounded-3xl border-2 border-card bg-card shadow-[0_4px_0_var(--color-heading)] lg:static lg:max-h-none"
     >
       <button
         type="button"

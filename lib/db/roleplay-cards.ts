@@ -1,4 +1,5 @@
 import type { LanguageCode } from "@/lib/languages";
+import { CARDS_PER_CHOICE } from "@/lib/game/roleplay-card-choice";
 import { ROLEPLAY_CARD_SEEDS } from "./roleplay-card-seeds";
 
 export type RoleplayGoal = {
@@ -18,8 +19,6 @@ export type RoleplayCard = {
   goals: RoleplayGoal[];
   exampleLines: string[];
 };
-
-export const CARDS_PER_CHOICE = 3;
 
 // Kartu Roleplay tetap di kode (ADR 0001), dibaca lewat fungsi ini saja.
 

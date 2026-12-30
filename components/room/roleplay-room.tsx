@@ -221,10 +221,12 @@ export function RoleplayRoom({
   if (isPickingCard) {
     return (
       <CardPicker
-        learnerId={player.id}
+        self={player}
+        partner={lobby.opponent}
         outfit={languageCode}
         roomCode={roomCode}
         listenForEvents={lobby.listenForEvents}
+        onPickChange={lobby.setCardPick}
       />
     );
   }
