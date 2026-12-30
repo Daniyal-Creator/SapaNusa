@@ -1,0 +1,29 @@
+/* Cap turun dari atas lalu menekan kartu; saat dikunci, cap ditekan sekali lagi lebih mantap. */
+@media (prefers-reduced-motion: no-preference) {
+  .stamp {
+    animation: stamp-drop 0.32s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+
+  .pressed {
+    animation: stamp-press 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+}
+
+@keyframes stamp-drop {
+  from {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
+@keyframes stamp-press {
+  0% {
+    scale: 1.35;
+  }
+  60% {
+    scale: 0.92;
+  }
+  100% {
+    scale: 1;
+  }
+}

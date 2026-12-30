@@ -44,6 +44,7 @@ export function useLobby({ roomCode, self }: UseLobbyOptions) {
     isEveryoneReady: isSelfReady && !!opponent?.isReady,
     toggleReady,
     listenForEvents: channel.listenForEvents,
+    setCardPick: channel.setCardPick,
   };
 }
 

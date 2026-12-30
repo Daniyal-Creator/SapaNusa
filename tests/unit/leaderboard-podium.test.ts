@@ -44,13 +44,27 @@ describe("podium leaderboard helpers", () => {
     expect(TROPHY_HOLD_SIDE[2]).toBe("right");
     expect(TROPHY_HOLD_SIDE[3]).toBe("left");
 
-    // Juara 1 & 2 bermata terbuka cerah; Juara 3 tersenyum mata terpejam (^ ^).
+    // Ketiga juara bermata terbuka cerah saat diam (Juara 3 tidak lagi terpejam terus).
     expect(first.eyes).toEqual({ left: 1, right: 1 });
     expect(second.eyes).toEqual({ left: 1, right: 1 });
-    expect(third.eyes).toEqual({ left: 0, right: 0 });
+    expect(third.eyes).toEqual({ left: 1, right: 1 });
     expect(first.joints["upper-arm-left"].rotation).toBeGreaterThan(
       third.joints["upper-arm-left"].rotation,
     );
+  });
+
+  it("Juara 3 membuka mata saat animasi diam berjalan, bukan terpejam terus", () => {
+    const opennessSamples = Array.from(
+      { length: 40 },
+      (_, index) =>
+        getPodiumPuppetFrame(3, {
+          clockMs: index * 250,
+          sinceBurstMs: Number.POSITIVE_INFINITY,
+        }).eyes.left,
+    );
+    expect(
+      opennessSamples.filter((openness) => openness > 0.9).length,
+    ).toBeGreaterThan(30);
   });
 
   it("memicu lompatan bersorak dan mata bahagia saat interaksi klik/mendarat", () => {

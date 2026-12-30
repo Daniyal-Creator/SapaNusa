@@ -1,5 +1,6 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { z } from "zod";
+import { cardPickSchema, type CardPick } from "@/lib/game/roleplay-card-choice";
 import { roomTopic } from "@/lib/game/room";
 import { NUSA_OUTFIT_NAMES } from "@/lib/nusa-outfit";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -10,11 +11,13 @@ const lobbyMemberSchema = z.object({
   level: z.int(),
   isReady: z.boolean(),
   outfit: z.enum(NUSA_OUTFIT_NAMES),
+  // Kosong di luar layar pilih kartu; pemain versi lama tidak mengirimnya sama sekali.
+  cardPick: cardPickSchema.nullable().default(null),
 });
 
 export type LobbyMember = z.infer<typeof lobbyMemberSchema>;
 /** Data diri pemain yang tidak berubah selama di Room; status siap dikelola channel. */
-export type LobbyIdentity = Omit<LobbyMember, "isReady">;
+export type LobbyIdentity = Omit<LobbyMember, "isReady" | "cardPick">;
 
 type LobbyListener = (members: LobbyMember[]) => void;
 export type RoomEventListener = (name: string, payload: unknown) => void;
@@ -25,6 +28,8 @@ export type RoomChannel = {
   setReady: (isReady: boolean) => void;
   /** Bahasa Room berganti di Ruang Tunggu Ruang Peran, jadi busana dan Level pemain ikut diperbarui. */
   setIdentity: (identity: LobbyIdentity) => void;
+  /** Kartu yang sedang dilirik atau dikunci di layar pilih kartu, supaya partner melihatnya seketika. */
+  setCardPick: (pick: CardPick | null) => void;
   /** Event game dari server (round:start, match:end, dan seterusnya). Mengembalikan fungsi berhenti mendengar. */
   listenForEvents: (listener: RoomEventListener) => () => void;
 };
@@ -51,8 +56,13 @@ export function joinRoomChannel(
   // lalu dikirim sekaligus saat status SUBSCRIBED.
   let channel: RealtimeChannel | null = null;
   let isJoined = false;
-  let presence: LobbyMember = { ...self, isReady: false };
+  let presence: LobbyMember = { ...self, isReady: false, cardPick: null };
   const eventListeners = new Set<RoomEventListener>();
+
+  function updatePresence(change: Partial<LobbyMember>) {
+    presence = { ...presence, ...change };
+    if (isJoined) void channel?.track(presence);
+  }
 
   return {
     subscribe(listener) {
@@ -81,12 +91,13 @@ export function joinRoomChannel(
       };
     },
     setReady(isReady) {
-      presence = { ...presence, isReady };
-      if (isJoined) void channel?.track(presence);
+      updatePresence({ isReady });
     },
     setIdentity(identity) {
-      presence = { ...identity, isReady: presence.isReady };
-      if (isJoined) void channel?.track(presence);
+      updatePresence(identity);
+    },
+    setCardPick(cardPick) {
+      updatePresence({ cardPick });
     },
     listenForEvents(listener) {
       eventListeners.add(listener);

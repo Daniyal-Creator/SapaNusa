@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildDrawSequence,
   resolveCardChoice,
   tallyCardVotes,
 } from "@/lib/game/roleplay-card-choice";
@@ -34,6 +35,21 @@ describe("tallyCardVotes", () => {
     expect(tallyCardVotes(["warung", "pasar"], () => 0.7)).toEqual({
       cardId: "pasar",
       wasDrawn: true,
+    });
+  });
+});
+
+describe("buildDrawSequence", () => {
+  it("lands straight on the card when both players picked it", () => {
+    expect(buildDrawSequence("warung", "warung", "warung")).toEqual(["warung"]);
+  });
+
+  it("alternates between both picks and ends on the chosen card", () => {
+    const sequence = buildDrawSequence("warung", "pasar", "pasar");
+    expect(sequence.at(-1)).toBe("pasar");
+    expect(new Set(sequence)).toEqual(new Set(["warung", "pasar"]));
+    sequence.slice(1).forEach((cardId, index) => {
+      expect(cardId).not.toBe(sequence[index]);
     });
   });
 });

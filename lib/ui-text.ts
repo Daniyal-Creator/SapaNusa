@@ -354,11 +354,36 @@ export const UI_TEXT = {
     cards: {
       title: "Pilih Kartu Roleplay",
       intro:
-        "Pilih satu situasi yang seru. Kalau pilihan kalian beda, kartunya diundi ya!",
+        "Pilih bareng partnermu. Kalian bisa lihat kartu yang lagi dilirik satu sama lain. Kalau beda, kartunya diundi ya!",
       roles: (roleA: string, roleB: string) => `${roleA} dan ${roleB}`,
-      choose: "Pilih kartu ini",
-      waiting: "Lagi nunggu pilihan partnermu…",
+      cardNumber: (number: number) => `Kartu ${number}`,
+      goalCount: (count: number) => `${count} Tujuan`,
+      shuffling: "Lagi ngocok kartu…",
+      you: "Kamu",
+      partnerFallback: "Partner",
+      together: "Kompak!",
+      lockedBy: (name: string) => `${name} sudah mengunci kartu ini`,
+      lookingBy: (name: string) => `${name} lagi melirik kartu ini`,
+      selfBubble: {
+        browsing: "Pilih kartu yang paling seru, yuk!",
+        looking: (title: string) => `Hmm, "${title}" kayaknya seru…`,
+        locked: (title: string) => `Aku kunci "${title}"!`,
+      },
+      drawingBubble: "Deg-degan nih…",
+      readyBubble: "Ayo mulai ngobrol!",
+      partnerBubble: {
+        absent: "Sebentar, aku nyambung dulu…",
+        browsing: "Aku lagi lihat-lihat kartunya…",
+        looking: (title: string) => `Hmm, aku lirik "${title}"…`,
+        sameLook: (title: string) => `Eh, aku juga suka "${title}"!`,
+        locked: (title: string) => `Aku kunci "${title}"!`,
+      },
+      choose: "Kunci kartu ini",
+      pickFirst: "Pilih satu kartu dulu",
+      waiting: (name: string) => `Lagi nunggu ${name} mengunci kartunya…`,
+      partnerLocked: (name: string) => `${name} sudah mengunci. Giliran kamu!`,
       failed: "Pilihan kartunya belum kesimpen. Coba klik lagi, ya!",
+      drawing: "Pilihan kalian beda, kartunya lagi diundi…",
       chosenTitle: "Kartu terpilih!",
       same: "Wah kompak, pilihan kalian sama!",
       drawn: "Pilihan kalian beda, jadi kartunya diundi nih.",
@@ -401,6 +426,8 @@ export const UI_TEXT = {
     chunkFailed: "Ucapanmu barusan belum ketangkep. Coba ulangi, ya.",
     allGoalsDone:
       "Mantap, semua Tujuan tercapai! Tutup sesi buat lihat Laporan Koreksimu.",
+    allGoalsDoneShort: "Semua Tujuan tercapai · boleh selesai",
+    moreMessages: (count: number) => `+${count} pesan lain`,
     warnings: {
       count: (count: number, max: number) => `Peringatan ${count} dari ${max}`,
       silence: {
