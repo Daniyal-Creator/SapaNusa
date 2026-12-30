@@ -9,8 +9,10 @@ import {
   type SpeakingPhase,
   type SpeakingProblem,
 } from "@/hooks/use-speaking-question";
+import { useAnswerSound } from "@/hooks/use-answer-sound";
 import { useDelayedValue } from "@/hooks/use-delayed-value";
 import { useSpeechPlayback } from "@/hooks/use-speech-playback";
+import { getAnswerOutcome } from "@/lib/sound/answer-sound";
 import type { LanguageCode } from "@/lib/languages";
 import { CORRECT_ANSWER_XP, WRONG_ANSWER_XP } from "@/lib/lesson/question-xp";
 import { UI_TEXT } from "@/lib/ui-text";
@@ -158,6 +160,9 @@ export function SpeakView({
   const micRef = useRef<HTMLButtonElement>(null);
   const { phase, judgement, problem } = speaking;
   const settledJudgement = useDelayedValue(judgement, SAD_MOOD_DURATION_MS);
+  useAnswerSound(
+    judgement && getAnswerOutcome(judgement.verdict.outcome === "passed"),
+  );
 
   function listen(rate: "normal" | "slow") {
     speech.play({ text: question.prompt, languageCode, rate });

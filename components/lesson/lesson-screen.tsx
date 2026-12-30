@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useReducer, useState } from "react";
+import { useAnswerSound } from "@/hooks/use-answer-sound";
 import { usePreloadSavingScene } from "@/hooks/use-saving-puppet";
+import { getAnswerOutcome } from "@/lib/sound/answer-sound";
 import type { UnitTestSummary } from "@/lib/achievement/achievements";
 import type { LanguageCode } from "@/lib/languages";
 import {
@@ -68,6 +70,11 @@ export function LessonScreen({
   const [draft, setDraft] = useState<AnswerDraft>(EMPTY_DRAFT);
   usePreloadSavingScene("lesson", languageCode);
   const isFinished = session.phase === "finished";
+  useAnswerSound(
+    session.phase === "feedback"
+      ? getAnswerOutcome(session.results[session.questionIndex])
+      : null,
+  );
 
   // Next.js <Activity> menyimpan state halaman saat ditinggalkan; reset sesi agar pengulangan babak selalu mulai dari soal pertama.
   useEffect(() => {
@@ -86,6 +93,7 @@ export function LessonScreen({
       title={lessonTitle}
       content={explanation}
       languageCode={languageCode}
+      questionCount={questions.length}
       actionLabel={
         isFinished ? explanationText.backToResult : explanationText.start
       }
@@ -146,7 +154,7 @@ export function LessonScreen({
     <div className="relative isolate flex min-h-dvh flex-col overflow-x-clip">
       <LessonBackdrop languageCode={languageCode} />
       <main
-        className={`${LESSON_COLUMN_CLASSES} flex flex-1 flex-col gap-3 px-3 pt-3 lg:justify-center pb-3 max-lg:has-data-result-bar:pb-48 lg:pb-28 compact-desktop:pb-3`}
+        className={`${LESSON_COLUMN_CLASSES} flex flex-1 flex-col gap-3 px-3 pt-3 lg:justify-center pb-3 max-lg:has-data-result-bar:pb-52 lg:pb-28 compact-desktop:pb-3`}
       >
         <LessonHeader
           questionNumber={session.questionIndex + 1}

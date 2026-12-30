@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useQuietMusicWhile } from "./use-quiet-music-while";
 
 export const MAX_RECORDING_MS = 15_000;
 
@@ -18,6 +19,8 @@ export function useRecorder(onRecorded: (audio: Blob) => void) {
   const [problem, setProblem] = useState<RecorderProblem | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Musik latar dipelankan agar tidak ikut terekam dan mengganggu penilaian ucapan.
+  useQuietMusicWhile(status === "recording");
 
   // Menutup mikrofon bila pemain meninggalkan soal saat masih merekam, tanpa memanggil onRecorded.
   useEffect(() => {

@@ -9,11 +9,6 @@
   animation: body-squash ease-in-out both;
 }
 
-/* Pose berdiri terakhir memudar di atas Nusa melambai supaya pergantiannya tidak meloncat. */
-.handoff {
-  animation: handoff-fade-out ease-out both;
-}
-
 /* Persentase mengikuti jadwal pose di nusa-path-jump.tsx: lepas landas 30%, puncak 49%, menyentuh tanah 72%. */
 @keyframes arc {
   0%,
@@ -58,11 +53,5 @@
   }
   100% {
     transform: scale(1, 1);
-  }
-}
-
-@keyframes handoff-fade-out {
-  to {
-    opacity: 0;
   }
 }

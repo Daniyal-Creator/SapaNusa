@@ -5,7 +5,10 @@ import { RoundTimer } from "@/components/duel/round-timer";
 import { Nusa } from "@/components/nusa/nusa";
 import type { NusaOutfit } from "@/components/nusa/rigs";
 import type { OptionState } from "@/components/ui/answer-option";
+import { useAnswerSound } from "@/hooks/use-answer-sound";
 import { useDemoDuel } from "@/hooks/use-demo-duel";
+import { useHitSound } from "@/hooks/use-hit-sound";
+import { getAnswerOutcome } from "@/lib/sound/answer-sound";
 import {
   buildDemoRecap,
   getDemoOutcome,
@@ -36,6 +39,8 @@ import { DemoResult } from "./demo-result";
 import { MysteryAvatar, ScoreCard } from "./demo-scoreboard";
 
 const text = UI_TEXT.demoDuel;
+// Sama dengan jeda animasi ledakan "POW!" (burst-pop) di demo-arena.module.css.
+const DEMO_IMPACT_MS = 500;
 
 type DemoMatchProps = {
   language: RegionalLanguage;
@@ -52,6 +57,12 @@ function getOptionState(
   if (state.phase === "answering") return isPicked ? "selected" : "idle";
   if (isPicked) return isCorrect ? "correct" : "wrong";
   return isCorrect ? "revealed" : "idle";
+}
+
+// Benar atau salahnya pemain baru diumumkan saat ronde dibuka, bersamaan dengan warna pilihan jawaban.
+function getRevealedPlayerResult(question: DemoQuestion, state: DemoDuelState) {
+  if (state.phase === "answering" || state.choices.player === null) return null;
+  return state.choices.player === question.correctOptionIndex;
 }
 
 function getRevealMessage(question: DemoQuestion, state: DemoDuelState) {
@@ -77,6 +88,12 @@ export function DemoMatch({ language, nusaOutfit }: DemoMatchProps) {
   const { state, question, answer, expireRound } = useDemoDuel(questions);
   const [isFinaleOpen, setIsFinaleOpen] = useState(true);
   const isFinished = state.phase === "finished";
+  useAnswerSound(getAnswerOutcome(getRevealedPlayerResult(question, state)));
+  const clash = getArenaClash(state, question.correctOptionIndex);
+  useHitSound(
+    clash.attacker === "player" ? String(state.roundIndex) : null,
+    DEMO_IMPACT_MS,
+  );
 
   if (isFinished && !isFinaleOpen) {
     return (
@@ -93,7 +110,6 @@ export function DemoMatch({ language, nusaOutfit }: DemoMatchProps) {
 
   const isAnswering = state.phase === "answering";
   const canAnswer = isAnswering && state.choices.player === null;
-  const clash = getArenaClash(state, question.correctOptionIndex);
   const nusaPose = getNusaPose(
     state,
     question.correctOptionIndex,

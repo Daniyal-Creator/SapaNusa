@@ -4,6 +4,7 @@ import { Check, X } from "lucide-react";
 import { useState } from "react";
 import { IconButton } from "@/components/ui/button";
 import { LeaveDialog } from "@/components/ui/leave-dialog";
+import { MusicToggle } from "@/components/ui/music-toggle";
 import { LessonProgressBar } from "@/components/ui/progress-bar";
 import { UI_TEXT } from "@/lib/ui-text";
 
@@ -50,6 +51,7 @@ export function LessonHeader({
         <Check className="size-3.5 shrink-0 stroke-3" aria-hidden="true" />
         {text.correctCounter(correctCount)}
       </span>
+      <MusicToggle className="size-11!" />
       <LeaveDialog
         open={isLeaving}
         onClose={() => setIsLeaving(false)}

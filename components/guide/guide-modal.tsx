@@ -175,7 +175,7 @@ export function GuideModal({
             {isIntro ? text.start : text.finish}
             <ArrowRight className="size-5" />
           </Button>
-          {isIntro && canDismiss && (
+          {isIntro && (
             <button
               type="button"
               onClick={onSkip}

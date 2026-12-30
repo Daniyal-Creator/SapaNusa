@@ -1,4 +1,6 @@
+import { useAnswerSound } from "@/hooks/use-answer-sound";
 import type { RoundQuestion } from "@/hooks/use-duel-match";
+import { getAnswerOutcome } from "@/lib/sound/answer-sound";
 import { LANGUAGE_NAMES, type LanguageCode } from "@/lib/languages";
 import { UI_TEXT } from "@/lib/ui-text";
 import { AnswerOption, type OptionState } from "@/components/ui/answer-option";
@@ -36,6 +38,11 @@ export function QuestionPanel({
   isRoundOver,
   onSelectOption,
 }: QuestionPanelProps) {
+  useAnswerSound(
+    selectedOptionIndex === null
+      ? null
+      : getAnswerOutcome(selectedOptionIndex === question.correctOptionIndex),
+  );
   const asksForRegional = question.direction === "to-regional";
   const answerLanguageName = asksForRegional
     ? LANGUAGE_NAMES[languageCode]

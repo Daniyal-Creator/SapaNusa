@@ -44,14 +44,14 @@ test("opens a new lesson with its Penjelasan before the first question", async (
     page.getByRole("heading", { level: 1, name: CURRENT_LESSON_TITLE }),
   ).toBeVisible();
   await expect(page.getByText(explanation.explanation)).toBeVisible();
-  const vocabularyTable = page.getByRole("table", {
-    name: text.explanation.vocabulary,
-  });
+  const vocabularyList = page
+    .getByRole("region", { name: text.explanation.vocabulary })
+    .getByRole("listitem");
   for (const { word, meaning } of explanation.words) {
-    const row = vocabularyTable
-      .getByRole("row")
-      .filter({ has: page.getByRole("rowheader", { name: word }) });
-    await expect(row.getByRole("cell", { name: meaning })).toBeVisible();
+    const item = vocabularyList.filter({
+      has: page.getByText(word, { exact: true }),
+    });
+    await expect(item.getByText(meaning)).toBeVisible();
   }
   await expect(
     page.getByText(explanation.example.sentence, { exact: true }),
@@ -79,6 +79,7 @@ test("plays the Penjelasan aloud and still starts when the sound fails", async (
   await page.goto(CURRENT_LESSON_URL);
   await listenToWord.click();
   await expect(listenToWord).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByText(UI_TEXT.speechNotice.playing)).toBeVisible();
   await expect(listenToWord).toHaveAttribute("aria-disabled", "false");
   await expect(page.getByText(text.listenFailed)).toHaveCount(0);
 

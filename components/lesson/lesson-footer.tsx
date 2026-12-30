@@ -22,8 +22,8 @@ export function LessonFooter({
 }: LessonFooterProps) {
   if (feedback === null) {
     return (
-      // Menempel di tepi bawah layar bila soalnya lebih panjang dari layar HP.
-      <div className="sticky bottom-0 z-10 -mx-4 -mb-4 rounded-b-3xl bg-page px-4 pt-2 pb-4 text-center lg:static lg:m-0 lg:bg-transparent lg:p-0">
+      // Menempel di tepi bawah layar bila soalnya lebih panjang dari layar HP; jarak bawah lebih lega agar tombol mudah dijangkau jempol.
+      <div className="sticky bottom-0 z-10 -mx-4 -mb-4 rounded-b-3xl bg-page px-4 pt-2 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1.25rem))] text-center lg:static lg:m-0 lg:bg-transparent lg:p-0">
         <Button
           className="w-full lg:w-auto lg:min-w-80 lg:text-lg"
           disabled={!canCheck}

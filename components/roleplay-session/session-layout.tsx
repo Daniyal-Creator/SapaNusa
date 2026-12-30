@@ -14,6 +14,7 @@ import { GameTourOverlay } from "@/components/guide/game-tour-overlay";
 import { LobbyLandscape } from "@/components/room/lobby-landscape";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { MusicToggle } from "@/components/ui/music-toggle";
 import type { GameTourController } from "@/hooks/use-game-tour";
 import type { Speaker } from "@/lib/adapters/call";
 import type {
@@ -135,6 +136,7 @@ export function SessionLayout({
           </p>
         </div>
         <div className="flex-1 sm:hidden lg:block" />
+        <MusicToggle className="size-11! border-2! border-card! bg-card/95! text-heading! shadow-[0_4px_0_var(--color-heading)] lg:size-12!" />
         <button
           type="button"
           onClick={() => setIsHistoryOpen(true)}

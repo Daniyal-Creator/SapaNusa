@@ -77,6 +77,7 @@ export function DashboardGuide({
       mood={guide.step.mood}
       canGoBack={guide.canGoBack}
       canDismiss={guide.canDismiss}
+      skipLabel={UI_TEXT.guide.skip}
       onNext={guide.goNext}
       onPrevious={guide.goPrevious}
       onSkip={guide.skipGuide}
