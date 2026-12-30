@@ -22,7 +22,8 @@ type DeviceCheckButtonProps = {
 
 // Tombol bulat di kiri bawah Ruang Tunggu Ruang Peran, sejajar dengan tombol Kembali (tepi kiri isi halaman
 // max-w-6xl lg:px-8): membuka pop up tes mikrofon dan pilihan kamera.
-// Di HP bawah layar penuh tombol Siap, jadi tombol ini pindah ke kanan atas di bawah tombol Panduan.
+// Di HP dan tablet bawah layar penuh tombol Siap, jadi tombol ini jadi blok selebar penuh di antara header dan
+// kartu panel agar tidak menumpuk di atas kartu.
 export function DeviceCheckButton({
   isCameraOn,
   onCameraChange,
@@ -32,16 +33,16 @@ export function DeviceCheckButton({
   return (
     <>
       <div
-        className={`fixed top-22 right-4 z-10 lg:top-auto lg:right-auto lg:bottom-8 lg:left-[max(2rem,calc((100%-72rem)/2+2rem))] ${gateEntranceClass("guide")}`}
+        className={`w-full lg:fixed lg:w-auto lg:bottom-8 lg:left-[max(2rem,calc((100%-72rem)/2+2rem))] lg:z-10 lg:mt-0 ${gateEntranceClass("guide")}`}
       >
         <button
           type="button"
           aria-label={UI_TEXT.roleplayLobby.device}
           onClick={() => setIsOpen(true)}
-          className="inline-flex min-h-14 cursor-pointer items-center gap-2 rounded-full border-[3px] border-card bg-teal px-5 font-heading text-base font-extrabold text-page shadow-[0_6px_0_var(--color-teal-dark)] transition hover:brightness-110 active:translate-y-1 active:shadow-none"
+          className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border-[3px] border-card bg-teal px-4 font-heading text-sm font-extrabold text-page shadow-[0_4px_0_var(--color-teal-dark)] transition hover:brightness-110 active:translate-y-1 active:shadow-none lg:inline-flex lg:w-auto lg:min-h-14 lg:px-5 lg:text-base lg:shadow-[0_6px_0_var(--color-teal-dark)]"
         >
-          <Mic aria-hidden="true" className="size-6 shrink-0" />
-          <span className="max-sm:sr-only">{UI_TEXT.roleplayLobby.device}</span>
+          <Mic aria-hidden="true" className="size-5 shrink-0 lg:size-6" />
+          <span>{UI_TEXT.roleplayLobby.device}</span>
         </button>
       </div>
       <Dialog

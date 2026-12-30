@@ -44,9 +44,7 @@ import {
   parsePendingLessonCompletion,
   parseSavedUnitProgress,
   resolveAdvancePlan,
-  resolveAdvanceScrollTarget,
   resolveGatePhase,
-  resolveNusaIndex,
   resolveUnitCelebrationStage,
   shouldEnableOverlayTransition,
   shouldInitializeSavedProgress,
@@ -143,55 +141,6 @@ describe("path-geometry", () => {
     expect(parseSavedUnitProgress(null, 5)).toBeNull();
   });
 
-  it("holds Nusa on the completed step before hopping and respects manual selection", () => {
-    const unit = createUnit([
-      "completed",
-      "completed",
-      "current",
-      "locked",
-      "locked",
-    ]);
-
-    expect(
-      resolveNusaIndex({
-        manualStepIndex: null,
-        advanceStage: null,
-        shouldPlayAdvance: true,
-        previousStepIndex: 1,
-        savedProgress: { stepIndex: 1, completedCount: 1 },
-        unit,
-        defaultNusaIndex: 2,
-        maxIndex: 4,
-      }),
-    ).toBe(1);
-
-    expect(
-      resolveNusaIndex({
-        manualStepIndex: null,
-        advanceStage: "hopped",
-        shouldPlayAdvance: true,
-        previousStepIndex: 1,
-        savedProgress: { stepIndex: 1, completedCount: 1 },
-        unit,
-        defaultNusaIndex: 2,
-        maxIndex: 4,
-      }),
-    ).toBe(2);
-
-    expect(
-      resolveNusaIndex({
-        manualStepIndex: 0,
-        advanceStage: "done",
-        shouldPlayAdvance: false,
-        previousStepIndex: 1,
-        savedProgress: { stepIndex: 0, completedCount: 2 },
-        unit,
-        defaultNusaIndex: 2,
-        maxIndex: 4,
-      }),
-    ).toBe(0);
-  });
-
   it("transitions gate phase from closed to opening to open when unlocking the unit test", () => {
     expect(
       resolveGatePhase({
@@ -216,13 +165,6 @@ describe("path-geometry", () => {
         defaultGatePhase: "open",
       }),
     ).toBe("open");
-  });
-
-  it("focuses the new pedestal or gate only when advancing after lesson completion", () => {
-    expect(resolveAdvanceScrollTarget(false, false)).toBeNull();
-    expect(resolveAdvanceScrollTarget(false, true)).toBeNull();
-    expect(resolveAdvanceScrollTarget(true, false)).toBe("pedestal");
-    expect(resolveAdvanceScrollTarget(true, true)).toBe("gate");
   });
 
   it("parses pending lesson completion safely", () => {

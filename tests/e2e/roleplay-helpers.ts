@@ -7,7 +7,7 @@ import {
   openSecondPlayer,
   type TestAccount,
 } from "./accounts";
-import { mockCallToken, mockSpokenChunks, mockTutor } from "./service-mocks";
+import { mockCallToken, mockSpokenChunks } from "./service-mocks";
 
 const matchmaking = UI_TEXT.matchmaking;
 
@@ -71,29 +71,4 @@ export async function startPairSession(
   await page.goto(ROOM_PATHS.roleplay(code));
   await partnerPage.goto(ROOM_PATHS.roleplay(code));
   return { partnerPage, card };
-}
-
-export const SOLO_SENTENCE_WITH_MISTAKE = "Nyuwun sewu, Pak. Aku arep takon.";
-export const SOLO_NUSA_REPLY =
-  "Sekul goreng setunggal nggih. Ngunjukipun menapa?";
-
-// Nusa di Mode Latihan Solo menjawab dari daftar tetap, dan satu kalimat pemain punya satu kesalahan tingkat tutur.
-export function mockSoloNusa(page: Page) {
-  return mockTutor(page, {
-    replies: [SOLO_NUSA_REPLY],
-    corrections: {
-      [SOLO_SENTENCE_WITH_MISTAKE]: {
-        learnerSentence: SOLO_SENTENCE_WITH_MISTAKE,
-        mistakes: [
-          {
-            word: "Aku",
-            correction: "Kula",
-            explanation: "Kata “saya” dalam krama.",
-            type: "politeness",
-          },
-        ],
-        correctedSentence: "Nyuwun sewu, Pak. Kula arep takon.",
-      },
-    },
-  });
 }

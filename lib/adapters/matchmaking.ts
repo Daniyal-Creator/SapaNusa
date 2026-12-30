@@ -11,7 +11,6 @@ const SEARCH_INTERVAL_MS = 3_000;
 
 type SearchResult = z.infer<typeof opponentSearchResultSchema>;
 export type FoundMatch = Extract<SearchResult, { status: "matched" }>;
-export type FoundOpponent = FoundMatch["opponent"];
 
 // Mencari sampai cocok; signal membatalkan pencarian.
 export type OpponentSearcher = (

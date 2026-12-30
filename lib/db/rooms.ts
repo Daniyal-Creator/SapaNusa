@@ -22,8 +22,6 @@ type NewRoom = {
   game: GameKind;
   languageCode: LanguageCode;
   hostId: string;
-  cardId?: string;
-  isBot?: boolean;
 };
 
 function toRoom(row: RoomRow, playerIds: string[]): Room {

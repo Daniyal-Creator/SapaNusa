@@ -4,7 +4,6 @@ import {
   classifyTargetPick,
   findLearnableLanguage,
   findOriginLanguage,
-  pickFullLanguage,
   pickLanguage,
   toTargetPick,
 } from "@/lib/target-pick";
@@ -19,7 +18,9 @@ function findLanguage(code: string) {
 
 describe("findLearnableLanguage", () => {
   it("returns full-mode languages only", () => {
-    expect(findLearnableLanguage(pickFullLanguage("su"))?.code).toBe("su");
+    expect(findLearnableLanguage(pickLanguage(findLanguage("su")))?.code).toBe(
+      "su",
+    );
     expect(findLearnableLanguage(pickLanguage(findLanguage("btk")))).toBeNull();
   });
 

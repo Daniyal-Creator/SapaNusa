@@ -1,7 +1,6 @@
 import type { LanguageCode } from "@/lib/languages";
 import {
   findLanguageByProvince,
-  FULL_MODE_LANGUAGES,
   REGIONAL_LANGUAGES,
   type FullModeLanguage,
   type RegionalLanguage,
@@ -41,13 +40,6 @@ export function toTargetPick(selection: MapSelection): TargetPick {
         provinceName: selection.provinceName,
         provinceId: selection.provinceId ?? null,
       };
-}
-
-export function pickFullLanguage(code: LanguageCode): TargetPick | null {
-  const language = FULL_MODE_LANGUAGES.find(
-    (candidate) => candidate.code === code,
-  );
-  return language ? pickLanguage(language) : null;
 }
 
 /** Bahasa yang sudah punya Materi Lengkap; null bila pilihannya masih segera hadir. */

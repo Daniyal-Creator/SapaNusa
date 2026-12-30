@@ -13,7 +13,7 @@ const transcribeRequestSchema = z.object({
   hint: z.string().trim().max(MAX_TRANSCRIPTION_HINT_CHARACTERS).optional(),
 });
 
-// Audio rekaman pelajar menjadi teks, untuk Soal Ucapan, Latihan AI, dan Mode Latihan Solo.
+// Audio rekaman pelajar menjadi teks, untuk Soal Ucapan dan Latihan AI.
 export async function POST(request: Request) {
   const userId = await findCurrentUserId();
   if (!userId) return jsonError("unauthorized");

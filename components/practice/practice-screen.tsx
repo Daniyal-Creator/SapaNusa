@@ -3,7 +3,7 @@
 import { Mic, ScrollText, SendHorizontal, Volume2 } from "lucide-react";
 import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { ExpressiveNusa } from "@/components/nusa/expressive-nusa";
-import { RECORDER_PROBLEM_MESSAGES } from "@/components/tutor/chat-composer";
+import { RECORDER_PROBLEM_MESSAGES } from "@/hooks/use-recorder";
 import { Button, IconButton } from "@/components/ui/button";
 import { MusicToggle } from "@/components/ui/music-toggle";
 import { Dialog } from "@/components/ui/dialog";

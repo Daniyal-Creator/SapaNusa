@@ -7,13 +7,7 @@ import {
 } from "./accounts";
 import { LANGUAGE_PARAM } from "@/lib/target-language";
 import { UI_TEXT } from "@/lib/ui-text";
-import {
-  mockSoloNusa,
-  REPORT_URL,
-  SOLO_NUSA_REPLY,
-  SOLO_SENTENCE_WITH_MISTAKE,
-  startPairSession,
-} from "./roleplay-helpers";
+import { REPORT_URL, startPairSession } from "./roleplay-helpers";
 
 const text = UI_TEXT.roleplay;
 
@@ -77,33 +71,27 @@ test("warns both players when nobody speaks", async ({
   await expect(warning).toContainText(text.warnings.count(1, 3));
 });
 
-test("plays the same card with Nusa in solo practice", async ({ page }) => {
-  await mockSoloNusa(page);
+test("sends solo players to AI speaking practice", async ({ page }) => {
   await page.goto(`/main/ruang-peran/solo?${LANGUAGE_PARAM}=jv`);
-  const input = page.getByLabel(UI_TEXT.tutor.inputLabel);
-
-  await input.fill(SOLO_SENTENCE_WITH_MISTAKE);
-  await page.getByRole("button", { name: UI_TEXT.tutor.send }).click();
-
-  await expect(page.getByText(SOLO_NUSA_REPLY)).toBeVisible();
-  await expect(page.getByText(text.card.goalsProgress(1, 3))).toBeVisible();
-  await expect(page.getByText(text.corrections(1))).toBeVisible();
+  await expect(page).toHaveURL(
+    new RegExp(`/latihan-ai\\?${LANGUAGE_PARAM}=jv$`),
+  );
 });
 
-test("ends the session without XP after three warnings", async ({ page }) => {
-  await mockSoloNusa(page);
-  await page.goto(`/main/ruang-peran/solo?${LANGUAGE_PARAM}=jv`);
-  const input = page.getByLabel(UI_TEXT.tutor.inputLabel);
-  const send = page.getByRole("button", { name: UI_TEXT.tutor.send });
+test("ends the session without XP after three warnings", async ({
+  page,
+  browser,
+  baseURL,
+  learnerAccount,
+}) => {
+  test.slow();
+  await startPairSession(page, browser, baseURL, learnerAccount, {
+    learnerLines: () => ["goblok", "bangsat", "kehed"],
+  });
 
-  for (const word of ["goblok", "bangsat", "kehed"]) {
-    await input.fill(word);
-    await send.click();
-    await expect(input).toHaveValue("");
-    await expect(page.getByLabel(UI_TEXT.tutor.inputLabel)).toBeEditable();
-  }
-
-  await expect(page.getByText(text.finished.forfeited)).toBeVisible();
+  await expect(page.getByText(text.finished.forfeited)).toBeVisible({
+    timeout: 30_000,
+  });
   await expect(page).toHaveURL(REPORT_URL);
 });
 

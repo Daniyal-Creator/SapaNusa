@@ -2,7 +2,7 @@
 
 import { Mic, MicOff, Video, VideoOff } from "lucide-react";
 import { useState } from "react";
-import { RECORDER_PROBLEM_MESSAGES } from "@/components/tutor/chat-composer";
+import { RECORDER_PROBLEM_MESSAGES } from "@/hooks/use-recorder";
 import { useGameTour } from "@/hooks/use-game-tour";
 import { usePairCall } from "@/hooks/use-pair-call";
 import { usePairTranscript } from "@/hooks/use-pair-transcript";

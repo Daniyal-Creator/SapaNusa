@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from "react";
+import { UI_TEXT } from "@/lib/ui-text";
 import { useQuietMusicWhile } from "./use-quiet-music-while";
 
 export const MAX_RECORDING_MS = 15_000;
 
 type RecorderStatus = "idle" | "recording";
 export type RecorderProblem = "permission-denied" | "unavailable";
+
+export const RECORDER_PROBLEM_MESSAGES: Record<RecorderProblem, string> = {
+  "permission-denied": UI_TEXT.lesson.speaking.permissionDenied,
+  unavailable: UI_TEXT.lesson.speaking.unavailable,
+};
 
 export function getRecorderProblem(cause: unknown): RecorderProblem {
   const isDenied =

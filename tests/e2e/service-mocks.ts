@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
-import { z } from "zod";
 import {
   requirePairSessionRoom,
   saveTranscriptChunk,
@@ -8,7 +7,6 @@ import {
 import { TRANSCRIPT_CHUNK_EVENT } from "@/lib/game/roleplay-session-events";
 import { broadcastToRoom } from "@/lib/realtime/broadcast";
 import { compareTranscript } from "@/lib/speech/compare";
-import type { Correction } from "@/lib/tutor/correction";
 import type { TutorTurnEvent, TutorTurnOutput } from "@/lib/tutor/tutor-turn";
 
 // null berarti layanan gagal (502), seperti saat Deepgram bermasalah.
@@ -73,41 +71,6 @@ export function dropLastWordsUntilFailing(sentence: string): string {
     if (!compareTranscript(sentence, heard).passed) return heard;
   }
   return "";
-}
-
-// Catatan Koreksi tetap untuk kalimat tertentu; kalimat lain dianggap benar.
-export type CorrectionsBySentence = Record<string, Correction>;
-
-type TutorMock = {
-  // null berarti balasan gagal (502).
-  replies: (string | null)[];
-  corrections?: CorrectionsBySentence;
-};
-
-// Tes tidak memanggil Netra sungguhan: /api/ai/chat menjawab berurutan, /api/ai/correct dari daftar kalimat.
-export async function mockTutor(
-  page: Page,
-  { replies, corrections = {} }: TutorMock,
-) {
-  let replyCount = 0;
-  await page.route("**/api/ai/chat", (route) => {
-    const reply = replies[Math.min(replyCount, replies.length - 1)];
-    replyCount += 1;
-    return reply === null
-      ? route.fulfill(SERVICE_FAILURE)
-      : route.fulfill({ contentType: "text/plain", body: reply });
-  });
-  await page.route("**/api/ai/correct", (route) => {
-    const { sentence } = z
-      .object({ sentence: z.string() })
-      .parse(route.request().postDataJSON());
-    const correction = corrections[sentence] ?? {
-      learnerSentence: sentence,
-      mistakes: [],
-      correctedSentence: sentence,
-    };
-    return route.fulfill({ json: { data: correction } });
-  });
 }
 
 // Tes tidak memanggil Netra sungguhan: /api/ai/tutor-turn menjawab giliran Nusa berurutan sebagai NDJSON,

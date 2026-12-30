@@ -4,7 +4,7 @@ import { toNormalizedWords } from "@/lib/speech/compare";
 export const MISTAKE_TYPES = ["vocabulary", "grammar", "politeness"] as const;
 export type MistakeType = (typeof MISTAKE_TYPES)[number];
 
-// Bentuk keluaran generateObject di /api/ai/correct (tech-spec 2.9), divalidasi sebelum ditampilkan.
+// Bentuk keluaran generateObject di lib/ai/correct.ts (tech-spec 2.9), divalidasi sebelum ditampilkan.
 export const mistakeSchema = z.object({
   word: z.string(),
   correction: z.string(),

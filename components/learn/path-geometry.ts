@@ -191,44 +191,6 @@ export function shouldEnableOverlayTransition({
   return !isPlacingAtOrigin && hopCount > 0 && hopKind !== "in-place";
 }
 
-type ResolveNusaIndexParams = {
-  manualStepIndex: number | null;
-  advanceStage: AdvanceStage | null;
-  shouldPlayAdvance: boolean;
-  previousStepIndex: number;
-  savedProgress: SavedUnitProgress | null;
-  unit: PathUnit;
-  defaultNusaIndex: number;
-  maxIndex: number;
-};
-
-export function resolveNusaIndex({
-  manualStepIndex,
-  advanceStage,
-  shouldPlayAdvance,
-  previousStepIndex,
-  savedProgress,
-  unit,
-  defaultNusaIndex,
-  maxIndex,
-}: ResolveNusaIndexParams): number {
-  let rawIndex = defaultNusaIndex;
-
-  if (manualStepIndex !== null) {
-    rawIndex = manualStepIndex;
-  } else if (shouldPlayAdvance) {
-    rawIndex = advanceStage === "hopped" ? defaultNusaIndex : previousStepIndex;
-  } else if (
-    savedProgress !== null &&
-    savedProgress.completedCount === unit.completedCount &&
-    unit.lessons[savedProgress.stepIndex]?.status !== "locked"
-  ) {
-    rawIndex = savedProgress.stepIndex;
-  }
-
-  return Math.min(Math.max(0, rawIndex), maxIndex);
-}
-
 export function resolveGatePhase({
   isUnlockingUnitTest,
   stage,
@@ -249,8 +211,6 @@ export function getDefaultGatePhase(
 ): GatePhase {
   return unitTestStatus && unitTestStatus !== "locked" ? "open" : "closed";
 }
-
-export type AdvanceScrollTarget = "gate" | "pedestal";
 
 export const PENDING_COMPLETION_STORAGE_KEY =
   "sapanusa:pending-lesson-completion";
@@ -363,14 +323,6 @@ export function isArrivingFromPreviousUnit({
     pendingCompletion.unitId === previousUnitId &&
     unit.lessons[0]?.status === "current"
   );
-}
-
-export function resolveAdvanceScrollTarget(
-  shouldPlayAdvance: boolean,
-  isUnlockingUnitTest: boolean,
-): AdvanceScrollTarget | null {
-  if (!shouldPlayAdvance) return null;
-  return isUnlockingUnitTest ? "gate" : "pedestal";
 }
 
 /** Benar bila rencana kemajuan adalah lompatan pembukaan unit baru setelah lulus Tes Unit sebelumnya. */
